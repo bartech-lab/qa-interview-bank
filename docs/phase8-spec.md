@@ -189,7 +189,7 @@ The Topics section on home gets a search field `#gsearch` (`type="search"`, acce
 - The choices live in memory, and the list redraws on each change.
 - One `.sheet-item` (with `data-id`) per question in scope, in bank order. Each holds:
   - an `h3` with the question title as Learn shows it;
-  - `.sheet-say`: the Short answer (`**Say:**`); without one, the `**In the slot:**` part; without either, nothing;
+  - `.sheet-say`: the Short answer (`**Say:**`; every bank question has one), or a card's answer; nothing when a card's answer is empty;
   - `.sheet-trap`, starting `Trap:`, with the Common trap, when the question has one and the checkbox is checked;
   - `.sheet-note`, starting `My note:`, with the learner's note, when there is one.
 - A sheet item has no buttons, no editor, no follow-ups and no full explanation.
@@ -203,6 +203,22 @@ When printed (CSS media `print`):
 - a `.sheet-item` has `break-inside: avoid`.
 
 Test note: headless Firefox blocks inside `window.print()` (probe 2026-11-28: Chromium returned after 1 ms, Firefox had not returned after 5 s). Tests replace `window.print` with a counter in an init script before the page loads.
+
+## Setup page fixes (user, 2026-11-28)
+
+Found by the user while this phase ran. They change the Quiz setup page of `docs/phase6-spec.md`, section 3; that spec's selectors are renamed to match.
+
+- **All topics.** The Topic list starts with a chip `#topic-all`, `All topics`, with `aria-pressed`. It is pressed exactly when no topic is picked, which means every topic and own cards. Pressing it clears every pick. Picking a topic unpresses it. When the picks cover every chip (every topic, and My cards when it shows), the picks are cleared, so `All topics` is pressed again. The line `None selected means all.` is gone.
+- **Ad blockers.** Common ad-blocking lists hide elements whose id starts with `ad-` (seen in Chrome 158 with a blocker: `#ad-text` had `display: none` from outside the page). No id or class on the page starts with `ad-` or equals `ad`. The job-ad parts are renamed: `#src-ad` to `#src-job`, `#ad-text` to `#job-text`, `#ad-match` to `#job-match`, `#ad-result` to `#job-result`, `#ad-count` to `#job-count`, `.ad-topics` to `.job-topics`, `.ad-topic` to `.job-topic`, `.ad-topic-row` to `.job-topic-row`.
+- **The paste box.** `#job-text` is at least 100 px tall and its border reaches 3:1 against the card, in Light and Dark. Its placeholder reads `Paste the job ad text here`.
+- **Empty ad.** `Find topics` with nothing but spaces in the box shows `Paste a job ad into the box first.` in `#job-result` (`role="alert"`) and matches nothing.
+
+### Failure modes (setup page)
+
+51. `All topics` is pressed at first; picking Playwright unpresses it and the match count drops; pressing `All topics` clears Playwright and restores the full count; picking every chip one by one ends with `All topics` pressed and no topic chip pressed.
+52. No element on the setup page, in every Topics source, has an id or a class starting with `ad-`.
+53. `#job-text` is visible and at least 100 px tall in all three engines; its border contrast is 3:1 or more in Light and Dark.
+54. `Find topics` with an empty box shows the empty-ad message and no topic list; with an ad it works as before.
 
 ## Failure modes
 
@@ -272,7 +288,7 @@ Each line is covered by at least one test.
 
 43. Playwright sheet: `Core + Standard` lists every Core and Standard question of the topic in bank order; `Core` and `Everything` change the list and `#sheet-count`.
 44. Unchecking `Include common traps` removes every `.sheet-trap`; a note shows as `My note: …`.
-45. A question without `**Say:**` but with `**In the slot:**` shows that text; items hold no button, textarea or `details`.
+45. A live-coding task's item shows its Short answer, not its starter code, follow-ups or full explanation; items hold no button, textarea or `details`.
 46. My cards sheet lists every card and no Questions group.
 47. `#sheet-print` calls `window.print` once per press; `#sheet-back` returns to the topic in Learn.
 48. Print media: everything but the sheet and its heading, count and items has `display: none`; text black on white in the Dark theme; `.sheet-item` has `break-inside: avoid`.
@@ -293,4 +309,5 @@ Each line is covered by at least one test.
 | Readiness | `#ready`, `#ready-intro`, `.ready-row`, `.ready-name`, `.ready-pct`, `.ready-bar`, `.ready-go` |
 | Heatmap | `#activity`, `#heatmap`, `.hm-cell[data-day][data-n][data-level]`, `#activity-line` |
 | Search | `#gsearch`, `#gsearch-help`, `#gsearch-results`, `#gsearch-count`, `#gsearch-error`, `#gsearch-more`, `#gsearch-quiz`, `#gsearch-results .rq-row[data-id]` |
+| Setup page | `#topic-all`, `#src-job`, `#job-text`, `#job-match`, `#job-result`, `#job-count`, `.job-topics`, `.job-topic` |
 | Cheat sheet | `#sheet-open`, `#sheet`, group `Questions`, `#sheet-traps`, `#sheet-count`, `.sheet-item[data-id]`, `.sheet-say`, `.sheet-trap`, `.sheet-note`, `#sheet-print`, `#sheet-back` |
