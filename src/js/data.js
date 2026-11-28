@@ -34,9 +34,9 @@ const $ = id => document.getElementById(id);
 // ---------- saved progress ----------
 // localStorage['qa-bank'] holds everything below (docs/phase2-spec.md). Keys this version does not know are kept,
 // so a copy of the page from a newer version does not lose its data when an older copy saves.
-const STORE_KEY = 'qa-bank', THEME_KEY = 'qa-bank-theme', MARKS = ['known', 'shaky', 'missed'];
+const STORE_KEY = 'qa-bank', THEME_KEY = 'qa-bank-theme', MARKS = ['known', 'shaky', 'missed'], PLAN_LENS = [7, 30, 90];
 const CARD_ID = /^u[0-9a-z]{1,16}$/, CARD_MAX = 10000, COMPANY_MAX = 80, MAX_CARDS = 500, MAX_COMPANIES = 50;
-const blank = () => ({ v: 2, known: {}, shaky: {}, missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: null, mix: null, mixSize: 10, locators: {}, locPage: null, cards: {}, companies: {} });
+const blank = () => ({ v: 2, known: {}, shaky: {}, missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: null, mix: null, mixSize: 10, locators: {}, locPage: null, cards: {}, companies: {}, sure: {}, fails: {}, plan: null });
 
 // Days are local calendar days as 'YYYY-MM-DD'; strings in this form compare in date order.
 const pad = n => String(n).padStart(2, '0');
@@ -59,6 +59,13 @@ function cleanProgress(raw) {
   };
   MARKS.forEach(m => map(m, x => x === 1));
   map('notes', x => typeof x === 'string'); map('code', x => typeof x === 'string'); map('locators', x => x === 1);
+  // Confidence, leech counts and the study plan (docs/phase7-spec.md).
+  map('sure', x => x === 1); map('fails', x => Number.isInteger(x) && x >= 1 && x <= 1000000);
+  if (raw.plan !== undefined && raw.plan !== null) {
+    const p = raw.plan;
+    if (isObj(p) && PLAN_LENS.includes(p.len) && isDay(p.start) && Number.isInteger(p.base) && p.base >= 0) out.plan = { len: p.len, start: p.start, base: p.base };
+    else bad.push('plan');
+  }
   map('srs', x => isObj(x) && Number.isInteger(x.box) && x.box >= 0 && x.box <= 4 && isDay(x.last) && isDay(x.due));
   for (const k of ['exam', 'backup']) if (raw[k] !== undefined && raw[k] !== null) { if (isDay(raw[k])) out[k] = raw[k]; else bad.push(k); }
   if (raw.mix !== undefined && raw.mix !== null) {
@@ -80,6 +87,7 @@ function cleanProgress(raw) {
   if (Object.keys(out.companies).length > MAX_COMPANIES) bad.push('companies');
   for (const id of Object.keys(out.known)) { delete out.shaky[id]; delete out.missed[id]; }
   for (const id of Object.keys(out.shaky)) delete out.missed[id];
+  for (const id of Object.keys(out.sure)) if (!out.missed[id]) delete out.sure[id];  // a confident miss is a Didn't know rating
   return [out, bad];
 }
 

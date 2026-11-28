@@ -2,17 +2,25 @@
 const BOX_DAYS = [1, 3, 7, 14, 30];
 const markOf = (s, id) => MARKS.find(m => s[m][id]) || null;
 // g is 'known' (knew it), 'shaky' or 'missed' (didn't know). s is the progress being changed inside update().
-function grade(s, id, g) {
+// conf is the quiz's confidence pick ('sure', 'unsure', 'guess' or null): Sure then Didn't know is a confident miss (docs/phase7-spec.md).
+const LEECH = 3;  // Didn't know this many times since the last Knew it: the page asks for a slow read and a note
+function grade(s, id, g, conf = null) {
   const t = today(), e = s.srs[id];
   const box = g === 'known' ? (e ? Math.min(e.box + 1, 4) : 1) : g === 'shaky' ? (e ? Math.max(e.box - 1, 0) : 0) : 0;
   let due = addDays(t, BOX_DAYS[box]);
   if (s.exam && daysBetween(t, s.exam) >= 2 && addDays(s.exam, -1) < due) due = addDays(s.exam, -1);  // last review a day before the interview
   MARKS.forEach(m => delete s[m][id]);
   s[g][id] = 1; s.srs[id] = { box, last: t, due };
+  if (g === 'missed' && conf === 'sure') s.sure[id] = 1; else delete s.sure[id];
+  if (g === 'missed') s.fails[id] = Math.min((s.fails[id] || 0) + 1, 1000000); else if (g === 'known') delete s.fails[id];
 }
-function unmark(s, id) { MARKS.forEach(m => delete s[m][id]); delete s.srs[id]; }
+function unmark(s, id) { MARKS.forEach(m => delete s[m][id]); delete s.srs[id]; delete s.sure[id]; delete s.fails[id]; }
 const isDue = (s, id, t) => !!s.srs[id] && s.srs[id].due <= t;
-const byDue = s => (a, b) => (s.srs[a.k].due < s.srs[b.k].due ? -1 : s.srs[a.k].due > s.srs[b.k].due ? 1 : 0);
+// Due order: confident misses first, then the oldest due date (sort is stable, so ties keep bank order).
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+const byDue = s => (a, b) => (!!s.sure[b.k] - !!s.sure[a.k]) || cmp(s.srs[a.k].due, s.srs[b.k].due);
+// Weakest first, used only to spread a backlog: confident misses, then the lowest box, then the oldest due date.
+const byWeak = s => (a, b) => (!!s.sure[b.k] - !!s.sure[a.k]) || s.srs[a.k].box - s.srs[b.k].box || cmp(s.srs[a.k].due, s.srs[b.k].due);
 const dueList = (s, t) => Q.filter(q => isDue(s, q.k, t)).sort(byDue(s));
 
 // ---------- daily mix ----------
@@ -49,6 +57,32 @@ function nextExtra(skip = new Set()) {
 function extraToday() {
   const mix = new Set(todayMix().map(q => q.k)), t = today();
   return Q.filter(q => !mix.has(q.k) && store.srs[q.k] && store.srs[q.k].last === t).length;
+}
+
+// ---------- backlog after a break (idea 23) ----------
+// Due questions outside today's mix. Spread them gives each a day from tomorrow on, weakest first, at the daily goal per day,
+// never past the day before an interview. An interview today or tomorrow leaves no room: no offer then.
+function backlogPlan(s, t) {
+  const mix = new Set(s.mix && s.mix.day === t ? s.mix.ids : []), list = dueList(s, t).filter(q => !mix.has(q.k)).sort(byWeak(s));
+  const left = s.exam ? daysBetween(t, s.exam) : -1, n = list.length;
+  if (n <= s.mixSize || left === 0 || left === 1) return null;
+  let days = Math.ceil(n / s.mixSize), per = s.mixSize;
+  if (left >= 2 && days > left - 1) { days = left - 1; per = Math.ceil(n / days); }
+  return { list, n, days, per };
+}
+let spreadDone = null;  // what the last Spread them did, shown until home is drawn again
+function spreadBacklog() {
+  let done = null;
+  update(s => { const t = today(), b = backlogPlan(s, t); if (!b) return;
+    b.list.forEach((q, i) => { s.srs[q.k].due = addDays(t, 1 + Math.floor(i / b.per)); });
+    done = b; });
+  spreadDone = done; overall(); renderHome();
+}
+function backlogText() {
+  if (spreadDone) return `<p>Spread ${plural(spreadDone.n, 'review')} over the next ${plural(spreadDone.days, 'day')}.</p>`;
+  const b = backlogPlan(store, today());
+  return b ? `<p>${b.n} more reviews are due beyond today's mix. Spread them over the next ${plural(b.days, 'day')}, weakest first?</p>
+    <button class="btn" id="spread-btn" onclick="spreadBacklog()">Spread them</button>` : '';
 }
 function setMixSize(n) { update(s => { s.mixSize = n; s.mix = { day: today(), ids: buildMix(s, today()) }; }); renderHome(); }
 
@@ -94,7 +128,7 @@ function mixIntro(mix, next) {
 }
 function todayCard() {
   const mix = todayMix(), done = mix.filter(doneToday).length, inMix = mix.find(q => !doneToday(q)), next = inMix || nextExtra();
-  const extra = extraToday(), [line, pace] = examLines();
+  const extra = extraToday(), [line, pace] = examLines(), backlog = backlogText();
   const button = inMix ? `onclick="startQuiz(todayMix().filter(q => !doneToday(q)), true)">${done ? 'Continue the daily mix' : 'Start the daily mix'}`
     : next ? `onclick="keepGoing()">Keep going` : 'disabled>Nothing left today';
   return `<section id="today" class="deck" aria-label="Today">
@@ -108,14 +142,16 @@ function todayCard() {
       <div class="exam"><label for="exam-date">Interview date</label>
         <input type="date" id="exam-date" value="${store.exam || ''}" onchange="setExam(this.value)">
         <button class="btn" id="exam-clear" ${store.exam ? '' : 'disabled'} onclick="setExam('')">Clear</button>
-        <span class="exam-txt"><span id="exam-line">${line}</span><span id="exam-pace" ${pace ? '' : 'hidden'}>${pace}</span></span></div></div>
+        <span class="exam-txt"><span id="exam-line">${line}</span><span id="exam-pace" ${pace ? '' : 'hidden'}>${pace}</span></span></div>
+      ${backlog ? `<div id="backlog" class="backlog">${backlog}</div>` : ''}</div>
   </section>`;
 }
 
 // ---------- Review view ----------
 const rf = { by: 'All', topic: '' };
 const LABEL = { Missed: "Didn't know" }, label = w => LABEL[w] || w;  // the saved key stays `missed`
-const WHY = { Due: (s, q, t) => isDue(s, q.k, t), Shaky: (s, q) => !!s.shaky[q.k], Missed: (s, q) => !!s.missed[q.k], 'With note': (s, q) => !!s.notes[q.k] };
+const WHY = { Due: (s, q, t) => isDue(s, q.k, t), Shaky: (s, q) => !!s.shaky[q.k], Missed: (s, q) => !!s.missed[q.k], 'With note': (s, q) => !!s.notes[q.k],
+  'Was sure': (s, q) => !!s.sure[q.k], 'Keeps slipping': (s, q) => (s.fails[q.k] || 0) >= LEECH };
 function queue() {
   const t = today(), test = rf.by === 'All' ? (s, q) => Object.values(WHY).some(w => w(s, q, t)) : WHY[rf.by];
   const list = Q.filter(q => (!rf.topic || q.file === rf.topic) && test(store, q, t));
@@ -123,9 +159,9 @@ function queue() {
 }
 function renderReview() {
   const list = queue(), t = today();
-  const tags = q => Object.keys(WHY).filter(w => WHY[w](store, q, t)).map(w => `<span class="tag ${w.replace(' ', '-')}">${label(w)}</span>`).join('');
+  const tags = q => Object.keys(WHY).filter(w => WHY[w](store, q, t)).map(w => `<span class="tag ${w.replace(/ /g, '-')}">${label(w)}</span>`).join('');
   $('review').innerHTML = `<div class="wrap"><div class="card setup review">
-    <h2>Review</h2><p class="muted" style="margin:0">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note.</p>
+    <h2>Review</h2><p class="muted" style="margin:0">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note. Was sure: you were sure, then didn't know. Keeps slipping: you didn't know it ${LEECH} times or more.</p>
     <div class="chips rq-filters">${['All', ...Object.keys(WHY)].map(w => `<button class="chip ${rf.by === w ? 'on' : ''}" aria-pressed="${rf.by === w}" onclick="rf.by='${w}';renderReview()">${label(w)}</button>`).join('')}</div>
     <select id="rq-topic" aria-label="Topic" onchange="rf.topic=this.value;renderReview()"><option value="">All topics</option>${files.map(f => `<option value="${f}" ${rf.topic === f ? 'selected' : ''}>${esc(fileMeta(f))}</option>`).join('')}</select>
     ${list.length ? `<div class="startrow"><button class="btn primary" onclick="startQuiz(queue())">Quiz these ${list.length}</button></div>

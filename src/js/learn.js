@@ -39,7 +39,7 @@ function renderArticle() {
   if (topic === CARDS && cardEdit) { $('reader').innerHTML = cardForm(); $('card-q').focus(); return; }
   if (current === null) { $('reader').innerHTML = '<div class="article muted">No question matches.</div>'; return; }
   const list = learnList(), q = Q[current], idx = list.indexOf(q), prev = list[idx - 1], next = list[idx + 1];
-  $('reader').innerHTML = `<article class="article">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}${isPredict(q) ? `<details class="block predict-answer"><summary>Show the answer <span class="hint">run it first</span></summary><div class="inner">${answer(q)}</div></details>` : answer(q)}
+  $('reader').innerHTML = `<article class="article">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}${leechNote(q, false)}${isPredict(q) ? `<details class="block predict-answer"><summary>Show the answer <span class="hint">run it first</span></summary><div class="inner">${answer(q)}</div></details>` : answer(q)}
     ${q.slug === 'pw-locators' ? `<p class="drill-row"><button class="btn small drill-link" onclick="go('locators')">Practise in the locator drill</button></p>` : ''}
     <div class="navrow">
       <button class="btn known-btn ${known(q) ? 'on' : ''}" aria-pressed="${known(q)}" onclick="toggleMark('known')">${known(q) ? '✓ I know this' : 'Mark as known'}</button>

@@ -1,7 +1,7 @@
 // ---------- home ----------
 function renderHome() {
   if (!store.mix || store.mix.day !== today()) update(() => {});  // save today's daily mix, so every tab and reload sees the same set
-  $('home').innerHTML = `${todayCard()}
+  $('home').innerHTML = `${todayCard()}${planSection()}
     <section class="toc" aria-labelledby="toc-title"><h2 id="toc-title">Topics</h2>
       <div class="toc-list">${files.map(topicRow).join('')}</div>
       <div class="toc-note">Each bar shows the questions you know, find shaky or didn't know, out of all questions in the topic. ${tierBadge('Core')} questions are the most asked in QA job ads. ${infoTiers()}</div></section>
@@ -9,6 +9,7 @@ function renderHome() {
     <footer class="homefoot"><div id="backuprow">${backupRow()}</div><div class="resetrow" id="resetrow">${resetRow(false)}</div>
       <p class="muted small" id="data-version" data-version="${esc(DATA_VERSION)}" title="Question set ${esc(DATA_VERSION)}">${versionText()}</p>
       <p class="muted small" id="repo-link">Source, downloads and how to contribute: <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${offlineNote()}</footer>`;
+  spreadDone = null;  // the "Spread N reviews" line shows once
 }
 // "1057 questions, updated 27 November 2026." for people; the full data version stays in the attribute and tooltip.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -42,3 +43,29 @@ function resetProgress() {
   showSaveError(); overall(); renderHome();
 }
 
+
+// ---------- study plans (idea 24, docs/phase7-spec.md) ----------
+const PLANS = { 7: ['1 week', '1-week plan', ['Core'], 'Core'], 30: ['1 month', '1-month plan', ['Core', 'Standard'], 'Core + Standard'],
+  90: ['3 months', '3-month plan', ['Core', 'Standard', 'Niche'], 'everything'] };
+const planScope = len => bankQ().filter(q => PLANS[len][2].includes(q.tier));
+const seenQ = (s, q) => !!(markOf(s, q.k) || s.srs[q.k]);
+const longDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+function startPlan(len) { update(s => { s.plan = { len, start: today(), base: planScope(len).filter(q => seenQ(s, q)).length }; }); renderHome(); }
+function stopPlan() { update(s => { s.plan = null; }); renderHome(); }
+function planSection() {
+  const p = store.plan, t = today(), num = n => n.toLocaleString('en');
+  const starts = () => `<div class="plan-starts">${PLAN_LENS.map(len => `<button class="btn" id="plan-${len}" onclick="startPlan(${len})">${PLANS[len][0]}: ${PLANS[len][3]}, ${num(planScope(len).length)} questions</button>`).join('')}</div>`;
+  const wrap = body => `<section id="plan" class="plan" aria-label="Study plan"><h2>Study plan</h2>${body}</section>`;
+  if (!p) return wrap(`<p class="muted">Pick a length. The plan counts the questions you have seen and the ones you know, and tells you the pace to finish.</p>${starts()}`);
+  const scope = planScope(p.len), n = scope.length, s = scope.filter(q => seenQ(store, q)).length, k = scope.filter(known).length, u = n - s;
+  const end = addDays(p.start, p.len - 1);
+  if (t > end) return wrap(`<p id="plan-title">The plan ended on ${longDay(end)}: ${num(s)} of ${num(n)} seen, ${num(k)} known.</p>${starts()}`);
+  const d = Math.max(1, daysBetween(p.start, t) + 1), want = Math.min(n, p.base + Math.ceil((n - p.base) * d / p.len));
+  const status = s > want ? `${num(s - want)} ahead of plan` : s === want ? 'On track' : `${num(want - s)} to go today to stay on track`;
+  const w = x => (100 * x / n).toFixed(1) + '%';
+  return wrap(`<p id="plan-title" class="plan-title">${PLANS[p.len][1]}: ${PLANS[p.len][3]}, day ${d} of ${p.len}</p>
+    <span id="plan-bar" class="bar" role="img" aria-label="${k} known, ${s - k} seen but not known, ${u} unseen"><i class="k" style="width:${w(k)}"></i><i class="seen" style="width:${w(s - k)}"></i></span>
+    <p class="plan-txt"><span id="plan-line">${num(s)} of ${num(n)} seen, ${num(k)} known</span> <span id="plan-status">${status}</span></p>
+    <p id="plan-pace" class="plan-txt" ${u ? '' : 'hidden'}>To finish by ${longDay(end)}: ${num(Math.ceil(u / (p.len - d + 1)))} new questions a day</p>
+    <button class="btn small" id="plan-stop" onclick="stopPlan()">Stop the plan</button>`);
+}

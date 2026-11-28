@@ -100,7 +100,7 @@ The Review view lists every question that is due, shaky, missed, or has a note.
 - Filters (buttons, one active at a time, `aria-pressed="true"` on the active one): "All", "Due", "Shaky", "Didn't know", "With note". Default "All".
 - Each row carries a tag per reason it is listed, with the filter's name: "Due", "Shaky", "Didn't know", "With note".
 - Topic filter: `select#rq-topic`, first option "All topics" (value `""`), then one option per topic, value = topic file name (for example `01-playwright`).
-- Rows: `.rq-row` with `data-id="qNNNN"`. Due questions first (oldest due date first), then the rest in bank order. Clicking a row opens that question in the Learn view.
+- Rows: `.rq-row` with `data-id="qNNNN"`. Due questions first (oldest due date first; since phase 7 confident misses lead), then the rest in bank order. Clicking a row opens that question in the Learn view.
 - Button "Quiz these N" (N = rows shown) starts a quiz with exactly those questions. Hidden or disabled when N is 0.
 - Empty queue: `#review` says so and points to the quiz (`/nothing to review/i`).
 
@@ -108,7 +108,7 @@ The Review view lists every question that is due, shaky, missed, or has a note.
 
 - Built once per day and stored in `mix`, so both tabs and every reload see the same set that day.
 - Size: `mixSize` (5, 10 or 20, default 10), chosen with `select#mix-size` (accessible name "Daily goal"). It is a goal, not a limit: after it, Keep going asks more. Changing it rebuilds today's mix.
-- Order of picking: due questions (oldest due first), then shaky, then missed, then unseen Core questions, then unseen Standard questions, then (Keep going only) unseen Niche questions. Unseen questions are taken one topic at a time in turn, with a shuffle seeded by today's date: the same day gives the same mix for the same progress.
+- Order of picking: due questions (oldest due first; since phase 7 confident misses lead, see `docs/phase7-spec.md`), then shaky, then missed, then unseen Core questions, then unseen Standard questions, then (Keep going only) unseen Niche questions. Unseen questions are taken one topic at a time in turn, with a shuffle seeded by today's date: the same day gives the same mix for the same progress.
 - No question appears twice. Fewer questions than the size when the pool is smaller.
 - Done = rated today (`srs[id].last` is today). `#mix-progress` text: `D / N done today`.
 - `#mix-start` starts a quiz with the mix questions not done yet, in the order of `mix.ids`: the quiz asks them in that order, not shuffled. Every other quiz stays shuffled.

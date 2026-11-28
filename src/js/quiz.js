@@ -1,6 +1,7 @@
 // ---------- quiz ----------
 const qs = { topics: new Set(), tier: 'Core', size: 20, onlyNew: true, mode: 'quiz', src: 'list', role: null };
-let deck = [], pos = 0, shown = false, result = { hit: [], shaky: [], miss: [] };
+let deck = [], pos = 0, shown = false, result = { hit: [], shaky: [], miss: [], sure: [] };
+let conf = null;  // this question's confidence pick before reveal: 'sure', 'unsure', 'guess' or null (docs/phase7-spec.md)
 // Which questions the topic source allows (docs/phase6-spec.md, section 3): the topic list, a role preset or a job ad.
 function inSource(q) {
   if (qs.src === 'role') { const r = ROLES[qs.role]; return !!r && !q.own && (r.files.includes(q.file) || r.slugs.includes(q.slug)); }
@@ -52,13 +53,13 @@ function startQuiz(list, inOrder) {
   deck = list ? list.slice() : pool();
   if (!inOrder) for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   if (!list && qs.size) deck = deck.slice(0, qs.size);
-  pos = 0; shown = false; result = { hit: [], shaky: [], miss: [] }; go('quiz');
+  pos = 0; shown = false; conf = null; result = { hit: [], shaky: [], miss: [], sure: [] }; go('quiz');
 }
 // Keep going: one question at a time in the order of picking, with no count, until End or until none is left.
 function keepGoing() {
   const q = nextExtra();
   if (!q) return;
-  round = 'more'; deck = [q]; pos = 0; shown = false; result = { hit: [], shaky: [], miss: [] }; go('quiz');
+  round = 'more'; deck = [q]; pos = 0; shown = false; conf = null; result = { hit: [], shaky: [], miss: [], sure: [] }; go('quiz');
 }
 function endRound() { if (round !== 'more') return go('setup'); deck = deck.slice(0, pos); renderSummary(); }
 function renderQuiz() {
@@ -68,8 +69,9 @@ function renderQuiz() {
   $('quiz').innerHTML = `<div class="qstage">
     <div class="qtop"><span>${round === 'more' ? `${pos} answered` : `${pos + 1} / ${deck.length}`}</span>${roundBar()}<button class="btn small" onclick="endRound()">End</button></div>
     <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}
-      ${shown ? answer(q) : `<div class="reveal"><p class="muted">Answer out loud first. Then check yourself.</p>
-        <button class="btn primary" onclick="reveal()">Show answer <span class="kbd">Space</span></button></div>`}</div></div>
+      ${shown ? `${conf ? `<p id="conf-said" class="conf-said">You said: ${CONF[conf]}</p>` : ''}${leechNote(q, true)}${answer(q)}` : `<div class="reveal"><p class="muted">Answer out loud first. Then check yourself.</p>
+        <div class="reveal-row"><button class="btn primary" onclick="reveal()">Show answer <span class="kbd">Space</span></button>
+        <div class="conf" role="group" aria-label="How sure are you?"><span class="conf-lbl" aria-hidden="true">How sure are you?</span>${Object.entries(CONF).map(([c, l]) => `<button class="btn" onclick="conf='${c}';reveal()">${l}</button>`).join('')}</div></div></div>`}</div></div>
     ${shown ? `<div class="rate"><button class="btn miss" onclick="rate('missed')">Didn't know <span class="kbd">1</span></button>
       <button class="btn shaky" onclick="rate('shaky')">Shaky <span class="kbd">2</span></button>
       <button class="btn hit" onclick="rate('known')">Knew it <span class="kbd">3</span></button></div>` : ''}`;
@@ -81,23 +83,32 @@ function roundBar() {
   const w = n => (100 * n / all).toFixed(1) + '%';
   return `<span class="bar" role="img" aria-label="${h} knew it, ${s} shaky, ${m} didn't know"><i class="k" style="width:${w(h)}"></i><i class="s" style="width:${w(s)}"></i><i class="m" style="width:${w(m)}"></i></span>`;
 }
+const CONF = { sure: 'Sure', unsure: 'Unsure', guess: 'Guess' };
+// A question not known LEECH times or more asks for a slow read and a note (idea 22). In the quiz it carries a note box.
+function leechNote(q, box) {
+  const n = store.fails[q.k] || 0;
+  if (n < LEECH) return '';
+  return `<div class="leech" role="note"><p>You didn't know this ${n} times. Read the whole answer slowly, follow-ups included, and write a note in your own words.</p>
+    ${box ? `<textarea class="note" aria-label="My note" rows="2" placeholder="My note" oninput="noteSave(${q.i}, this.value)">${esc(store.notes[q.k] || '')}</textarea>` : ''}</div>`;
+}
 function reveal() { if (round === 'mock') return mockShow(); shown = true; renderQuiz(); }
 function rate(g) {
   const q = deck[pos];
-  update(s => grade(s, q.k, g));
+  update(s => grade(s, q.k, g, conf));
   if (round === 'mock') mockRated(q);
   result[{ known: 'hit', shaky: 'shaky', missed: 'miss' }[g]].push(q);
-  overall(); pos++; shown = false;
+  if (g === 'missed' && conf === 'sure') result.sure.push(q);
+  overall(); pos++; shown = false; conf = null;
   if (round === 'more' && pos >= deck.length) { const n = nextExtra(new Set(deck.map(d => d.k))); if (n) deck.push(n); }
   renderQuiz();
 }
 function renderSummary() {
   const more = round !== 'quiz' && !todayMix().some(q => !doneToday(q)) && nextExtra();
-  const h = result.hit.length, again = [...result.shaky, ...result.miss], m = again.length, pct = h + m ? Math.round(100 * h / (h + m)) : 0;
+  const h = result.hit.length, again = [...result.sure, ...result.shaky, ...result.miss.filter(q => !result.sure.includes(q))], m = again.length, pct = h + m ? Math.round(100 * h / (h + m)) : 0;
   $('quiz').innerHTML = `<div class="qstage"><div class="card summary">
     <h2>Round finished</h2>
     <div class="stats3"><div><b>${h}</b><span class="muted">knew it</span></div><div><b>${m}</b><span class="muted">to review</span></div><div><b>${pct}%</b><span class="muted">score</span></div></div>
-    ${m ? `<ul class="missed">${again.map(q => `<li>${result.shaky.includes(q) ? '<span class="tag Shaky">Shaky</span>' : `<span class="tag Missed">Didn't know</span>`}<span>${inline(q.q)}</span></li>`).join('')}</ul>` : ''}
+    ${m ? `<ul class="missed">${again.map(q => `<li>${result.shaky.includes(q) ? '<span class="tag Shaky">Shaky</span>' : `<span class="tag Missed">Didn't know</span>`}${result.sure.includes(q) ? '<span class="tag Was-sure">Was sure</span>' : ''}<span>${inline(q.q)}</span></li>`).join('')}</ul>` : ''}
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       ${more ? `<button class="btn primary" onclick="keepGoing()">Keep going</button>` : ''}
       ${m ? `<button class="btn ${more ? '' : 'primary'}" onclick="startQuiz([...result.shaky, ...result.miss])">Repeat the ${m} to review</button>` : ''}
