@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
-  test, expect, addDays, ymd, saved, bankData, goTo, openById, progress, marks, ratingButton, rowIds, importFile, reload,
+  test, expect, addDays, ymd, saved, bankData, goTo, openById, progress, marks, ratingButton, rowIds, importFile, reload, seedAndReload,
   type OpenOpts,
 } from './fixtures';
 import { NOW, KEY, topicRows, exportOf, file, rawStore, openSetup, modeBtn, chip, sizeBtn, startBtn, card } from './phase6-helpers';
@@ -25,11 +25,7 @@ const LENS: Len[] = [7, 30, 90];
 async function openWith(open: Open, build: (a: string[]) => Record<string, unknown>, extra: Record<string, string> = {}, time: Date | undefined = NOW) {
   const page = await open(time ? { time } : {});
   const a = (await bankData(page)).map(q => q.id);
-  await page.evaluate(([k, v, more]) => {
-    localStorage.setItem(k as string, v as string);
-    for (const [x, y] of Object.entries(more as Record<string, string>)) localStorage.setItem(x, y);
-  }, [KEY, progress(build(a)), extra] as const);
-  await reload(page);
+  await seedAndReload(page, { [KEY]: progress(build(a)), ...extra });
   return { page, a };
 }
 const mixOf = (ids: string[], day = D(0)) => ({ mix: { day, ids }, mixSize: G });

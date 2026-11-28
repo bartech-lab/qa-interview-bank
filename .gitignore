@@ -1,6 +1,7 @@
 dist/
 node_modules/
 test-results/
+test-results-*/
 playwright-report/
 __pycache__/
 *.pyc

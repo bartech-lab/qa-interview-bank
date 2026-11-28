@@ -12,6 +12,21 @@ export const ready = (page: Page) => page.waitForFunction(() => document.documen
 // goto and reload that wait for the ready flag.
 export async function load(page: Page, url = PAGE_URL) { await page.goto(url); await ready(page); }
 export async function reload(page: Page) { await page.reload(); await ready(page); }
+// Writes localStorage entries from the page, then reloads. Under load Chromium can reload before a write made just before it
+// is kept (seen 1 in 80 runs: the page drew as if nothing was seeded), so a marker written last is checked after the reload
+// and the write is repeated when it is missing. The marker is removed again.
+const SEED_MARK = 'qib-seed-mark';
+export async function seedAndReload(page: Page, entries: Record<string, string>) {
+  for (let i = 0; i < 3; i++) {
+    const mark = `${Date.now()}-${i}`;
+    await page.evaluate(([e, k, m]) => { for (const [x, y] of Object.entries(e)) localStorage.setItem(x, y); localStorage.setItem(k, m); }, [entries, SEED_MARK, mark] as const);
+    await reload(page);
+    const kept = await page.evaluate(([k, m]) => { const ok = localStorage.getItem(k) === m; localStorage.removeItem(k); return ok; }, [SEED_MARK, mark] as const);
+    if (kept) return;
+    if (process.env.QIB_SEED_LOG) console.log(`seedAndReload: the write was lost across the reload, retry ${i + 1}`);
+  }
+  throw new Error('seedAndReload: the seeded storage did not survive 3 reloads');
+}
 
 export type OpenOpts = {
   time?: Date;                       // page.clock.install before goto
@@ -80,8 +95,7 @@ export const test = base.extend<Fixtures>({
       await load(page);
       // Seed by writing storage from the page, then reload: Firefox refuses localStorage inside an init script on file://.
       if (o.seed) {
-        await page.evaluate((seed: Record<string, string>) => { for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); }, o.seed);
-        await reload(page);
+        await seedAndReload(page, o.seed);
       }
       return page;
     });

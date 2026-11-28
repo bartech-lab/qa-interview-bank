@@ -1,5 +1,5 @@
 import {
-  test, expect, ymd, addDays, saved, bankData, goTo, openQuestion, progress, marks, quizThese, rateOne, reload } from './fixtures';
+  test, expect, ymd, addDays, saved, bankData, goTo, openQuestion, progress, marks, quizThese, rateOne, reload, seedAndReload } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Written from docs/phase2-spec.md ("Interview date": pulling reviews forward) only.
@@ -36,8 +36,7 @@ async function openWith(open: (o?: import('./fixtures').OpenOpts) => Promise<Pag
   const reversed: Srs = {};
   for (const id of Object.keys(srs).reverse()) reversed[id] = srs[id];
   const known = marks(Object.keys(srs).filter(i => bankIds.has(i)));
-  await probe.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, progress({ known, srs: reversed, ...extra })]);
-  await reload(probe);
+  await seedAndReload(probe, { [KEY]: progress({ known, srs: reversed, ...extra }) });
   return probe;
 }
 const e = (due: number | string, box = 2, last = -5): Entry => ({ box, last: D(last), due: typeof due === 'number' ? D(due) : due });
