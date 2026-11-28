@@ -2882,7 +2882,7 @@ ORDER BY i.id;
 
 Topic: db-nosql | Niche | id: q0488
 
-**Say:** If you have not used NoSQL in production, say so plainly and explain that NoSQL means databases that do not use the relational table model. The main kinds are document stores (MongoDB), key-value stores (Redis), wide-column stores and graph databases. They usually trade strict schema and joins for flexible data shape and easy horizontal scaling.
+**Say:** NoSQL means databases that do not use the relational table model. The main kinds are document stores (MongoDB), key-value stores (Redis), wide-column stores and graph databases. They usually trade strict schema and joins for flexible data shape and easy horizontal scaling. If you have used NoSQL in production, describe what you worked with; if not, say so plainly.
 
 **Follow-ups:**
 - *How would you approach testing one?* The same questions: what is the schema contract, how does data get in, and what do I verify after an action. I would learn its query language first, and check the consistency guarantees of the specific product.
@@ -2895,7 +2895,7 @@ Topic: db-nosql | Niche | id: q0488
 
 Topic: db-nosql | Niche | id: q0489
 
-**Say:** If you have not worked with one, say so plainly and explain the concepts. A document store fits data read as one whole object, with a changing shape, such as a profile or a product catalog entry. A key-value store such as Redis fits caches, sessions and counters with very fast lookups by key. A relational database fits data with many relations and strict consistency, such as orders and payments.
+**Say:** A document store fits data read as one whole object, with a changing shape, such as a profile or a product catalog entry. A key-value store such as Redis fits caches, sessions and counters with very fast lookups by key. A relational database fits data with many relations and strict consistency, such as orders and payments. If you have worked with one of these, describe it; if not, say so plainly and explain the concepts.
 
 **Follow-ups:**
 - *What do you lose?* Joins across collections are limited or manual, and multi-document transactions are more restricted or costlier than in a relational database.
@@ -2921,7 +2921,7 @@ Topic: db-nosql | Niche | id: q0490
 
 Topic: db-nosql | Niche | id: q0491
 
-**Say:** If you have not done it on a document database, say so plainly. Check the document shape against the agreed schema, required fields, types, and the relations kept as ids. Then verify the effect of an action by querying for a unique key, and check that old documents with an older shape still load.
+**Say:** To test a document database, check the document shape against the agreed schema, required fields, types, and the relations kept as ids. Then verify the effect of an action by querying for a unique key, and check that old documents with an older shape still load. If you have done this on a document database, describe what you checked; if not, say so plainly.
 
 **Follow-ups:**
 - *Which risk is specific here?* Schema drift: documents written by different versions of the code have different shapes in the same collection.
@@ -2936,7 +2936,7 @@ Topic: db-nosql | Niche | id: q0491
 
 Topic: data-testing | Standard | id: q0492
 
-**Say:** ETL means extract, transform, load: read data from a source, change it (clean, map, aggregate), and write it into a target. ELT loads first and transforms inside the warehouse. If you have not worked with a data warehouse or Snowflake, say so plainly, but explain that the testing idea for migration is the same: check each stage. Verify the source extract is complete, the transformation rules produce the expected values on known inputs, and the target matches the source after the mapping. Check counts, checksums, row diffs, nulls, duplicates and orphans, and rerun the job to prove it is idempotent.
+**Say:** ETL means extract, transform, load: read data from a source, change it (clean, map, aggregate), and write it into a target. ELT loads first and transforms inside the warehouse. The testing idea for migration is the same whatever the tool: check each stage. Verify the source extract is complete, the transformation rules produce the expected values on known inputs, and the target matches the source after the mapping. Check counts, checksums, row diffs, nulls, duplicates and orphans, and rerun the job to prove it is idempotent. If you have worked with a data warehouse or Snowflake, describe what you tested; if not, say so plainly.
 
 **Full process:**
 
@@ -3033,7 +3033,7 @@ Topic: data-testing | Standard | id: q0496
 
 Topic: data-platforms | Niche | id: q0497
 
-**Say:** If you have not used Cosmos DB, say so plainly and explain: It's Azure's distributed NoSQL database. The partition key decides how data spreads, and throughput is measured in request units. It also offers several consistency levels, so a read right after a write may return old data unless the level guarantees otherwise. In tests, avoid asserting immediately after a write on a weak level, and ask which level the team uses.
+**Say:** Cosmos DB is Azure's distributed NoSQL database. The partition key decides how data spreads, and throughput is measured in request units. It also offers several consistency levels, so a read right after a write may return old data unless the level guarantees otherwise. In tests, avoid asserting immediately after a write on a weak level, and ask which level the team uses. If you have used it, name what you built with it; if not, say so and that this is from the docs.
 
 **Source:** https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
 
@@ -3041,6 +3041,6 @@ Topic: data-platforms | Niche | id: q0497
 
 Topic: data-platforms | Niche | id: q0498
 
-**Say:** If you have not used them, say so plainly and explain: Spark is an engine for processing large data across many machines, and Databricks is a cloud platform built around it. Testing a data job is close to the ETL checks you know: compare row counts and totals between source and target, check the schema, find duplicates and nulls, and rerun the job to confirm it doesn't double the data. Use a small hand-checked dataset, so the expected result is known.
+**Say:** Spark is an engine for processing large data across many machines, and Databricks is a cloud platform built around it. Testing a data job is close to the ETL checks you know: compare row counts and totals between source and target, check the schema, find duplicates and nulls, and rerun the job to confirm it doesn't double the data. Use a small hand-checked dataset, so the expected result is known. If you have used them, name what you tested with them; if not, say so and that this is from the docs.
 
 **Source:** https://docs.databricks.com/aws/en/introduction/ and https://spark.apache.org/docs/latest/

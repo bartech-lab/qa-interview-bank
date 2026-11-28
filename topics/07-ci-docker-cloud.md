@@ -832,7 +832,7 @@ Topic: ci-github | Standard | id: q0728
 
 Topic: ci-jenkins | Standard | id: q0729
 
-**Say:** Jenkins is a self-hosted automation server with a controller that schedules and agents that run the work. A pipeline is a `Jenkinsfile` in the repository with stages and steps. If you have used Jenkins to read runs and logs, mention it; if you have not built production Jenkins pipelines, say so plainly and describe how you would write one.
+**Say:** Jenkins is a self-hosted automation server with a controller that schedules and agents that run the work. A pipeline is a `Jenkinsfile` in the repository with stages and steps. Describe how you would write a pipeline for a test suite. If you have used Jenkins to read runs and logs, mention it; if you have built production pipelines, name them; if not, say so plainly.
 
 **Full process:** A declarative `Jenkinsfile` I would write:
 ```groovy
@@ -898,7 +898,7 @@ Topic: ci-jenkins | Standard | id: q0731
 
 Topic: ci-azure | Standard | id: q0732
 
-**Say:** If you have not used Azure DevOps for CI/CD, say so plainly. The concepts carry over: a YAML pipeline with stages, jobs and steps, a matrix or parallel strategy, and published test results. Map the GitLab setup to it and read the Azure docs for the syntax.
+**Say:** Azure DevOps is Microsoft's CI/CD service. The concepts carry over: a YAML pipeline with stages, jobs and steps, a matrix or parallel strategy, and published test results. Map the GitLab setup to it and read the Azure docs for the syntax. If you have used Azure DevOps for CI/CD, name what you built with it; if not, say so plainly.
 
 **Follow-ups:**
 - *How does sharding look there?* The Playwright docs show an Azure Pipelines matrix where each entry passes `--shard`. The docs example has no merge job; I would add one that runs `merge-reports`, as in GitHub.
@@ -909,11 +909,11 @@ Topic: ci-azure | Standard | id: q0732
 
 Topic: ci-azure | Standard | id: q0733
 
-**Say:** If you have run tests from CI against an environment in the cloud, use the cloud's services for supporting parts: a registry for the test image, object storage for reports, a secret store for credentials. If you have used AWS, mention it. For Azure, follow the same pattern with its equivalent services, but state if you have not used them.
+**Say:** If you have run tests from CI against an environment in the cloud, use the cloud's services for supporting parts: a registry for the test image, object storage for reports, a secret store for credentials. If you have used AWS, mention the services you used. For Azure, follow the same pattern with its equivalent services, and say which of them you have used, if any.
 
 **Follow-ups:**
 - *How does CI authenticate to AWS without long-lived keys?* By assuming an IAM role through OIDC, so the job gets short-lived credentials and no access key is stored.
-- *What are the Azure equivalents of a registry, a secret store and object storage?* Azure Container Registry, Key Vault and Blob Storage. State if you have not used them.
+- *What are the Azure equivalents of a registry, a secret store and object storage?* Azure Container Registry, Key Vault and Blob Storage. If you have used them, say what for; if not, say so.
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines
 
@@ -1145,7 +1145,7 @@ Topic: docker-k8s | Standard | id: q0745
 
 Topic: docker-k8s | Standard | id: q0746
 
-**Say:** Run against a dedicated environment with resource limits close to production, never the shared test environment, and with monitoring on during the run. If you have used JMeter for baselines, mention it. If you have not used k6, say so plainly.
+**Say:** Run against a dedicated environment with resource limits close to production, never the shared test environment, and with monitoring on during the run. JMeter is useful for baselines, so mention it if you have used it for that. k6 is a load testing tool where tests are code; if you have used it, name what you ran with it, and if not, say so plainly.
 
 **Follow-ups:**
 - *What do you watch during the run?* Response time percentiles (p95, p99), the error rate, CPU and memory per pod, and whether the autoscaler adds pods in time.
@@ -1159,13 +1159,13 @@ Topic: docker-k8s | Standard | id: q0746
 
 Topic: cloud-aws | Standard | id: q0747
 
-**Say:** If you have used AWS in tests and CI, mention specific services: test environments on EKS, Docker images in ECR including a custom Playwright CI image, AWS Secrets Manager for secrets, and S3 for storing files. If you have not used LocalStack, say so plainly. If you have not used GCP, state that and do not pretend; the concepts map across clouds, but state your actual experience.
+**Say:** If you have used AWS in tests and CI, mention specific services: test environments on EKS, Docker images in ECR including a custom Playwright CI image, AWS Secrets Manager for secrets, and S3 for storing files. LocalStack is a local emulator of AWS services; if you have used it, say how, and if not, say so plainly. For GCP, state your actual experience. The concepts map across clouds, but do not claim experience you lack.
 
 **Follow-ups:**
 - *Did you manage the infrastructure?* No. Mention if you used it as the test owner and worked with the people who managed it.
 - *Have you used Lambda or Terraform?* No, not in your work. State that you know what they are.
 
-**Trap:** Claiming GCP because a CV mentioned it. Say plainly that it was an error and that you have not used it.
+**Trap:** Claiming a cloud because a CV mentioned it. If that happened, say plainly that it was an error and state the cloud you have actually used.
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
 
@@ -1260,7 +1260,7 @@ Topic: cloud-aws | Standard | id: q0752
 
 Topic: cloud-aws | Standard | id: q0753
 
-**Say:** If you have not used GCP, say so plainly. State your actual cloud experience (e.g., AWS). The ideas used there, such as a registry, a secret store, object storage and a managed Kubernetes service, exist in Google Cloud too, but state that you would need to learn its names and tools.
+**Say:** State your actual cloud experience (e.g., AWS). The ideas used in GCP, such as a registry, a secret store, object storage and a managed Kubernetes service, exist in Google Cloud too, but you would need to learn its names and tools. If you have used GCP, name what you built with it; if not, say so plainly.
 
 **Follow-ups:**
 - *What is the Google Cloud name for a container registry and a secret store?* Artifact Registry and Secret Manager. Object storage is Cloud Storage and managed Kubernetes is GKE.
@@ -1274,7 +1274,7 @@ Topic: cloud-aws | Standard | id: q0753
 
 Topic: cloud-aws | Standard | id: q0754
 
-**Say:** If you have used BrowserStack a little for browser and device coverage that cannot be run locally, mention it. Use it for specific gaps, not as the main run, because cloud sessions are slower and cost money per minute.
+**Say:** BrowserStack provides browser and device coverage that cannot be run locally. Use it for specific gaps, not as the main run, because cloud sessions are slower and cost money per minute. If you have used it, say what coverage it gave you; if not, say so plainly.
 
 **Follow-ups:**
 - *How does a cloud browser reach an app that is not public?* Through a tunnel from the provider, such as BrowserStack Local, or by testing a deployed preview environment.
@@ -1537,7 +1537,7 @@ Topic: linux-observability | Core | id: q0769
 
 Topic: linux-observability | Core | id: q0770
 
-**Say:** If you have used Grafana only in a previous role, say so, then explain what you looked at. For example: reading dashboards such as error rates and latency around a deploy is not the same as building dashboards or alerts, so say which one you did. The idea: metrics over time, with alerts on thresholds, so a regression after a release shows as a change in the graph.
+**Say:** Grafana shows metrics over time, with alerts on thresholds, so a regression after a release shows as a change in the graph. Reading dashboards such as error rates and latency around a deploy is not the same as building dashboards or alerts, so say which one you did. If your Grafana use is not recent, say so, then explain what you looked at.
 
 **Follow-ups:**
 - *Monitoring versus logging?* Metrics tell you that something changed; logs tell you why.

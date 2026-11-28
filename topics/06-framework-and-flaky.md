@@ -459,7 +459,7 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 
 Topic: fw-pom | Core | id: q0630
 
-**Say:** They solve different problems. Fixtures solve setup and teardown: they give a test what it needs and clean up afterwards. Page objects solve duplication of UI knowledge: where things are and how to act on them. Screenplay models tests as actors who have abilities and perform tasks, which gives very readable tests and a lot of extra structure. I use fixtures for everything about setup, thin page and component objects for shared UI, and plain functions for the rest. If you have not used Screenplay in production, say so, and explain that you would not bring it in unless a large team needed that strict vocabulary.
+**Say:** They solve different problems. Fixtures solve setup and teardown: they give a test what it needs and clean up afterwards. Page objects solve duplication of UI knowledge: where things are and how to act on them. Screenplay models tests as actors who have abilities and perform tasks, which gives very readable tests and a lot of extra structure. I use fixtures for everything about setup, thin page and component objects for shared UI, and plain functions for the rest. I would not bring Screenplay in unless a large team needed that strict vocabulary. If you have used Screenplay in production, name the project; if not, say so.
 
 **Full process:**
 1. Fixture: `test.extend({ account: async ({ request }, use) => { ...create; await use(a); ...delete } })`. Lifetime and cleanup are its job.
@@ -964,7 +964,7 @@ Topic: fw-test-data | Standard | id: q0646
 6. Idempotency: send the same webhook twice and assert one effect.
 
 **Follow-ups:**
-- *Contract testing?* If you have used OpenAPI-based contract tests, say how; if not, say so plainly. Explain the concept: the consumer publishes expectations, the provider verifies them in its pipeline.
+- *Contract testing?* Explain the concept: the consumer publishes expectations, the provider verifies them in its pipeline. If you have used OpenAPI-based contract tests, say how; if not, say so and that this is from the docs.
 
 **Trap:** Mocking everything. Then the test proves your mock, and the real integration can fail unseen.
 
@@ -1802,7 +1802,7 @@ button.click();
 
 Topic: tools-other-e2e | Core | id: q0677
 
-**Say:** If you have not used Cypress in production, say so, and explain that this is from the docs. Cypress runs inside the browser alongside the app, with its own command queue and strong retry-ability: queries and assertions are retried together until they pass or time out. It has a very good interactive runner. Playwright controls the browser from outside, supports Chromium, Firefox and WebKit, multiple tabs and contexts, and its tests are plain async/await. For a team that wants a friendly runner and a single-page app, Cypress works well. For multi-tab, multi-user and cross-browser work, I prefer Playwright.
+**Say:** Cypress runs inside the browser alongside the app, with its own command queue and strong retry-ability: queries and assertions are retried together until they pass or time out. It has a very good interactive runner. Playwright controls the browser from outside, supports Chromium, Firefox and WebKit, multiple tabs and contexts, and its tests are plain async/await. For a team that wants a friendly runner and a single-page app, Cypress works well. For multi-tab, multi-user and cross-browser work, I prefer Playwright. If you have used Cypress in production, name what you built; if not, say so and that this is from the docs.
 
 **Full process:**
 1. Retry-ability in Cypress: queries link up and retry as one chain; assertions are queries; non-query commands, like clicks, run once. If an assertion fails, Cypress re-runs the whole chain of queries from the top. Playwright's locators plus web-first assertions give a similar result with different syntax.
@@ -1835,7 +1835,7 @@ Topic: tools-other-e2e | Core | id: q0678
 
 **Follow-ups:**
 - *Why did Selenium Manager matter?* It downloads the right driver automatically, which removed a classic setup problem.
-- *Have you run a Grid?* No. If you have used BrowserStack a little, say so, and explain that this is a hosted grid of browsers and devices.
+- *Have you run a Grid?* No. BrowserStack is a hosted grid of browsers and devices. If you have used it, say what you ran on it; if not, say so.
 
 **Trap:** Describing details you are not sure of. Keep it at the level you know and say so.
 
@@ -1845,7 +1845,7 @@ Topic: tools-other-e2e | Core | id: q0678
 
 Topic: tools-other-e2e | Core | id: q0679
 
-**Say:** If you have not debugged these daily, say so, then give the names and meanings. `NoSuchElementException`: the locator found nothing, often a timing problem or a wrong locator. `StaleElementReferenceException`: the element was found but the page replaced it, so the reference is dead; look it up again. `ElementClickInterceptedException`: something covers the element. `TimeoutException`: an explicit wait ran out. `ElementNotInteractableException`: the element exists but cannot be used, for instance hidden. The stale-element case is exactly what Playwright's `Locator` avoids, because it looks up the element at every action.
+**Say:** These are the names and meanings. `NoSuchElementException`: the locator found nothing, often a timing problem or a wrong locator. `StaleElementReferenceException`: the element was found but the page replaced it, so the reference is dead; look it up again. `ElementClickInterceptedException`: something covers the element. `TimeoutException`: an explicit wait ran out. `ElementNotInteractableException`: the element exists but cannot be used, for instance hidden. The stale-element case is exactly what Playwright's `Locator` avoids, because it looks up the element at every action. If you have debugged these daily, name the cases you saw; if not, say so.
 
 **Full process:**
 1. NoSuchElement: check the locator and the wait. Is the element in an iframe?
@@ -1866,7 +1866,7 @@ Topic: tools-other-e2e | Core | id: q0679
 
 Topic: tools-other-e2e | Standard | id: q0680
 
-**Say:** If you have not used WebdriverIO, say so plainly. It is a Node.js test framework built on WebDriver (and also supports other protocols), with its own runner and many plugins, and is common in teams that also test mobile with Appium. The concepts you use in Playwright still apply: stable locators, waits tied to state, isolated tests. Check the current docs and read an existing suite before changing anything.
+**Say:** WebdriverIO is a Node.js test framework built on WebDriver (and also supports other protocols), with its own runner and many plugins, and is common in teams that also test mobile with Appium. The concepts you use in Playwright still apply: stable locators, waits tied to state, isolated tests. Check the current docs and read an existing suite before changing anything. If you have used WebdriverIO, name the suite you worked on; if not, say so plainly.
 
 **Full process:**
 1. Read the config file (capabilities, framework, reporters, services).
@@ -1884,7 +1884,7 @@ Topic: tools-other-e2e | Standard | id: q0680
 
 Topic: tools-other-e2e | Standard | id: q0681
 
-**Say:** If you have not done these in Selenium daily, map them from Playwright and the concept. Iframes: switch the driver's context into the frame, act, switch back; Playwright instead narrows with `frameLocator()`. Dropdowns: Selenium has a `Select` helper for native selects; Playwright uses `selectOption`. Downloads: set the browser's download directory through options; in Playwright you wait for the `download` event started with the click. Screenshots: `TakesScreenshot`; in Playwright `page.screenshot()` and automatic screenshots on failure. For each check the current docs before writing code.
+**Say:** Iframes: in Selenium you switch the driver's context into the frame, act, switch back; Playwright instead narrows with `frameLocator()`. Dropdowns: Selenium has a `Select` helper for native selects; Playwright uses `selectOption`. Downloads: Selenium sets the browser's download directory through options; in Playwright you wait for the `download` event started with the click. Screenshots: `TakesScreenshot` in Selenium; in Playwright `page.screenshot()` and automatic screenshots on failure. For each check the current docs before writing code. If you have done these in Selenium daily, name the cases; if not, say so and map them from Playwright and the concept.
 
 **Full process:**
 1. iframe (Selenium): `driver.switchTo().frame(...)`, work, then `driver.switchTo().defaultContent()`. Playwright: `page.frameLocator('...').getByRole('button', { name: 'Pay', exact: true })`.

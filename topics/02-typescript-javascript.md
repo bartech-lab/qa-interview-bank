@@ -91,7 +91,7 @@ async function getTodo(id: number): Promise<Todo> {
 
 **Source:** https://playwright.dev/docs/test-typescript and https://nodejs.org/api/typescript.html
 
-### Explain generics. I have never used them.
+### Explain generics in TypeScript.
 
 Topic: ts-core | Core | id: q0176
 
@@ -1443,7 +1443,7 @@ void url; void bad;
 
 Topic: ts-core | Standard | id: q0209
 
-**Say:** I use `expect.extend` to register the matcher and declaration merging to tell the types about it. Playwright documents a pattern with `mergeTests` and `expect.extend` that returns a new typed `expect`, so matchers stay typed without global augmentation. If you have read this pattern but have not written many custom matchers, say so. A strict rule: assertions in tests are the standard web-first ones, and I add a custom matcher only when a repeated check deserves a name.
+**Say:** I use `expect.extend` to register the matcher and declaration merging to tell the types about it. Playwright documents a pattern with `mergeTests` and `expect.extend` that returns a new typed `expect`, so matchers stay typed without global augmentation. If you have written many custom matchers, describe them; if you have only read this pattern, say so. A strict rule: assertions in tests are the standard web-first ones, and I add a custom matcher only when a repeated check deserves a name.
 
 **Full process:**
 1. In `fixtures.ts` create a typed `expect`:
@@ -3169,7 +3169,7 @@ Topic: oop-patterns | Standard | id: q0257
 
 Topic: unit-frameworks | Niche | id: q0258
 
-**Say:** All three run unit tests. Jest is an all-in-one runner with built-in mocking and assertions. Vitest has a Jest-like API but runs on Vite, so TypeScript and ESM work with little setup, and it is fast. Mocha is only a runner, so I add an assertion library (Chai) and a mocking library (Sinon). If you have used Jest a little, say so, and if you have not used Mocha with Chai, say so plainly. For a new TypeScript project I would pick Vitest, and for a Playwright suite the Playwright runner already covers E2E and API tests.
+**Say:** All three run unit tests. Jest is an all-in-one runner with built-in mocking and assertions. Vitest has a Jest-like API but runs on Vite, so TypeScript and ESM work with little setup, and it is fast. Mocha is only a runner, so I add an assertion library (Chai) and a mocking library (Sinon). If you have used Jest, describe what you tested with it; if you have used Mocha with Chai, say so, and if not, say so plainly. For a new TypeScript project I would pick Vitest, and for a Playwright suite the Playwright runner already covers E2E and API tests.
 
 **Follow-ups:**
 - *How does TypeScript work in Jest?* Through Babel (`@babel/preset-typescript`, which only strips types and does not type-check) or `ts-jest`. Run `tsc --noEmit` separately either way.
@@ -3339,16 +3339,16 @@ it('rejects for a bad id', async () => {
 
 **Source:** https://jestjs.io/docs/asynchronous
 
-### What is Supertest? You have not used it: how would you approach it?
+### What is Supertest, and how would you approach it?
 
 Topic: unit-frameworks | Niche | id: q0263
 
-**Say:** If you have not used Supertest in a project, say so. It is a library for testing HTTP servers in Node: you give it an Express or other `http` app, it starts the app on an ephemeral port if it is not listening, sends requests with a chainable API built on superagent, and lets you assert status, headers and body. Typically it runs inside Jest or Vitest and tests an API without deploying it. For API tests, consider using Playwright's request API or Postman. I would pick up Supertest quickly because the ideas are the same.
+**Say:** Supertest is a library for testing HTTP servers in Node: you give it an Express or other `http` app, it starts the app on an ephemeral port if it is not listening, sends requests with a chainable API built on superagent, and lets you assert status, headers and body. Typically it runs inside Jest or Vitest and tests an API without deploying it. For API tests, consider using Playwright's request API or Postman. I would pick up Supertest quickly because the ideas are the same. If you have used it in a project, name what you tested; if not, say so.
 
 **Follow-ups:**
 - *Supertest vs Playwright API testing?* Supertest talks to the app object in the same process, so it suits a team that owns the backend code and wants fast integration tests. Playwright's request context talks to a deployed environment over the network, so it also covers the real setup.
 
-**Trap:** claiming production use. Say: not in production, here is how it works.
+**Trap:** claiming production use without having it. Say: here is how it works, and whether you have used it in production.
 
 **Source:** https://github.com/ladjs/supertest
 
@@ -3356,7 +3356,7 @@ Topic: unit-frameworks | Niche | id: q0263
 
 Topic: unit-frameworks | Niche | id: q0264
 
-**Say:** I would build the app in one file and export it without calling `listen`, then write the test file with Vitest or Jest. The test does `request(app).get('/path')`, then asserts `.expect(200)` and the body. For login flows `request.agent(app)` keeps cookies between calls. If you know Supertest only from the docs, say so.
+**Say:** I would build the app in one file and export it without calling `listen`, then write the test file with Vitest or Jest. The test does `request(app).get('/path')`, then asserts `.expect(200)` and the body. For login flows `request.agent(app)` keeps cookies between calls. If you have used Supertest in a project, name what you tested; if you know it only from the docs, say so.
 
 **Full process:**
 1. Install: `npm install express && npm install -D supertest @types/supertest @types/express vitest`.
@@ -3754,7 +3754,7 @@ Topic: react-frontend | Standard | id: q0275
 **Follow-ups:**
 - *Why does `click()` fail with "intercepts pointer events"?* Another element, often an overlay in its exit animation, covers the target. Wait for it to be hidden, not a fixed delay.
 - *Detached element error?* Saved a handle, then React replaced the node. Use a locator.
-- *Component tests?* Playwright component testing exists, and so does React Testing Library with Vitest or Jest. If you have not used either extensively, say so plainly.
+- *Component tests?* Playwright component testing exists, and so does React Testing Library with Vitest or Jest. Explain what each one does. If you have used either extensively, name what you built with it; if not, say so and that this is from the docs.
 
 **Trap:** adding `waitForTimeout` after each click because "React is slow".
 
@@ -3764,7 +3764,7 @@ Topic: react-frontend | Standard | id: q0275
 
 Topic: react-frontend | Standard | id: q0276
 
-**Say:** React Testing Library renders a component in a simulated DOM (jsdom) inside a unit-test runner, and queries it by role, label and text, the way a user would. It is fast, and good for component logic. Playwright drives a real browser against a running app, so it sees layout, real events, network and navigation. I know the idea and use Playwright for what I do. If you have not written large React Testing Library suites, say so.
+**Say:** React Testing Library renders a component in a simulated DOM (jsdom) inside a unit-test runner, and queries it by role, label and text, the way a user would. It is fast, and good for component logic. Playwright drives a real browser against a running app, so it sees layout, real events, network and navigation. I know the idea and use Playwright for what I do. If you have written large React Testing Library suites, name them; if not, say so.
 
 **Full process:**
 
@@ -3876,7 +3876,7 @@ Playwright with an iframe: `page.frameLocator('iframe[title="Payment"]').getByRo
 
 Topic: python | Standard | id: q0280
 
-**Say:** If you have used Python for scripting, mention how it was applied, such as reading and transforming files, calling APIs, small command line tools, and glue around other tools. Note that automation work may be focused on Playwright with TypeScript. I know the language basics, virtual environments, pytest, and I can read Python test code. I would be productive in a Python suite after a short ramp-up, because the concepts match.
+**Say:** Python is used for scripting: reading and transforming files, calling APIs, small command line tools, and glue around other tools. Automation work may be focused on Playwright with TypeScript. I know the language basics, virtual environments, pytest, and I can read Python test code. I would be productive in a Python suite after a short ramp-up, because the concepts match. If you have used Python for scripting, name how it was applied.
 
 **Follow-ups:**
 - *Would you switch a suite to Python?* The language is rarely the hard part. Locators, waiting, test data and CI design carry over. I would pick up the Playwright Python API and pytest fixtures first.
@@ -4026,7 +4026,7 @@ Install with `pip install pytest-playwright` and `playwright install`, then run 
 
 Topic: java-dotnet | Core | id: q0285
 
-**Say:** If you have not used Java or C# for test automation, say so plainly and name the languages you have used. Then show you know how they differ: both are statically typed and class-based, tests are written with JUnit or TestNG in Java and NUnit, xUnit or MSTest in C#, builds use Maven or Gradle in Java and NuGet with `dotnet` in C#. Playwright and Selenium both have Java and .NET versions with the same ideas. I would learn the syntax quickly, the testing concepts are what I already know.
+**Say:** Java and C# are both statically typed and class-based. Tests are written with JUnit or TestNG in Java and NUnit, xUnit or MSTest in C#, and builds use Maven or Gradle in Java and NuGet with `dotnet` in C#. Playwright and Selenium both have Java and .NET versions with the same ideas. I would learn the syntax quickly, the testing concepts are what I already know. If you have used Java or C# for test automation, name the languages and what you built; if not, say so plainly.
 
 **Follow-ups:**
 - *How would you ramp up?* Port a small existing Playwright TypeScript suite into the target language, read the framework's docs, and ask for code reviews early.

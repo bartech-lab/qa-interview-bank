@@ -1,6 +1,6 @@
 # Mobile testing, Appium, Detox and Maestro
 
-How to study this file: read the "Say" lines out loud until they sound like you, then read "Full process" once so you can type or draw the steps. Section 1 is general mobile testing (asked more often), section 2 is Appium and the other tools. Where you have not used a tool, say so plainly and then show you know how it works.
+How to study this file: read the "Say" lines out loud until they sound like you, then read "Full process" once so you can type or draw the steps. Section 1 is general mobile testing (asked more often), section 2 is Appium and the other tools. For each tool, explain how it works first, then say what you have actually built with it. Where you have not used a tool, say so plainly and then show you know how it works.
 
 ## Fundamentals of mobile testing
 
@@ -700,7 +700,7 @@ Topic: mobile-appium | Niche | id: q0867
 
 Topic: mobile-appium | Niche | id: q0868
 
-**Say:** If you have not run Appium on a device farm in production, say so, then explain how it works. You upload the app build to the farm, then you point the test at the farm's Appium endpoint with your credentials, and you put the device name, OS version and the uploaded app reference in the capabilities, with vendor options in a vendor namespace. The test code stays the same. The farm gives video, logs and a report per session. The trade-offs are cost and speed, because sessions queue and run over the network, but you get many real devices without owning them.
+**Say:** A device farm lets you run Appium tests on many real devices without owning them. You upload the app build to the farm, then point the test at the farm's Appium endpoint with your credentials, and put the device name, OS version and the uploaded app reference in the capabilities, with vendor options in a vendor namespace. The test code stays the same. The farm gives video, logs and a report per session. The trade-offs are cost and speed, because sessions queue and run over the network. If you have run Appium on a device farm in production, describe what you ran; if not, say so, then explain how it works.
 
 **Full process:** How I would approach it.
 1. Upload the app (apk or ipa) through the farm's upload API or CLI, and keep the returned app id or URL.
@@ -765,7 +765,7 @@ Topic: mobile-appium | Niche | id: q0870
 
 Topic: mobile-appium | Niche | id: q0871
 
-**Say:** If you have not used Detox in production, say so, then explain how it works. Detox is a gray box end-to-end framework for mobile apps, built mainly for React Native. Gray box means it runs alongside the app and monitors its async work, such as network requests, animations and timers, and waits until the app is idle before the next action. That removes most explicit waits and makes tests less flaky. It runs on simulators and emulators, with Jest as the test runner, and tests are written in JavaScript or TypeScript. Appium is black box, supports many app types and languages, and needs explicit waits.
+**Say:** Detox is a gray box end-to-end framework for mobile apps, built mainly for React Native. Gray box means it runs alongside the app and monitors its async work, such as network requests, animations and timers, and waits until the app is idle before the next action. That removes most explicit waits and makes tests less flaky. It runs on simulators and emulators, with Jest as the test runner, and tests are written in JavaScript or TypeScript. Appium is black box, supports many app types and languages, and needs explicit waits. If you have used Detox in production, describe what you tested; if not, say so, then explain how it works.
 
 **Full process:** What a Detox test looks like.
 1. Install Detox and Jest in the React Native project and configure a `.detoxrc` file with the app build commands and device types.
@@ -801,7 +801,7 @@ describe('login', () => {
 
 Topic: mobile-appium | Niche | id: q0872
 
-**Say:** If you have not used Maestro in production, say so, then explain how it works. Maestro is a mobile UI testing tool where flows are YAML files: launch the app, tap on a text, type a value, assert something is visible. It runs on Android, iOS and web from the same flow. It has no code to write, so it is quick to start, and manual testers and developers can both read it. For complex logic, loops or API setup I would prefer code in TypeScript with Appium. For simple critical-path smoke flows, Maestro is attractive.
+**Say:** Maestro is a mobile UI testing tool where flows are YAML files: launch the app, tap on a text, type a value, assert something is visible. It runs on Android, iOS and web from the same flow. It has no code to write, so it is quick to start, and manual testers and developers can both read it. For complex logic, loops or API setup I would prefer code in TypeScript with Appium. For simple critical-path smoke flows, Maestro is attractive. If you have used Maestro in production, describe the flows you ran; if not, say so, then explain how it works.
 
 **Full process:** A first flow.
 1. Start an emulator or simulator and install the app.
@@ -856,7 +856,7 @@ Topic: mobile-appium | Niche | id: q0873
 
 Topic: mobile-appium | Niche | id: q0874
 
-**Say:** If you have tested apps built with Flutter but have not written Flutter tests, say so, then describe the approach. Flutter has three test levels: unit tests, widget tests, and integration tests that run the whole app. Widget and integration tests are written in Dart by the developers. A black-box tool can also drive a Flutter app, because Flutter exposes a semantics tree to the platform accessibility layer, so Appium and Maestro can find widgets by their semantic labels. The key requirement is that developers give widgets semantic labels, the same as on the other platforms.
+**Say:** Flutter has three test levels: unit tests, widget tests, and integration tests that run the whole app. Widget and integration tests are written in Dart by the developers. A black-box tool can also drive a Flutter app, because Flutter exposes a semantics tree to the platform accessibility layer, so Appium and Maestro can find widgets by their semantic labels. The key requirement is that developers give widgets semantic labels, the same as on the other platforms. If you have tested Flutter apps but not written Flutter tests, say so, then describe the approach.
 
 **Full process:**
 1. Ask which test levels exist: unit, widget, integration. Widget tests are quick, integration tests are slow and most expensive to maintain.
@@ -923,7 +923,7 @@ Topic: mobile-appium | Niche | id: q0876
 
 Topic: mobile-appium | Niche | id: q0877
 
-**Say:** Jest is the test runner: it finds the tests, runs them and gives me `expect` and mocks. React Native Testing Library runs inside Jest. It renders a component in Node, with no device or simulator, and lets me find things the way a user does, by role, label and text. Detox and Appium sit higher: they drive a built app on a simulator or device. So the library is fast and good for screen logic, and it can't prove the real navigation, native modules or the device. If you have used Jest a bit, say so. If you have not used this library in a project, say so plainly, then mention that you have practised it and that the idea matches Playwright's user-facing locators.
+**Say:** Jest is the test runner: it finds the tests, runs them and gives me `expect` and mocks. React Native Testing Library runs inside Jest. It renders a component in Node, with no device or simulator, and lets me find things the way a user does, by role, label and text. Detox and Appium sit higher: they drive a built app on a simulator or device. So the library is fast and good for screen logic, and it can't prove the real navigation, native modules or the device. Say how much you have used Jest and this library in a project. If you have not used the library in a project, say so plainly, then mention that you have practised it and that the idea matches Playwright's user-facing locators.
 
 **Follow-ups:**
 - *What does it not catch?* Native bugs, real keyboard and permission dialogs, and layout, because no pixels are drawn.

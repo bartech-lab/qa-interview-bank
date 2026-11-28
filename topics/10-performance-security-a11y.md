@@ -100,7 +100,7 @@ Topic: performance | Core | id: q0888
 
 Topic: performance | Core | id: q0889
 
-**Say:** If you have not used k6, say so plainly and explain the concept. k6 is an open-source load testing tool where tests are code, in JavaScript, and it fits well in a TypeScript or JavaScript team and in a CI pipeline. JMeter is Java-based and mostly configured through a GUI and XML test plans. k6 defines pass/fail rules in the script itself using thresholds, and it uses scenarios to describe the load shape. Choose k6 for tests that live in the repository and run in CI. JMeter has a large plugin ecosystem and a GUI that helps people who do not code.
+**Say:** k6 is an open-source load testing tool where tests are code, in JavaScript, and it fits well in a TypeScript or JavaScript team and in a CI pipeline. JMeter is Java-based and mostly configured through a GUI and XML test plans. k6 defines pass/fail rules in the script itself using thresholds, and it uses scenarios to describe the load shape. Choose k6 for tests that live in the repository and run in CI. JMeter has a large plugin ecosystem and a GUI that helps people who do not code. If you have used k6, name what you built with it; if not, say so plainly and explain the concept.
 
 **Full process:** What a small k6 test looks like (concept).
 
@@ -133,7 +133,7 @@ export default function () {
 **Follow-ups:**
 - *JMeter equivalents?* An assertion is close to a check. For a threshold there is no direct built-in equivalent, you add a gate on the report values in CI.
 
-**Trap:** Saying you have used k6. Use the honest line: "not in production, here is how it works".
+**Trap:** Overstating tool experience, such as claiming k6 use you do not have. Use the honest line for your situation, for example: "not in production, here is how it works".
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
@@ -580,7 +580,7 @@ Topic: security | Standard | id: q0908
 
 Topic: security | Standard | id: q0909
 
-**Say:** If your own use is basic, say so: the browser developer tools and an API client to replay requests with changed tokens and ids, and Charles Proxy to inspect traffic. For scanning, OWASP ZAP is an open-source proxy and scanner, and Burp Suite is used by security testers for manual testing. Run ZAP against a staging environment as a baseline scan in CI and read the findings, and leave deep exploitation to security specialists. If you have not done penetration testing, say so.
+**Say:** The browser developer tools and an API client let you replay requests with changed tokens and ids, and Charles Proxy inspects traffic. For scanning, OWASP ZAP is an open-source proxy and scanner, and Burp Suite is used by security testers for manual testing. Run ZAP against a staging environment as a baseline scan in CI and read the findings, and leave deep exploitation to security specialists. Describe your own use of these tools honestly; if you have not done penetration testing, say so.
 
 **Full process:** A baseline scan I would set up.
 1. Run ZAP against a staging URL that I own, with permission. Use the passive baseline scan first because it does not attack.
@@ -1222,7 +1222,7 @@ Topic: multitenant-saas | Niche | id: q0935
 
 Topic: multitenant-saas | Niche | id: q0936
 
-**Say:** If you have not run tenant isolation testing as a task, say so, then explain how you would approach it. The goal is to prove that tenant A can never read or change tenant B's data, through any path. I would create two tenants with distinct data and try to cross the boundary with every kind of access: the UI, the API with changed ids, search, exports, files, webhooks, background jobs and caches. It is IDOR testing applied across tenants, which is the access control basics I already use.
+**Say:** The goal of tenant isolation testing is to prove that tenant A can never read or change tenant B's data, through any path. Create two tenants with distinct data and try to cross the boundary with every kind of access: the UI, the API with changed ids, search, exports, files, webhooks, background jobs and caches. It is IDOR testing applied across tenants, which builds on access control basics. If you have run this as a task, describe it; if not, say so, then explain how you would approach it.
 
 **Full process:**
 1. Create tenant A and tenant B, each with an admin and a normal user, and distinctive data (unique names, files, tags).
@@ -1289,6 +1289,6 @@ Topic: multitenant-saas | Niche | id: q0938
 
 Topic: performance-artillery | Niche | id: q0939
 
-**Say:** If you have not used Artillery in production, say so, then explain: it is a load testing tool where you define scenarios in YAML or TypeScript, and it has a built-in Playwright engine that runs real browsers. That's useful for reusing Playwright flows, but browsers cost far more than plain requests, so run most of the load at the API level. The planning stays the same as with k6: define the target, ramp up, and watch response times and error rates.
+**Say:** Artillery is a load testing tool where you define scenarios in YAML or TypeScript, and it has a built-in Playwright engine that runs real browsers. That's useful for reusing Playwright flows, but browsers cost far more than plain requests, so run most of the load at the API level. The planning stays the same as with k6: define the target, ramp up, and watch response times and error rates. If you have used Artillery in production, name what you ran; if not, say so, then explain the concept.
 
 **Source:** https://www.artillery.io/docs/reference/engines/playwright

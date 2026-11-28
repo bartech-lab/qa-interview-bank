@@ -2209,7 +2209,7 @@ Topic: api-contract | Niche | id: q0374
 
 Topic: api-contract | Niche | id: q0375
 
-**Say:** If you have not used Pact in a project, say so, and explain how it works. In a consumer-driven contract the consumer, such as a frontend or another service, writes down what it needs from the provider. Pact runs the consumer's tests against a mock provider and records each interaction in a contract file. The provider then replays those interactions against the real service to verify it. A broker stores the contracts and verification results, and a `can-i-deploy` check tells a team whether a version is safe to release. I would start with the one or two consumers whose breaks hurt most.
+**Say:** Pact is a tool for consumer-driven contract tests. The consumer, such as a frontend or another service, writes down what it needs from the provider. Pact runs the consumer's tests against a mock provider and records each interaction in a contract file. The provider then replays those interactions against the real service to verify it. A broker stores the contracts and verification results, and a `can-i-deploy` check tells a team whether a version is safe to release. I would start with the one or two consumers whose breaks hurt most. If you have used Pact in a project, describe it; if not, say so, and that this is from the docs.
 
 **Follow-ups:**
 - *Pact or OpenAPI contract tests?* OpenAPI checks the provider against its own published spec. Pact checks the provider against what the real consumers use, so it finds unused-field removals that are safe and flags the real breaking ones.
@@ -2222,7 +2222,7 @@ Topic: api-contract | Niche | id: q0375
 
 Topic: api-contract | Niche | id: q0376
 
-**Say:** OpenAPI contract tests check API responses against the OpenAPI definition, so a changed field type or a missing field fails the test. It is also common to remove tests that duplicate what the API repository already tested, because a duplicate only adds cost and flakiness. If you have not used Pact, say so.
+**Say:** OpenAPI contract tests check API responses against the OpenAPI definition, so a changed field type or a missing field fails the test. It is also common to remove tests that duplicate what the API repository already tested, because a duplicate only adds cost and flakiness. If you have used Pact, name what you tested with it; if not, say so plainly.
 
 **Follow-ups:**
 - *What would you check first for a new endpoint?* The success response schema, then the error response schema, since clients often rely on the error shape.
@@ -2453,7 +2453,7 @@ Topic: api-integration | Core | id: q0384
 
 Topic: api-integration | Standard | id: q0385
 
-**Say:** A test double replaces a real dependency in a test. A stub returns canned answers. A mock also checks how it was called. A spy records calls on the real thing. A fake is a working but simplified version, such as an in-memory database. A dummy just fills a parameter. For APIs I mostly use stubs, with a check of the request that was sent, through Playwright's `page.route` for browser tests, HAR replay for many realistic responses, and a small local HTTP server as a fake service. If you have not used WireMock or similar server tools in a project, say so.
+**Say:** A test double replaces a real dependency in a test. A stub returns canned answers. A mock also checks how it was called. A spy records calls on the real thing. A fake is a working but simplified version, such as an in-memory database. A dummy just fills a parameter. For APIs, stubs with a check of the request that was sent are common, through Playwright's `page.route` for browser tests, HAR replay for many realistic responses, and a small local HTTP server as a fake service. If you have used WireMock or similar server tools in a project, name them; if not, say so plainly.
 
 **Full process:** a stub with a request check in Playwright.
 
@@ -2665,7 +2665,7 @@ Topic: api-graphql | Niche | id: q0394
 
 Topic: api-graphql | Niche | id: q0395
 
-**Say:** I set a baseline: send realistic queries, such as the ones the app really makes, at a known load with JMeter, and record response time percentiles and the error rate. Then I repeat the run after a change and compare against the baseline. I look at the heaviest queries, since GraphQL lets a client ask for a lot, and check that errors do not hide inside 200 responses, so the load test also asserts on the `errors` field. If you have not done deep bottleneck hunting or used k6, say so.
+**Say:** I set a baseline: send realistic queries, such as the ones the app really makes, at a known load with JMeter, and record response time percentiles and the error rate. Then I repeat the run after a change and compare against the baseline. I look at the heaviest queries, since GraphQL lets a client ask for a lot, and check that errors do not hide inside 200 responses, so the load test also asserts on the `errors` field. If you have used k6 or done deep bottleneck hunting, name what you did; if not, say so.
 
 **Follow-ups:**
 - *What numbers do you report?* p50, p95 and p99 latency, the error rate and the throughput, with the load level and the environment.
@@ -2678,7 +2678,7 @@ Topic: api-graphql | Niche | id: q0395
 
 Topic: api-soap | Niche | id: q0396
 
-**Say:** SOAP is an older XML protocol: each message is an XML envelope sent over HTTP, usually POST to one endpoint, and the service is described by a WSDL file. Errors come back as a SOAP Fault element, typically with HTTP 500. If you have not worked with it in production, say so. You would import the WSDL into SoapUI or Postman, check the envelope and the faults, and validate the XML against the schema.
+**Say:** SOAP is an older XML protocol: each message is an XML envelope sent over HTTP, usually POST to one endpoint, and the service is described by a WSDL file. Errors come back as a SOAP Fault element, typically with HTTP 500. You would import the WSDL into SoapUI or Postman, check the envelope and the faults, and validate the XML against the schema. If you have worked with it in production, name what you tested; if not, say so.
 
 **Source:** https://www.w3.org/TR/soap12-part1/
 
@@ -2686,7 +2686,7 @@ Topic: api-soap | Niche | id: q0396
 
 Topic: api-soap | Niche | id: q0397
 
-**Say:** gRPC is a remote procedure call framework from Google. The API is defined in a `.proto` file, messages are binary Protocol Buffers, and it runs on HTTP/2, which gives it streaming. It is fast and strictly typed, but a browser cannot call it directly without a proxy, and it uses its own status codes, such as `NOT_FOUND` and `INVALID_ARGUMENT`, and not HTTP ones. If you have not used it in a project, say so. You would test it with a tool like grpcurl or Postman, which supports gRPC, and assert on the status code and the message.
+**Say:** gRPC is a remote procedure call framework from Google. The API is defined in a `.proto` file, messages are binary Protocol Buffers, and it runs on HTTP/2, which gives it streaming. It is fast and strictly typed, but a browser cannot call it directly without a proxy, and it uses its own status codes, such as `NOT_FOUND` and `INVALID_ARGUMENT`, and not HTTP ones. You would test it with a tool like grpcurl or Postman, which supports gRPC, and assert on the status code and the message. If you have used it in a project, name what you built; if not, say so.
 
 **Source:** https://grpc.io/docs/guides/status-codes/
 
@@ -2696,7 +2696,7 @@ Topic: api-soap | Niche | id: q0397
 
 Topic: messaging | Niche | id: q0398
 
-**Say:** A message queue, such as RabbitMQ or SQS, lets one service send a message that another processes later, so the two are decoupled and the sender does not wait. Kafka is an event log: producers append events to a topic, split into partitions, and consumers read them at their own pace using offsets. If you have not used Kafka in a project, say so, and explain the concepts. The main thing for a tester is that delivery is usually at-least-once, so a consumer can see the same message twice.
+**Say:** A message queue, such as RabbitMQ or SQS, lets one service send a message that another processes later, so the two are decoupled and the sender does not wait. Kafka is an event log: producers append events to a topic, split into partitions, and consumers read them at their own pace using offsets. The main thing for a tester is that delivery is usually at-least-once, so a consumer can see the same message twice. If you have used Kafka in a project, name what you did with it; if not, say so, and explain the concepts.
 
 **Follow-ups:**
 - *Queue or Kafka, what is the difference for a test?* A queue message is usually removed once a consumer acknowledges it. A Kafka event stays in the log for the retention time, so a consumer can re-read it from an earlier offset.
@@ -2774,7 +2774,7 @@ Topic: microservices | Niche | id: q0403
 
 Topic: microservices | Niche | id: q0404
 
-**Say:** I use layers. Each service gets its own tests, with doubles for its neighbours. Contract tests check that each pair agrees on the messages. A small number of end-to-end tests cover the critical flows across the real system. And I rely on logs, a correlation ID and tracing to find which service failed. If you have not used Pact in a project, say so, and suggest it for the pairs that break most often.
+**Say:** I use layers. Each service gets its own tests, with doubles for its neighbours. Contract tests check that each pair agrees on the messages. A small number of end-to-end tests cover the critical flows across the real system. And I rely on logs, a correlation ID and tracing to find which service failed. If you have used Pact in a project, name what you tested with it; if not, say so, and suggest it for the pairs that break most often.
 
 **Follow-ups:**
 - *What is the risk of stubbing the other services?* The stub drifts from the real service, so contract checks or a small E2E layer have to cover that gap.
@@ -2852,7 +2852,7 @@ Topic: api-rest | Standard | id: q0408
 
 Topic: api-providers | Niche | id: q0409
 
-**Say:** If OData is new to you, say so, then explain the idea. It is a standard way of building REST APIs where the client shapes the query in the URL, with options like `$filter`, `$select`, `$top` and `$expand`, and the service describes itself at `$metadata`. I'd test each query option against known data, invalid filters, paging limits, and that `$metadata` matches what the API returns.
+**Say:** OData is a standard way of building REST APIs where the client shapes the query in the URL, with options like `$filter`, `$select`, `$top` and `$expand`, and the service describes itself at `$metadata`. I'd test each query option against known data, invalid filters, paging limits, and that `$metadata` matches what the API returns. If you have used it in a project, name what you tested; if OData is new to you, say so, and explain the idea as you understand it.
 
 **Source:** https://www.odata.org/documentation/
 
@@ -2860,7 +2860,7 @@ Topic: api-providers | Niche | id: q0409
 
 Topic: api-providers | Niche | id: q0410
 
-**Say:** If you have not used either one, say so. Both are identity providers: they log the user in and issue tokens, Auth0 as a hosted service and Keycloak as open-source software you run yourself. For tests I'd get a token through the API instead of the login page, so the suite stays fast. Then I'd check that the API rejects a missing, expired or tampered token, a token for another audience, and a role that lacks the permission.
+**Say:** Both are identity providers: they log the user in and issue tokens, Auth0 as a hosted service and Keycloak as open-source software you run yourself. For tests I'd get a token through the API instead of the login page, so the suite stays fast. Then I'd check that the API rejects a missing, expired or tampered token, a token for another audience, and a role that lacks the permission. If you have used either one, name what you tested; if not, say so.
 
 **Source:** https://www.keycloak.org/documentation and https://auth0.com/docs/get-started/authentication-and-authorization-flow
 
@@ -2868,7 +2868,7 @@ Topic: api-providers | Niche | id: q0410
 
 Topic: api-providers | Niche | id: q0411
 
-**Say:** If you have not tested a NestJS service, say so. It is a TypeScript framework for Node backends, built from modules, controllers and providers, and it runs on Express or Fastify. Because of dependency injection, a test can replace one provider with a mock. Its docs use a testing module for that, and Supertest to call the HTTP layer. So I'd expect fast tests below the API and my end-to-end checks on top.
+**Say:** NestJS is a TypeScript framework for Node backends, built from modules, controllers and providers, and it runs on Express or Fastify. Because of dependency injection, a test can replace one provider with a mock. Its docs use a testing module for that, and Supertest to call the HTTP layer. So I'd expect fast tests below the API and my end-to-end checks on top. If you have tested a NestJS service, name what you did; if not, say so.
 
 **Source:** https://docs.nestjs.com/fundamentals/testing
 

@@ -1615,7 +1615,7 @@ Topic: test-uat | Standard | id: q0582
 
 Topic: test-mgmt-tools | Core | id: q0583
 
-**Say:** If you have used TestRail and Zephyr, say so and explain how they fit into the workflow, alongside Jira for defects and planning. If you have not used Xray in a project, say so, then explain that it works on the same ideas, so you can describe it. TestRail is a dedicated test management tool: projects, suites, sections, test cases, test runs, plans and milestones, with Jira integration through references. Zephyr (Squad and Scale) and Xray are Jira apps. Xray stores tests, test plans and test executions as Jira issue types, so JQL, workflows and automation apply to them. All of them give the same core: test cases, runs, results, traceability to requirements and defects, and reports.
+**Say:** TestRail is a dedicated test management tool: projects, suites, sections, test cases, test runs, plans and milestones, with Jira integration through references. Zephyr (Squad and Scale) and Xray are Jira apps. Xray stores tests, test plans and test executions as Jira issue types, so JQL, workflows and automation apply to them. All of them give the same core: test cases, runs, results, traceability to requirements and defects, and reports. If you have used TestRail, Zephyr or Xray, say how they fit into your workflow alongside Jira for defects and planning; if not, say so, and explain that they work on the same ideas.
 
 **Full process:** how the pieces map between tools, from the vendor migration guides.
 1. Test case (TestRail, Zephyr) maps to a Test (Xray).
@@ -1745,7 +1745,7 @@ Each project runs the same tests under another browser or device profile. The `g
 
 **Follow-ups:**
 - *Emulation or real devices?* Both. Emulation for layout and viewport logic in CI. Real devices for the final pass, for touch, performance, keyboards and push.
-- *Cloud device farms?* If X is new to you, say so plainly and explain that you have used BrowserStack a little.
+- *Cloud device farms?* Explain what they are and how you would use one. If you have used BrowserStack, name what you ran on it; if not, say so plainly.
 
 **Trap:** Testing "all browsers". It is neither possible nor useful.
 
@@ -1768,7 +1768,7 @@ Topic: web-testing | Core | id: q0589
 
 Topic: web-testing | Core | id: q0590
 
-**Say:** Look at what users feel. Core Web Vitals are Google's three measures: Largest Contentful Paint for loading (good is 2.5 seconds or less), Interaction to Next Paint for responsiveness (200 milliseconds or less), and Cumulative Layout Shift for visual stability (0.1 or less), all at the 75th percentile of real page views. Check them with Lighthouse and DevTools in a lab, throttle the network and CPU, and look at real-user data when it exists. For a service under load, use a different tool, like JMeter, which has been used for baselines on GraphQL APIs. If you have not used k6, say so, and explain that you can learn it quickly.
+**Say:** Look at what users feel. Core Web Vitals are Google's three measures: Largest Contentful Paint for loading (good is 2.5 seconds or less), Interaction to Next Paint for responsiveness (200 milliseconds or less), and Cumulative Layout Shift for visual stability (0.1 or less), all at the 75th percentile of real page views. Check them with Lighthouse and DevTools in a lab, throttle the network and CPU, and look at real-user data when it exists. For a service under load, use a different tool, like JMeter, which has been used for baselines on GraphQL APIs. If you have used k6, name what you did with it; if not, say so, and explain that you can learn it quickly.
 
 **Follow-ups:**
 - *Lab or field data?* Lab data is repeatable and good for regressions. Field data shows what real users get. You need both.
@@ -1802,7 +1802,7 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 
 **Follow-ups:**
 - *What is the number one risk?* Broken access control is A01 in the OWASP Top 10:2025, followed by security misconfiguration and software supply chain failures.
-- *How far does your experience go?* Basics: role permissions and access checks. If you have not done full penetration testing, say so, and explain that you would involve a security specialist for that.
+- *How far does your experience go?* Basics: role permissions and access checks. If you have done full penetration testing, describe what you did; if not, say so, and explain that you would involve a security specialist for that.
 
 **Trap:** Claiming deep security testing. An honest "basics, here is my method" is stronger.
 
@@ -2072,7 +2072,7 @@ Topic: istqb | Standard | id: q0609
 
 Topic: bdd | Standard | id: q0610
 
-**Say:** BDD, behaviour-driven development, is a way for business, developers and testers to agree on behaviour through concrete examples, and then keep those examples as automated checks. Dan North started it as a better way to teach TDD: talk about behaviour, not tests. TDD is the developer's practice of writing a failing unit test, then the code, then refactoring. ATDD writes acceptance tests from the acceptance criteria before development, with the customer, developer and tester together. BDD is close to ATDD, with a stronger focus on shared language and the Given, When, Then format. If you have used Gherkin scenarios, say so; if not, say so plainly and explain the limits of your experience with Cucumber or ATDD in a team.
+**Say:** BDD, behaviour-driven development, is a way for business, developers and testers to agree on behaviour through concrete examples, and then keep those examples as automated checks. Dan North started it as a better way to teach TDD: talk about behaviour, not tests. TDD is the developer's practice of writing a failing unit test, then the code, then refactoring. ATDD writes acceptance tests from the acceptance criteria before development, with the customer, developer and tester together. BDD is close to ATDD, with a stronger focus on shared language and the Given, When, Then format. If you have used Gherkin scenarios, Cucumber or ATDD in a team, describe what you did; if not, say so plainly.
 
 **Follow-ups:**
 - *What are the three BDD practices?* Discovery (conversations about examples), Formulation (writing them in a structured form), Automation (turning them into executable checks), per the Cucumber documentation.
@@ -2136,7 +2136,7 @@ Topic: bdd | Standard | id: q0613
 **Say:** The tool is easy to adopt and hard to use well. Common failures: only testers write the scenarios, with no business conversation, so you pay for a text layer for no gain. Scenarios become long UI scripts with imperative steps. Step definitions turn into a pile of regular expressions that are hard to reuse. Scenarios are slow, because they run through the UI. For a team of developers who read code well, plain tests are often cheaper. BDD pays off when business people really read and write examples.
 
 **Follow-ups:**
-- *Do you use it with Playwright?* If you have not used Cucumber with Playwright in production, say so, and explain that you can use Cucumber.js with Playwright in the step definitions, or Playwright-BDD, a package that runs `.feature` files with the Playwright runner. I would try it where product people want to read the scenarios, and use plain Playwright tests otherwise.
+- *Do you use it with Playwright?* Explain that you can use Cucumber.js with Playwright in the step definitions, or Playwright-BDD, a package that runs `.feature` files with the Playwright runner. I would try it where product people want to read the scenarios, and use plain Playwright tests otherwise. If you have used Cucumber with Playwright in production, describe it; if not, say so.
 - *What is living documentation?* Examples that are checked automatically against the system, so documentation stays true. Gojko Adzic notes that this needs cheap automation to keep working.
 
 **Trap:** Selling BDD as a way to "write tests in English" that anyone can maintain.

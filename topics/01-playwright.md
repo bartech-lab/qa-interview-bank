@@ -969,7 +969,7 @@ Topic: pw-general | Core | id: q0029
 **Follow-ups:**
 - *What is the difference between `connect` and `connectOverCDP`?* `connect` attaches to a Playwright server started with `launchServer` and needs a matching Playwright version. `connectOverCDP` attaches to a running Chromium over raw CDP and is, per the docs, lower fidelity. It is Chromium only.
 - *Why are browser builds pinned to the version?* Playwright relies on patches in Firefox and WebKit and a curated list of launch arguments.
-- *What about WebDriver BiDi?* It is the W3C bidirectional standard, and Selenium is building on it. If you have not used it directly in Playwright, say so plainly and explain that it is currently not a core part of the Playwright API surface.
+- *What about WebDriver BiDi?* It is the W3C bidirectional standard, and Selenium is building on it. It is currently not a core part of the Playwright API surface. If you have used it directly, name where; if not, say so plainly.
 
 **Trap:** Saying Playwright uses WebDriver like Selenium. It does not: it uses each browser's own automation protocol.
 
@@ -1053,7 +1053,7 @@ await browser.close();
 
 Topic: tools-other-e2e | Core | id: q0032
 
-**Say:** If you have used Playwright in depth and only basic experience with Cypress, say so, and here is the architectural difference as understood from the docs. Cypress runs the test code inside the browser, in JavaScript only, and its own docs list the trade-offs: it controls one browser at a time, each test is bound to one superdomain (with `cy.origin` for cross-origin), and iframe support is limited. Playwright controls the browser from outside through a protocol, so multiple tabs, contexts and origins in one test are normal, it supports WebKit, and the runner is multi-process. It would be reasonable to pick Cypress if a team already has a Cypress suite and good reasons to keep it.
+**Say:** Cypress runs the test code inside the browser, in JavaScript only, and its own docs list the trade-offs: it controls one browser at a time, each test is bound to one superdomain (with `cy.origin` for cross-origin), and iframe support is limited. Playwright controls the browser from outside through a protocol, so multiple tabs, contexts and origins in one test are normal, it supports WebKit, and the runner is multi-process. It would be reasonable to pick Cypress if a team already has a Cypress suite and good reasons to keep it. If you have used Cypress in depth, name the suite; if you know it only from the docs, say so.
 
 **Full process:** For a comparison answer, hold five points and say them in this order:
 1. Where the test code runs: in the browser (Cypress), outside through a protocol (Playwright).
@@ -1075,7 +1075,7 @@ Topic: tools-other-e2e | Core | id: q0032
 
 Topic: tools-other-e2e | Core | id: q0033
 
-**Say:** If you have basic Selenium experience and Playwright is your main tool, say so. Selenium WebDriver is a W3C standard and drives real browsers through their drivers; it has the widest language support and the biggest ecosystem, including grids and cloud vendors. Playwright is a newer tool that talks to browsers over each browser's own protocol, and it comes with the test runner, auto-waiting and tracing built in. In Selenium, waits were often written manually (implicit and explicit); in Playwright, actions auto-wait. Selenium is also adding WebDriver BiDi, the bidirectional standard that gives it event access similar to Playwright.
+**Say:** Selenium WebDriver is a W3C standard and drives real browsers through their drivers; it has the widest language support and the biggest ecosystem, including grids and cloud vendors. Playwright is a newer tool that talks to browsers over each browser's own protocol, and it comes with the test runner, auto-waiting and tracing built in. In Selenium, waits were often written manually (implicit and explicit); in Playwright, actions auto-wait. Selenium is also adding WebDriver BiDi, the bidirectional standard that gives it event access similar to Playwright. If you have used Selenium in depth, name the projects; if Playwright is your main tool and Selenium is basic for you, say so.
 
 **Full process:** The points to hold:
 1. Standard versus tool: Selenium implements the W3C WebDriver standard. Playwright uses each engine's protocol (CDP for Chromium) and ships patched Firefox and WebKit.
@@ -2509,7 +2509,7 @@ test('shows Rome pharmacies', async ({ page, context }) => {
 
 Topic: pw-browsers | Core | id: q0073
 
-**Say:** Use a device descriptor in a project, for example `devices['iPhone 13']`, which sets the user agent, viewport, `isMobile`, `hasTouch` and the device scale factor. The tests run in an emulated mobile browser, so responsive layout and touch can be checked. It is emulation in desktop engines, not a real phone, so for real device behavior use a device cloud such as BrowserStack. If you have used one, say how; if not, say so plainly and explain the limitations of emulation. Descriptors set a viewport, so define a custom viewport after spreading it.
+**Say:** Use a device descriptor in a project, for example `devices['iPhone 13']`, which sets the user agent, viewport, `isMobile`, `hasTouch` and the device scale factor. The tests run in an emulated mobile browser, so responsive layout and touch can be checked. It is emulation in desktop engines, not a real phone, so for real device behavior use a device cloud such as BrowserStack. Explain the limitations of emulation. Descriptors set a viewport, so define a custom viewport after spreading it. If you have used a device cloud, say how; if not, say so plainly.
 
 **Full process:**
 1. Add a project: `{ name: 'mobile', use: { ...devices['iPhone 13'] } }`.
@@ -4735,7 +4735,7 @@ test('dashboard without dynamic parts', async ({ page }) => {
 
 Topic: pw-visual | Core | id: q0138
 
-**Say:** Native `toHaveScreenshot` is free, runs in my own CI, and stores baselines in git. It compares pixels, so I manage the environment, the baselines and the review myself. Hosted tools like Percy upload page snapshots to a cloud service that renders them in several browsers and gives a review dashboard with approve and reject. That helps with many browsers, many viewports and a team of reviewers, and it costs money and adds a vendor. If you have not used Percy in production, say so, then explain that you would start with native and move to a hosted tool only when the review workflow becomes the problem.
+**Say:** Native `toHaveScreenshot` is free, runs in my own CI, and stores baselines in git. It compares pixels, so I manage the environment, the baselines and the review myself. Hosted tools like Percy upload page snapshots to a cloud service that renders them in several browsers and gives a review dashboard with approve and reject. That helps with many browsers, many viewports and a team of reviewers, and it costs money and adds a vendor. I would start with native and move to a hosted tool only when the review workflow becomes the problem. If you have used Percy in production, name the project; if not, say so.
 
 **Full process:**
 1. Native: `expect(page).toHaveScreenshot()`, baselines in the repo, diffs in the HTML report.
@@ -4833,7 +4833,7 @@ Topic: pw-visual | Standard | id: q0141
 
 Topic: pw-component | Core | id: q0142
 
-**Say:** It runs a component in a real browser through Playwright instead of in jsdom. The old way was the `@playwright/experimental-ct-react` and `-vue` packages, and they are no longer updated. From 1.62 there is a new model with stories: a story wraps the component in one scenario, a gallery page that you serve renders stories by id, and the built-in `mount` fixture opens the gallery and returns a locator. If you have not used it in production, say so, then explain that you know the idea and the status.
+**Say:** It runs a component in a real browser through Playwright instead of in jsdom. The old way was the `@playwright/experimental-ct-react` and `-vue` packages, and they are no longer updated. From 1.62 there is a new model with stories: a story wraps the component in one scenario, a gallery page that you serve renders stories by id, and the built-in `mount` fixture opens the gallery and returns a locator. Explain the idea and the status. If you have used it in production, name the project; if not, say so.
 
 **Full process:**
 1. Concept: stories (`*.story.tsx`), a gallery page with `window.mount` and `window.unmount`, served by your own dev server, and the `mount` fixture.
@@ -4862,7 +4862,7 @@ test('click should expand', async ({ mount }) => {
 
 Topic: pw-component | Core | id: q0143
 
-**Say:** I use them for components with rich behaviour and many states, like a date picker, a data grid or a form control, where an E2E test would be slow and need the whole app. They run in a real browser, so layout, focus and real clicks work. I do not use them to replace unit tests of logic, or E2E tests of flows. If you have not run isolated component suites in a job, say so, then explain that you would first check whether the team already has Storybook or a similar tool, and not add another.
+**Say:** I use them for components with rich behaviour and many states, like a date picker, a data grid or a form control, where an E2E test would be slow and need the whole app. They run in a real browser, so layout, focus and real clicks work. I do not use them to replace unit tests of logic, or E2E tests of flows. I would first check whether the team already has Storybook or a similar tool, and not add another. If you have run isolated component suites in a job, name them; if not, say so.
 
 **Full process:**
 1. Component tests fit when: the state space is large, the component is shared, and a bug needs a real browser to show (focus, scroll, resize).
@@ -5229,7 +5229,7 @@ Topic: pw-browsers | Standard | id: q0155
 
 Topic: pw-browsers | Standard | id: q0156
 
-**Say:** BrowserStack gives me real browsers and real devices in the cloud that I do not have locally: many browser and OS versions, real iPhones and Android phones. I use it for a small cross-browser and real-device set, not for the whole suite, because it is slower and costs per parallel session. If you have used BrowserStack a little, say so. As I understand it, with the Playwright SDK I add a `browserstack.yml` with credentials and a list of platforms, and the SDK runs my tests on those platforms in parallel.
+**Say:** BrowserStack gives real browsers and real devices in the cloud that you do not have locally: many browser and OS versions, real iPhones and Android phones. It suits a small cross-browser and real-device set, not the whole suite, because it is slower and costs per parallel session. As I understand it, with the Playwright SDK you add a `browserstack.yml` with credentials and a list of platforms, and the SDK runs the tests on those platforms in parallel. If you have used BrowserStack, say what you ran on it; if not, say so and that this is from the docs.
 
 **Full process:**
 1. Install the BrowserStack SDK for Node per their docs, and add `browserstack.yml` in the project root with `userName`, `accessKey` (from the environment, not committed) and a `platforms` list (OS, OS version, browser, browser version).

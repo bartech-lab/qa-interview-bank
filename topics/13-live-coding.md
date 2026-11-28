@@ -3668,7 +3668,7 @@ Topic: api-graphql | Niche | id: q1056
 
 **What you receive:** A repository with Playwright installed and configured, and the profile page (`appHtml`). There is no backend, so you mock the GraphQL endpoint.
 
-**Say:** GraphQL goes through one URL with POST, so I cannot route by path. I read the body: `operationName` tells me which query it is. I fulfil the one I care about and `fallback()` for the rest. I also record every body that the page sent and assert the operation name and the variables, because a page that asks for the wrong user shows the wrong data. The second test returns HTTP 200 with an `errors` array and no data, which is how GraphQL reports many failures, and checks that the page shows it. If you have not run a GraphQL service in production, say so, then explain that the transport is plain HTTP and it can be tested the same way.
+**Say:** GraphQL goes through one URL with POST, so I cannot route by path. I read the body: `operationName` tells me which query it is. I fulfil the one I care about and `fallback()` for the rest. I also record every body that the page sent and assert the operation name and the variables, because a page that asks for the wrong user shows the wrong data. The second test returns HTTP 200 with an `errors` array and no data, which is how GraphQL reports many failures, and checks that the page shows it. The transport is plain HTTP, so it can be tested the same way. If you have run a GraphQL service in production, name what you tested; if not, say so.
 
 **Full process:**
 1. Brief as given: "The profile page loads a user through GraphQL. Test it without the backend."

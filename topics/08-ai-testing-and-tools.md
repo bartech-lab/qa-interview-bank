@@ -76,7 +76,7 @@ Topic: ai-tools | Core | id: q0779
 The output is a test that failed once on purpose, passes repeatedly, and has a reason for each assertion.
 
 **Follow-ups:**
-- *Is there a tool for the mutation step?* Yes, mutation testing tools such as Stryker make many small changes automatically and report which ones no test caught. If you have used Stryker, explain how it identified untested paths; if not, state that and describe how you would validate its output. For a quick check on one test, a manual one-line change is enough.
+- *Is there a tool for the mutation step?* Yes, mutation testing tools such as Stryker make many small changes automatically and report which ones no test caught. Stryker identifies untested paths by reporting each mutant that survives. For a quick check on one test, a manual one-line change is enough. If you have used Stryker, name the paths it found; if not, say so and describe how you would validate its output.
 - *What if the test fails on the first mutation for the wrong reason?* Then it is a bad test too: it fails on a timeout or setup, not on the assertion. Read the error, not only the colour.
 - *Why not trust a green run?* An AI test often asserts the current output, so it is green by construction.
 - *Give an example of an empty assertion.* `await expect(alert).toBeHidden()` on an alert that should appear and disappear, without first checking it was visible. It passes even when the alert never showed. Assert `toBeVisible()` first, then `toBeHidden()`.
@@ -216,7 +216,7 @@ Topic: ai-tools | Standard | id: q0787
 
 Topic: ai-tools | Standard | id: q0788
 
-**Say:** If you have used both tools, clarify your recency and context. For example, having used them a few months ago provides working knowledge, but they may not be daily tools. Copilot provides quick inline completion; Cursor offers an agent inside an editor. Moving to Claude Code may be motivated by a preference for a terminal agent that runs tests and reads failures itself. If a team uses Cursor or Copilot, note the ability to work in them without a long ramp-up.
+**Say:** Copilot provides quick inline completion; Cursor offers an agent inside an editor. Moving to Claude Code may be motivated by a preference for a terminal agent that runs tests and reads failures itself. If a team uses Cursor or Copilot, note the ability to work in them without a long ramp-up. If you have used both tools, clarify your recency and context: a few months ago gives working knowledge, but they may not be daily tools.
 
 **Follow-ups:**
 - *Would you switch?* Yes, the principle does not change: context, a plan, a check that can fail, and a diff review.
@@ -344,7 +344,7 @@ Topic: ai-prompting | Niche | id: q0795
 
 Topic: ai-prompting | Niche | id: q0796
 
-**Say:** They are three agent definitions that ship with Playwright. The planner explores the app and writes a Markdown test plan in `specs/`. The generator turns that plan into test files in `tests/`, checking selectors and assertions live. The healer runs the suite, replays failing steps, proposes a fix and reruns. If you have not run them in production, state that. Use them for a first draft and treat the healer's fixes with suspicion, since a healer can make a test pass by weakening it.
+**Say:** They are three agent definitions that ship with Playwright. The planner explores the app and writes a Markdown test plan in `specs/`. The generator turns that plan into test files in `tests/`, checking selectors and assertions live. The healer runs the suite, replays failing steps, proposes a fix and reruns. Use them for a first draft and treat the healer's fixes with suspicion, since a healer can make a test pass by weakening it. If you have run them in production, describe what you built; if not, say so.
 
 **Full process:** Initialise with `npx playwright init-agents --loop=claude` (the loop can also be `vscode`, `codex` or `opencode`). Playwright writes the agent definitions, a `specs/` folder for plans and a `seed.spec.ts` that sets up the environment. Regenerate the definitions after updating Playwright. Review each plan before the generator runs, and review every healer diff.
 
@@ -602,7 +602,7 @@ Topic: ai-testing | Niche | id: q0810
 **Say:** No. Temperature controls how random the next-token choice is. At 0 the model picks the most likely token, which makes repeats much more likely, but the vendor docs say the results are still not fully deterministic. Hosted inference batches requests and floating-point sums can change order, so a near tie can flip. Also, some newer hosted models no longer let you set temperature at all. So I design tests that tolerate variation, and I report which settings I used.
 
 **Follow-ups:**
-- *What did you use?* If you have used local benchmarking, say how you cut noise (e.g., running at temperature 0 on a dedicated server) and how you compare across runs; if not, explain that local server setups reduce hosted variability but require managing the infrastructure yourself.
+- *What did you use?* Local benchmarking reduces hosted variability but requires managing the infrastructure yourself. Cut noise by running at temperature 0 on a dedicated server, and compare across runs in the same way. If you have used local benchmarking, say how you cut noise and compared runs; if not, say so and explain the trade-off above.
 - *Seed?* Some APIs offer a seed on a best-effort basis. Still not a guarantee.
 
 **Trap:** Saying "set temperature to 0 and the test is stable".
@@ -811,7 +811,7 @@ Topic: ai-testing | Niche | id: q0822
 
 **Follow-ups:**
 - *Why does it count?* It is the same method an employer would need: fixed sets, scoring by code, comparison between versions, thresholds chosen from data.
-- *Tools used?* State which tools you have used and which you have not. For example, if you have not used Langfuse, LangSmith, Promptfoo or DeepEval, say so plainly and explain that you built your own scripts for specific needs.
+- *Tools used?* Langfuse, LangSmith, Promptfoo and DeepEval are the common tools here. Name the ones you have used and what you built with them. If you have not used any of them, say so plainly and explain that you built your own scripts for specific needs.
 
 **Trap:** Dressing up personal projects as employer experience.
 
@@ -859,7 +859,7 @@ Mitigations to confirm: least privilege, human approval for high-risk actions, u
 
 Topic: ai-testing | Niche | id: q0825
 
-**Say:** If you have not run a structured red-teaming campaign, say so; trying a few jailbreak prompts is not test work. Then show how you would do it: start from the OWASP LLM Top 10, list the assets at risk, write cases with code-checkable pass rules, run each several times, and report an attack success rate by class.
+**Say:** Trying a few jailbreak prompts is not structured red-teaming. Start from the OWASP LLM Top 10, list the assets at risk, write cases with code-checkable pass rules, run each several times, and report an attack success rate by class. If you have run a structured red-teaming campaign, describe what it covered; if not, say so and show how you would do it.
 
 **Follow-ups:**
 - *Difference between jailbreak and injection?* Jailbreak tries to make the model break its own safety rules. Injection tries to make it follow an attacker's instructions instead of the owner's. They overlap.
@@ -918,7 +918,7 @@ Topic: ai-testing | Niche | id: q0828
 
 **Follow-ups:**
 - *Why p95?* The slow tail is what users remember.
-- *Load test tool?* State which load testing tools you have used and which you have not. For example, if you have used JMeter for performance baselines on GraphQL APIs and have not used k6, say so plainly.
+- *Load test tool?* Name the load testing tools you have used and what you used them for, for example JMeter for performance baselines on GraphQL APIs. Say plainly which common ones, such as k6, you have not used.
 
 **Trap:** Testing quality only.
 
@@ -964,7 +964,7 @@ Topic: ai-testing | Niche | id: q0830
 
 Topic: ai-testing | Niche | id: q0831
 
-**Say:** Offline tests use fixed cases. Production brings new inputs, so I add online checks: sample real conversations for review, track user signals such as thumbs down and handoff rate, watch latency, cost and error rates, and look for drift when the model or the data changes. Every real failure becomes a new golden case. Observability tools store traces and scores for this; if you have not used them for this, say so plainly and explain that you know the concept but have not implemented it.
+**Say:** Offline tests use fixed cases. Production brings new inputs, so add online checks: sample real conversations for review, track user signals such as thumbs down and handoff rate, watch latency, cost and error rates, and look for drift when the model or the data changes. Every real failure becomes a new golden case. Observability tools store traces and scores for this. If you have used them for this, name what you built; if not, say so plainly and explain that you know the concept but have not implemented it.
 
 **Follow-ups:**
 - *Offline versus online evaluation?* Offline runs on a curated set with reference answers before release. Online scores live traces, with no reference answer, using heuristics, safety checks or a judge.
@@ -979,7 +979,7 @@ Topic: ai-testing | Niche | id: q0831
 
 Topic: ai-testing | Niche | id: q0832
 
-**Say:** If you have not used Promptfoo, say so. It is an open-source tool where you describe prompts, providers (models), test cases and assertions in a YAML file and run them from the command line. It prints a matrix of results per model. Its assertions range from `contains` and JavaScript expressions to `similar` (a similarity threshold) and `llm-rubric` (a judge). It fits the idea of a prompt regression suite, which can also be built as plain scripts.
+**Say:** Promptfoo is an open-source tool where you describe prompts, providers (models), test cases and assertions in a YAML file and run them from the command line. It prints a matrix of results per model. Its assertions range from `contains` and JavaScript expressions to `similar` (a similarity threshold) and `llm-rubric` (a judge). It fits the idea of a prompt regression suite, which can also be built as plain scripts. If you have used Promptfoo, name what you ran with it; if not, say so.
 
 **Full process:** A minimal `promptfooconfig.yaml`:
 ```yaml
@@ -1008,7 +1008,7 @@ Run `npx promptfoo eval`. The output is a results table with one column per prov
 
 Topic: ai-testing | Niche | id: q0833
 
-**Say:** If you have not used DeepEval, say so. DeepEval is a Python framework that plugs into Pytest, so an LLM test is a normal test function. You create a test case with the input, the actual output and optionally the expected output, pick a metric, and `assert_test` passes or fails by a threshold. Many metrics use an LLM as the judge, so you need a judge model configured. It includes RAG metrics such as faithfulness.
+**Say:** DeepEval is a Python framework that plugs into Pytest, so an LLM test is a normal test function. You create a test case with the input, the actual output and optionally the expected output, pick a metric, and `assert_test` passes or fails by a threshold. Many metrics use an LLM as the judge, so you need a judge model configured. It includes RAG metrics such as faithfulness. If you have used DeepEval, name the metrics you chose and why; if not, say so.
 
 **Full process:**
 ```python
@@ -1039,7 +1039,7 @@ Run with `deepeval test run test_example.py`. Scores are 0 to 1 and the threshol
 
 Topic: ai-testing | Niche | id: q0834
 
-**Say:** If you have not used either, say so plainly. Both are platforms for observing and evaluating LLM applications. They record traces of each call, hold datasets of test cases, run experiments to compare prompt or model versions, and attach scores from automatic evaluators, human review or an LLM judge. LangSmith distinguishes offline evaluation on a curated dataset before release from online evaluation on live traces. A good example is using fixed sets and scripts, which is the same pattern without a platform.
+**Say:** Both LangSmith and Langfuse are platforms for observing and evaluating LLM applications. They record traces of each call, hold datasets of test cases, run experiments to compare prompt or model versions, and attach scores from automatic evaluators, human review or an LLM judge. LangSmith distinguishes offline evaluation on a curated dataset before release from online evaluation on live traces. Using fixed sets and scripts is the same pattern without a platform. If you have used either, name what you evaluated; if not, say so plainly.
 
 **Follow-ups:**
 - *When does a platform pay off?* When several people need shared datasets, history, and production traces in one place.
@@ -1121,7 +1121,7 @@ Topic: ai-tools | Standard | id: q0839
 
 Topic: ai-testing | Niche | id: q0840
 
-**Say:** If you have not used either one, say so plainly and explain the basics: LangGraph is a framework for stateful agents, where you define the flow as a graph of shared state, nodes and edges, and can mix fixed steps with model steps. Phoenix, from Arize, is an open-source tool that collects traces of each run and scores the outputs. So I'd test the fixed steps with normal tests, and use traces to see which tool the agent called and where a run went wrong.
+**Say:** LangGraph is a framework for stateful agents, where you define the flow as a graph of shared state, nodes and edges, and can mix fixed steps with model steps. Phoenix, from Arize, is an open-source tool that collects traces of each run and scores the outputs. So I'd test the fixed steps with normal tests, and use traces to see which tool the agent called and where a run went wrong. If you have used either one, name what you built with it; if not, say so plainly.
 
 **Follow-ups:**
 - *Why do traces matter?* A final answer can look right even when the agent took the wrong path, and the trace shows the path.

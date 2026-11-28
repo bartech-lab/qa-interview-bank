@@ -568,7 +568,7 @@ Topic: release | Standard | id: q0974
 7. Write a short post-mortem and add the missing check to the suite.
 
 **Follow-ups:**
-- *Does your team use Gitflow?* Atlassian describes Gitflow as a legacy model with hotfix branches, now less common than trunk-based flows with feature flags. If you have worked with release branches, tags and protected main branches, describe the experience and the outcome; if not, say so plainly and explain why trunk-based is preferred.
+- *Does your team use Gitflow?* Atlassian describes Gitflow as a legacy model with hotfix branches, now less common than trunk-based flows with feature flags. Trunk-based is preferred by many teams because it keeps branches short. If you have worked with release branches, tags and protected main branches, describe the experience and the outcome; if not, say so plainly.
 
 **Trap:** Skipping the pipeline "because it is urgent". Urgent changes cause many second incidents.
 
