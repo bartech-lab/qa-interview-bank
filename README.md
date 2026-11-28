@@ -33,10 +33,16 @@ On Windows, use `py tools/build.py` if `python3` is not found.
   - Before the answer you can say how sure you are: **Sure**, **Unsure** or **Guess**. A question you were sure about and then didn't know comes back first.
   - Pick topics from the list, by role (Manual QA, Automation, SDET, Lead), or paste a job ad: the page finds its topics. The ad stays in your browser.
   - **Mock interview**: a clock runs while you answer, a structure guide, then the model answer.
+  - **Timed exam**: a set of questions against one clock (15, 30 or 60 minutes). Jump between them with the question map, change a rating until you finish, then see a score per topic.
+  - In a quiz or mock interview the follow-up questions come one at a time, the way an interviewer asks them.
   - **Live-coding rehearsal**: up to five coding tasks against one clock, with prompts to think out loud.
 - **Review**: questions due again, the ones you rated Shaky or Didn't know, and your notes. A question you didn't know 3 times asks you to read it slowly and write a note.
 - **Study plan** (home): 1 week for the Core questions, 1 month for Core and Standard, 3 months for everything. It shows how many you have seen and know, whether you are on track, and the pace to finish.
 - After a break, when more reviews are due than your daily goal, home offers to spread them over the next days, weakest first.
+- **Readiness** (home): each topic's share of Core and Standard questions you know and that are not due again, weakest topic first, with a Practise button.
+- **Activity** (home): what you practised over the last 26 weeks. No streak to keep.
+- **Search all topics** (home): words and filters such as `tier:core is:shaky`, `is:due` or `topic:sql`; put a minus sign before one to leave it out. Quiz the results in one go.
+- **Cheat sheet** (Learn, any topic): the short answers and traps of a topic on one page, ready to print or save as PDF.
 - **My cards**: add your own questions, for example from a company's interview, with a note per company. They go into Export progress.
 - **Locator drill** (in Learn, Playwright): type a Playwright locator and see what it matches on a real page.
 - **Anki**: **Download for Anki** (bottom of home) gives a file Anki 2.1.54 or newer imports with File, Import. Importing a newer file updates the same cards.
@@ -52,6 +58,10 @@ On Windows, use `py tools/build.py` if `python3` is not found.
 | ![A pasted job ad with 11 matched topics](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/job-ad.png) | ![A rehearsal task with the clock, a think-aloud prompt and the editor](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/rehearsal.png) |
 | **Study plan: seen, known, on track and the pace to finish** | **Before the answer: how sure are you?** |
 | ![The 1-month study plan on home: a progress bar, 205 of 897 seen, 25 ahead of plan, and the pace to finish](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/study-plan.png) | ![A quiz question before reveal, with Show answer and the Sure, Unsure and Guess buttons](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/confidence.png) |
+| **Timed exam: one clock and a map of the questions** | **Readiness: the weakest topic first** |
+| ![A timed exam on question 6 of 20, the clock at 30:00 and a map with five rated questions](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/timed-exam.png) | ![Readiness on home: each topic's percentage ready with a bar and a Practise button, API testing first](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/readiness.png) |
+| **Search every topic with filters** | **A cheat sheet per topic, ready to print** |
+| ![Searching all topics for tier:core is:shaky: 9 questions and a Quiz these 9 button](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/search.png) | ![The Playwright cheat sheet: short answers and traps, with Print or save as PDF](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/cheat-sheet.png) |
 
 All of it runs in your browser, with no server: TypeScript in a worker, SQL in SQLite compiled to WebAssembly, locators in Playwright's own locator engine. Playwright tests themselves cannot run in a page; those tasks get the editor, a timer and the worked answer to compare with.
 
