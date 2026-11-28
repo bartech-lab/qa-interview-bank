@@ -20,23 +20,25 @@ window.addEventListener('storage', e => {
   if (view === 'review') renderReview();
   if (view === 'learn') renderSide();
 });
-const THEMES = ['auto', 'light', 'dark'];
-const THEME_ICONS = {  // half-filled circle, sun, moon
-  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+// Two themes (docs/phase2-spec.md, "Light and dark"): a saved choice, else the system's theme when the page opens.
+const THEME_ICONS = {  // sun, moon
   light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 };
-function theme() { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : 'auto'; } catch (e) { return 'auto'; } }
+function theme() {
+  let t = null;
+  try { t = localStorage.getItem(THEME_KEY); } catch (e) {}
+  return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 function showTheme() {
-  const t = theme(), b = $('theme-btn'), name = t[0].toUpperCase() + t.slice(1);
-  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const t = theme(), b = $('theme-btn'), name = t === 'dark' ? 'Dark' : 'Light';
+  document.documentElement.dataset.theme = t;
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
-  b.setAttribute('aria-label', `Theme: ${name}`); b.title = `Theme: ${name}. Click to change.`;
+  b.setAttribute('aria-label', `Theme: ${name}`); b.title = `Theme: ${name}. Click for ${t === 'dark' ? 'light' : 'dark'}.`;
   locRetheme();  // the drill's frozen page follows
 }
 function cycleTheme() {
-  const next = THEMES[(THEMES.indexOf(theme()) + 1) % 3];
-  try { if (next === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  try { localStorage.setItem(THEME_KEY, theme() === 'dark' ? 'light' : 'dark'); } catch (e) {}
   showTheme();
 }
 showTheme();

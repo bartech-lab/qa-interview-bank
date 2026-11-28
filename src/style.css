@@ -11,19 +11,13 @@
     --rule:#cf3043; --ruled:#c9d6ea; --code-bg:#1b2130; --code-fg:#e2e8f0;
     --shadow:0 1px 0 #c3ccd8; --lift:0 18px 30px -18px rgba(31,38,51,.35); color-scheme:light;
   }
-  /* Dark: chosen with the theme button, or by the system when the button is on Auto. Keep both blocks the same. */
+  /* Dark: <html data-theme=dark>, chosen with the theme button or taken from the system on a first visit. */
   :root[data-theme=dark] {
     --bg:#12161c; --fg:#e4e8ef; --muted:#9aa4b5; --card:#1c2129; --line:#2c3440; --soft:#232933; --track:#2a313d;
     --acc:#9db8ec; --acc-soft:#1f2a40; --on-acc:#12161c; --ok:#6fd39c; --ok-soft:#183324; --bad:#f28b97; --bad-soft:#3c1c22;
     --warn:#efb75a; --warn-soft:#3a2b12; --core:#9db8ec; --std:#8fc0cc; --niche:#9aa1b0;
     --rule:#ef6b78; --ruled:#2a3547; --code-bg:#0d1015; --code-fg:#e2e8f0;
     --shadow:none; --lift:0 18px 30px -18px rgba(0,0,0,.7); color-scheme:dark; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
-    --bg:#12161c; --fg:#e4e8ef; --muted:#9aa4b5; --card:#1c2129; --line:#2c3440; --soft:#232933; --track:#2a313d;
-    --acc:#9db8ec; --acc-soft:#1f2a40; --on-acc:#12161c; --ok:#6fd39c; --ok-soft:#183324; --bad:#f28b97; --bad-soft:#3c1c22;
-    --warn:#efb75a; --warn-soft:#3a2b12; --core:#9db8ec; --std:#8fc0cc; --niche:#9aa1b0;
-    --rule:#ef6b78; --ruled:#2a3547; --code-bg:#0d1015; --code-fg:#e2e8f0;
-    --shadow:none; --lift:0 18px 30px -18px rgba(0,0,0,.7); color-scheme:dark; } }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
   body { font:16px/1.6 var(--sans); background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; }
@@ -362,7 +356,7 @@
   #loc-verdict { font-size:14px; margin:10px 0 0; } #loc-verdict[data-verdict=pass] { color:var(--ok); } #loc-verdict[data-verdict=count], #loc-verdict[data-verdict=other] { color:var(--warn); }
   #loc-answer { font-family:var(--mono); font-size:13px; }
   .loc-stage { min-width:0; }
-  #loc-frame { width:100%; height:calc(100vh - 110px); min-height:420px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  #loc-frame { width:100%; height:calc(100vh - 110px); min-height:420px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
   .loc-error { color:var(--bad); }
   .casebook { margin:18px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--soft); }
   .casebook ul { margin:4px 0 6px; padding-left:20px; } .casebook p { margin:4px 0 0; }

@@ -899,7 +899,7 @@ const lowestContrast = (page: Page, selector: string) => page.locator(selector).
 });
 
 const themes: [string, string | null, 'light' | 'dark'][] = [
-  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['Auto with a dark system', null, 'dark'], ['Auto with a light system', null, 'light'],
+  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['no saved choice on a dark system', null, 'dark'], ['no saved choice on a light system', null, 'light'],
 ];
 for (const [name, choice, system] of themes) {
   test(`FM34: #plan-line, #plan-status (behind, on track, ahead) and #backlog reach 4.5:1 in ${name}`, async ({ open }) => {
@@ -908,6 +908,7 @@ for (const [name, choice, system] of themes) {
     const extra: Record<string, string> = choice ? { 'qa-bank-theme': choice } : {};
     const { page } = await openWith(open, a => backlogProgress(a), extra);
     await page.emulateMedia({ colorScheme: system });
+    await reload(page);  // the system's theme is read when the page opens
     await expect(page.locator('#backlog')).toBeVisible();
     const backlog = await lowestContrast(page, '#backlog');
     expect(backlog.checked).toBeGreaterThan(0);

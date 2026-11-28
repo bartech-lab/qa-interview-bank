@@ -221,7 +221,7 @@ Each line is covered by at least one test.
 ### Screen and contrast
 
 33. On a 390 px screen (tag `@narrow`): the Review filters, the confidence group, the quiz `.leech` banner, `#backlog` and `#plan` cause no sideways scroll.
-34. `#plan-line`, `#plan-status` and the `#backlog` text reach 4.5:1 against the background behind them, in Light, Dark, and Auto with a light or a dark system.
+34. `#plan-line`, `#plan-status` and the `#backlog` text reach 4.5:1 against the background behind them, in Light and in Dark, whether chosen or taken from the system.
 
 ## Page parts the tests use
 

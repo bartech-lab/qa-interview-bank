@@ -46,7 +46,7 @@ Rules from earlier phases still apply (`docs/feasibility.md`, earlier specs):
    - The locator drill: `#locators`.
    - Anything else (Home, Quiz, Review, Learn on own cards or with no question): no `#…` part.
    - The address is replaced, not added: Back does not step through every question. Reloading opens the same view again where the address names one.
-9. In the dark theme (chosen, or Auto on a dark system) the frozen page shows dark too: the frame's page is inverted with its hues kept (`invert(1) hue-rotate(180deg)` on its root), and its images, videos and canvases are inverted back so they look as in the light theme. The page's markup does not change, so every locator matches as before. Switching the theme while the drill is open changes the frame at once.
+9. The frozen page uses the app's colours in both themes (user, 2026-11-28: one colour set everywhere). Its colour variables take the app's values: background `--bg`, surfaces `--card`, text `--fg`, muted text `--muted`, borders `--line`, accent `--acc` with `--on-acc` text, soft accent `--acc-soft`, success `--ok`, error `--bad`, warning `--warn`; `color-scheme` follows the theme. Only colours change, never markup, so every locator matches as before. Switching the theme while the drill is open recolours the frame at once.
 
 ## 2. Own cards (idea 63)
 

@@ -1120,40 +1120,37 @@ test('daily mix: the Today card fits the screen with the exam line and pace', { 
 const LIGHT = 'rgb(233, 237, 242)';
 const DARK = 'rgb(18, 22, 28)';
 
-test('theme: the button cycles Auto, Light, Dark, Auto with attribute, background and storage', async ({ bank }) => {
+// Two themes only (user, 2026-11-28): no saved choice opens in the system's theme; the button switches and saves.
+test('theme: with no saved choice the page opens in the system theme; the button switches Light and Dark and saves it, with no third state', async ({ bank }) => {
   await bank.emulateMedia({ colorScheme: 'light' });
+  await reload(bank);
   const btn = bank.locator('#theme-btn');
   const html = bank.locator('html');
-  await expect(btn).toHaveAccessibleName(/Theme: Auto/);
-  await expect(html).not.toHaveAttribute('data-theme', /.*/);
-  expect(await bgOf(bank)).toBe(LIGHT);
-  await btn.click();
-  await expect(btn).toHaveAccessibleName(/Theme: Light/);
+  await expect(btn).toHaveAccessibleName('Theme: Light');
   await expect(html).toHaveAttribute('data-theme', 'light');
   expect(await bgOf(bank)).toBe(LIGHT);
-  expect(await store(bank, 'qa-bank-theme')).toBe('light');
+  expect(await store(bank, 'qa-bank-theme')).toBeNull();
   await btn.click();
-  await expect(btn).toHaveAccessibleName(/Theme: Dark/);
+  await expect(btn).toHaveAccessibleName('Theme: Dark');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   expect(await bgOf(bank)).toBe(DARK);
   expect(await store(bank, 'qa-bank-theme')).toBe('dark');
   await btn.click();
-  await expect(btn).toHaveAccessibleName(/Theme: Auto/);
-  await expect(html).not.toHaveAttribute('data-theme', /.*/);
-  expect(await store(bank, 'qa-bank-theme')).toBeNull();
+  await expect(btn).toHaveAccessibleName('Theme: Light');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  expect(await bgOf(bank)).toBe(LIGHT);
+  expect(await store(bank, 'qa-bank-theme')).toBe('light');
 });
 
-test('theme: Auto follows the system, an explicit choice does not', async ({ bank }) => {
+test('theme: a dark system opens dark; a saved choice wins over the system', async ({ bank }) => {
   await bank.emulateMedia({ colorScheme: 'dark' });
+  await reload(bank);
   expect(await bgOf(bank)).toBe(DARK);
-  await bank.emulateMedia({ colorScheme: 'light' });
+  await expect(bank.locator('#theme-btn')).toHaveAccessibleName('Theme: Dark');
+  await bank.locator('#theme-btn').click();  // Light, saved
+  await reload(bank);
   expect(await bgOf(bank)).toBe(LIGHT);
-  await bank.locator('#theme-btn').click(); // Light
-  await bank.emulateMedia({ colorScheme: 'dark' });
-  expect(await bgOf(bank)).toBe(LIGHT);
-  await bank.locator('#theme-btn').click(); // Dark
-  await bank.emulateMedia({ colorScheme: 'light' });
-  expect(await bgOf(bank)).toBe(DARK);
+  await expect(bank.locator('#theme-btn')).toHaveAccessibleName('Theme: Light');
 });
 
 // WCAG 2 contrast ratio of an element's text colour against its own background colour.
@@ -1167,7 +1164,7 @@ const contrastOf = (page: Page, selector: string) => page.locator(selector).firs
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 });
 const themes: [string, string | null, 'light' | 'dark'][] = [
-  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['Auto with a dark system', null, 'dark'], ['Auto with a light system', null, 'light'],
+  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['no saved choice on a dark system', null, 'dark'], ['no saved choice on a light system', null, 'light'],
 ];
 for (const [name, choice, system] of themes) {
   test(`contrast: text on accent parts is at least 4.5:1 in ${name}`, async ({ open }) => {
@@ -1175,6 +1172,7 @@ for (const [name, choice, system] of themes) {
     if (choice) seed['qa-bank-theme'] = choice;
     const page = await open({ time: NOW, seed });
     await page.emulateMedia({ colorScheme: system });
+    await reload(page);  // the system's theme is read when the page opens
     await expect(page.locator('#mix-start')).toBeEnabled();
     await expect(page.locator('#tab-review .badge')).toBeVisible();
     for (const sel of ['#mix-start', '#tab-review .badge']) {
@@ -1186,7 +1184,7 @@ for (const [name, choice, system] of themes) {
 
 test('theme: the choice persists across a reload', async ({ bank }) => {
   await bank.emulateMedia({ colorScheme: 'light' });
-  await bank.locator('#theme-btn').click();
+  await reload(bank);
   await bank.locator('#theme-btn').click(); // Dark
   await reload(bank);
   await expect(bank.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -1207,8 +1205,9 @@ test('theme: it is already set when the document finishes parsing (no flash of t
 });
 
 test('theme: Reset my progress does not touch the theme; the theme is not part of the progress', async ({ bank }) => {
-  await bank.locator('#theme-btn').click(); // Light
-  await bank.locator('#theme-btn').click(); // Dark
+  await bank.emulateMedia({ colorScheme: 'light' });
+  await reload(bank);
+  await bank.locator('#theme-btn').click(); // Dark, saved
   await firstTopicFirstQuestion(bank);
   await bank.locator('.known-btn').click();
   await goTo(bank, 'home');

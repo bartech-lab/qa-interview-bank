@@ -231,7 +231,7 @@ const bgBehind = (page: Page, selector: string) => page.locator(selector).first(
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 });
 const themes: [string, string | null, 'light' | 'dark'][] = [
-  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['Auto with a dark system', null, 'dark'], ['Auto with a light system', null, 'light'],
+  ['Light', 'light', 'dark'], ['Dark', 'dark', 'light'], ['no saved choice on a dark system', null, 'dark'], ['no saved choice on a light system', null, 'light'],
 ];
 for (const [name, choice, system] of themes) {
   test(`contrast: #exam-line and the K / N count reach 4.5:1 in ${name}`, async ({ open }) => {
@@ -239,6 +239,7 @@ for (const [name, choice, system] of themes) {
     if (choice) seed['qa-bank-theme'] = choice;
     const page = await open({ time: NOW, seed });
     await page.emulateMedia({ colorScheme: system });
+    await reload(page);  // the system's theme is read when the page opens
     await expect(page.locator('#exam-line')).toBeVisible();
     // The smallest element in the first topic whose own text is "K / N".
     const marked = await page.locator('.topic').first().evaluate(t => {

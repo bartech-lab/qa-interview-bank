@@ -75,7 +75,7 @@ Correctness must not depend on the `storage` event. Every change re-reads `local
 - An id is in at most one of `known`, `shaky`, `missed`. The key `missed` holds "Didn't know" ratings; the page never shows the word "missed" (see Words on the page).
 - Keys this version does not know are kept on every save; `v` is never lowered.
 - Reset ("Reset my progress", then "Yes, reset") clears everything in `qa-bank`. It does not touch the theme.
-- `localStorage['qa-bank-theme']`: `"light"` or `"dark"`; absent means follow the system. A device setting: not exported, not imported, not reset.
+- `localStorage['qa-bank-theme']`: `"light"` or `"dark"`; absent means the page opens in the system's theme. A device setting: not exported, not imported, not reset.
 
 ## Spaced review
 
@@ -173,9 +173,11 @@ Backup hint, `#backup-line` on home beside the reset button:
 
 ## Light and dark
 
-- `#theme-btn` in the header cycles Auto, Light, Dark, Auto. Its accessible name contains the current choice: `/Theme: Auto/`, `/Theme: Light/`, `/Theme: Dark/`.
-- Light and Dark set `data-theme="light"` / `"dark"` on `<html>`; Auto removes the attribute. Set before first paint, so a reload never flashes the other theme.
-- Body background: light `rgb(233, 237, 242)`, dark `rgb(18, 22, 28)`. Auto follows the system (`prefers-color-scheme`).
+Two themes only, Light and Dark (user, 2026-11-28: no third "Auto" state).
+- With no saved choice, the page opens in the system's theme (`prefers-color-scheme`).
+- `#theme-btn` in the header switches to the other theme and saves the choice. Its accessible name names the theme shown: `Theme: Light` or `Theme: Dark`.
+- `<html>` always carries `data-theme="light"` or `"dark"`, set before first paint, so a reload never flashes the other theme.
+- Body background: light `rgb(233, 237, 242)`, dark `rgb(18, 22, 28)`.
 
 ## Words on the page
 
@@ -185,7 +187,7 @@ Backup hint, `#backup-line` on home beside the reset button:
 
 ## Contrast
 
-- Text on accent-coloured parts (primary buttons such as `#mix-start`, the `#tab-review` due badge) has a contrast ratio of at least 4.5:1 against its own background, in Light, in Dark, and in Auto with a light or a dark system.
+- Text on accent-coloured parts (primary buttons such as `#mix-start`, the `#tab-review` due badge) has a contrast ratio of at least 4.5:1 against its own background, in Light and in Dark, whether chosen or taken from the system.
 - Grey secondary text on home (`#exam-line`, the `K / N` count in `.topic`) has at least 4.5:1 against the nearest background behind it, in the same four cases.
 
 ## Page parts the tests use
