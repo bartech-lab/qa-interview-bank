@@ -30,11 +30,16 @@ On Windows, use `py tools/build.py` if `python3` is not found.
 
 - **Learn**: pick a topic, then read question by question. The arrow keys move between questions. Press **Mark as known** when you can answer it.
 - **Quiz**: pick topics, which tiers and how many questions. Answer out loud, press Space to reveal, then 1 (didn't know), 2 (shaky) or 3 (knew it). At the end you can repeat the ones you missed.
+  - Before the answer you can say how sure you are: **Sure**, **Unsure** or **Guess**. A question you were sure about and then didn't know comes back first.
   - Pick topics from the list, by role (Manual QA, Automation, SDET, Lead), or paste a job ad: the page finds its topics. The ad stays in your browser.
   - **Mock interview**: a clock runs while you answer, a structure guide, then the model answer.
   - **Live-coding rehearsal**: up to five coding tasks against one clock, with prompts to think out loud.
+- **Review**: questions due again, the ones you rated Shaky or Didn't know, and your notes. A question you didn't know 3 times asks you to read it slowly and write a note.
+- **Study plan** (home): 1 week for the Core questions, 1 month for Core and Standard, 3 months for everything. It shows how many you have seen and know, whether you are on track, and the pace to finish.
+- After a break, when more reviews are due than your daily goal, home offers to spread them over the next days, weakest first.
 - **My cards**: add your own questions, for example from a company's interview, with a note per company. They go into Export progress.
 - **Locator drill** (in Learn, Playwright): type a Playwright locator and see what it matches on a real page.
+- **Anki**: **Download for Anki** (bottom of home) gives a file Anki 2.1.54 or newer imports with File, Import. Importing a newer file updates the same cards.
 
 ### What it looks like
 
@@ -45,6 +50,8 @@ On Windows, use `py tools/build.py` if `python3` is not found.
 | ![A live-coding task solved in the editor; Run prints "reverse: ok"](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/run-code.png) | ![A SQL query checked: "Correct: your result matches the worked answer"](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/sql-check.png) |
 | **Job ad: paste an ad and the page picks its topics** | **Live-coding rehearsal: one clock and think-aloud prompts** |
 | ![A pasted job ad with 11 matched topics](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/job-ad.png) | ![A rehearsal task with the clock, a think-aloud prompt and the editor](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/rehearsal.png) |
+| **Study plan: seen, known, on track and the pace to finish** | **Before the answer: how sure are you?** |
+| ![The 1-month study plan on home: a progress bar, 205 of 897 seen, 25 ahead of plan, and the pace to finish](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/study-plan.png) | ![A quiz question before reveal, with Show answer and the Sure, Unsure and Guess buttons](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/confidence.png) |
 
 All of it runs in your browser, with no server: TypeScript in a worker, SQL in SQLite compiled to WebAssembly, locators in Playwright's own locator engine. Playwright tests themselves cannot run in a page; those tasks get the editor, a timer and the worked answer to compare with.
 
