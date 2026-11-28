@@ -4,7 +4,8 @@ The contract for the tests and code of this session. Tests are written from this
 - 21: confidence before reveal; confident misses come back first;
 - 22: leech alert for a question you keep not knowing;
 - 23: backlog after a break, spread weakest first;
-- 24: study plans of 1 week, 1 month and 3 months with visible progress.
+- 24: study plans of 1 week, 1 month and 3 months with visible progress;
+- 72: Anki export (added 2026-11-28, user's yes).
 
 User decisions (2026-11-28): confidence is optional and one click; the backlog is spread only when the learner presses a button; plans cover tiers and show a pace, and the daily goal stays 5, 10 or 20; due reviews stay oldest first, and only confident misses jump the queue.
 
@@ -120,6 +121,49 @@ Ended plan (today after the end day):
 
 The daily mix and its goal are not changed by a plan.
 
+## 72 Anki export
+
+Home's backup row has a button `#anki-btn` named `Download for Anki`, after `Import progress`. It downloads `qa-interview-bank-anki-YYYY-MM-DD.txt` (today's date): a UTF-8 text file Anki 2.1.54 or newer imports with File, Import. It works with storage blocked and does not change saved progress.
+
+The file starts with exactly these header lines, in this order (fields separated by one tab):
+
+```
+#separator:tab
+#html:true
+#notetype:Basic
+#deck:QA Interview Bank
+#guid column:1
+#tags column:4
+#if matches:update current
+#columns:GUID	Front	Back	Tags
+```
+
+Then one row per bank question in bank order, then one row per own card in the order they show in Learn. Each row has 4 fields separated by a tab. Every field is wrapped in double quotes, and a double quote inside a field is written twice (`""`). A field may hold newlines inside its quotes. Rows end with `\n`.
+
+| Field | Bank question | Own card |
+|---|---|---|
+| GUID | `qib-` + id, e.g. `qib-q0001` | `qib-` + card id, e.g. `qib-u001` |
+| Front | the question title as the page shows it (inline Markdown as HTML), then the starter code or "What you receive" part when the question has one | the card's question, HTML-escaped, newlines as `<br>` |
+| Back | the answer as HTML: the text before the first labelled part, Short answer, Enough for the time limit, Common trap, Full explanation, Follow-up questions and Sources, each part that exists under a bold label | the card's answer, HTML-escaped, newlines as `<br>` |
+| Tags | `qa-interview-bank`, the topic name from the file name without its number (`01-playwright` gives `playwright`), the tier in lower case, the topic slug; separated by single spaces | `qa-interview-bank my-card` |
+
+- The same question always gets the same GUID, so importing a newer file updates the cards already in Anki instead of adding copies. `#if matches:update current` asks Anki to update them; without it Anki's own default for existing notes applies (Anki source, `rslib/src/import_export/text/csv/metadata.rs`, checked 2026-11-28).
+- `#notetype:Basic` names the English stock note type. An Anki whose stock type has another name (for example in Polish) ignores the line and uses its default note type; nothing fails.
+- The file holds no page controls: no raw `<button`, `<details` or `<textarea` tag, no raw tag with an `onclick` attribute (a tag here starts with a real `<`; code shown in an answer is escaped, so `&lt;button` or the word `onclick` inside code is fine), and no "Report an error" link.
+- Code blocks are `<pre><code>`; their lines stay on separate lines.
+- A double quote in question or answer text is written as a plain `"` (doubled by the field quoting), not `&quot;`.
+
+### Failure modes (Anki export)
+
+35. The header lines are exactly the eight above, and the file name carries today's date.
+36. Row count = bank questions + own cards; every GUID is `qib-` + an existing id, and all GUIDs are unique.
+37. Parsing the rows with the quoting rule above gives exactly 4 fields per row. A bank question whose text has a double quote round-trips: the parsed Front or Back holds the quote once.
+38. An own card whose question is `Say "hi" <b>now</b>` and whose answer has two lines exports its Front as `Say &quot;hi&quot; &lt;b&gt;now&lt;/b&gt;` (or with `"` kept, but never a raw `<b>`) and its Back with `<br>` between the lines.
+39. No row holds a raw `<button`, `<details` or `<textarea` tag, a raw tag with an `onclick` attribute (regex `<[a-z][^>]*\sonclick=`), or `Report an error`. Escaped code such as `&lt;button onclick=...&gt;` in q1017 or q1046 is allowed.
+40. A question with a multi-line code block in its answer keeps the block's line breaks inside `<pre><code>`.
+41. Tags of a Core Playwright question are `qa-interview-bank playwright core <slug>`.
+42. Storage blocked: the download still works; no page error.
+
 ## Failure modes
 
 Each line is covered by at least one test.
@@ -190,4 +234,5 @@ Each line is covered by at least one test.
 | Review filters | buttons `Was sure`, `Keeps slipping`; tags `.rq-row .tag` |
 | Summary tags | `.summary .tag` with text `Was sure` |
 | Backlog | `#backlog`, `#spread-btn` |
+| Anki export | `#anki-btn` |
 | Plan | `#plan`, `#plan-7`, `#plan-30`, `#plan-90`, `#plan-title`, `#plan-bar`, `#plan-line`, `#plan-status`, `#plan-pace`, `#plan-stop` |

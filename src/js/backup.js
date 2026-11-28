@@ -60,9 +60,35 @@ function backupRow() {
   const p = importState.pending, here = Object.keys(store.known).length;
   return `<div class="backuprow">${backupLine()}
     <span class="brow-btns"><button class="btn small" id="export-btn" onclick="exportProgress()">Export progress</button>
-    <label class="btn small filebtn">Import progress<input type="file" id="import-input" accept=".json,application/json" onchange="importFile(this)"></label></span>
+    <label class="btn small filebtn">Import progress<input type="file" id="import-input" accept=".json,application/json" onchange="importFile(this)"></label>
+    <button class="btn small" id="anki-btn" title="A text file for Anki 2.1.54 or newer: File, Import. Importing a newer file updates the cards already there." onclick="exportAnki()">Download for Anki</button></span>
     ${p ? `<span id="import-ask">Replace ${plural(here, 'known mark')} here with ${Object.keys(p.progress.known || {}).length} from the file? Everything else saved here is replaced too.</span>
       <button class="btn miss" id="import-yes" onclick="importYes()">Yes, replace</button><button class="btn" id="import-no" onclick="importNo()">Cancel</button>` : ''}
     ${importState.msg ? `<span id="import-msg" data-kind="${importState.kind}" role="status">${esc(importState.msg)}</span>` : ''}</div>`;
 }
 function renderBackupRow() { const el = $('backuprow'); if (el) el.innerHTML = backupRow(); }
+
+// ---------- Anki export (idea 72, docs/phase7-spec.md) ----------
+// A tab-separated file with Anki's header lines. Every field is quoted, so answers keep their newlines; the GUID column
+// makes a re-import update the same notes. The answer is static HTML: no buttons, folds or report links.
+const ANKI_HEAD = ['#separator:tab', '#html:true', '#notetype:Basic', '#deck:QA Interview Bank', '#guid column:1', '#tags column:4', '#if matches:update current', '#columns:GUID\tFront\tBack\tTags'];
+const plainMd = s => md(s.replace(/^(\s*```\S*)[ \t].*$/gm, '$1'));  // drop the build's "run" and "seed=" fence words: no Run buttons
+const textHtml = s => esc(s).replace(/\n/g, '<br>');
+function ankiRow(q) {
+  if (q.own) { const c = store.cards[q.k]; return [`qib-${q.k}`, textHtml(c.q), textHtml(c.a || ''), 'qa-interview-bank my-card']; }
+  const f = q.f, part = (label, html) => `<p><b>${label}</b></p>${html}`, given = f.Starter || f['What you receive'];
+  const front = `${inline(q.q)}${given ? part(f.Starter ? 'Starter code' : 'What you receive', plainMd(given)) : ''}`;
+  const back = [f.extra && plainMd(f.extra), f.Say && part('Short answer', plainMd(f.Say)), f['In the slot'] && part('Enough for the time limit', plainMd(f['In the slot'])),
+    f.Trap && part('Common trap', plainMd(f.Trap)), f['Full process'] && part('Full explanation', plainMd(f['Full process'])),
+    f['Follow-ups'] && part('Follow-up questions', plainMd(f['Follow-ups'])), f.Source && part('Sources', plainMd(f.Source))].filter(Boolean).join('\n');
+  return [`qib-${q.k}`, front, back, ['qa-interview-bank', q.file.replace(/^\d+-/, ''), q.tier.toLowerCase(), q.slug].filter(Boolean).join(' ')];
+}
+function exportAnki() {
+  const quote = s => `"${s.replace(/&quot;/g, '"').replace(/"/g, '""')}"`;  // text quotes stay plain; attributes never hold one
+  const text = [...ANKI_HEAD, ...Q.map(q => ankiRow(q).map(quote).join('\t'))].join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  a.download = `qa-interview-bank-anki-${today()}.txt`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
