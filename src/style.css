@@ -71,7 +71,7 @@
   .switch input:checked { background:var(--acc); } .switch input:checked::after { left:16px; }
   .info { position:relative; display:inline-flex; width:18px; height:18px; border-radius:50%; border:1px solid var(--muted); color:var(--muted); font-size:12px; font-weight:700; align-items:center; justify-content:center; cursor:help; vertical-align:middle; }
   .info .tip { display:none; position:absolute; top:26px; left:-20px; width:310px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:14px 16px; font-weight:400; font-size:14px; line-height:1.5; box-shadow:0 8px 30px rgba(0,0,0,.18); z-index:20; text-align:left; }
-  .info:hover .tip, .info:focus .tip { display:block; }
+  .info:hover .tip, .info:focus-visible .tip { display:block; }  /* keyboard focus shows it; a mouse click does not pin it open */
   .tip p { margin:8px 0 0; }
   select, input[type=date] { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:8px 10px; }
   /* known, shaky and didn't-know share of a set of questions */
