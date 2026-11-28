@@ -1,5 +1,7 @@
 # QA Interview Bank
 
+[![Latest release](https://img.shields.io/github/v/release/bartech-lab/qa-interview-bank)](https://github.com/bartech-lab/qa-interview-bank/releases/latest)
+
 About 1,000 interview questions for QA and test automation roles. Each one has a short answer to say out loud, the common trap, a full explanation and the likely follow-up questions.
 
 Topics: Playwright, TypeScript and JavaScript, API testing, SQL, testing fundamentals, framework design and flaky tests, CI/CD and Docker, AI in QA, mobile, performance, security and accessibility, agile and leadership, and live-coding tasks.

@@ -8,6 +8,7 @@ function renderHome() {
     ${activitySection()}${myCardsSection()}
     <footer class="homefoot"><div id="backuprow">${backupRow()}</div><div class="resetrow" id="resetrow">${resetRow(false)}</div>
       <p class="muted small" id="data-version" data-version="${esc(DATA_VERSION)}" title="Question set ${esc(DATA_VERSION)}">${versionText()}</p>
+      ${APP_VERSION ? `<p class="muted small" id="app-version"><a href="${REPO}/releases/tag/${esc(APP_VERSION.tag)}" target="_blank" rel="noopener">Version ${esc(APP_VERSION.tag.slice(1))}${APP_VERSION.ahead ? ' and later changes' : ''}</a></p>` : ''}
       <p class="muted small" id="repo-link">Source, downloads and how to contribute: <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${offlineNote()}</footer>`;
   spreadDone = null;  // the "Spread N reviews" line shows once
 }

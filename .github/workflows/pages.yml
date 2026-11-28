@@ -1,8 +1,11 @@
 name: Pages
-# Publishes dist/index.html to GitHub Pages on every push to main, but only once the repository is public.
-# Before the first run: Settings -> Pages -> Source: GitHub Actions.
+# Publishes dist/index.html to GitHub Pages once CI has passed on a push to main (all three engines, WebKit included),
+# so the live site never runs code no browser test has seen (user, 2026-11-29). Only once the repository is public.
+# Before the first run: Settings -> Pages -> Source: GitHub Actions. Run it by hand for the current main with workflow_dispatch.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -16,13 +19,15 @@ jobs:
   # Upload and deploy are separate jobs: in one job, deploy-pages sometimes listed the run's artifacts before the upload
   # showed up and failed with "No artifacts named github-pages" (actions/deploy-pages#451; 3 of 15 push runs here).
   build:
-    if: ${{ !github.event.repository.private }}
+    # a CI run from a push to main that passed; a pull request's CI run never deploys
+    if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0  # the data version carries the date of the last topics/ change
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}  # the commit CI tested, not whatever main holds now
+          fetch-depth: 0  # the data version carries the date of the last topics/ change; the app version needs the tags
       - name: Content check
         run: python3 tools/leak_check.py
       - name: Build

@@ -1,7 +1,8 @@
 // ---------- data ----------
 let Q = [], files = [];  // filled by prepare() once the questions are unpacked (boot in start.js); Q ends with the learner's cards
 let BANK = 0;  // how many of Q are bank questions; the cards follow them (syncCards)
-const DATA_VERSION = /*DATA_VERSION*/;  // the question set's label, set by tools/build.py (docs/phase6-spec.md)
+const DATA_VERSION = /*DATA_VERSION*/;
+const APP_VERSION = /*APP_VERSION*/;  // { tag: 'v0.5.0', ahead: commits after it } from git, or null; set by tools/build.py  // the question set's label, set by tools/build.py (docs/phase6-spec.md)
 const META = {
   '01-playwright': 'Playwright', '02-typescript-javascript': 'TypeScript & JavaScript', '03-api': 'API testing',
   '04-sql-databases': 'SQL & databases', '05-testing-fundamentals': 'Testing fundamentals', '06-framework-and-flaky': 'Framework design & flaky tests',

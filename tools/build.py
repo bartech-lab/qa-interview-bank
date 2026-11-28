@@ -127,6 +127,17 @@ def data_version(qs: list, root: Path = ROOT) -> str:
     return f"{day.replace('-', '.') if day else 'local'}+{h}"
 
 
+def app_version(root: Path = ROOT):
+    """The app version shown in the footer: the newest v-tag (vX.Y.Z) reachable from HEAD and how many commits came after it.
+    None without git or without such a tag."""
+    try:
+        out = subprocess.run(["git", "describe", "--tags", "--long", "--match", "v[0-9]*"], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    tag, ahead, _ = out.rsplit("-", 2)
+    return {"tag": tag, "ahead": int(ahead)}
+
+
 def questions_json(qs: list, version: str) -> str:
     """Idea 71: the questions as a reusable data file, bodies as written in topics/ (no run marks)."""
     rows = [{"id": q["id"], "title": q["q"], "topic": q["slug"], "tier": q["tier"], "file": q["file"], "section": q["section"], "body": q["md"]}
@@ -239,7 +250,7 @@ def main() -> int:
     page_qs = [{k: v for k, v in q.items() if k not in ("md", "slug", "tier")} for q in qs]
     parts = {"data": json.dumps(page_qs, ensure_ascii=False).encode()} | {k: (VENDOR / f).read_bytes() for k, f in PACKS.items()} \
         | {"frozen": frozen_part, "keywords": kw_part}
-    page = page_source().replace("/*DATA_VERSION*/", json.dumps(version)).replace("/*PACKS*/", "\n".join(pack(k, v) for k, v in parts.items()))
+    page = page_source().replace("/*DATA_VERSION*/", json.dumps(version)).replace("/*APP_VERSION*/", json.dumps(app_version())).replace("/*PACKS*/", "\n".join(pack(k, v) for k, v in parts.items()))
     shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir()
     (DIST / "index.html").write_text(page, encoding="utf-8")
