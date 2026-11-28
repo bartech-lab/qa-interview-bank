@@ -41,6 +41,11 @@ Rules from earlier phases still apply (`docs/feasibility.md`, earlier specs):
    - At 1280×720, the locator box `#loc-input` and the frozen page's first `h1` or `h2` are both inside the window without scrolling.
    - At 390×844, both are also inside the window without scrolling.
 7. Everything else in `docs/phase4-spec.md` stays: tasks, verdicts, the case link, and the parity with real Playwright.
+8. The address follows the view (user, 2026-11-28: the logo left `#q1030` in the address bar):
+   - Learn on a bank question: `#<id>` of that question, also after Next, Previous, the list or search.
+   - The locator drill: `#locators`.
+   - Anything else (Home, Quiz, Review, Learn on own cards or with no question): no `#…` part.
+   - The address is replaced, not added: Back does not step through every question. Reloading opens the same view again where the address names one.
 
 ## 2. Own cards (idea 63)
 
@@ -278,7 +283,8 @@ Code typed in a rehearsal is saved like code typed in Learn.
 
 ## 7. Data version, questions.json, release notes (ideas 12, 71)
 
-- **Home footer:** `#data-version` reads `Questions: <data version>, N questions.`
+- **Home footer:** `#data-version` reads `N questions, updated D Month YYYY.`, the date taken from the data version (for example `1057 questions, updated 27 November 2026.`). A build with no git date (`local+…`) reads `N questions.` The full data version is in its `data-version` attribute and in its tooltip: `Question set <data version>`.
+- Below it, `#repo-link` reads `Source, downloads and how to contribute: GitHub`. `GitHub` links to `https://github.com/bartech-lab/qa-interview-bank` and opens in a new tab.
 - **`dist/questions.json`:**
   - `dataVersion`, `license` (`CC BY-SA 4.0`), `source` (`https://github.com/bartech-lab/qa-interview-bank`) and `questions`.
   - Each question is `{ id, title, topic, tier, file, section, body }`. `body` is the Markdown from `topics/`, without the build's `run` and `seed=` fence marks.

@@ -41,8 +41,12 @@ On Windows, use `py tools/build.py` if `python3` is not found.
 | Learn: a short answer to say out loud, the common trap, then the details | Quiz: rate each answer, and spaced review brings it back |
 |---|---|
 | ![A Playwright question in Learn](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/learn.png) | ![A quiz question with its answer revealed and the three rating buttons](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/quiz.png) |
-| **Job ad: paste an ad and the page picks its topics** | **Live-coding rehearsal: real tasks in an editor that runs the code** |
-| ![A pasted job ad with 11 matched topics](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/job-ad.png) | ![A live-coding task with the clock, a think-aloud prompt and the editor](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/live-coding.png) |
+| **Run TypeScript in the page: the output is what Node prints** | **SQL tasks: run your query on sample tables, then Check it against the worked answer** |
+| ![A live-coding task solved in the editor; Run prints "reverse: ok"](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/run-code.png) | ![A SQL query checked: one column too few, shown side by side with the worked answer](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/sql-check.png) |
+| **Job ad: paste an ad and the page picks its topics** | **Live-coding rehearsal: one clock and think-aloud prompts** |
+| ![A pasted job ad with 11 matched topics](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/job-ad.png) | ![A rehearsal task with the clock, a think-aloud prompt and the editor](https://raw.githubusercontent.com/bartech-lab/qa-interview-bank/main/docs/media/rehearsal.png) |
+
+All of it runs in your browser, with no server: TypeScript in a worker, SQL in SQLite compiled to WebAssembly, locators in Playwright's own locator engine. Playwright tests themselves cannot run in a page; those tasks get the editor, a timer and the worked answer to compare with.
 
 **Locator drill**: type a locator and see what it matches. Here `getByLabel('Email')` also matches the checkbox label, and `exact: true` narrows it to the field.
 

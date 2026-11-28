@@ -7,7 +7,14 @@ function renderHome() {
       <div class="toc-note">Each bar shows the questions you know, find shaky or didn't know, out of all questions in the topic. ${tierBadge('Core')} questions are the most asked in QA job ads. ${infoTiers()}</div></section>
     ${myCardsSection()}
     <footer class="homefoot"><div id="backuprow">${backupRow()}</div><div class="resetrow" id="resetrow">${resetRow(false)}</div>
-      <p class="muted small" id="data-version">Questions: ${esc(DATA_VERSION)}, ${BANK} questions.</p>${offlineNote()}</footer>`;
+      <p class="muted small" id="data-version" data-version="${esc(DATA_VERSION)}" title="Question set ${esc(DATA_VERSION)}">${versionText()}</p>
+      <p class="muted small" id="repo-link">Source, downloads and how to contribute: <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${offlineNote()}</footer>`;
+}
+// "1057 questions, updated 27 November 2026." for people; the full data version stays in the attribute and tooltip.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function versionText() {
+  const d = /^(\d{4})\.(\d{2})\.(\d{2})\+/.exec(DATA_VERSION);
+  return `${BANK} questions${d ? `, updated ${+d[3]} ${MONTHS[d[2] - 1]} ${d[1]}` : ''}.`;
 }
 function topicRow(f) {
   const qs = Q.filter(q => q.file === f), n = m => qs.filter(q => store[m][q.k]).length, w = m => (100 * n(m) / qs.length).toFixed(1) + '%';

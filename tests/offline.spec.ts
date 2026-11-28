@@ -144,7 +144,7 @@ testWithSite('FM27 a new data version: the new worker activates and the older ca
   collect(page);
   await visit(page, site.url + '/');
   await expect(page.locator('#offline-note')).toBeVisible({ timeout: 15_000 });
-  const old = (await page.locator('#data-version').textContent())!.match(VERSION)![0];
+  const old = (await page.locator('#data-version').getAttribute('data-version'))!.match(VERSION)![0];
   const before = await cacheNames(page);
   expect(before.length).toBeGreaterThan(0);
   expect(before.some(k => k.includes(old)), `a cache name holds ${old}: ${before}`).toBe(true);
@@ -184,10 +184,19 @@ test('FM28 file://: no manifest link, no worker, no #offline-note, no console er
 });
 
 // ---------------------------------------------------------------- section 7: the footer line
-test('footer: #data-version reads "Questions: <data version>, N questions." with N the bank size', async ({ bank }) => {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// "1057 questions, updated 27 November 2026." from 2026.11.27+…; "N questions." for a local build. The version itself sits in an attribute.
+const footerText = (version: string, n: number) => {
+  const d = version.match(/^(\d{4})\.(\d{2})\.(\d{2})\+/);
+  return d ? `${n} questions, updated ${+d[3]} ${MONTHS[+d[2] - 1]} ${d[1]}.` : `${n} questions.`;
+};
+test('footer: #data-version reads "N questions, updated D Month YYYY." for people; the version is in its attribute and tooltip', async ({ bank }) => {
   const total = (await bankData(bank)).length;
-  const t = ((await bank.locator('#data-version').textContent()) ?? '').trim();
-  expect(t).toMatch(new RegExp(`^Questions: ${VERSION.source}, ${total} questions\\.$`));
+  const version = (await bank.locator('#data-version').getAttribute('data-version'))!;
+  expect(version).toMatch(new RegExp(`^${VERSION.source}$`));
+  await expect(bank.locator('#data-version')).toHaveText(footerText(version, total));
+  await expect(bank.locator('#data-version')).toHaveAttribute('title', `Question set ${version}`);
+  await expect(bank.locator('#data-version')).not.toContainText('+');
   await expect(bank.locator('#data-version')).toBeVisible();
   await expect(bank.locator('#home #data-version')).toHaveCount(1);
 });
@@ -195,14 +204,15 @@ test('footer: #data-version reads "Questions: <data version>, N questions." with
 test('footer: the version equals dist/questions.json dataVersion when testing the built page', async ({ bank }) => {
   test.skip(!!process.env.QIB_PAGE, 'a copy of the page: its version is not the one of dist/questions.json');
   const json = JSON.parse(fs.readFileSync('dist/questions.json', 'utf8'));
-  await expect(bank.locator('#data-version')).toHaveText(`Questions: ${json.dataVersion}, ${json.questions.length} questions.`);
+  await expect(bank.locator('#data-version')).toHaveAttribute('data-version', json.dataVersion);
+  await expect(bank.locator('#data-version')).toHaveText(footerText(json.dataVersion, json.questions.length));
 });
 
 test('footer: the data version is the same on every load (it comes from the questions, not the clock)', async ({ bank }) => {
-  const a = (await bank.locator('#data-version').textContent())!;
+  const a = (await bank.locator('#data-version').getAttribute('data-version'))!;
   await bank.reload();
   await ready(bank);
-  expect((await bank.locator('#data-version').textContent())!).toBe(a);
+  expect((await bank.locator('#data-version').getAttribute('data-version'))!).toBe(a);
 });
 
 // ---------------------------------------------------------------- FM39, FM40: icons and installability
@@ -292,4 +302,13 @@ testWithProfile('FM40 over http in a normal profile Chromium reports no installa
   } finally {
     await cdp.detach();
   }
+});
+
+// User, 2026-11-28: the page links to its repository, so a visitor finds the source, the downloads and CONTRIBUTING.
+test('footer: a GitHub link to the repository, under the data version, opening in a new tab', async ({ bank }) => {
+  const link = bank.locator('footer.homefoot').getByRole('link', { name: 'GitHub', exact: true });
+  await expect(link).toHaveAttribute('href', 'https://github.com/bartech-lab/qa-interview-bank');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+  await expect(bank.locator('#repo-link')).toHaveText('Source, downloads and how to contribute: GitHub');
 });

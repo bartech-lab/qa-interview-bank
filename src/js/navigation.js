@@ -21,6 +21,12 @@ function go(v, arg) {
   if (v === 'quiz') renderQuiz();
   if (v === 'locators') renderLocators();
   if (v === 'rh') renderRh();
+  if (v !== 'learn') setAddress(v === 'locators' ? 'locators' : '');  // Learn sets it per question in renderArticle
   overall(); window.scrollTo(0, 0);
+}
+// The address names what is shown (docs/phase6-spec.md, section 1 rule 8). Replaced, not added, so Back does not step through questions.
+function setAddress(h) {
+  const want = h ? '#' + h : '';
+  if (location.hash !== want) history.replaceState(history.state, '', want || location.pathname + location.search);
 }
 

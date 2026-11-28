@@ -792,8 +792,8 @@ test('learn: pressing Mark as known twice makes the question new again; a first 
 test('learn: the shaky mark survives a reload and lands in Review under Shaky', async ({ bank }) => {
   await firstTopicFirstQuestion(bank);
   await bank.locator('.shaky-btn').click();
-  await reload(bank);
-  await firstTopicFirstQuestion(bank);
+  await reload(bank);  // the address names q0001, so the reload reopens it (phase6-spec section 1, rule 8)
+  expect(await currentId(bank)).toBe('q0001');
   await expect(bank.locator('.shaky-btn')).toHaveAttribute('aria-pressed', 'true');
   await goTo(bank, 'review');
   await bank.locator('#review').getByRole('button', { name: 'Shaky', exact: true }).click();
@@ -806,8 +806,8 @@ test('learn: a note is saved on input, removed when emptied, and shows after rel
   const text = 'check "quotes", <tags> & line\nbreak';
   await note.fill(text);
   await expect.poll(async () => (await saved(bank)).notes?.q0001).toBe(text);
-  await reload(bank);
-  await firstTopicFirstQuestion(bank);
+  await reload(bank);  // the address names q0001, so the reload reopens it (phase6-spec section 1, rule 8)
+  expect(await currentId(bank)).toBe('q0001');
   await expect(note).toHaveValue(text);
   await goTo(bank, 'review');
   await bank.locator('#review').getByRole('button', { name: 'With note', exact: true }).click();

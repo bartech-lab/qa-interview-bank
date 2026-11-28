@@ -35,6 +35,7 @@ function refresh() {  // re-filter without rebuilding the search box, so typing 
   renderSide(); renderArticle();
 }
 function renderArticle() {
+  setAddress(current !== null && !cardEdit && !Q[current].own ? Q[current].id : '');
   if (topic === CARDS && cardEdit) { $('reader').innerHTML = cardForm(); $('card-q').focus(); return; }
   if (current === null) { $('reader').innerHTML = '<div class="article muted">No question matches.</div>'; return; }
   const list = learnList(), q = Q[current], idx = list.indexOf(q), prev = list[idx - 1], next = list[idx + 1];
