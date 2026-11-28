@@ -809,11 +809,11 @@ test.describe('Timed exam (idea 26)', () => {
     await startExam(page);
     await expect(page.getByText('How sure are you?')).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'How sure are you?' })).toHaveCount(0);
-    await expect(page.locator('.leech')).toHaveCount(0);
+    await expect(page.locator('#quiz .leech')).toHaveCount(0);  // Learn's hidden reader keeps its own banner; the exam lives in #quiz
     await expect(showBtn(page)).toBeVisible();
     await showBtn(page).click();
     await expect(rate(page, 'known')).toBeVisible();
-    await expect(page.locator('.leech')).toHaveCount(0);
+    await expect(page.locator('#quiz .leech')).toHaveCount(0);
     await expect(page.locator('#conf-said')).toHaveCount(0);
     await expect(page.locator('#quiz summary').filter({ hasText: 'Follow-up questions' })).toHaveCount(1);
   });
@@ -895,7 +895,7 @@ test.describe('Readiness per topic (idea 27)', () => {
     const names = await topicNames(page);
     await expect(page.locator('#ready')).toHaveAttribute('aria-label', 'Readiness');
     await expect(page.locator('#ready').getByRole('heading', { name: 'Readiness', exact: true })).toBeVisible();
-    await expect(page.locator('#ready-intro')).toHaveText("Ready means known and not due for review, counted over each topic's Core and Standard questions.");
+    await expect(page.locator('#ready-intro')).toHaveText("Ready means known and not yet due again, counted over each topic's Core and Standard questions.");
     const rows = page.locator('.ready-row');
     await expect(rows).toHaveCount(12);
     for (const [i, r] of want.entries()) {
@@ -1003,7 +1003,7 @@ test.describe('Search across all topics (idea 29)', () => {
     const page = await searchPage(open);
     await expect(gsearch(page)).toHaveAttribute('type', 'search');
     await expect(page.getByRole('searchbox', { name: 'Search all topics' })).toHaveAttribute('id', 'gsearch');
-    await expect(page.locator('#gsearch-help')).toHaveText('Filters: tier:core, is:shaky, is:due, topic:sql. Put - before a word or filter to leave it out.');
+    await expect(page.locator('#gsearch-help')).toHaveText('Filters: tier:core, is:shaky, is:due, topic:sql. Put a minus sign (-) before a word or filter to leave it out.');
     await expectSearch(page, 'tier:core is:shaky', [cp[0], cp[1], cp[2], ca[0], ca[1]]);
     await expect(page.locator('#gsearch-results .rq-row').first()).toHaveAttribute('data-id', cp[0]);
     await expect(page.locator('#gsearch-error')).toBeHidden();

@@ -22,6 +22,18 @@ function followUps(t) {
     return m ? `<div class="fu"><div class="fq">${inline(m[1])}</div><div>${inline(m[2])}</div></div>` : `<div class="fu">${inline(x)}</div>`;
   }).join('');
 }
+// Follow-up chain (idea 25): in quiz rounds and mock interviews the follow-ups come one at a time. fuShown answers show;
+// the next question shows with its button. Revealing redraws only the chain, so an editor or typed answer on the card stays.
+let fuShown = 0;
+const fuItems = t => t.split(/\n(?=\s*- )/).map(x => x.replace(/^\s*- /, '').trim()).filter(Boolean)
+  .map(x => { const m = x.match(/^\*([^*]+)\*\s*([\s\S]*)$/); return m ? { q: m[1], a: m[2] } : { q: x, a: '' }; });
+const fuChain = q => `<section class="fu-chain" aria-label="Follow-up questions"><div class="lbl">Follow-up questions</div><div id="fu-steps">${fuSteps(q)}</div></section>`;
+function fuSteps(q) {
+  const items = fuItems(q.f['Follow-ups']), n = items.length, k = Math.min(fuShown + 1, n);
+  return `<p id="fu-count">Follow-up ${k} of ${n}</p>${items.slice(0, k).map((it, i) => `<div class="fu fu-step"><div class="fq">${inline(it.q)}</div>${i < fuShown && it.a ? `<div class="fa">${inline(it.a)}</div>` : ''}</div>`).join('')}
+    ${fuShown < n ? `<button class="btn fu-next" onclick="fuNext(${q.i})">Show follow-up answer</button>` : '<p id="fu-done">That\'s every follow-up.</p>'}`;
+}
+function fuNext(i) { fuShown++; const box = $('fu-steps'); if (box) box.innerHTML = fuSteps(Q[i]); }
 function sources(t) {
   const urls = t.match(/https?:\/\/[^\s)>,]+/g) || [];
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };

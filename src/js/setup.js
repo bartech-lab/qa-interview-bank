@@ -29,19 +29,20 @@ async function keywordsLoad() {
 }
 function adPanel() {
   const f = ad.found, qn = slugs => Q.filter(q => !q.own && slugs.has(q.slug)).length;
-  return `<label class="field">Paste a job ad<textarea id="ad-text" rows="6" maxlength="${AD_MAX}" oninput="ad.text=this.value.slice(0, AD_MAX)">${esc(ad.text)}</textarea></label>
+  return `<label class="field">Paste a job ad<textarea id="job-text" rows="6" placeholder="Paste the job ad text here" maxlength="${AD_MAX}" oninput="ad.text=this.value.slice(0, AD_MAX)">${esc(ad.text)}</textarea></label>
     <p class="muted small">The ad stays in this browser.</p>
-    <button class="btn" id="ad-match" onclick="adMatch()">Find topics</button>
-    <div id="ad-result">${ad.error ? `<p class="loc-error" role="alert">${esc(ad.error)}</p>` : !f ? '' : !f.length
+    <button class="btn" id="job-match" onclick="adMatch()">Find topics</button>
+    <div id="job-result">${ad.error ? `<p class="loc-error" role="alert">${esc(ad.error)}</p>` : !f ? '' : !f.length
       ? '<p>No topic matched this ad. Pick topics from the Topic list instead.</p>'
-      : `<p id="ad-count" class="small">${plural(f.length, 'topic')} matched, ${plural(qn(ad.ticked), 'question')}</p>
-        <div class="ad-topics">${f.map(t => `<label class="ad-topic-row"><input type="checkbox" class="ad-topic" aria-label="${esc(t.name)}" ${ad.ticked.has(t.slug) ? 'checked' : ''}
+      : `<p id="job-count" class="small">${plural(f.length, 'topic')} matched, ${plural(qn(ad.ticked), 'question')}</p>
+        <div class="job-topics">${f.map(t => `<label class="job-topic-row"><input type="checkbox" class="job-topic" aria-label="${esc(t.name)}" ${ad.ticked.has(t.slug) ? 'checked' : ''}
           onchange="adTick('${t.slug}', this.checked)"> <span>${esc(t.name)}</span> <span class="muted small">${t.n} ${t.n === 1 ? 'match' : 'matches'}: ${t.words.map(esc).join(', ')}</span></label>`).join('')}</div>`}</div>`;
 }
 async function adMatch() {
-  const box = $('ad-text'), btn = $('ad-match');
+  const box = $('job-text'), btn = $('job-match');
   if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }  // renderSetup() below draws it enabled again
   ad.text = (box ? box.value : ad.text).slice(0, AD_MAX);
+  if (!ad.text.trim()) { ad.error = 'Paste a job ad into the box first.'; ad.found = null; ad.ticked = new Set(); renderSetup(); return; }
   let rules;
   try { rules = await keywordsLoad(); ad.error = ''; } catch (e) { ad.error = 'This browser cannot unpack the topic keywords. Use a current Chrome, Edge, Firefox or Safari.'; renderSetup(); return; }
   const found = [];

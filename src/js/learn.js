@@ -17,7 +17,7 @@ function renderLearn() {
   const list = learnList();
   if (!list.some(q => q.i === current)) current = list[0] ? list[0].i : null;
   $('side').innerHTML = `<div class="side-head">
-      <button class="back" onclick="go('home')">← All topics</button>
+      <div class="side-top"><button class="back" onclick="go('home')">← All topics</button><button class="btn small sheet-open" id="sheet-open" onclick="openSheet()">Cheat sheet</button></div>
       <div class="side-title">${esc(fileMeta(topic))}</div>
       <input class="search" id="lsearch" type="search" placeholder="Search in this topic…" value="${esc(filter.text)}">
       ${topic === CARDS ? `<button class="btn" id="card-add-side" onclick="cardNew()">Add a card</button>` : `<label class="switch"><input type="checkbox" id="lcore" ${filter.core ? 'checked' : ''}> Core questions only</label>

@@ -4,16 +4,16 @@ import { gapMonitor } from './code-helpers';
 import { NOW, topicRows, ROLES, inRole, openSetup, modeBtn, startBtn, setupRoot, chip, tierBtn, sizeBtn, skipKnown, poolOf, matchAd, keywords, adTopics, seedWith } from './phase6-helpers';
 import type { Page } from '@playwright/test';
 
-const adBox = (p: Page) => p.locator('#ad-text');
+const adBox = (p: Page) => p.locator('#job-text');
 // Press Find topics and wait until the match is drawn: the button is disabled while it runs (docs/phase6-spec.md, section 3).
 // Without the wait, the first match could redraw the ad box while the next fill types into it (CI run 46145293624, FM17).
 async function findTopics(p: Page) {
-  await p.locator('#ad-match').click();
-  await expect(p.locator('#ad-match')).toBeEnabled();
+  await p.locator('#job-match').click();
+  await expect(p.locator('#job-match')).toBeEnabled();
 }
 async function useAd(p: Page, text: string) {
   await openSetup(p);
-  await p.locator('#src-ad').click();
+  await p.locator('#src-job').click();
   await adBox(p).fill(text);
   await findTopics(p);
 }
@@ -75,21 +75,21 @@ test('topic source: Topic list (default), Role and Job ad buttons with ids; each
   await openSetup(bank);
   await expect(bank.getByRole('button', { name: 'Topic list', exact: true })).toHaveAttribute('id', 'src-list');
   await expect(bank.getByRole('button', { name: 'Role', exact: true })).toHaveAttribute('id', 'src-role');
-  await expect(bank.getByRole('button', { name: 'Job ad', exact: true })).toHaveAttribute('id', 'src-ad');
+  await expect(bank.getByRole('button', { name: 'Job ad', exact: true })).toHaveAttribute('id', 'src-job');
   await expect(bank.locator('#src-list')).toHaveAttribute('aria-pressed', 'true');
   await expect(bank.locator('.role-btn')).toBeHidden();
-  await expect(bank.locator('#ad-text')).toBeHidden();
+  await expect(bank.locator('#job-text')).toBeHidden();
   await bank.locator('#src-role').click();
   await expect(bank.locator('#src-role')).toHaveAttribute('aria-pressed', 'true');
   await expect(bank.locator('#src-list')).toHaveAttribute('aria-pressed', 'false');
   await expect(bank.locator('.role-btn')).toHaveCount(4);
   await expect(chip(bank, 'Playwright')).toBeHidden();
-  await bank.locator('#src-ad').click();
-  await expect(bank.locator('#ad-text')).toBeVisible();
+  await bank.locator('#src-job').click();
+  await expect(bank.locator('#job-text')).toBeVisible();
   await expect(bank.locator('.role-btn')).toBeHidden();
   await bank.locator('#src-list').click();
   await expect(chip(bank, 'Playwright')).toHaveCount(1);
-  await expect(bank.locator('#ad-text')).toBeHidden();
+  await expect(bank.locator('#job-text')).toBeHidden();
 });
 
 test('topic source works in Mock mode too', async ({ bank }) => {
@@ -198,12 +198,12 @@ test('roles: starting a role quiz asks only questions of that role', async ({ ba
 });
 
 // ---------------------------------------------------------------- job ad
-test('job ad: #ad-text "Paste a job ad", the privacy line, #ad-match "Find topics"', async ({ bank }) => {
+test('job ad: #job-text "Paste a job ad", the privacy line, #job-match "Find topics"', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-ad').click();
-  await expect(bank.getByRole('textbox', { name: 'Paste a job ad' })).toHaveAttribute('id', 'ad-text');
+  await bank.locator('#src-job').click();
+  await expect(bank.getByRole('textbox', { name: 'Paste a job ad' })).toHaveAttribute('id', 'job-text');
   await expect(setupRoot(bank)).toContainText('The ad stays in this browser.');
-  await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toHaveAttribute('id', 'ad-match');
+  await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toHaveAttribute('id', 'job-match');
 });
 
 test('job ad: matched topics are ticked checkboxes named by topic, with match counts and up to three matched words, most matches first', async ({ bank }) => {
@@ -216,7 +216,7 @@ test('job ad: matched topics are ticked checkboxes named by topic, with match co
   await expect(boxes).toHaveCount(counts.length);
   const info = await boxes.evaluateAll(els => els.map(e => {
     let el: HTMLElement = e as HTMLElement;
-    while (el.parentElement && el.parentElement.querySelectorAll('.ad-topic').length === 1) el = el.parentElement;
+    while (el.parentElement && el.parentElement.querySelectorAll('.job-topic').length === 1) el = el.parentElement;
     return { checked: (e as HTMLInputElement).checked, text: (el.textContent || '').replace(/\s+/g, ' ').trim() };
   }));
   const order = Object.entries(want).sort((a, b) => b[1] - a[1]).map(([slug, n]) => ({ name: nameOf(slug), n }));
@@ -230,28 +230,28 @@ test('job ad: matched topics are ticked checkboxes named by topic, with match co
     expect(words.length).toBeLessThanOrEqual(3);
     for (const w of words) expect(ad.toLowerCase(), `word "${w}"`).toContain(w.trim().toLowerCase());
   });
-  for (const slug of Object.keys(want)) await expect(bank.locator('#ad-result').getByRole('checkbox', { name: nameOf(slug), exact: true })).toBeChecked();
+  for (const slug of Object.keys(want)) await expect(bank.locator('#job-result').getByRole('checkbox', { name: nameOf(slug), exact: true })).toBeChecked();
 });
 
-test('job ad: #ad-count says "N topics matched, M questions"; unticking a topic removes its questions from the pool', async ({ bank }) => {
+test('job ad: #job-count says "N topics matched, M questions"; unticking a topic removes its questions from the pool', async ({ bank }) => {
   const ad = 'Playwright locators, and Agile with Scrum.';
   const want = Object.keys(matchAd(ad));
   await openSetup(bank);
   await tierBtn(bank, 'all').click();
   await skipKnown(bank).uncheck();
-  await bank.locator('#src-ad').click();
+  await bank.locator('#src-job').click();
   await adBox(bank).fill(ad);
   await findTopics(bank);
   const qs = (slugs: string[]) => topicRows.filter(t => slugs.includes(t.slug)).length;
-  await expect(bank.locator('#ad-count')).toHaveText(`${want.length} topics matched, ${qs(want)} questions`);
+  await expect(bank.locator('#job-count')).toHaveText(`${want.length} topics matched, ${qs(want)} questions`);
   expect(await poolOf(bank)).toBe(qs(want));
   const victim = want[0];
-  await bank.locator('#ad-result').getByRole('checkbox', { name: nameOf(victim), exact: true }).uncheck();
+  await bank.locator('#job-result').getByRole('checkbox', { name: nameOf(victim), exact: true }).uncheck();
   const rest = want.slice(1);
   // N counts every topic the ad matched; M counts the questions of the ticked ones (docs/phase6-spec.md, section 3).
-  await expect(bank.locator('#ad-count')).toHaveText(new RegExp(`^${want.length} topics? matched, ${qs(rest)} questions?$`));
+  await expect(bank.locator('#job-count')).toHaveText(new RegExp(`^${want.length} topics? matched, ${qs(rest)} questions?$`));
   expect(await poolOf(bank)).toBe(qs(rest));
-  await bank.locator('#ad-result').getByRole('checkbox', { name: nameOf(victim), exact: true }).check();
+  await bank.locator('#job-result').getByRole('checkbox', { name: nameOf(victim), exact: true }).check();
   expect(await poolOf(bank)).toBe(qs(want));
 });
 
@@ -259,7 +259,7 @@ test('job ad: the quiz started from an ad asks only questions of the ticked topi
   await openSetup(bank);
   await modeBtn(bank, 'mock').click();
   await tierBtn(bank, 'all').click();
-  await bank.locator('#src-ad').click();
+  await bank.locator('#src-job').click();
   await adBox(bank).fill('We test with Scrum and Agile.');
   await findTopics(bank);
   const slugs = Object.keys(matchAd('We test with Scrum and Agile.'));
@@ -268,10 +268,12 @@ test('job ad: the quiz started from an ad asks only questions of the ticked topi
   await expect(startBtn(bank)).toHaveText(`Start mock interview (${total} questions)`);
 });
 
-for (const [name, ad] of [['empty', ''], ['spaces only', '   \n  '], ['no keyword', 'Lorem ipsum dolor sit amet, consectetur.']] as const) {
-  test(`FM14 ${name} ad: the no-match message shows and Start is disabled`, async ({ bank }) => {
+// An empty ad asks for one instead (docs/phase8-spec.md, Setup page fixes, FM54); an ad with no keyword still says no topic matched.
+const EMPTY = 'Paste a job ad into the box first.';
+for (const [name, ad, msg] of [['empty', '', EMPTY], ['spaces only', '   \n  ', EMPTY], ['no keyword', 'Lorem ipsum dolor sit amet, consectetur.', NO_MATCH]] as const) {
+  test(`FM14 ${name} ad: the right message shows and Start is disabled`, async ({ bank }) => {
     await useAd(bank, ad);
-    await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH);
+    await expect(bank.locator('#job-result')).toHaveText(msg);
     await expect(adTopics(bank)).toBeHidden();
     await expect(startBtn(bank)).toBeDisabled();
   });
@@ -281,7 +283,7 @@ test('FM14 a matching ad enables Start again, and an empty one disables it again
   await expect(startBtn(bank)).toBeEnabled();
   await adBox(bank).fill('');
   await findTopics(bank);
-  await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH);
+  await expect(bank.locator('#job-result')).toHaveText(EMPTY);
   await expect(startBtn(bank)).toBeDisabled();
 });
 
@@ -289,13 +291,13 @@ test('Find topics is disabled while a match runs, so a second ad typed meanwhile
   // A slow first unpack (as on a busy CI machine) is made certain by delaying the page's keyword loader.
   await openSetup(bank);
   await bank.evaluate(() => { const load = (window as any).keywordsLoad; (window as any).keywordsLoad = async () => { await new Promise(r => setTimeout(r, 1500)); return load(); }; });
-  await bank.locator('#src-ad').click();
+  await bank.locator('#src-job').click();
   await adBox(bank).fill('we run the ci in the morning');
-  await bank.locator('#ad-match').click();
-  await expect(bank.locator('#ad-match')).toBeDisabled();
-  await expect(bank.locator('#ad-match')).toHaveAttribute('aria-busy', 'true');
-  await expect(bank.locator('#ad-match')).toBeEnabled();
-  await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH);
+  await bank.locator('#job-match').click();
+  await expect(bank.locator('#job-match')).toBeDisabled();
+  await expect(bank.locator('#job-match')).toHaveAttribute('aria-busy', 'true');
+  await expect(bank.locator('#job-match')).toBeEnabled();
+  await expect(bank.locator('#job-result')).toHaveText(NO_MATCH);
 });
 
 test('FM15 60,000 characters pasted: cut at 50,000 (a word after the cut is not matched), and no freeze over 2 s', async ({ bank }) => {
@@ -308,12 +310,12 @@ test('FM15 60,000 characters pasted: cut at 50,000 (a word after the cut is not 
   expect(slugs.length, 'the word Playwright matches a topic in src/topic-keywords.json').toBeGreaterThan(0);
   expect(matchAd(after.slice(0, 50_000)), 'the filler matches nothing').toEqual({});
   await openSetup(bank);
-  await bank.locator('#src-ad').click();
+  await bank.locator('#src-job').click();
   const gap = await gapMonitor(bank);
   await adBox(bank).fill(after);
   const t0 = Date.now();
   await findTopics(bank);
-  await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH, { timeout: 2000 });
+  await expect(bank.locator('#job-result')).toHaveText(NO_MATCH, { timeout: 2000 });
   expect(Date.now() - t0).toBeLessThan(2000);
   expect(await gap(), 'longest gap between page timer ticks (ms)').toBeLessThan(2000);
   expect((await adBox(bank).inputValue()).length).toBeLessThanOrEqual(50_000);
@@ -324,11 +326,11 @@ test('FM15 60,000 characters pasted: cut at 50,000 (a word after the cut is not 
 
 test('FM15 a long run of one letter and a long repeated word is answered within 2 s', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-ad').click();
+  await bank.locator('#src-job').click();
   await adBox(bank).fill('a'.repeat(30_000) + ' ' + 'prompt'.repeat(3_000));
   const t0 = Date.now();
   await findTopics(bank);
-  await expect(bank.locator('#ad-result')).not.toBeEmpty({ timeout: 2000 });
+  await expect(bank.locator('#job-result')).not.toBeEmpty({ timeout: 2000 });
   expect(Date.now() - t0).toBeLessThan(2500);
 });
 
@@ -336,20 +338,20 @@ test('FM16 Polish ad: "testów automatycznych" matches whole, not inside a longe
   const auto = nameOf('fw-automation');
   expect(keywords['fw-automation'].patterns).toContain('testów automatycznych');
   await useAd(bank, 'Wymagane doświadczenie w tworzeniu testów automatycznych.');
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: auto, exact: true })).toBeChecked();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: auto, exact: true })).toBeChecked();
   for (const bad of ['kątestów automatycznych', 'testów automatycznychą', 'testów automatycznychż', '_testów automatycznych_', 'testów automatycznych2', 'ątestów automatycznych']) {
     const want = matchAd(bad);
     expect(want['fw-automation'], 'reference: ' + bad).toBeUndefined();
     await adBox(bank).fill(bad);
     await findTopics(bank);
-    if (Object.keys(want).length === 0) await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH);
+    if (Object.keys(want).length === 0) await expect(bank.locator('#job-result')).toHaveText(NO_MATCH);
     else await expect(adTopics(bank)).toHaveCount(Object.keys(want).length);
-    await expect(bank.locator('#ad-result').getByRole('checkbox', { name: auto, exact: true }), bad).toBeHidden();
+    await expect(bank.locator('#job-result').getByRole('checkbox', { name: auto, exact: true }), bad).toBeHidden();
   }
   // control: punctuation and a line break around the phrase still count as boundaries
   await adBox(bank).fill('(testów automatycznych), nic więcej\ntestów automatycznych;');
   await findTopics(bank);
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: auto, exact: true })).toBeChecked();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: auto, exact: true })).toBeChecked();
 });
 
 test('FM16 case-insensitive by default: "PLAYWRIGHT" and "Getbyrole" match like the lower-case words', async ({ bank }) => {
@@ -367,26 +369,26 @@ test('FM17 a cs: pattern does not match a lowercase word, and does match the exa
   expect(matchAd(lower)['ci-cd']).toBeUndefined();
   expect(matchAd(upper)['ci-cd']).toBeGreaterThan(0);
   await useAd(bank, lower);
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: nameOf('ci-cd'), exact: true })).toBeHidden();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: nameOf('ci-cd'), exact: true })).toBeHidden();
   await adBox(bank).fill(upper);
   await findTopics(bank);
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: nameOf('ci-cd'), exact: true })).toBeChecked();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: nameOf('ci-cd'), exact: true })).toBeChecked();
   // "Go" (a language) must not match the verb "go"
   expect(keywords['java-dotnet'].patterns).toContain('cs:Go');
   const verb = 'we go to the office';
   await adBox(bank).fill(verb);
   await findTopics(bank);
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: nameOf('java-dotnet'), exact: true })).toBeHidden();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: nameOf('java-dotnet'), exact: true })).toBeHidden();
   await adBox(bank).fill('services written in Go and Kotlin');
   await findTopics(bank);
-  await expect(bank.locator('#ad-result').getByRole('checkbox', { name: nameOf('java-dotnet'), exact: true })).toBeChecked();
+  await expect(bank.locator('#job-result').getByRole('checkbox', { name: nameOf('java-dotnet'), exact: true })).toBeChecked();
 });
 
 test('FM17 whole word in English too: "selectorsx" and "xplaywright" do not match', async ({ bank }) => {
   const ad = 'selectorsx xplaywright playwrights2 locatorss';
   expect(matchAd(ad), 'premise: the reference finds nothing').toEqual({});
   await useAd(bank, ad);
-  await expect(bank.locator('#ad-result')).toHaveText(NO_MATCH);
+  await expect(bank.locator('#job-result')).toHaveText(NO_MATCH);
 });
 
 test('FM18 every pattern in src/topic-keywords.json compiles as a whole-word rule in this engine, and the page reads the file without error', async ({ bank }) => {
@@ -405,7 +407,7 @@ test('FM18 every pattern in src/topic-keywords.json compiles as a whole-word rul
   expect(bad).toEqual([]);
   // the page itself compiles them all when it matches (a bad pattern would be a page error, which `bank` reports)
   await useAd(bank, 'anything at all, including Playwright');
-  await expect(bank.locator('#ad-result')).toBeVisible();
+  await expect(bank.locator('#job-result')).toBeVisible();
 });
 
 test('no reach: matching an ad makes no network request, by file://', async ({ bank }) => {

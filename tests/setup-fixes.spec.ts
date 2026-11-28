@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 import { openSetup, setupRoot, startBtn, sizeBtn } from './phase6-helpers';
 
 const allChip = (p: Page) => p.locator('#topic-all');
-const topicChips = (p: Page) => setupRoot(p).locator('.chips .chip:not(#topic-all):not(.src):not(.role-btn)').filter({ hasNotText: /^(Core only|Core \+ Standard|Everything|\d+|All)/ });
+const topicChips = (p: Page) => p.locator('#topic-all ~ .chip');  // the chips beside All topics, in its group
 const count = async (p: Page) => { await sizeBtn(p, 'All').click(); return Number(/(\d+)/.exec((await startBtn(p).textContent())!)![1]); };
 const lum = (rgb: number[]) => { const l = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * l(rgb[0]) + 0.7152 * l(rgb[1]) + 0.0722 * l(rgb[2]); };
 const ratio = (a: number[], b: number[]) => { const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x); return (h + 0.05) / (l + 0.05); };

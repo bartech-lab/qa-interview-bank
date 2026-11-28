@@ -163,7 +163,7 @@ The setup card starts with three buttons named `Quiz`, `Mock interview` and `Liv
 Three buttons pick how topics are chosen:
 - `#src-list`, named `Topic list`, the default: the topic chips as before, plus `My cards` when cards exist.
 - `#src-role`, named `Role`.
-- `#src-ad`, named `Job ad`.
+- `#src-job`, named `Job ad`.
 
 ### Role presets (idea 60)
 
@@ -180,18 +180,18 @@ A question is in a role when its file is in the role's files or its topic slug i
 
 ### Job-ad paste (idea 59)
 
-- **Input:** `#ad-text`, a text box named `Paste a job ad`, at most 50,000 characters. Under it: `The ad stays in this browser.`
-- **Matching:** the button `#ad-match`, named `Find topics`, matches the ad against `src/topic-keywords.json`. While it matches, the button is disabled (`aria-busy="true"`); it is enabled again once the result shows, so a second ad typed meanwhile is never overwritten by the first result. That file holds, for each of the 85 bank topic slugs, its name and keyword patterns.
+- **Input:** `#job-text`, a text box named `Paste a job ad`, at most 50,000 characters. Under it: `The ad stays in this browser.`
+- **Matching:** the button `#job-match`, named `Find topics`, matches the ad against `src/topic-keywords.json`. While it matches, the button is disabled (`aria-busy="true"`); it is enabled again once the result shows, so a second ad typed meanwhile is never overwritten by the first result. That file holds, for each of the 85 bank topic slugs, its name and keyword patterns.
 - **Pattern rules** are those of the maintainer's scorer:
   - A pattern is a regular expression fragment, matched as a whole word, ignoring case.
   - A leading `cs:` makes it case-sensitive.
   - Whole word means no letter, digit or `_` right before or after the match, counting non-English letters such as `ą` or `ż`.
-- **Result** goes in `#ad-result`:
-  - One checkbox per matched topic, with class `ad-topic`, ticked, named `<topic name>`. Next to it: the number of matches and up to three matched words, for example `3 matches: playwright, locator, getByRole`.
+- **Result** goes in `#job-result`:
+  - One checkbox per matched topic, with class `job-topic`, ticked, named `<topic name>`. Next to it: the number of matches and up to three matched words, for example `3 matches: playwright, locator, getByRole`.
   - Topics come in descending order of matches, then by name.
-  - The line `#ad-count` says `N topics matched, M questions`. N counts every topic the ad matched; M counts the questions of the ticked topics.
+  - The line `#job-count` says `N topics matched, M questions`. N counts every topic the ad matched; M counts the questions of the ticked topics.
   - Unticking a topic removes its questions from the pool.
-- **No match** (or an empty ad), `#ad-result` says `No topic matched this ad. Pick topics from the Topic list instead.`, and the start button is disabled.
+- **No match**, `#job-result` says `No topic matched this ad. Pick topics from the Topic list instead.`, and the start button is disabled. An empty ad gets `Paste a job ad into the box first.` instead (since phase 8).
 - **No reach:** matching never sends the ad anywhere. The page makes no network request.
 - **Patterns compile:** every pattern in the file compiles in Chromium, Firefox and WebKit.
 
@@ -340,7 +340,7 @@ Each has at least one test, seen failing on the page before this phase.
 | 11 | Cards | Delete the last card of a company | Company note goes; home row goes |
 | 12 | Cards | A card never shows a Report link | No issue link with card text anywhere |
 | 13 | Cards | Header counter with cards marked known | Still counts bank questions only |
-| 14 | Job ad | Empty ad | No-match message; Start disabled |
+| 14 | Job ad | Empty ad | The empty-ad message (since phase 8, `docs/phase8-spec.md`); Start disabled |
 | 15 | Job ad | 60,000 characters pasted | Cut at 50,000; no freeze over 2 s |
 | 16 | Job ad | Polish ad with `testów automatycznych` | Whole-word rule holds with Polish letters; no match inside a longer word |
 | 17 | Job ad | Case-sensitive pattern | `cs:` pattern does not match a lowercase word |

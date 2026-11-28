@@ -82,7 +82,7 @@ export function matchAd(ad: string): Record<string, number> {
   }
   return out;
 }
-export const adTopics = (page: Page) => page.locator('#ad-result .ad-topic');
+export const adTopics = (page: Page) => page.locator('#job-result .job-topic');
 
 // ---- reading the page text ----
 export const seconds = (t: string) => { const m = /^(\d+):(\d\d)$/.exec(t.trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };

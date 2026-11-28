@@ -21,7 +21,7 @@ function renderMock() {
   $('quiz').innerHTML = `<div class="qstage mock">
     <div class="qtop"><span>${pos + 1} / ${deck.length}</span>${roundBar()}<span id="mock-timer" class="mock-timer" role="timer" aria-label="Time on this question"></span><button class="btn small" onclick="endRound()">End</button></div>
     <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}
-      ${shown ? `${mine.trim() ? `<div class="say" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${answer(q)}`
+      ${shown ? `${mine.trim() ? `<div class="say" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${answer(q, true)}`
       : `<label class="field mock-field">Your answer (optional, not saved)<textarea id="mock-text" rows="5" oninput="mock.texts[deck[pos].k]=this.value">${esc(mine)}</textarea></label>`}
       <div class="mock-guide-row">${mock.guide ? `<div class="mock-guide-box"><div class="lbl">A good answer has four parts</div><ol id="mock-guide">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol></div>`
         : `<button class="btn" id="mock-guide-btn" onclick="mock.guide=true;renderMock()">Show structure guide</button>`}</div>
@@ -38,7 +38,7 @@ function mockShow() {
   if (box) mock.texts[q.k] = box.value;
   mock.stopped = Date.now(); mockStop();
   mock.times[q.k] = mockElapsed();
-  shown = true; renderMock();
+  fuShown = 0; shown = true; renderMock();
 }
 // After a rating the next question starts its own clock.
 function mockRated(q) { if (!(q.k in mock.times)) mock.times[q.k] = mockElapsed(); mock.start = 0; mock.stopped = null; mock.guide = false; mockStop(); }

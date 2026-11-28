@@ -13,6 +13,9 @@ function grade(s, id, g, conf = null) {
   s[g][id] = 1; s.srs[id] = { box, last: t, due };
   if (g === 'missed' && conf === 'sure') s.sure[id] = 1; else delete s.sure[id];
   if (g === 'missed') s.fails[id] = Math.min((s.fails[id] || 0) + 1, 1000000); else if (g === 'known') delete s.fails[id];
+  s.days[t] = Math.min((s.days[t] || 0) + 1, 1000000);  // the activity heatmap; days more than 370 days back are dropped
+  const oldest = addDays(t, -370);
+  for (const d of Object.keys(s.days)) if (d < oldest) delete s.days[d];
 }
 function unmark(s, id) { MARKS.forEach(m => delete s[m][id]); delete s.srs[id]; delete s.sure[id]; delete s.fails[id]; }
 const isDue = (s, id, t) => !!s.srs[id] && s.srs[id].due <= t;

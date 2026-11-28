@@ -109,7 +109,7 @@ Let N be the number of questions and M the limit in minutes.
 
 Home has a section `#ready` (`aria-label="Readiness"`, heading `Readiness`) after `#plan` and before the Topics section.
 
-- `#ready-intro`: `Ready means known and not due for review, counted over each topic's Core and Standard questions.`
+- `#ready-intro`: `Ready means known and not yet due again, counted over each topic's Core and Standard questions.`
 - One `.ready-row` per topic file, 12 in all. Own cards have no row.
 - For a topic: S = its scope size, R = ready questions in scope, V = seen questions in scope, readiness P = floor(100 × R / S).
 - Row order, weakest first: P ascending, then V ascending, then topic order.
@@ -139,7 +139,7 @@ Home has a section `#activity` (`aria-label="Activity"`, heading `Activity`) aft
 
 ## 29 Search across all topics
 
-The Topics section on home gets a search field `#gsearch` (`type="search"`, accessible name `Search all topics`) under its heading, and the help line `#gsearch-help`: `Filters: tier:core, is:shaky, is:due, topic:sql. Put - before a word or filter to leave it out.`
+The Topics section on home gets a search field `#gsearch` (`type="search"`, accessible name `Search all topics`) under its heading, and the help line `#gsearch-help`: `Filters: tier:core, is:shaky, is:due, topic:sql. Put a minus sign (-) before a word or filter to leave it out.`
 
 - While the field is empty (after trimming spaces), the topic list and its note show as before and `#gsearch-results` is absent or hidden.
 - Otherwise the topic list and note are hidden and `#gsearch-results` shows the results. Typing updates only the results: the field keeps focus and its text.

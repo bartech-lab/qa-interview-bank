@@ -36,7 +36,7 @@ const $ = id => document.getElementById(id);
 // so a copy of the page from a newer version does not lose its data when an older copy saves.
 const STORE_KEY = 'qa-bank', THEME_KEY = 'qa-bank-theme', MARKS = ['known', 'shaky', 'missed'], PLAN_LENS = [7, 30, 90];
 const CARD_ID = /^u[0-9a-z]{1,16}$/, CARD_MAX = 10000, COMPANY_MAX = 80, MAX_CARDS = 500, MAX_COMPANIES = 50;
-const blank = () => ({ v: 2, known: {}, shaky: {}, missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: null, mix: null, mixSize: 10, locators: {}, locPage: null, cards: {}, companies: {}, sure: {}, fails: {}, plan: null });
+const blank = () => ({ v: 2, known: {}, shaky: {}, missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: null, mix: null, mixSize: 10, locators: {}, locPage: null, cards: {}, companies: {}, sure: {}, fails: {}, plan: null, days: {} });
 
 // Days are local calendar days as 'YYYY-MM-DD'; strings in this form compare in date order.
 const pad = n => String(n).padStart(2, '0');
@@ -60,6 +60,7 @@ function cleanProgress(raw) {
   MARKS.forEach(m => map(m, x => x === 1));
   map('notes', x => typeof x === 'string'); map('code', x => typeof x === 'string'); map('locators', x => x === 1);
   // Confidence, leech counts and the study plan (docs/phase7-spec.md).
+  map('days', (x, day) => isDay(day) && Number.isInteger(x) && x >= 1 && x <= 1000000);  // ratings per day (docs/phase8-spec.md)
   map('sure', x => x === 1); map('fails', x => Number.isInteger(x) && x >= 1 && x <= 1000000);
   if (raw.plan !== undefined && raw.plan !== null) {
     const p = raw.plan;

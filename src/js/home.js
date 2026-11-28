@@ -1,11 +1,11 @@
 // ---------- home ----------
 function renderHome() {
   if (!store.mix || store.mix.day !== today()) update(() => {});  // save today's daily mix, so every tab and reload sees the same set
-  $('home').innerHTML = `${todayCard()}${planSection()}
-    <section class="toc" aria-labelledby="toc-title"><h2 id="toc-title">Topics</h2>
+  $('home').innerHTML = `${todayCard()}${planSection()}${readySection()}
+    <section class="toc ${gq.trim() ? 'searching' : ''}" aria-labelledby="toc-title"><h2 id="toc-title">Topics</h2>${gsearchBox()}
       <div class="toc-list">${files.map(topicRow).join('')}</div>
       <div class="toc-note">Each bar shows the questions you know, find shaky or didn't know, out of all questions in the topic. ${tierBadge('Core')} questions are the most asked in QA job ads. ${infoTiers()}</div></section>
-    ${myCardsSection()}
+    ${activitySection()}${myCardsSection()}
     <footer class="homefoot"><div id="backuprow">${backupRow()}</div><div class="resetrow" id="resetrow">${resetRow(false)}</div>
       <p class="muted small" id="data-version" data-version="${esc(DATA_VERSION)}" title="Question set ${esc(DATA_VERSION)}">${versionText()}</p>
       <p class="muted small" id="repo-link">Source, downloads and how to contribute: <a href="${REPO}" target="_blank" rel="noopener">GitHub</a></p>${offlineNote()}</footer>`;
@@ -74,4 +74,47 @@ function planSection() {
     <p class="plan-txt"><span id="plan-line">${num(s)} of ${num(n)} seen, ${num(k)} known</span> <span id="plan-status">${status}</span></p>
     <p id="plan-pace" class="plan-txt" ${u ? '' : 'hidden'}>To finish by ${longDay(end)}: ${num(Math.ceil(u / (p.len - d + 1)))} new questions a day</p>
     <button class="btn small" id="plan-stop" onclick="stopPlan()">Stop the plan</button>`);
+}
+
+// ---------- readiness per topic (idea 27, docs/phase8-spec.md) ----------
+// Ready: known and not due. Counted over each topic's Core and Standard questions; weakest topic first.
+const readyScope = f => bankQ().filter(q => q.file === f && q.tier !== 'Niche');
+const isReady = (s, q, t) => !!s.known[q.k] && !isDue(s, q.k, t);
+function readyRows() {
+  const t = today();
+  return files.map((f, i) => { const sc = readyScope(f), r = sc.filter(q => isReady(store, q, t)).length;
+    return { f, i, n: sc.length, r, v: sc.filter(q => seenQ(store, q)).length, p: Math.floor(100 * r / sc.length) }; })
+    .sort((a, b) => a.p - b.p || a.v - b.v || a.i - b.i);
+}
+// Not-ready questions of a topic: due ones first in due order, then the rest in bank order; at most 20, shuffled by startQuiz.
+function practiseTopic(f) {
+  const t = today(), list = readyScope(f).filter(q => !isReady(store, q, t));
+  startQuiz([...list.filter(q => isDue(store, q.k, t)).sort(byDue(store)), ...list.filter(q => !isDue(store, q.k, t))].slice(0, 20));
+}
+function readySection() {
+  return `<section id="ready" class="ready" aria-label="Readiness"><h2>Readiness</h2>
+    <p id="ready-intro" class="muted">Ready means known and not yet due again, counted over each topic's Core and Standard questions.</p>
+    <div class="ready-list">${readyRows().map(r => `<div class="ready-row"><span class="ready-name">${esc(fileMeta(r.f))}</span>
+      <span class="bar ready-bar" role="img" aria-label="${r.r} of ${r.n} ready"><i class="k" style="width:${(100 * r.r / r.n).toFixed(1)}%"></i></span>
+      <span class="ready-pct">${r.v ? `${r.p}% ready` : 'Not started'}</span>
+      <button class="btn small ready-go" aria-label="Practise ${esc(fileMeta(r.f))}" ${r.r === r.n ? 'disabled' : ''} onclick="practiseTopic('${r.f}')">Practise</button></div>`).join('')}</div></section>`;
+}
+
+// ---------- activity heatmap (idea 28, docs/phase8-spec.md) ----------
+// 26 weeks, Monday to Sunday down each column, ending today. No streaks: only how much and on how many days.
+const HM_WEEKS = 26;
+const hmLevel = n => n === 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 20 ? 3 : 4;
+function activitySection() {
+  const t = today(), [y, m, d] = t.split('-').map(Number), weekday = (new Date(y, m - 1, d).getDay() + 6) % 7;  // Monday 0
+  let day = addDays(t, -weekday - (HM_WEEKS - 1) * 7), total = 0, active = 0;
+  const cells = [];
+  for (; day <= t; day = addDays(day, 1)) {
+    const n = store.days[day] || 0;
+    total += n; if (n) active++;
+    cells.push(`<i class="hm-cell" data-day="${day}" data-n="${n}" data-level="${hmLevel(n)}" title="${n ? `${plural(n, 'question')} rated on ${longDay(day)}` : `No ratings on ${longDay(day)}`}"></i>`);
+  }
+  const line = total ? `${plural(total, 'question')} rated on ${plural(active, 'day')} in the last ${HM_WEEKS} weeks.` : `No ratings yet in the last ${HM_WEEKS} weeks.`;
+  return `<section id="activity" class="activity" aria-label="Activity"><h2>Activity</h2>
+    <div id="heatmap" class="heatmap" role="img" aria-label="${line}">${cells.join('')}</div>
+    <p id="activity-line">${line}</p></section>`;
 }
