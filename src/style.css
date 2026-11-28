@@ -471,3 +471,6 @@
   }
   .side-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }  /* the cheat sheet button shares the back link's line: the phone's side panel stays short */
   @media screen { .sheet-item table, .sheet-item pre { display:block; max-width:100%; overflow-x:auto; } }  /* a wide table or code line scrolls inside its item on a phone */
+  /* On a phone a wide answer table scrolls inside the answer, and a long word or URL in a quiz card wraps (CI, 2026-11-29). */
+  .qcard { overflow-wrap:break-word; }
+  @media (max-width:560px) { .body table { display:block; overflow-x:auto; } }
