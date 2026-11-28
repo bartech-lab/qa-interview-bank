@@ -2453,7 +2453,7 @@ Topic: api-integration | Core | id: q0384
 
 Topic: api-integration | Standard | id: q0385
 
-**Say:** A test double replaces a real dependency in a test. A stub returns canned answers. A mock also checks how it was called. A spy records calls on the real thing. A fake is a working but simplified version, such as an in-memory database. A dummy just fills a parameter. For APIs, stubs with a check of the request that was sent are common, through Playwright's `page.route` for browser tests, HAR replay for many realistic responses, and a small local HTTP server as a fake service. If you have used WireMock or similar server tools in a project, name them; if not, say so plainly.
+**Say:** A test double replaces a real dependency in a test. A stub returns canned answers. A mock also checks how it was called. A spy records calls on the real thing. A fake is a working but simplified version, such as an in-memory database. A dummy just fills a parameter. For APIs I mostly use stubs, with a check of the request that was sent, through Playwright's `page.route` for browser tests, HAR replay for many realistic responses, and a small local HTTP server as a fake service. If you have used WireMock or similar server tools in a project, name them; if not, say so plainly.
 
 **Full process:** a stub with a request check in Playwright.
 

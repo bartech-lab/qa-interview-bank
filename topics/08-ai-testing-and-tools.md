@@ -964,7 +964,7 @@ Topic: ai-testing | Niche | id: q0830
 
 Topic: ai-testing | Niche | id: q0831
 
-**Say:** Offline tests use fixed cases. Production brings new inputs, so add online checks: sample real conversations for review, track user signals such as thumbs down and handoff rate, watch latency, cost and error rates, and look for drift when the model or the data changes. Every real failure becomes a new golden case. Observability tools store traces and scores for this. If you have used them for this, name what you built; if not, say so plainly and explain that you know the concept but have not implemented it.
+**Say:** Offline tests use fixed cases. Production brings new inputs, so I add online checks: sample real conversations for review, track user signals such as thumbs down and handoff rate, watch latency, cost and error rates, and look for drift when the model or the data changes. Every real failure becomes a new golden case. Observability tools store traces and scores for this. If you have used them for this, name what you built; if not, say so plainly and explain that you know the concept but have not implemented it.
 
 **Follow-ups:**
 - *Offline versus online evaluation?* Offline runs on a curated set with reference answers before release. Online scores live traces, with no reference answer, using heuristics, safety checks or a judge.

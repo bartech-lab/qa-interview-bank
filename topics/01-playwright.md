@@ -5229,7 +5229,7 @@ Topic: pw-browsers | Standard | id: q0155
 
 Topic: pw-browsers | Standard | id: q0156
 
-**Say:** BrowserStack gives real browsers and real devices in the cloud that you do not have locally: many browser and OS versions, real iPhones and Android phones. It suits a small cross-browser and real-device set, not the whole suite, because it is slower and costs per parallel session. As I understand it, with the Playwright SDK you add a `browserstack.yml` with credentials and a list of platforms, and the SDK runs the tests on those platforms in parallel. If you have used BrowserStack, say what you ran on it; if not, say so and that this is from the docs.
+**Say:** BrowserStack gives me real browsers and real devices in the cloud that I do not have locally: many browser and OS versions, real iPhones and Android phones. I would use it for a small cross-browser and real-device set, not the whole suite, because it is slower and costs per parallel session. As I understand it, with the Playwright SDK I add a `browserstack.yml` with credentials and a list of platforms, and the SDK runs my tests on those platforms in parallel. If you have used BrowserStack, say what you ran on it; if not, say so and that this is from the docs.
 
 **Full process:**
 1. Install the BrowserStack SDK for Node per their docs, and add `browserstack.yml` in the project root with `userName`, `accessKey` (from the environment, not committed) and a `platforms` list (OS, OS version, browser, browser version).

@@ -1222,7 +1222,7 @@ Topic: multitenant-saas | Niche | id: q0935
 
 Topic: multitenant-saas | Niche | id: q0936
 
-**Say:** The goal of tenant isolation testing is to prove that tenant A can never read or change tenant B's data, through any path. Create two tenants with distinct data and try to cross the boundary with every kind of access: the UI, the API with changed ids, search, exports, files, webhooks, background jobs and caches. It is IDOR testing applied across tenants, which builds on access control basics. If you have run this as a task, describe it; if not, say so, then explain how you would approach it.
+**Say:** The goal of tenant isolation testing is to prove that tenant A can never read or change tenant B's data, through any path. I would create two tenants with distinct data and try to cross the boundary with every kind of access: the UI, the API with changed ids, search, exports, files, webhooks, background jobs and caches. It is IDOR testing applied across tenants, which builds on access control basics. If you have run this as a task, describe it; if not, say so, then explain how you would approach it.
 
 **Full process:**
 1. Create tenant A and tenant B, each with an admin and a normal user, and distinctive data (unique names, files, tags).
