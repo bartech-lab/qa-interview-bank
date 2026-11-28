@@ -82,7 +82,7 @@ testWithSite('FM26 server stopped after one visit: a reload shows the page with 
   await expect(page.locator('html')).toHaveAttribute('data-ready', '1', { timeout: 20_000 });
   await expect(page.locator('.topic').first()).toBeVisible();
   expect((await bankData(page)).length).toBe(total);
-  await expect(page.locator('#data-version')).toContainText(`${total} questions`);
+  await expect(page.locator('#data-version')).toContainText(' questions');
   // the page works, not only paints: Learn opens a question
   await page.locator('.topic').first().click();
   await expect(page.locator('#learn')).toBeVisible();
@@ -186,17 +186,26 @@ test('FM28 file://: no manifest link, no worker, no #offline-note, no console er
 // ---------------------------------------------------------------- section 7: the footer line
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // "1057 questions, updated 27 November 2026." from 2026.11.27+…; "N questions." for a local build. The version itself sits in an attribute.
+// 1057 -> "1,000+", 2280 -> "2,200+", 202 -> "200+", 99 -> "99" (two significant digits, rounded down; public copy rounds counts above 100)
+const rounded = (n: number) => {
+  if (n < 100) return String(n);
+  const step = 10 ** (String(n).length - 2), r = Math.floor(n / step) * step;
+  return r.toLocaleString('en-US') + (r === n ? '' : '+');
+};
 const footerText = (version: string, n: number) => {
   const d = version.match(/^(\d{4})\.(\d{2})\.(\d{2})\+/);
-  return d ? `${n} questions, updated ${+d[3]} ${MONTHS[+d[2] - 1]} ${d[1]}.` : `${n} questions.`;
+  return d ? `${rounded(n)} questions, updated ${+d[3]} ${MONTHS[+d[2] - 1]} ${d[1]}.` : `${rounded(n)} questions.`;
 };
+test('footer rounding helper matches the spec examples', () => {
+  expect([1057, 2280, 202, 99, 1000].map(rounded)).toEqual(['1,000+', '2,200+', '200+', '99', '1,000']);
+});
 test('footer: #data-version reads "N questions, updated D Month YYYY." for people; the version is in its attribute and tooltip', async ({ bank }) => {
   const total = (await bankData(bank)).length;
   const version = (await bank.locator('#data-version').getAttribute('data-version'))!;
   expect(version).toMatch(new RegExp(`^${VERSION.source}$`));
   await expect(bank.locator('#data-version')).toHaveText(footerText(version, total));
   await expect(bank.locator('#data-version')).toHaveAttribute('title', `Question set ${version}`);
-  await expect(bank.locator('#data-version')).not.toContainText('+');
+  await expect(bank.locator('#data-version')).not.toContainText(version);
   await expect(bank.locator('#data-version')).toBeVisible();
   await expect(bank.locator('#home #data-version')).toHaveCount(1);
 });

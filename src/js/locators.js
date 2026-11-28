@@ -243,11 +243,17 @@ function locShowPage() {
   loc.ready = false;
   // No closing script tag may appear literally here: this file itself sits inside the page's one <script> element.
   const end = '<' + '/script', script = code => `<script>${code.replaceAll(end, '<\\/script')}${end}>`;
-  const head = `<style>${loc.data.css}</style><style>[data-qa-match] { outline:3px solid #e8590c !important; outline-offset:2px; background-color:rgba(232,89,12,.14) !important; }</style>`
+  // Dark theme: the frozen page is inverted with its hues kept and its pictures inverted back (docs/phase6-spec.md,
+  // section 1 rule 9). Decided here, because Chromium does not pass the app's chosen theme into this sandboxed frame;
+  // locRetheme() draws the page again when the theme changes. Only paint changes; the markup and every match stay.
+  const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' ? 'html, img, video, canvas { filter:invert(1) hue-rotate(180deg); }' : '';
+  const head = `<style>${loc.data.css}</style><style>[data-qa-match] { outline:3px solid #e8590c !important; outline-offset:2px; background-color:rgba(232,89,12,.14) !important; }${dark}</style>`
     + script(loc.engine) + script(`${quoteAt}\n(${locBridge})()`);
   frame.srcdoc = loc.data.html[p.id].replace('</head>', () => head + '</head>');  // a function: the engine code holds "$&", which a replacement string would expand
 }
 
+function locRetheme() { if (view === 'locators' && loc.page) locShowPage(); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', locRetheme);  // Auto follows the system
 function locTasks() {
   const tasks = loc.data.tasks.filter(t => t.page === loc.page);
   $('loc-tasks').innerHTML = tasks.map(t => {

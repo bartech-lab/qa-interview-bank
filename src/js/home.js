@@ -13,9 +13,15 @@ function renderHome() {
 }
 // "1057 questions, updated 27 November 2026." for people; the full data version stays in the attribute and tooltip.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// Public copy rounds counts above 100 down to two significant digits: 1057 -> "1,000+", 2280 -> "2,200+".
+function rounded(n) {
+  if (n < 100) return String(n);
+  const step = 10 ** (String(n).length - 2), r = Math.floor(n / step) * step;
+  return r.toLocaleString('en-US') + (r === n ? '' : '+');
+}
 function versionText() {
   const d = /^(\d{4})\.(\d{2})\.(\d{2})\+/.exec(DATA_VERSION);
-  return `${BANK} questions${d ? `, updated ${+d[3]} ${MONTHS[d[2] - 1]} ${d[1]}` : ''}.`;
+  return `${rounded(BANK)} questions${d ? `, updated ${+d[3]} ${MONTHS[d[2] - 1]} ${d[1]}` : ''}.`;
 }
 function topicRow(f) {
   const qs = Q.filter(q => q.file === f), n = m => qs.filter(q => store[m][q.k]).length, w = m => (100 * n(m) / qs.length).toFixed(1) + '%';

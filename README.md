@@ -67,7 +67,7 @@ The answers are written as a script you can say in first person. Where an answer
 
 ## Core, Standard, Niche
 
-- **Core**: the topic appears in 30% or more of 537 QA job ads scanned in November 2026, or it is set to Core by hand. Start here.
+- **Core**: the topic appears in 30% or more of 500+ QA job ads scanned in November 2026, or it is set to Core by hand. Start here.
 - **Standard**: in 10 to 30% of those ads.
 - **Niche**: under 10%. Read it when a job ad names the topic.
 

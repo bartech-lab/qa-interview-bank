@@ -32,6 +32,7 @@ function showTheme() {
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${THEME_ICONS[t]}</svg>`;
   b.setAttribute('aria-label', `Theme: ${name}`); b.title = `Theme: ${name}. Click to change.`;
+  locRetheme();  // the drill's frozen page follows
 }
 function cycleTheme() {
   const next = THEMES[(THEMES.indexOf(theme()) + 1) % 3];

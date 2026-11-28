@@ -46,6 +46,7 @@ Rules from earlier phases still apply (`docs/feasibility.md`, earlier specs):
    - The locator drill: `#locators`.
    - Anything else (Home, Quiz, Review, Learn on own cards or with no question): no `#…` part.
    - The address is replaced, not added: Back does not step through every question. Reloading opens the same view again where the address names one.
+9. In the dark theme (chosen, or Auto on a dark system) the frozen page shows dark too: the frame's page is inverted with its hues kept (`invert(1) hue-rotate(180deg)` on its root), and its images, videos and canvases are inverted back so they look as in the light theme. The page's markup does not change, so every locator matches as before. Switching the theme while the drill is open changes the frame at once.
 
 ## 2. Own cards (idea 63)
 
@@ -283,7 +284,7 @@ Code typed in a rehearsal is saved like code typed in Learn.
 
 ## 7. Data version, questions.json, release notes (ideas 12, 71)
 
-- **Home footer:** `#data-version` reads `N questions, updated D Month YYYY.`, the date taken from the data version (for example `1057 questions, updated 27 November 2026.`). A build with no git date (`local+…`) reads `N questions.` The full data version is in its `data-version` attribute and in its tooltip: `Question set <data version>`.
+- **Home footer:** `#data-version` reads `N questions, updated D Month YYYY.`, the date taken from the data version (for example `1,000+ questions, updated 27 November 2026.`). N is rounded down to two significant digits with a `+` when that changes it (1057 → `1,000+`, 2280 → `2,200+`, 202 → `200+`); under 100 it is exact. A build with no git date (`local+…`) reads `N questions.` The full data version is in its `data-version` attribute and in its tooltip: `Question set <data version>`.
 - Below it, `#repo-link` reads `Source, downloads and how to contribute: GitHub`. `GitHub` links to `https://github.com/bartech-lab/qa-interview-bank` and opens in a new tab.
 - **`dist/questions.json`:**
   - `dataVersion`, `license` (`CC BY-SA 4.0`), `source` (`https://github.com/bartech-lab/qa-interview-bank`) and `questions`.
