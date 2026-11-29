@@ -345,7 +345,7 @@
   .loc-panel h2 { margin:0 0 4px; font:600 21px/1.25 var(--serif); } .loc-panel h3 { margin:0 0 6px; font-size:15px; }
   .loc-field { display:block; margin:12px 0 0; font-weight:600; font-size:14px; }
   .loc-field select, .loc-field input { display:block; width:100%; margin-top:4px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); font-weight:400; }
-  #loc-input { font-family:var(--mono); font-size:14px; }
+  #loc-input { font-family:var(--mono); font-size:13.5px; }  /* at 14px, Safari on a Mac (SF Mono) scrolled a typical 37-character locator by 2 px */
   #loc-state { min-height:1.6em; margin:10px 0 0; font-size:14px; }
   #loc-state[data-state=unsupported], #loc-state[data-state=invalid] { color:var(--bad); }
   #loc-tasks { margin:0; padding-left:22px; }
