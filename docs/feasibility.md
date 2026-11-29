@@ -227,6 +227,8 @@ Phase 6, run 46127695586 on commit 1b53316 (start-up now adds the offline worker
 
 Phase 6 follow-ups, run 46144898980 on commit f3d4edf (start-up also adds the apple-touch-icon link over http): all five checks passed over http and on Pages; file:// was refused again.
 
+Session B of phase 8, run 46250848762 on commit 607dd96 (start-up also opens `#set=…` share links): all checks passed over http and on Pages, `#q0018` included; file:// was refused again. The run does not open a `#set=` address; the browser tests cover it in Chromium, Firefox and WebKit.
+
 ## Not checked
 
 - Safari on an iPhone: no device is available.
