@@ -340,9 +340,9 @@ test('FM8: tab A starts a plan; stale tab B rates a question; the plan stays', a
   const plan = (await store(a)).plan;
   expect(plan.start).toBe(TODAY_REAL());
   await b.locator('.known-btn').click();
-  const s = await store(a);
-  expect(s.plan).toEqual(plan);
-  expect(Object.keys(s.known).sort()).toEqual([ids[0], ids[3]].sort());
+  // Polled: Chromium shows tab B's write to tab A a moment later (read too early in CI run 46292609149).
+  await expect.poll(async () => Object.keys((await store(a)).known).sort()).toEqual([ids[0], ids[3]].sort());
+  expect((await store(a)).plan).toEqual(plan);
 });
 
 test('FM9: tab A rates two backlog questions; stale tab B presses Spread them; the rated ones keep their new due', async ({ bank: a, secondTab: b }) => {
