@@ -238,7 +238,11 @@ function locShowPage() {
   loc.task = null;
   loc.pending = null;  // a late answer from the old page must not show
   locTasks();
-  const frame = $('loc-frame');
+  // A fresh frame for every draw: WebKit drops a srcdoc change made while the previous srcdoc is still loading, and kept showing
+  // the old page (Sign up instead of Billing details, CI run 46278654911). Messages from the old frame no longer match locReply.
+  const frame = document.createElement('iframe');
+  frame.id = 'loc-frame';
+  frame.sandbox = 'allow-scripts';
   frame.title = `Frozen page: ${p.title}`;
   loc.ready = false;
   // No closing script tag may appear literally here: this file itself sits inside the page's one <script> element.
@@ -253,6 +257,7 @@ function locShowPage() {
   const head = `<style>${loc.data.css}</style><style>[data-qa-match] { outline:3px solid #e8590c !important; outline-offset:2px; box-shadow:inset 0 0 0 100vmax rgba(232,89,12,.14) !important; }${tokens}</style>`
     + script(loc.engine) + script(`${quoteAt}\n(${locBridge})()`);
   frame.srcdoc = loc.data.html[p.id].replace('</head>', () => head + '</head>');  // a function: the engine code holds "$&", which a replacement string would expand
+  $('loc-frame').replaceWith(frame);
 }
 
 function locRetheme() { if (view === 'locators' && loc.page) locShowPage(); }

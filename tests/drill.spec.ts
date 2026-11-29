@@ -161,3 +161,18 @@ test('stays: the drill still has the picker with every frozen page, the case lin
   await expect(bank.locator('#loc-state')).toHaveAttribute('data-input', "getByRole('button')");
   await expect(bank.locator('#loc-state')).toHaveAttribute('data-state', /^(one|many|none)$/);
 });
+
+// WebKit dropped a srcdoc change made while the previous page was still loading and kept showing it (CI run 46278654911):
+// two picks a task apart, three times, each must end on the second page.
+test('a page picked while the previous one is still loading is the page shown', async ({ bank }) => {
+  await goTo(bank, 'locators');
+  await expect(frameOf(bank).locator('h1')).toHaveText('Sign up');
+  for (const [first, second, heading] of [['expense-claims', 'billing-details', 'Billing details'], ['settings', 'notes', 'Notes'], ['shop', 'orders', 'Orders']]) {
+    await bank.locator('#loc-page').evaluate((sel: HTMLSelectElement, [a, b]) => {
+      const pick = (v: string) => { sel.value = v; sel.dispatchEvent(new Event('change')); };
+      pick(a);
+      setTimeout(() => pick(b), 0);
+    }, [first, second]);
+    await expect(frameOf(bank).locator('h1')).toHaveText(heading);
+  }
+});
