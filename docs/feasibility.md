@@ -229,6 +229,8 @@ Phase 6 follow-ups, run 46144898980 on commit f3d4edf (start-up also adds the ap
 
 Session B of phase 8, run 46250848762 on commit 607dd96 (start-up also opens `#set=…` share links): all checks passed over http and on Pages, `#q0018` included; file:// was refused again. The run does not open a `#set=` address; the browser tests cover it in Chromium, Firefox and WebKit.
 
+Phase 9, run 46324847276 on commit 5403dd7 (one look across the page; the drill's match highlight now reads the `--match` token, and the Locator box is 13 px): the workflow passed over http and on Pages, the drill included; file:// was refused again.
+
 ## Not checked
 
 - Safari on an iPhone: no device is available.
