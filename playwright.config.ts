@@ -10,7 +10,9 @@ const stockFirefox = { launchOptions: { firefoxUserPrefs: { 'security.fileuri.st
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
-  workers: process.env.CI ? 4 : 6,  // CI: a public repository's ubuntu-latest runner has 4 vCPUs
+  // CI: 2 workers already fill a 4-vCPU runner: at 4 each WebKit test took 4.4 s instead of 2.6 s (runs 46260498873, 46248933281),
+  // so speed comes from shard jobs in ci.yml, and 4 workers only added timeouts (run 46261559749).
+  workers: process.env.CI ? 2 : 6,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
