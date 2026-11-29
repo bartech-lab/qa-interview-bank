@@ -11,15 +11,19 @@ const SENTENCE = /(?:`[^`]*`|`|[^.!?`]|[.!?](?![.!?]*["')]*(?:\s+[^a-z]|\s*$)))+
 function sayHtml(say) {
   if (!say) return '';
   if (/```|^\s*([-*]|\d+\.) /m.test(say)) return `<div class="say"><div class="lbl">Short answer</div>${md(say)}</div>`;
+  const at = say.search(/^\|/m), tail = at < 0 ? '' : md(say.slice(at));  // a table in the short answer (q0639): the text before it keeps its lead sentence
+  if (at >= 0) say = say.slice(0, at);
   const s = say.replace(/\s+/g, ' ').match(SENTENCE) || [say];
   const lead = s.shift(), paras = [];
   for (let i = 0; i < s.length; i += 2) paras.push(s.slice(i, i + 2).join(''));
-  return `<div class="say"><div class="lbl">Short answer</div><div class="lead">${inline(lead.trim())}</div>${paras.filter(p => p.trim()).map(p => `<p>${inline(p.trim())}</p>`).join('')}</div>`;
+  return `<div class="say"><div class="lbl">Short answer</div><div class="lead">${inline(lead.trim())}</div>${paras.filter(p => p.trim()).map(p => `<p>${inline(p.trim())}</p>`).join('')}${tail}</div>`;
 }
+// A follow-up's answer is one run of text; a table or code block after a blank line is drawn as such (q0005: a table closes the list).
+const fuAnswer = a => { const [head, ...rest] = a.split(/\n\s*\n/); return inline(head) + (rest.length ? md(rest.join('\n\n')) : ''); };
 function followUps(t) {
   return t.split(/\n(?=\s*- )/).map(x => x.replace(/^\s*- /, '').trim()).filter(Boolean).map(x => {
     const m = x.match(/^\*([^*]+)\*\s*([\s\S]*)$/);
-    return m ? `<div class="fu"><div class="fq">${inline(m[1])}</div><div>${inline(m[2])}</div></div>` : `<div class="fu">${inline(x)}</div>`;
+    return m ? `<div class="fu"><div class="fq">${inline(m[1])}</div><div>${fuAnswer(m[2])}</div></div>` : `<div class="fu">${fuAnswer(x)}</div>`;
   }).join('');
 }
 // Follow-up chain (idea 25): in quiz rounds and mock interviews the follow-ups come one at a time. fuShown answers show;
@@ -30,7 +34,7 @@ const fuItems = t => t.split(/\n(?=\s*- )/).map(x => x.replace(/^\s*- /, '').tri
 const fuChain = q => `<section class="fu-chain" aria-label="Follow-up questions"><div class="lbl">Follow-up questions</div><div id="fu-steps">${fuSteps(q)}</div></section>`;
 function fuSteps(q) {
   const items = fuItems(q.f['Follow-ups']), n = items.length, k = Math.min(fuShown + 1, n);
-  return `<p id="fu-count">Follow-up ${k} of ${n}</p>${items.slice(0, k).map((it, i) => `<div class="fu fu-step"><div class="fq">${inline(it.q)}</div>${i < fuShown && it.a ? `<div class="fa">${inline(it.a)}</div>` : ''}</div>`).join('')}
+  return `<p id="fu-count">Follow-up ${k} of ${n}</p>${items.slice(0, k).map((it, i) => `<div class="fu fu-step"><div class="fq">${inline(it.q)}</div>${i < fuShown && it.a ? `<div class="fa">${fuAnswer(it.a)}</div>` : ''}</div>`).join('')}
     ${fuShown < n ? `<button class="btn fu-next" onclick="fuNext(${q.i})">Show follow-up answer</button>` : '<p id="fu-done">That\'s every follow-up.</p>'}`;
 }
 function fuNext(i) { fuShown++; const box = $('fu-steps'); if (box) box.innerHTML = fuSteps(Q[i]); }

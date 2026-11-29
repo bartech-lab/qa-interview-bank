@@ -1469,3 +1469,29 @@ test.describe('Screen and contrast', () => {
     });
   }
 });
+
+// Found 2026-11-29: in 7 answers a table closes the follow-up list, and it was printed as raw `| … |` text.
+test.describe('Follow-ups: a table after the last answer', () => {
+  test('Learn draws the table of q0005 inside its follow-up, and no answer in the bank shows a raw table row', async ({ bank }) => {
+    await openById(bank, 'q0005');
+    await bank.locator('#reader details.block').evaluateAll(es => es.forEach(e => { (e as HTMLDetailsElement).open = true; }));
+    const table = bank.locator('#reader .fu table');
+    await expect(table).toHaveCount(1);
+    await expect(table.locator('th')).toHaveText(['Who needs more time', 'Where to set it', 'Code']);
+    const raw = await bank.evaluate(() => (window as any).eval('Q.filter(q => /\\|\\s*-{3,}\\s*\\|/.test(answer(q)) || /\\|\\s*-{3,}\\s*\\|/.test(answer(q, true))).map(q => q.id)'));
+    expect(raw, 'answers that print a table as text').toEqual([]);
+    // q0639: the table is in the short answer, which keeps its bold first sentence
+    await openById(bank, 'q0639');
+    await expect(bank.locator('#reader .say .lead')).toHaveText('I split it in two.');
+    await expect(bank.locator('#reader .say table')).toHaveCount(1);
+  });
+  test('a quiz round draws the table when the last follow-up answer of q0005 is shown', async ({ bank }) => {
+    await bank.evaluate(() => (window as any).eval("startQuiz([Q.find(q => q.id === 'q0005')])"));
+    await showBtn(bank).click();
+    await expect(bank.locator('.fu-chain')).toBeVisible();
+    for (let i = 0; i < 12 && await bank.locator('.fu-next').count(); i++) await bank.locator('.fu-next').click();
+    await expect(bank.locator('#fu-done')).toBeVisible();
+    await expect(bank.locator('.fu-chain .fa table')).toHaveCount(1);
+    await expect(bank.locator('.fu-chain')).not.toContainText('|---');
+  });
+});
