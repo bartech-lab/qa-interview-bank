@@ -154,7 +154,7 @@ for (const p of info.pages) {
 // "Everything else in phase4-spec stays": this one passes on the page before this phase too (it opens by the #locators address).
 test('stays: the drill still has the picker with every frozen page, the case link and works with a locator', async ({ bank }) => {
   await goTo(bank, 'locators');
-  expect(await bank.locator('#loc-page option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))).toEqual(info.pages.map(p => p.id));
+  await expect.poll(() => bank.locator('#loc-page option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))).toEqual(info.pages.map(p => p.id));
   await expect(bank.locator('#loc-case')).toHaveAccessibleName(`Case ${info.pages[0].case} on e2e-casebook: ${info.pages[0].caseTitle}`);
   await expect(frameOf(bank).locator('body *').first()).toBeAttached();
   await bank.locator('#loc-input').fill('getByRole(\'button\')');

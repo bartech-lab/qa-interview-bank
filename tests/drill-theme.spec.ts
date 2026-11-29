@@ -13,7 +13,8 @@ async function openDrill(p: Page, id: string) {
   await goTo(p, 'learn', '01-playwright');
   await p.locator('#drill-open').click();
   await p.locator('#loc-page').selectOption(id);
-  await expect(frame(p).locator('body *').first()).toBeAttached();
+  // Wait for the chosen page itself: any element would also match the page shown before the pick (WebKit, run 46271014379).
+  await expect(frame(p).locator('h1')).toHaveText((await p.locator('#loc-page option:checked').textContent())!);
 }
 // The frame's background, text and submit button carry the app's --bg, --fg, --acc and --on-acc of the theme shown.
 async function expectAppColours(p: Page) {

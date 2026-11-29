@@ -7,6 +7,10 @@ const narrowOnly = { grep: /page\.spec|@narrow/ };
 // Playwright's Firefox loosens file:// rules; restore stock Firefox behaviour (docs/feasibility.md).
 const stockFirefox = { launchOptions: { firefoxUserPrefs: { 'security.fileuri.strict_origin_policy': true, 'privacy.file_unique_origin': true } } };
 
+// Desktop Safari draws at deviceScaleFactor 2; at 1, CI wall time fell 37 s on average (WebKit side by side with 2, runs
+// 46270374912, 46271014379, 46271748236). No test reads devicePixelRatio or compares screenshots.
+const webkitDsf = { deviceScaleFactor: 1 };
+
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -21,7 +25,7 @@ export default defineConfig({
     { name: 'chromium-mobile', ...narrowOnly, use: { ...devices['Desktop Chrome'], ...mobile } },
     { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'], ...desktop, ...stockFirefox } },
     { name: 'firefox-mobile', ...narrowOnly, use: { ...devices['Desktop Firefox'], viewport: mobile.viewport, ...stockFirefox } },
-    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], ...desktop } },
-    { name: 'webkit-mobile', ...narrowOnly, use: { ...devices['Desktop Safari'], ...mobile } },
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], ...desktop, ...webkitDsf } },
+    { name: 'webkit-mobile', ...narrowOnly, use: { ...devices['Desktop Safari'], ...mobile, ...webkitDsf } },
   ],
 });
