@@ -18,8 +18,12 @@ export default defineConfig({
   // so speed comes from shard jobs in ci.yml, and 4 workers only added timeouts (run 46261559749).
   workers: process.env.CI ? 2 : 6,
   forbidOnly: !!process.env.CI,
+  // CI records a trace only when a failed test runs again: 66 s less wall time on average, all green in 5 side-by-side runs
+  // (46281353287 to 46283996146). A flaky pass still fails CI, and a failure still gets its trace from the retry.
+  retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], ...desktop } },
     { name: 'chromium-mobile', ...narrowOnly, use: { ...devices['Desktop Chrome'], ...mobile } },
