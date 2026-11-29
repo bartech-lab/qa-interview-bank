@@ -71,5 +71,5 @@ function rhSummary() {
     <h2>Rehearsal finished</h2>${rh.timeup ? '<p id="rh-timeup" role="status">Time is up.</p>' : ''}
     <table class="mock-times"><thead><tr><th>Task</th><th>Time</th><th>Result</th></tr></thead><tbody>${rh.tasks.map(q =>
       `<tr><td>${inline(q.q)}</td><td>${clockText(rh.spent[q.k] || 0)}</td><td>${rh.result[q.k] || 'Not run'}</td></tr>`).join('')}</tbody></table>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary" onclick="rhStart()">Same tasks again</button><button class="btn" onclick="go('setup')">New rehearsal</button></div></div></div>`;
+    <div class="btn-row"><button class="btn primary" onclick="rhStart()">Same tasks again</button><button class="btn" onclick="go('setup')">New rehearsal</button></div></div></div>`;
 }

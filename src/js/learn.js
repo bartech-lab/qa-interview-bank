@@ -11,7 +11,7 @@ function renderSide() {
   $('side-list').innerHTML = secs.map(sec => { const qs = list.filter(q => q.sec === sec), open = (cur && cur.sec === sec) || filter.text || topic === CARDS;  // card lists are short: every company stays open
     return `<details ${open ? 'open' : ''}><summary>${inline(sec)}<span class="n">${qs.filter(known).length}/${qs.length}</span></summary>
       ${qs.map(q => `<div class="qlink ${q.i === current ? 'on' : ''}" onclick="pick(${q.i})"><span class="dot ${known(q) ? 'done' : ''}"></span><span>${inline(q.q)}</span></div>`).join('')}</details>`; }).join('')
-    || `<p class="muted" style="padding:16px">${topic === CARDS && !filter.text ? 'No cards yet.' : 'No question matches.'}</p>`;
+    || `<p class="muted side-empty">${topic === CARDS && !filter.text ? 'No cards yet.' : 'No question matches.'}</p>`;
 }
 function renderLearn() {
   const list = learnList();
@@ -21,9 +21,9 @@ function renderLearn() {
       <div class="side-title">${esc(fileMeta(topic))}</div>
       <input class="search" id="lsearch" type="search" placeholder="Search in this topic…" value="${esc(filter.text)}">
       ${topic === CARDS ? `<button class="btn" id="card-add-side" onclick="cardNew()">Add a card</button>` : `<label class="switch"><input type="checkbox" id="lcore" ${filter.core ? 'checked' : ''}> Core questions only</label>
-      <span class="muted small" style="line-height:1.4">${tierBadge('Core')} = most asked: in 30%+ of QA job ads, or set by hand.</span>`}
+      <span class="muted small tight">${tierBadge('Core')} = most asked: in 30%+ of QA job ads, or set by hand.</span>`}
       ${topic === '01-playwright' ? `<button class="btn drill-open" id="drill-open" onclick="go('locators')">Locator drill</button>
-        <span class="muted small" style="line-height:1.4">Type a locator and see what it matches on a real page.</span>` : ''}
+        <span class="muted small tight">Type a locator and see what it matches on a real page.</span>` : ''}
     </div><div id="side-list"></div>`;
   $('lsearch').oninput = e => { filter.text = e.target.value; refresh(); };
   if ($('lcore')) $('lcore').onchange = e => { filter.core = e.target.checked; refresh(); };
@@ -47,7 +47,7 @@ function renderArticle() {
       <div class="grow"></div>
       <button class="btn" ${prev ? '' : 'disabled'} onclick="pick(${prev ? prev.i : ''})">← Previous</button>
       <button class="btn primary" ${next ? '' : 'disabled'} onclick="pick(${next ? next.i : ''})">Next →</button>
-    </div><p class="muted small" style="text-align:right">Tip: the ← and → keys work too</p>
+    </div><p class="muted small right">Tip: the ← and → keys work too</p>
     <label class="notebox"><span>My note</span><textarea class="note" aria-label="My note" rows="3" placeholder="What to remember, an example from your own work, a link" oninput="noteSave(${q.i}, this.value)">${esc(store.notes[q.k] || '')}</textarea></label>${q.own ? cardTools(q) : ''}</article>`;
   $('reader').scrollTop = 0;
 }

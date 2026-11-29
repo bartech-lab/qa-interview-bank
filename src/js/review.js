@@ -140,7 +140,7 @@ function todayCard() {
       ? `<div class="icard-head"><span>${esc(fileMeta(next.file))}</span>${tierBadge(next.tier)}</div><p class="icard-q">${inline(next.q)}</p>`
       : `<div class="icard-head"><span>Daily mix</span></div><p class="icard-q icard-done">That's every card for today.</p>`}</div></div>
     <div class="deck-act"><p class="mix-count"><span id="mix-progress">${done} / ${mix.length} done today</span> <span id="mix-extra" ${extra ? '' : 'hidden'}>plus ${extra} more</span></p>
-      <div class="deck-ctl"><button class="btn primary" id="mix-start" ${button}</button>
+      <div class="deck-ctl"><button class="btn primary large" id="mix-start" ${button}</button>
         <label class="goal">Daily goal <select id="mix-size" aria-label="Daily goal" onchange="setMixSize(+this.value)">${[5, 10, 20].map(n => `<option value="${n}" ${store.mixSize === n ? 'selected' : ''}>${n} a day</option>`).join('')}</select></label></div>
       <div class="exam"><label for="exam-date">Interview date</label>
         <input type="date" id="exam-date" value="${store.exam || ''}" onchange="setExam(this.value)">
@@ -164,7 +164,7 @@ function renderReview() {
   const list = queue(), t = today();
   const tags = q => Object.keys(WHY).filter(w => WHY[w](store, q, t)).map(w => `<span class="tag ${w.replace(/ /g, '-')}">${label(w)}</span>`).join('');
   $('review').innerHTML = `<div class="wrap"><div class="card setup review">
-    <h2>Review</h2><p class="muted" style="margin:0">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note. Was sure: you were sure, then didn't know. Keeps slipping: you didn't know it ${LEECH} times or more.</p>
+    <h2>Review</h2><p class="muted flush">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note. Was sure: you were sure, then didn't know. Keeps slipping: you didn't know it ${LEECH} times or more.</p>
     <div class="chips rq-filters">${['All', ...Object.keys(WHY)].map(w => `<button class="chip ${rf.by === w ? 'on' : ''}" aria-pressed="${rf.by === w}" onclick="rf.by='${w}';renderReview()">${label(w)}</button>`).join('')}</div>
     <select id="rq-topic" aria-label="Topic" onchange="rf.topic=this.value;renderReview()"><option value="">All topics</option>${files.map(f => `<option value="${f}" ${rf.topic === f ? 'selected' : ''}>${esc(fileMeta(f))}</option>`).join('')}</select>
     ${list.length ? `<div class="startrow"><button class="btn primary" onclick="startQuiz(queue())">Quiz these ${list.length}</button></div>

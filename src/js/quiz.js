@@ -23,7 +23,7 @@ function renderSetup() {
     timed: 'A set of questions against one clock. Move freely with the question map, rate each answer, and see a score per topic at the end.',
     mock: 'Like a real interview: a clock runs while you answer out loud or type. Then check the structure of your answer and the model answer.',
     code: 'Up to five coding tasks against one clock, with prompts to think out loud as you would in a live-coding round.' }[qs.mode];
-  if (qs.mode === 'code') { $('quiz').innerHTML = `<div class="wrap"><div class="card setup"><h2>Practise</h2>${modes}<p class="muted" style="margin:0">${intro}</p>${rhSetup()}</div></div>`; return; }
+  if (qs.mode === 'code') { $('quiz').innerHTML = `<div class="wrap"><div class="card setup"><h2>Practise</h2>${modes}<p class="muted flush">${intro}</p>${rhSetup()}</div></div>`; return; }
   const n = pool().length, ready = qs.src !== 'role' || qs.role;
   const chips = [...files.map(f => [f, fileMeta(f)]), ...(cardList().length ? [[CARDS, 'My cards']] : [])];
   const source = {
@@ -33,7 +33,7 @@ function renderSetup() {
     job: adPanel(),
   }[qs.src];
   $('quiz').innerHTML = `<div class="wrap"><div class="card setup">
-    <h2>Practise</h2>${modes}<p class="muted" style="margin:0">${intro}</p>
+    <h2>Practise</h2>${modes}<p class="muted flush">${intro}</p>
     <h3>Topics</h3>
     <div class="chips srcs" role="group" aria-label="Pick topics by">${[['list', 'Topic list'], ['role', 'Role'], ['job', 'Job ad']].map(([v, l]) => pressed(qs.src === v, `src-${v}`, l, `qs.src='${v}';renderSetup()`, 'chip src')).join('')}</div>
     ${source}
@@ -115,7 +115,7 @@ function renderSummary() {
     <h2>Round finished</h2>
     <div class="stats3"><div><b>${h}</b><span class="muted">knew it</span></div><div><b>${m}</b><span class="muted">to review</span></div><div><b>${pct}%</b><span class="muted">score</span></div></div>
     ${m ? `<ul class="missed">${again.map(q => `<li>${result.shaky.includes(q) ? '<span class="tag Shaky">Shaky</span>' : `<span class="tag Missed">Didn't know</span>`}${result.sure.includes(q) ? '<span class="tag Was-sure">Was sure</span>' : ''}<span>${inline(q.q)}</span></li>`).join('')}</ul>` : ''}
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <div class="btn-row">
       ${more ? `<button class="btn primary" onclick="keepGoing()">Keep going</button>` : ''}
       ${m ? `<button class="btn ${more ? '' : 'primary'}" onclick="startQuiz([...result.shaky, ...result.miss])">Repeat the ${m} to review</button>` : ''}
       <button class="btn" onclick="go('setup')">New round</button></div>${round === 'mock' ? mockSummary() : ''}</div></div>`;

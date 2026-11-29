@@ -5,3 +5,4 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 python3 -B tools/leak_check.py --require-denylist
 python3 -B tools/content_check.py > /dev/null
+python3 -B tools/style_check.py > /dev/null

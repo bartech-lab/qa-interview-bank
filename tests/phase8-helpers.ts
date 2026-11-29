@@ -195,7 +195,8 @@ export const prints = (p: Page) => p.evaluate(() => (window as unknown as { __pr
 // ---- contrast ----
 // The lowest contrast of the text in all elements matching `selector` (and their children) against the colours behind it.
 export const lowestContrast = (page: Page, selector: string) => page.locator(selector).evaluateAll(roots => {
-  const parse = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return { rgb: n.slice(0, 3), a: n.length > 3 ? n[3] : 1 }; };
+  // color-mix() computes to `color(srgb r g b / a)` with channels from 0 to 1
+  const parse = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number), k = c.startsWith('color(srgb') ? 255 : 1; return { rgb: n.slice(0, 3).map(v => v * k), a: n.length > 3 ? n[3] : 1 }; };
   const lin = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
   const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
   const mix = (top: { rgb: number[]; a: number }, under: number[]) => top.rgb.map((v, i) => v * top.a + under[i] * (1 - top.a));

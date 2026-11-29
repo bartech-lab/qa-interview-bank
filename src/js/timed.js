@@ -68,7 +68,7 @@ function txSummary() {
     <p id="tx-time" class="muted">Time used: ${clockText(tx.ended - tx.start)} of ${tx.min} min</p>
     <table id="tx-topics" class="tx-topics"><thead><tr><th>Topic</th><th>Knew it</th><th>Shaky</th><th>Didn't know</th><th>Not rated</th><th>Score</th></tr></thead>
       <tbody>${rows.map(r => `<tr><td>${esc(fileMeta(r.f))}</td><td>${r.k}</td><td>${r.s}</td><td>${r.m}</td><td>${r.u}</td><td>${r.p}%</td></tr>`).join('')}</tbody></table>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <div class="btn-row">
       ${w ? `<button class="btn primary" id="tx-again" onclick="startQuiz(tx.work)">Practise the ${w} to work on</button>` : ''}
       <button class="btn" id="tx-new" onclick="go('setup')">New exam</button></div></div></div>`;
   window.scrollTo(0, 0);

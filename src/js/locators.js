@@ -254,7 +254,7 @@ function locShowPage() {
     + ` --accent:${v('--acc')}; --accent-dark:${v('--acc')}; --accent-soft:${v('--acc-soft')}; --ok:${v('--ok')}; --error:${v('--bad')}; --warn:${v('--warn')};`
     + ` --shadow:${v('--shadow')}; color-scheme:${app.colorScheme}; }`
     + ` button[type="submit"], main > section > button:first-of-type:only-of-type, button[type="submit"]:hover:not(:disabled) { color:${v('--on-acc')}; }`;
-  const head = `<style>${loc.data.css}</style><style>[data-qa-match] { outline:3px solid #e8590c !important; outline-offset:2px; box-shadow:inset 0 0 0 100vmax rgba(232,89,12,.14) !important; }${tokens}</style>`
+  const head = `<style>${loc.data.css}</style><style>[data-qa-match] { outline:3px solid ${v('--match')} !important; outline-offset:2px; box-shadow:inset 0 0 0 100vmax ${v('--match-soft')} !important; }${tokens}</style>`
     + script(loc.engine) + script(`${quoteAt}\n(${locBridge})()`);
   frame.srcdoc = loc.data.html[p.id].replace('</head>', () => head + '</head>');  // a function: the engine code holds "$&", which a replacement string would expand
   $('loc-frame').replaceWith(frame);
