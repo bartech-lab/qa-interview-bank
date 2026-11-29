@@ -36,13 +36,17 @@ function gsearchRun(text) {
 function gsearchResults() {
   const r = gsearchRun(gq);
   if (r.error) return `<p id="gsearch-error" class="loc-error" role="alert">${esc(r.error)}</p>`;
-  const n = r.list.length;
+  const n = r.list.length, bank = r.list.filter(q => !q.own).length, cards = n - bank;  // own cards never go into a share link
   return `<div class="gs-head"><p id="gsearch-count">${n ? plural(n, 'question') : 'No question matches.'}</p>
-    ${n ? `<button class="btn" id="gsearch-quiz" onclick="startQuiz(gsearchRun(gq).list)">Quiz these ${n}</button>` : ''}</div>
-    ${n ? `<div class="rq-list">${r.list.slice(0, GS_MAX).map(q => `<button class="rq-row" data-id="${q.k}" onclick="openQuestion(${q.i})"><span class="rq-q">${inline(q.q)}</span>
-      <span class="rq-meta">${q.own ? '' : tierBadge(q.tier)}<span class="muted small">${esc(fileMeta(q.file))}</span></span></button>`).join('')}</div>` : ''}
+    ${n ? `<button class="btn" id="gsearch-quiz" onclick="startQuiz(gsearchRun(gq).list)">Quiz these ${n}</button>` : ''}
+    ${bank ? `<button class="btn" id="gsearch-share" onclick="shareSearch()">Share these ${bank}</button>` : ''}</div>
+    ${cards ? `<p id="gsearch-share-note" class="muted small">Your own cards stay in this browser: ${cards} left out of the link.</p>` : ''}
+    <div id="share-box" class="share-box"></div>
+    ${n ? `<div class="rq-list">${r.list.slice(0, GS_MAX).map(rqRow).join('')}</div>` : ''}
     ${n > GS_MAX ? `<p id="gsearch-more" class="muted small">Showing the first ${GS_MAX}.</p>` : ''}`;
 }
+const rqRow = q => `<button class="rq-row" data-id="${q.k}" onclick="openQuestion(${q.i})"><span class="rq-q">${inline(q.q)}</span>
+  <span class="rq-meta">${q.own ? '' : tierBadge(q.tier)}<span class="muted small">${esc(fileMeta(q.file))}</span></span></button>`;
 // Only the results redraw while typing, so the field keeps focus.
 function gsearchInput(value) {
   gq = value;

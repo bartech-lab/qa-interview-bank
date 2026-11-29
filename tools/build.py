@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOPICS, DIST = ROOT / "topics", ROOT / "dist"
 SRC = ROOT / "src"
 SCRIPTS = ("pack", "data", "markdown", "answer", "editor", "run", "sql", "review", "backup", "cards", "locators", "navigation", "home", "learn", "quiz",
-           "setup", "mock", "rehearsal", "timed", "search", "sheet", "offline", "start")
+           "setup", "mock", "rehearsal", "timed", "search", "share", "sheet", "offline", "start")
 VENDOR = ROOT / "vendor"
 PACKS = {"codemirror": "codemirror.js", "sucrase": "sucrase.js", "sqljs": "sql-wasm.js", "sqlwasm": "sql-wasm.wasm", "pwi": "playwright-injected.js"}
 LOCATORS = SRC / "locators"  # frozen e2e-casebook pages and the trainer's tasks (docs/phase4-spec.md)

@@ -43,11 +43,12 @@ On Windows, use `py tools/build.py` if `python3` is not found.
 - After a break, when more reviews are due than your daily goal, home offers to spread them over the next days, weakest first.
 - **Readiness** (home): each topic's share of Core and Standard questions you know and that are not due again, weakest topic first, with a Practise button.
 - **Activity** (home): what you practised over the last 26 weeks. No streak to keep.
-- **Search all topics** (home): words and filters such as `tier:core is:shaky`, `is:due` or `topic:sql`; put a minus sign before one to leave it out. Quiz the results in one go.
+- **Search all topics** (home): words and filters such as `tier:core is:shaky`, `is:due` or `topic:sql`; put a minus sign before one to leave it out. Quiz the results in one go, or share them: **Share these N** gives a link that opens the same list on a friend's page (your own cards stay out of it).
 - **Cheat sheet** (Learn, any topic): the short answers and traps of a topic on one page, ready to print or save as PDF.
 - **My cards**: add your own questions, for example from a company's interview, with a note per company. They go into Export progress.
 - **Locator drill** (in Learn, Playwright): type a Playwright locator and see what it matches on a real page.
-- **Anki**: **Download for Anki** (bottom of home) gives a file Anki 2.1.54 or newer imports with File, Import. Importing a newer file updates the same cards.
+- **Copy prompt for a chat** (under every answer): the question, the model answer and your answer as one text to paste into any AI chat for feedback. Nothing is sent from the page.
+- **Anki**: **Download for Anki** (bottom of home) gives a file Anki 2.1.54 or newer imports with File, Import. Importing a newer file updates the same cards. Anki 25.7.3 or newer files them under the deck QA Interview Bank; older Anki needs that deck made first. CI imports the file into Anki 2.1.54, 25.7.3 and the newest Anki on every push.
 
 ### What it looks like
 

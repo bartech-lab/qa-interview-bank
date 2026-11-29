@@ -47,3 +47,44 @@ jobs:
           name: qa-interview-bank
           path: dist/qa-interview-bank.zip
           retention-days: 30
+  # The file from Download for Anki, imported into Anki's own engine (PyPI anki) three times: the file, the same file again,
+  # and a copy with one answer edited. Fails unless the notes stay the same notes (docs/phase8-spec.md, "Anki import check").
+  anki:
+    name: anki import (${{ matrix.anki }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - anki: 2.1.54   # the oldest the button names; before 25.7.3 Anki does not create the deck, so it is made first
+            python: '3.10'
+            flags: --deck-first
+          - anki: 25.7.3   # the first release that creates the deck the file names
+            python: '3.10'
+            flags: ''
+          - anki: 26.9.4   # the newest release on 2026-11-29
+            python: '3.12'
+            flags: ''
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # the build reads the data version's date from git
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: python3 tools/build.py
+      - name: Download for Anki
+        run: node tools/anki_download.mjs "$RUNNER_TEMP/anki.txt"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Anki ${{ matrix.anki }}
+        run: python -m venv "$RUNNER_TEMP/anki-env" && "$RUNNER_TEMP/anki-env/bin/pip" install --quiet "anki==${{ matrix.anki }}"
+      - name: Import three times
+        run: '"$RUNNER_TEMP/anki-env/bin/python" -I tools/anki_import_check.py "$RUNNER_TEMP/anki.txt" ${{ matrix.flags }}'

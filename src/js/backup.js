@@ -61,7 +61,7 @@ function backupRow() {
   return `<div class="backuprow">${backupLine()}
     <span class="brow-btns"><button class="btn small" id="export-btn" onclick="exportProgress()">Export progress</button>
     <label class="btn small filebtn">Import progress<input type="file" id="import-input" accept=".json,application/json" onchange="importFile(this)"></label>
-    <button class="btn small" id="anki-btn" title="A text file for Anki 2.1.54 or newer: File, Import. Importing a newer file updates the cards already there." onclick="exportAnki()">Download for Anki</button></span>
+    <button class="btn small" id="anki-btn" title="A text file for Anki: File, Import. Anki 25.7.3 or newer files the cards under the deck QA Interview Bank; Anki 2.1.54 to 25.7.2 needs that deck made first. Importing a newer file updates the cards already there." onclick="exportAnki()">Download for Anki</button></span>
     ${p ? `<span id="import-ask">Replace ${plural(here, 'known mark')} here with ${Object.keys(p.progress.known || {}).length} from the file? Everything else saved here is replaced too.</span>
       <button class="btn miss" id="import-yes" onclick="importYes()">Yes, replace</button><button class="btn" id="import-no" onclick="importNo()">Cancel</button>` : ''}
     ${importState.msg ? `<span id="import-msg" data-kind="${importState.kind}" role="status">${esc(importState.msg)}</span>` : ''}</div>`;

@@ -1,4 +1,4 @@
-# Phase 8 spec, second wave: ideas 25 to 30
+# Phase 8 spec, second wave: ideas 25 to 30, then 73 and 77
 
 The contract for the tests and code of this session. Tests are written from this file, not from the code. Ideas:
 - 25: follow-up chains;
@@ -7,6 +7,8 @@ The contract for the tests and code of this session. Tests are written from this
 - 28: activity heatmap, with no streak pressure;
 - 29: search across all topics with filters such as `tier:core is:shaky`;
 - 30: a printable cheat sheet per topic.
+
+Session B (ideas 73 and 77, and the Anki import check) has its own part at the end of this file.
 
 User decisions (2026-11-28):
 - Follow-up chains run in quiz rounds and mock interviews only. Learn keeps its fold with every follow-up.
@@ -311,3 +313,159 @@ Each line is covered by at least one test.
 | Search | `#gsearch`, `#gsearch-help`, `#gsearch-results`, `#gsearch-count`, `#gsearch-error`, `#gsearch-more`, `#gsearch-quiz`, `#gsearch-results .rq-row[data-id]` |
 | Setup page | `#topic-all`, `#src-job`, `#job-text`, `#job-match`, `#job-result`, `#job-count`, `.job-topics`, `.job-topic` |
 | Cheat sheet | `#sheet-open`, `#sheet`, group `Questions`, `#sheet-traps`, `#sheet-count`, `.sheet-item[data-id]`, `.sheet-say`, `.sheet-trap`, `.sheet-note`, `#sheet-print`, `#sheet-back` |
+
+# Session B: ideas 73 and 77, and the Anki import check
+
+Ideas:
+- 73: share a set of questions by link;
+- 77: Copy prompt for any chat: the question, the model answer and the learner's answer in one text.
+
+User decisions (2026-11-29):
+- The share button lives in the results of the search across all topics only: any set is a search away.
+- A shared link opens a list with a Quiz button. Nothing starts by itself.
+- Where no answer was typed, the prompt ends with a fill-in line.
+- The Anki import is checked in CI against the oldest Anki the button names and the newest.
+
+The rules at the top of this file still apply (file://, no browser dialogs, `update()`, ids never change).
+
+## 73 Share by link
+
+The hosted copy's address is `https://bartech-lab.github.io/qa-interview-bank/` (below: SITE). A shared link always starts with SITE, also from a page opened as a file: a file path means nothing on another computer. Tests take the part from `#set=` on and open it on the page under test.
+
+### The link
+
+`SITE + '#set=' + parts`. The set's ids, sorted by number, are written as comma-separated parts: a run of two or more consecutive numbers as `qAAAA-qBBBB`, any other id alone as `qNNNN`. Example: q0001, q0002, q0003, q0005, q0007, q0008 give `q0001-q0003,q0005,q0007-q0008`.
+
+### Sharing
+
+- When the search has matches, `#gsearch-results` holds `#gsearch-share`, `Share these N`, beside `#gsearch-quiz`. N counts bank questions among the matches.
+- Own cards are private and never go into a link. When the matches hold K own cards, `#gsearch-share-note` reads `Your own cards stay in this browser: K left out of the link.` (`1 left out` reads the same). With no bank question among the matches there is no `#gsearch-share`; the note still shows.
+- Pressing `#gsearch-share` shows `#share-link`, a read-only text field with accessible name `Link to these questions`, holding the link of the N bank questions, with its text selected. The page also tries to put the link on the clipboard. `#share-status` (`role="status"`) then reads `Link copied.`, or `Copy the link above.` when the clipboard refused or is missing.
+- Typing in the search field redraws the results; the link field goes away with them.
+
+### Opening a link
+
+The address `#set=…` opens view `#shared`, on load and on a later address change (`hashchange`). The Learn tab shows as current.
+
+- Reading: the text after `#set=` is URL-decoded first (some chat apps write `,` as `%2C`), then split on commas. A part `qNNNN` is one id. A part `qAAAA-qBBBB` with AAAA ≤ BBBB is every number from AAAA to BBBB. Any other part is ignored, `q0010-q0005` included. Ids that repeat count once.
+- Known ids are the bank questions of this page; other ids read from the link are missing.
+- The address is rewritten to `#set=` plus the link form of every id read (known and missing), replaced, not pushed. A reload opens the same list.
+- `#shared` shows:
+  - heading `h1` `Shared questions`;
+  - `#shared-count`: `N questions` (`1 question`), N the known ids;
+  - one `.rq-row` per known id, with `data-id`, in bank order; the same row as the search results (title, tier tag, topic name); pressing it opens that question in Learn, the address `#qNNNN`;
+  - `#shared-quiz`, `Quiz these N`, starting a quiz round of exactly those N questions, shuffled;
+  - `#shared-missing`, only when M ids are missing: `M questions in the link are not in this version of the bank.` (`1 question in the link is not in this version of the bank.`);
+  - `#shared-home`, `All topics`, going home.
+- No known id (an empty set, only missing ids, only ignored parts): `#shared-empty` reads `This link holds no questions this page knows.`; no rows, no `#shared-quiz`, no `#shared-count`.
+- Going to another view (a tab, the logo, `#shared-home`) clears the address as before.
+- Opening and sharing save nothing. Both work with storage blocked.
+
+## 77 Copy prompt
+
+### Where
+
+Everywhere the answer of a question shows (Learn, a quiz round, a mock interview, the timed exam, own cards in Learn), the answer ends with a button `.prompt-btn`, `Copy prompt for a chat`. In a quiz round, mock or exam it appears only once the answer shows. The cheat sheet and the Anki file hold no such button and no text `Copy prompt`.
+
+Pressing it shows, under the button, a read-only text box `.prompt-text` (accessible name `Prompt for a chat`) holding the prompt, with its text selected, and tries the clipboard. `.prompt-status` (`role="status"`) reads `Prompt copied. Paste it into any chat.`, or `Copy the text above.` when the clipboard refused or is missing. Pressing again builds the prompt again from what is on the card now. Nothing is sent anywhere: no network request.
+
+### The prompt
+
+Markdown is kept as written in `topics/`: chats read it. Blocks are separated by one empty line. Each block is a label line and the text under it; a block whose text is empty is left out. In this order:
+
+```
+I am practising for a QA job interview. Compare my answer with the model answer below. Tell me what I got right, what is missing or wrong, and how to say it better in an interview. Keep it short.
+
+Question:
+<the question title>
+
+Given:
+<the Starter part, else the What you receive part>
+
+Model answer:
+<the text before the first labelled part, the Say part and the In the slot part, each that is not empty, joined by one empty line>
+
+Common trap:
+<the Trap part>
+
+Full explanation:
+<the Full process part>
+
+My answer:
+<see below>
+```
+
+- Parts are as the page reads them: a labelled part starts at a line beginning with its bold label (`**Say:**`, `**Starter:**`, `**What you receive:**`, `**In the slot:**`, `**Trap:**`, `**Full process:**`, `**Follow-ups:**`, `**Source:**`) and runs to the next such label. Its text is trimmed. The text before the first label leaves out the `Topic:` line and is trimmed.
+- Follow-ups and Source are not in the prompt.
+- An own card: Question is the card's question, Model answer the card's answer; it has no other blocks than those two and My answer.
+- The text ends with the My answer text and no newline after it.
+
+My answer is the first of these that applies, trimmed:
+1. In a mock interview: the answer the learner typed, when not blank.
+2. On a card with a code editor: the editor's code, when it differs from the starter code.
+3. On a card with a prediction box (`What does this print?`): its text, when not blank.
+4. Otherwise `(write your answer here)`.
+
+## Anki import check (CI)
+
+What Anki's engine was seen to do (PyPI `anki`, imports run from Python on 2026-11-29):
+- 2.1.54, 2.1.55, 2.1.57, 2.1.66, 23.10, 24.6.3, 25.2.7, 25.7, 25.7.1, 25.7.2: every row becomes one Basic note with the file's GUID; importing the same file again adds nothing and reports each row as unchanged (Anki's log calls it `duplicate`); an edited answer updates that note. But the deck in `#deck:` is not created: when it does not exist, the cards go to `Default`. When a deck named `QA Interview Bank` exists, they go there.
+- 25.7.3, 25.7.4, 25.7.5, 25.9, 26.5, 26.9.4: the same, and the deck is created.
+- A row with a GUID matches only by GUID (Anki source `rslib/src/import_export/text/import.rs`, `find_duplicates`). A page that made new GUIDs for each download would double the notes on the second import: seen, 2,114 notes after two imports of 1,057.
+
+So the button's tip reads: `A text file for Anki: File, Import. Anki 25.7.3 or newer files the cards under the deck QA Interview Bank; Anki 2.1.54 to 25.7.2 needs that deck made first. Importing a newer file updates the cards already there.`
+
+### The check
+
+- `tools/anki_download.mjs <out>` saves the file from `Download for Anki` on the built page (Chromium, file://, a fresh browser profile).
+- `tools/anki_import_check.py <file> [--deck-first]` imports into a fresh collection, three times, and exits non-zero unless:
+  1. the file: new notes = rows = notes in the collection; the note GUIDs are the file's GUIDs; every card is in `QA Interview Bank`; every note is `Basic`; note `qib-q0001` has the Front, Back and tags of its row;
+  2. the same file again: no new note, every row reported unchanged, the same note ids as after import 1;
+  3. a copy with `qib-q0001`'s Back edited: no new note, exactly 1 updated, the same note ids, and that note holds the edited Back.
+- `--deck-first` makes the deck `QA Interview Bank` before import 1, as the tip asks of Anki before 25.7.3.
+- `--break-guids` gives imports 2 and 3 new GUIDs. The check must fail then; it is run by hand to see that it can catch duplicates.
+- CI job `anki` in `.github/workflows/ci.yml` runs it against Anki 2.1.54 with `--deck-first`, 25.7.3, and the newest release, pinned (26.9.4). The job is in the CI workflow, so the Pages deploy waits for it too.
+
+## Failure modes (session B)
+
+Each line is covered by at least one test. The Anki lines are covered by the CI job.
+
+### Share (73)
+
+55. A search with matches shows `Share these N` with N the matches; pressing it shows `#share-link` holding SITE + `#set=` + the link form of the result rows' ids, and `#share-status` reads one of its two texts.
+56. The link form: opening `#set=q0001,q0002,q0003,q0005,q0007,q0008` rewrites the address to `#set=q0001-q0003,q0005,q0007-q0008`; `#set=q0003,q0001,q0003` to `#set=q0001,q0003`.
+57. A search matching every bank question (`tier:core tier:standard tier:niche`) shares all of them; the link, opened on a fresh page, lists every bank question in bank order.
+58. With 2 own cards among the matches, N counts only bank questions and the note reads `… 2 left out of the link.`; `is:card` alone shows the note and no `#gsearch-share`.
+59. Opening a link on a fresh page: `#shared` shows the heading, count and rows in bank order with exactly the set's ids; the Learn tab is current; `Quiz these N` starts a round of exactly those questions; a row opens Learn at `#qNNNN`.
+60. `#set=q0001,q9999,abc,q0010-q0005,q0003` lists q0001 and q0003, `#shared-missing` reads the singular text, the address becomes `#set=q0001,q0003,q9999`. `#set=q9990-q9999` and `#set=` show `#shared-empty` and no quiz button.
+61. `%2C` between ids works like a comma.
+62. A reload keeps the list; the logo and `#shared-home` go home and clear the address; changing the address from `#q0001` to `#set=…` on an open page opens the list.
+63. Opening a link, sharing and starting its quiz leave storage byte-identical; with storage blocked a link opens with no page error.
+
+### Copy prompt (77)
+
+64. Learn, a bank question with Say, Trap and Full process and no starter: the prompt equals the text built by the test from `topics/` with the rules above, ending `My answer:\n(write your answer here)`.
+65. A live-coding task with starter code: Given is the Starter part; untouched, My answer is the fill-in line; after the code in the editor is changed, My answer is that code.
+66. A mock interview with a typed answer: My answer is that text. A blank typed answer gives the fill-in line.
+67. A quiz round: no `.prompt-btn` before the answer shows; one after.
+68. An own card: only the Question, Model answer and My answer blocks; a card with an empty answer has no Model answer block.
+69. Pressing the button makes no network request and causes no page error, also when the clipboard refuses.
+70. The cheat sheet has no `.prompt-btn`; no row of the Anki file holds `Copy prompt`.
+
+### Screen and contrast (73, 77)
+
+71. On a 390 px screen (tag `@narrow`): `#shared` with 50 rows, the search results with the link field, and a Learn question with the prompt box cause no sideways scroll.
+72. `#share-status`, `.prompt-status`, `#shared-count` and `#shared-missing` reach 4.5:1 against the background behind them, in Light and Dark.
+
+### Anki import (CI)
+
+73. Each Anki version in the job: the three imports pass the check above.
+74. `--break-guids` makes the check fail (seen by hand when the check was written).
+
+## Page parts the tests use (session B)
+
+| Part | Selector or name |
+|---|---|
+| Share | `#gsearch-share`, `#gsearch-share-note`, `#share-link` (`Link to these questions`), `#share-status` |
+| Shared list | `#shared`, `h1` `Shared questions`, `#shared-count`, `#shared .rq-row[data-id]`, `#shared-quiz`, `#shared-missing`, `#shared-empty`, `#shared-home` |
+| Copy prompt | `.prompt-btn`, `.prompt-text` (`Prompt for a chat`), `.prompt-status` |

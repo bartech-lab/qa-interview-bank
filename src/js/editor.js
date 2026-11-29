@@ -66,7 +66,7 @@ function answer(q, chain = false) {
     ${f.Trap ? `<div class="trap"><div class="lbl">Common trap</div>${md(f.Trap)}</div>` : ''}
     ${f['Full process'] ? `<details class="block"><summary>Full explanation <span class="hint">steps and code</span></summary><div class="inner">${md(f['Full process'])}</div></details>` : ''}
     ${fu && chain ? fuChain(q) : fu ? `<details class="block"><summary>Follow-up questions <span class="hint">${fu} the interviewer may ask next</span></summary><div class="inner">${followUps(f['Follow-ups'])}</div></details>` : ''}
-    ${q.own ? '' : casebook(q)}${f.Source ? sources(f.Source) : ''}${q.own ? '' : report(q)}</div>`;  // card text never goes into a public issue
+    ${q.own ? '' : casebook(q)}${f.Source ? sources(f.Source) : ''}${promptBtn(q)}${q.own ? '' : report(q)}</div>`;  // card text never goes into a public issue
 }
 const tierBadge = t => `<span class="tier ${t}" title="${esc(TIERS[t])}">${t}</span>`;
 const crumbs = q => q.own ? `<div class="crumbs"><span>My card</span>${q.company ? `<span>${esc(q.company)}</span>` : ''}</div>`

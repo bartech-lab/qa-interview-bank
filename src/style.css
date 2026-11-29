@@ -453,6 +453,15 @@
   #gsearch-count { margin:0; }
   /* 30 cheat sheet */
   .sheet h1 { font:600 30px/1.2 var(--serif); margin:32px 0 14px; }
+  /* share by link and Copy prompt (docs/phase8-spec.md, session B) */
+  .share-box:empty { display:none; }
+  .share-box { max-width:560px; margin:12px 0 0; }
+  .share-link, .prompt-text { width:100%; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:8px 12px; font:13px/1.5 var(--mono); }
+  .prompt-text { display:block; resize:vertical; white-space:pre-wrap; margin-top:10px; }
+  #share-status, .prompt-status { margin:6px 0 0; }
+  .prompt { margin:16px 0 0; }
+  .shared h1 { font:600 30px/1.2 var(--serif); margin:0 0 14px; }
+  .shared-foot { margin-top:20px; }
   .sheet-ctl { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-bottom:12px; }
   .sheet-btns { display:flex; flex-wrap:wrap; gap:10px; }
   .sheet-item { padding:14px 0; border-top:1px solid var(--line); break-inside:avoid; }
@@ -463,7 +472,7 @@
   .sheet-note { white-space:pre-wrap; }
   .sheet-item { overflow-wrap:anywhere; }
   @media print {
-    header, #save-error, #home, #learn, #quiz, #review, #locators, .sheet-ctl, .sheet-ctl * { display:none !important; }
+    header, #save-error, #home, #learn, #quiz, #review, #locators, #shared, .sheet-ctl, .sheet-ctl * { display:none !important; }
     html, body, #sheet, #sheet * { background:#fff !important; color:#000 !important; }
     #sheet pre, #sheet code { border:1px solid #999; }
     .sheet h1 { margin-top:0; }

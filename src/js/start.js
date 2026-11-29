@@ -57,10 +57,12 @@ async function boot() {
   document.documentElement.dataset.ready = '1';
   offlineSetup();
 }
-// Addresses other pages link to (docs/phase4-spec.md): #q0158 opens that question in Learn, #locators the locator drill (under Learn).
+// Addresses other pages link to (docs/phase4-spec.md): #q0158 opens that question in Learn, #locators the locator drill (under Learn),
+// #set=q0001-q0003,q0005 a shared list (docs/phase8-spec.md, session B).
 // Anything else, or an unknown id, leaves home open.
 function openFromAddress(h = location.hash.slice(1)) {
   if (h === 'locators') { go('locators'); return; }
+  if (h.startsWith('set=')) { openShared(h.slice(4)); return; }
   const i = /^q\d{4}$/.test(h) ? Q.findIndex(q => q.id === h) : -1;
   if (i < 0) return;
   go('learn', Q[i].file);

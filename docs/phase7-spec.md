@@ -123,7 +123,7 @@ The daily mix and its goal are not changed by a plan.
 
 ## 72 Anki export
 
-Home's backup row has a button `#anki-btn` named `Download for Anki`, after `Import progress`. It downloads `qa-interview-bank-anki-YYYY-MM-DD.txt` (today's date): a UTF-8 text file Anki 2.1.54 or newer imports with File, Import. It works with storage blocked and does not change saved progress.
+Home's backup row has a button `#anki-btn` named `Download for Anki`, after `Import progress`. It downloads `qa-interview-bank-anki-YYYY-MM-DD.txt` (today's date): a UTF-8 text file Anki 2.1.54 or newer imports with File, Import. Anki 2.1.54 to 25.7.2 puts the cards into `Default` unless a deck `QA Interview Bank` exists; 25.7.3 and newer create it (seen 2026-11-29, `docs/phase8-spec.md`, "Anki import check"). It works with storage blocked and does not change saved progress.
 
 The file starts with exactly these header lines, in this order (fields separated by one tab):
 
