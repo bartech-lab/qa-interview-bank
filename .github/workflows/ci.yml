@@ -5,8 +5,9 @@ on:
   pull_request:
 jobs:
   # One job per browser, side by side: one job for all three took up to 29.2 of its 30 minutes (run 46127813922).
-  # WebKit is the slowest (18.6 min at 2 workers, run 46248933281), so it runs in two halves. A public repository's runner
-  # has 4 vCPUs and free minutes, so CI uses 4 workers (playwright.config.ts) and the extra job costs nothing.
+  # Split into shards: a public repository has free minutes, so extra jobs cost nothing. More workers per job barely help
+  # (run 46259374616: Firefox 10.9 min at 4 workers, 10.7 at 2 in run 46248933281); more jobs do (WebKit 18.6 min in one
+  # job, 7.4 and 9.8 in two).
   check:
     name: check (${{ matrix.browser }}${{ matrix.shard != '1/1' && format(' {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
@@ -15,10 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, shard: 1/1 }
-          - { browser: firefox, shard: 1/1 }
-          - { browser: webkit, shard: 1/2 }
-          - { browser: webkit, shard: 2/2 }
+          - { browser: chromium, shard: 1/2 }
+          - { browser: chromium, shard: 2/2 }
+          - { browser: firefox, shard: 1/2 }
+          - { browser: firefox, shard: 2/2 }
+          - { browser: webkit, shard: 1/3 }
+          - { browser: webkit, shard: 2/3 }
+          - { browser: webkit, shard: 3/3 }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -37,7 +41,7 @@ jobs:
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Tool tests (content check, release notes, questions.json)
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium' && matrix.shard == '1/2'
         run: python3 -m unittest discover -s tests/tools -t .
       - name: Build and browser tests
         run: npm test -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-mobile --shard=${{ matrix.shard }}
@@ -48,7 +52,7 @@ jobs:
           path: playwright-report/
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium' && matrix.shard == '1/2'
         with:
           name: qa-interview-bank
           path: dist/qa-interview-bank.zip
