@@ -323,6 +323,7 @@ test('FM7: tab A rates Didn\'t know with Sure; stale tab B rates another questio
   await answer(a, 'missed', 'Sure');
   await expect.poll(async () => (await store(a)).sure).toEqual({ [ids[0]]: 1 });
   await b.locator('.known-btn').click();
+  await expect.poll(async () => (await store(a)).known).toEqual({ [ids[20]]: 1 });  // polled: tab A sees tab B's write a moment later
   const s = await store(a);
   expect(s.sure).toEqual({ [ids[0]]: 1 });
   expect(s.fails).toEqual({ [ids[0]]: 1 });
@@ -363,6 +364,7 @@ test('FM9: tab A rates two backlog questions; stale tab B presses Spread them; t
   const afterA = (await store(a)).srs;
   await b.locator('#spread-btn').click();
   await expect(b.locator('#backlog')).toHaveText(/Spread 6 reviews over the next 2 days\./);
+  await expect.poll(async () => (await store(a)).srs[back[7]].due).toBe(dayReal(2));  // polled: tab A sees tab B's write a moment later
   const s = await store(a);
   expect(s.srs[back[0]]).toEqual(afterA[back[0]]);
   expect(s.srs[back[1]]).toEqual(afterA[back[1]]);

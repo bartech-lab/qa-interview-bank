@@ -5,11 +5,14 @@
 //   limit   the 5 s limit stops while (true) {}
 //   sql     SQL task q1030's worked answer is judged "match"
 //   locators  the locator drill marks 3 Add buttons on the Shop page, and 2 elements for an .or() locator
+//   switch    two frozen pages picked right after each other: the drill shows the second
 //   address   a fresh load of the page with #q0018 opens that question in Learn
 // Targets: file:// of dist/index.html, a local http server on dist/, and the GitHub Pages copy.
 // Whether Safari's automation may open file:// at all is recorded, not assumed; a refused file:// is a finding, not a failure.
 //
 // Usage: node tools/safari-check.mjs [pages-url]   (run tools/build.py first; writes safari-results.json)
+// SAFARI_WEBDRIVER_PORT=4445 uses a safaridriver that already listens there instead of starting one. Over SSH a started one
+// cannot open Safari, so it has to run in the Mac's desktop session.
 // Exit 1 when any check fails, other than file:// being refused (then the later checks for that target are skipped).
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -22,7 +25,8 @@ import { pathToFileURL } from 'node:url';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const PAGES_URL = process.argv[2] || 'https://bartech-lab.github.io/qa-interview-bank/';
-const PORT = 4444;
+const RUNNING = process.env.SAFARI_WEBDRIVER_PORT;
+const PORT = Number(RUNNING || 4444);
 const LIMIT = 'Stopped after 5 s: the code was still running. Look for an endless loop, runaway recursion or a timer that never stops.';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
@@ -116,6 +120,20 @@ async function checks(url) {
     }
     return `ok, ${got.join('; ')}`;
   });
+  await step('switch', async () => {
+    // Two frozen pages picked a task apart: Safari dropped the second while the first was still loading and kept showing the
+    // first (fixed in fc22b3b). The heading is counted by the frame itself, so the count tells which page the frame shows.
+    const text = "getByRole('heading', { name: 'Billing details' })";
+    await js("eval('go')('locators')");
+    await until('trainer ready', () => js("const s = document.getElementById('loc-state'); return !!s && s.dataset.input !== undefined"), 20000);
+    await js(`const sel = document.getElementById('loc-page'), text = arguments[0];
+      const pick = v => { sel.value = v; sel.dispatchEvent(new Event('change')); };
+      pick('expense-claims');
+      setTimeout(() => { pick('billing-details'); document.getElementById('loc-input').value = text; eval('locSend')(); }, 0);`, text);
+    const count = await until('locator result', () => js("const s = document.getElementById('loc-state'); return s.dataset.input === arguments[0] ? (s.dataset.count || s.dataset.state) : null", text), 15000);
+    if (count !== '1') throw new Error(`after picking Expense claims then Billing details, the frame has ${count} "Billing details" headings, wanted 1`);
+    return 'ok, the frame shows the page picked last';
+  });
   await step('address', async () => {
     // A fresh load of <page>#q0018 opens that question in Learn (the casebook learning path links this way).
     await wd('POST', '/session/:s/url', { url: 'about:blank' });
@@ -138,7 +156,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const driver = spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' });
+const driver = RUNNING ? null : spawn('safaridriver', ['-p', String(PORT)], { stdio: 'inherit' });
 const local = fs.readFileSync(path.join(DIST, 'index.html'));
 const result = { date: new Date().toISOString(), macos: execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim(),
   runnerImage: `${process.env.ImageOS || 'unknown'} ${process.env.ImageVersion || ''}`.trim(), commit: process.env.GITHUB_SHA || 'local',
@@ -148,6 +166,10 @@ try {
   await until('safaridriver', () => fetch(`http://127.0.0.1:${PORT}/status`).then(r => r.ok), 20000);
   const s = await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
   session = s.sessionId;
+  await wd('POST', '/session/:s/window/rect', { x: 40, y: 40, width: 1280, height: 900 });  // a started Safari can open a very small window
+  // Safari slows workers and timers in a window that is not in front: the run, limit and SQL steps then never finish
+  // (privmac, 2026-11-29: 1 of 2 runs fully passed in the background, 3 of 3 in front).
+  try { execFileSync('osascript', ['-e', 'tell application "Safari" to activate']); } catch { /* the checks still run */ }
   result.safari = { browserName: s.capabilities.browserName, browserVersion: s.capabilities.browserVersion, platformName: s.capabilities.platformName };
   try {
     const pages = Buffer.from(await (await fetch(PAGES_URL)).arrayBuffer());
@@ -167,7 +189,7 @@ try {
   result.error = e.message;
   failed = true;
 } finally {
-  driver.kill();
+  if (driver) driver.kill();
   server.close();
 }
 fs.writeFileSync(path.join(ROOT, 'safari-results.json'), JSON.stringify(result, null, 1) + '\n');
