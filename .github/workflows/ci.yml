@@ -5,14 +5,20 @@ on:
   pull_request:
 jobs:
   # One job per browser, side by side: one job for all three took up to 29.2 of its 30 minutes (run 46127813922).
+  # WebKit is the slowest (18.6 min at 2 workers, run 46248933281), so it runs in two halves. A public repository's runner
+  # has 4 vCPUs and free minutes, so CI uses 4 workers (playwright.config.ts) and the extra job costs nothing.
   check:
-    name: check (${{ matrix.browser }})
+    name: check (${{ matrix.browser }}${{ matrix.shard != '1/1' && format(' {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - { browser: chromium, shard: 1/1 }
+          - { browser: firefox, shard: 1/1 }
+          - { browser: webkit, shard: 1/2 }
+          - { browser: webkit, shard: 2/2 }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,11 +40,11 @@ jobs:
         if: matrix.browser == 'chromium'
         run: python3 -m unittest discover -s tests/tools -t .
       - name: Build and browser tests
-        run: npm test -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-mobile
+        run: npm test -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-mobile --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.browser }}-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 7
       - uses: actions/upload-artifact@v4

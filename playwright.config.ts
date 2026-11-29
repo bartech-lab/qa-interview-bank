@@ -10,7 +10,7 @@ const stockFirefox = { launchOptions: { firefoxUserPrefs: { 'security.fileuri.st
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 6,
+  workers: process.env.CI ? 4 : 6,  // CI: a public repository's ubuntu-latest runner has 4 vCPUs
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
