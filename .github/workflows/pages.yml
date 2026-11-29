@@ -7,6 +7,8 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  push:
+    tags: ['v*']  # a release tag rebuilds the site, so its footer names the exact version (the tagged commit already passed CI on main)
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
   # showed up and failed with "No artifacts named github-pages" (actions/deploy-pages#451; 3 of 15 push runs here).
   build:
     # a CI run from a push to main that passed; a pull request's CI run never deploys
-    if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
+    if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
