@@ -9,6 +9,7 @@ Usage: python3 tools/link_check.py [--workers N]
 """
 import argparse
 import concurrent.futures as cf
+import http.client
 import re
 import socket
 import sys
@@ -59,6 +60,11 @@ def probe(url: str) -> tuple[str, str]:
                 break
             except (TimeoutError, socket.timeout):
                 status = ("blocked", "timeout")
+                break
+            except (http.client.HTTPException, OSError) as e:  # e.g. the server closed the connection without an answer
+                status = ("blocked", f"{type(e).__name__}: {e}")
+                if method == "HEAD":
+                    continue  # some servers drop HEAD only
                 break
         else:
             status = ("blocked", "refused HEAD and GET")
