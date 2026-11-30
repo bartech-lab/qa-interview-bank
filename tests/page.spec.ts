@@ -104,6 +104,8 @@ const behind = (name: string, was: string, now: string) => `May be out of date: 
 const LA_NOON = (d: string) => new Date(`${d}T12:00:00-08:00`);  // Los Angeles is UTC-8 on every date used here (November to March)
 const TABLE = { Playwright: '1.65', TypeScript: '7.0', Node: '26', SQLite: '3.54' };
 const NO_TOOLS = (date: string): Verified => ({ date, tools: [] });
+// The 12-month rule applies only to a line that names a tool; TypeScript 7.0.2 matches the table, so only the date can make it stale.
+const TS_NOW = (date: string): Verified => ({ date, tools: [{ name: 'TypeScript', version: '7.0.2' }] });
 
 test.describe('Phase 11: the Verified line and the stale mark (FM121)', () => {
   test.use({ timezoneId: 'America/Los_Angeles' });
@@ -150,9 +152,9 @@ test.describe('Phase 11: the Verified line and the stale mark (FM121)', () => {
     test(`FM121.2 clock ${now} 12:00 local: ${stale ? 'stale' : 'not stale'} (${why})`, async ({ open }) => {
       const page = await open({ time: LA_NOON(now) });
       const id = await live(page);
-      await plant(page, id, NO_TOOLS('2026-11-30'), TABLE);
+      await plant(page, id, TS_NOW('2026-11-30'), TABLE);
       await redraw(page, id);
-      await expect(page.locator('.verified')).toHaveText('Verified 2026-11-30');
+      await expect(page.locator('.verified')).toHaveText('Verified 2026-11-30 with TypeScript 7.0.2');
       if (stale) expect(await marks(page)).toEqual([DATE_STALE]);
       else await expect(page.locator('.verified-stale')).toHaveCount(0);
     });
@@ -161,7 +163,7 @@ test.describe('Phase 11: the Verified line and the stale mark (FM121)', () => {
   test('FM121.2 the stale mark follows the reader\'s local date, also late in the evening when UTC is already the next day', async ({ open }) => {
     const page = await open({ time: new Date('2027-11-30T17:00:00-08:00') });  // 2027-12-01 01:00 UTC
     const id = await live(page);
-    await plant(page, id, NO_TOOLS('2026-11-30'), TABLE);
+    await plant(page, id, TS_NOW('2026-11-30'), TABLE);
     await redraw(page, id);
     await expect(page.locator('.verified-stale')).toHaveCount(0);
     await page.clock.setFixedTime(new Date('2027-12-01T00:30:00-08:00'));
@@ -174,11 +176,27 @@ test.describe('Phase 11: the Verified line and the stale mark (FM121)', () => {
     const id = await live(page);
     for (const [now, stale] of [['2025-02-28', false], ['2025-03-01', false], ['2025-03-02', true]] as const) {
       await page.clock.setFixedTime(LA_NOON(now));
-      await plant(page, id, NO_TOOLS('2024-02-29'), TABLE);
+      await plant(page, id, TS_NOW('2024-02-29'), TABLE);
       await redraw(page, id);
-      await expect(page.locator('.verified')).toHaveText('Verified 2024-02-29');
+      await expect(page.locator('.verified')).toHaveText('Verified 2024-02-29 with TypeScript 7.0.2');
       if (stale) expect(await marks(page), now).toEqual([DATE_STALE]);
       else await expect(page.locator('.verified-stale'), now).toHaveCount(0);
+    }
+  });
+
+  test('FM121.2 a line without a tool is never stale by its date: test design and soft skills do not age', async ({ open }) => {
+    const page = await open({ time: LA_NOON('2027-12-01') });
+    const id = await live(page);
+    for (const now of ['2027-12-01', '2031-06-15']) {
+      await page.clock.setFixedTime(LA_NOON(now));
+      await plant(page, id, NO_TOOLS('2026-11-30'), TABLE);
+      await redraw(page, id);
+      await expect(page.locator('.verified'), now).toHaveText('Verified 2026-11-30');
+      await expect(page.locator('.verified-stale'), now).toHaveCount(0);
+      // control: the same date with a tool is stale on that day
+      await plant(page, id, TS_NOW('2026-11-30'), TABLE);
+      await redraw(page, id);
+      expect(await marks(page), now).toEqual([DATE_STALE]);
     }
   });
 

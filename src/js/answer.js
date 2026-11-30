@@ -51,11 +51,12 @@ function behind(a, b) {
   for (let i = 0; i < y.length; i++) if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i];
   return false;
 }
-// Why a question may be out of date: verified more than 12 months ago (by the reader's local date), or a tool behind the table.
+// Why a question may be out of date: a tool answer verified more than 12 months ago (by the reader's local date), or a tool behind the table.
 function staleReasons(v, now = new Date()) {
   const [y, m, d] = v.date.split('-').map(Number);
   const limit = new Date(y + 1, m - 1, d), day = new Date(now.getFullYear(), now.getMonth(), now.getDate());  // 29 February + 12 months = 1 March
-  const out = day > limit ? ['May be out of date: verified more than 12 months ago.'] : [];
+  // Only an answer about a tool ages by date; test design or soft skills (a line without a tool) do not (docs/phase11-spec.md, section 3).
+  const out = v.tools.length && day > limit ? ['May be out of date: verified more than 12 months ago.'] : [];
   v.tools.forEach(t => { const want = TOOL_VERSIONS[t.name]; if (want && behind(t.version, want)) out.push(`May be out of date: checked with ${t.name} ${t.version}; the bank now checks against ${want}.`); });
   return out;
 }

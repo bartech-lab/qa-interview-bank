@@ -50,7 +50,7 @@ Under the Sources line of every bank question that has a Verified line, in the a
 
 When the question is stale, a mark right after that line, class `verified-stale`, with the `callout warn` look:
 
-- `May be out of date: verified more than 12 months ago.` when today (the reader's local date) is later than the date plus 12 months. On the anniversary itself it is not stale; the day after, it is. 29 February plus 12 months is 1 March.
+- `May be out of date: verified more than 12 months ago.` when the line names at least one tool and today (the reader's local date) is later than the date plus 12 months. A line without a tool (test design, soft skills) never ages by date: those answers do not go out of date with time, and marking them would put the note on them for no reason. On the anniversary itself it is not stale; the day after, it is. 29 February plus 12 months is 1 March.
 - `May be out of date: checked with Playwright 1.64.1; the bank now checks against 1.65.` when a tool's version, cut to the precision of its table entry, is lower than the entry. One sentence per tool behind.
 - Both reasons can show together, the date first.
 - A tool the table does not know is never stale on the page (the content check refuses it first).
@@ -176,7 +176,9 @@ Under a fixed clock (Playwright `clock`), with `timezoneId: 'America/Los_Angeles
 3. A question checked with a lower minor version than the table shows the version sentence naming both versions. The test plants it by raising an entry of the page's global object `TOOL_VERSIONS` (the tool table as the build put it in) and opening the question again; for example `Playwright` set to `1.100` against a question checked with `1.65.1`.
 4. Own cards show neither.
 
-Breaks it must catch: `>=` for `>` on the anniversary; the date parsed with `new Date('YYYY-MM-DD')` (shifts a day in Los Angeles); the version compared as strings (`1.9` > `1.10`).
+A line without a tool shows no mark 13 months or 5 years later, while the same date with a tool does.
+
+Breaks it must catch: the date rule applied to a line without a tool; `>=` for `>` on the anniversary; the date parsed with `new Date('YYYY-MM-DD')` (shifts a day in Los Angeles); the version compared as strings (`1.9` > `1.10`).
 
 ### FM122 Checked with (idea 104) (`tests/runner.spec.ts`)
 
