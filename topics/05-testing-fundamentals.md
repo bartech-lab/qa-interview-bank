@@ -24,6 +24,8 @@ Topic: test-strategy | Core | id: q0499
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (test plan) and glossary entries "test strategy", "test plan": https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Build a test strategy for a new product from zero. Walk me through it.
 
 Topic: test-strategy | Core | id: q0500
@@ -52,6 +54,8 @@ Topic: test-strategy | Core | id: q0500
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1 and 5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage (the "enough testing" test): https://martinfowler.com/bliki/TestCoverage.html
 
+Verified: 2026-11-30
+
 ### What goes into a test plan, and what goes into a test strategy document?
 
 Topic: test-strategy | Core | id: q0501
@@ -77,6 +81,8 @@ Topic: test-strategy | Core | id: q0501
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the test pyramid?
 
 Topic: test-strategy | Core | id: q0502
@@ -91,17 +97,19 @@ Topic: test-strategy | Core | id: q0502
 **Follow-ups:**
 - *Why not just E2E everything?* Slow feedback, flakiness, and a failure that could be anywhere. Google's testing blog says a bug found by an E2E test "could be anywhere in the product" and suggests as a first guess 70% unit, 20% integration and 10% E2E, with the exact mix depending on the team.
 - *What are the anti-patterns?* The ice cream cone (mostly E2E, few unit tests) and the hourglass (many unit and E2E tests, few integration tests), both named in the Google post.
-- *Do the layer names matter?* No. Fowler says it is fine to use other names as long as the team is consistent. ISTQB 4.0.1 says the same: the number and naming of layers may differ.
+- *Do the layer names matter?* No. The Practical Test Pyramid article says to use whatever names the team agrees on, as long as it is consistent. ISTQB 4.0.1 says the same: the number and naming of layers may differ.
 
 **Trap:** Quoting 70/20/10 as a law. Google calls it "a good first guess" that differs per team. The other trap is saying the pyramid is about the number of tests only. It is about cost, speed and confidence per layer.
 
-**Source:** Martin Fowler, The Practical Test Pyramid: https://martinfowler.com/articles/practical-test-pyramid.html ; Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; ISTQB CTFL v4.0.1 section 5.1.6: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+**Source:** Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html ; Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; ISTQB CTFL v4.0.1 section 5.1.6: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What are the criticisms of the test pyramid? Is it still right?
 
 Topic: test-strategy | Core | id: q0503
 
-**Say:** The pyramid is a good default, but critics have fair points. Unit and integration are blurry words, so teams argue about what goes where. For many modern frontends and services, a unit test with everything mocked proves little, so Kent C. Dodds proposed the testing trophy: static checks at the base, then unit, mostly integration tests in the middle, and a few E2E on top. Spotify's honeycomb says the same for microservices. Fowler's 2021 article says these shapes show where to put effort, and that the real point is to spend effort where confidence per cost is highest. My view: keep the pyramid's cost logic, and decide the middle layer by what your system actually is.
+**Say:** The pyramid is a good default, but critics have fair points. Unit and integration are blurry words, so teams argue about what goes where. For many modern frontends and services, a unit test with everything mocked proves little, so Kent C. Dodds proposed the testing trophy: static checks at the base, then unit, mostly integration tests in the middle, and a few E2E on top. Spotify's honeycomb says the same for microservices. Fowler's 2021 article says much of the debate over shapes comes from people meaning different things by unit and integration test, and that what matters is tests that are fast, reliable and fail for useful reasons. My view: keep the pyramid's cost logic, and decide the middle layer by what your system actually is.
 
 **Full process:** how I apply "pyramid or trophy" to a real system.
 1. Is there a lot of pure logic (pricing, rules, parsing)? Then unit tests carry real value: pyramid-like.
@@ -110,13 +118,15 @@ Topic: test-strategy | Core | id: q0503
 4. In all cases keep static analysis (types, lint) as the cheapest layer, and keep E2E small.
 
 **Follow-ups:**
-- *What did Dodds actually claim?* "Write tests. Not too many. Mostly integration." Lower layers need more tests to cover the same code, and integration tests strike a good balance of confidence against speed and cost. He wrote it about JavaScript applications, not as a law for all systems.
+- *What did Dodds actually claim?* He took "Write tests. Not too many. Mostly integration." (a 2016 tweet by Guillermo Rauch) as his motto. Lower layers need more tests to cover the same code, and integration tests strike a good balance of confidence against speed and cost. He wrote it about JavaScript applications, not as a law for all systems.
 - *Which one do you use?* Neither as a religion. I pick the layer per check.
 - *Does the trophy say E2E is bad?* No. E2E gives the most confidence and costs the most, so you keep a few.
 
 **Trap:** Saying "the pyramid is dead". The honest line is: the shape depends on the system, and the cost-versus-confidence reasoning behind the pyramid still holds.
 
 **Source:** Martin Fowler, On the Diverse And Fantastical Shapes of Testing: https://www.martinfowler.com/articles/2021-test-shapes.html ; Kent C. Dodds, Write tests. Not too many. Mostly integration.: https://kentcdodds.com/blog/write-tests
+
+Verified: 2026-11-30
 
 ### How do you choose the test layer for a given check?
 
@@ -138,7 +148,9 @@ Topic: test-strategy | Standard | id: q0504
 
 **Trap:** Choosing the layer by what you can write fastest, or by the tool you like. Choose it by where the defect would show up and by cost.
 
-**Source:** Martin Fowler, The Practical Test Pyramid: https://martinfowler.com/articles/practical-test-pyramid.html ; Kent C. Dodds, Static vs Unit vs Integration vs E2E: http://kentcdodds.com/blog/static-vs-unit-vs-integration-vs-e2e-tests
+**Source:** Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html ; Kent C. Dodds, Static vs Unit vs Integration vs E2E: http://kentcdodds.com/blog/static-vs-unit-vs-integration-vs-e2e-tests
+
+Verified: 2026-11-30
 
 ### You think a test belongs at integration level, not E2E, but the developer refuses to write it there. How do you convince them?
 
@@ -161,7 +173,9 @@ Topic: test-strategy | Standard | id: q0505
 
 **Trap:** Quoting the pyramid as a rule ("Fowler says so"). A developer is convinced by their own run times and failure messages, not by a diagram. The other trap is turning it into a fight over the layer while the risk stays untested.
 
-**Source:** Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; Martin Fowler, The Practical Test Pyramid: https://martinfowler.com/articles/practical-test-pyramid.html
+**Source:** Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html
+
+Verified: 2026-11-30
 
 ### What should you not automate?
 
@@ -185,6 +199,8 @@ Output: a "keep manual or explore" list in the strategy, reviewed each quarter.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 6.2 (risks of test automation): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Why not 100% test automation?
 
 Topic: test-manual | Core | id: q0507
@@ -205,6 +221,8 @@ Topic: test-manual | Core | id: q0507
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 and 6.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
 
+Verified: 2026-11-30
+
 ### Is 100% code coverage a good target?
 
 Topic: test-strategy | Standard | id: q0508
@@ -218,6 +236,8 @@ Topic: test-strategy | Standard | id: q0508
 **Trap:** Saying "more coverage is always better", or setting a gate like "no merge under 87%" without a reason. Brian Marick, quoted by Fowler: "I expect a high level of coverage. Sometimes managers require one. There's a subtle difference."
 
 **Source:** Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
+
+Verified: 2026-11-30
 
 ### How do you decide which tests go into the regression suite, or pick 30 of 100 for a run?
 
@@ -240,6 +260,8 @@ Topic: test-design | Core | id: q0509
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.5 (test case prioritization): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the most significant testing strategy decision you have made?
 
 Topic: test-strategy | Standard | id: q0510
@@ -254,6 +276,8 @@ Topic: test-strategy | Standard | id: q0510
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2 (risk-based testing): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you keep the automation strategy consistent with the overall test strategy?
 
 Topic: test-strategy | Standard | id: q0511
@@ -267,6 +291,8 @@ Topic: test-strategy | Standard | id: q0511
 **Trap:** An automation strategy that is a tool list. It should answer what to automate, where, and why.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (plan adheres to the strategy): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How did you know your test strategy was working?
 
@@ -289,6 +315,8 @@ Output: one weekly line, with a trend.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1 (test metrics): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
 
+Verified: 2026-11-30
+
 ### How do you estimate the effort to test a feature or automate a set of scenarios?
 
 Topic: test-strategy | Standard | id: q0513
@@ -309,6 +337,8 @@ Topic: test-strategy | Standard | id: q0513
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What are the testing quadrants?
 
 Topic: test-levels | Core | id: q0514
@@ -322,6 +352,8 @@ Topic: test-levels | Core | id: q0514
 **Trap:** Presenting it as a process. It is a way to talk to developers and business people about test types.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.7: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What are entry and exit criteria, and how do you decide when testing is done?
 
@@ -338,11 +370,13 @@ Topic: test-strategy | Standard | id: q0515
 
 **Follow-ups:**
 - *What if the date arrives before the criteria?* I report which criteria are not met and what risk remains, and the decision belongs to the business. I do not move the criteria quietly.
-- *Who decides to release?* The product owner or release manager decides. Give the evidence and a recommendation. State clearly whether independent go or no-go calls were made.
+- *Who decides to release?* The product owner or release manager decides. I give the evidence and a recommendation, and I note who made the go or no-go call.
 
 **Trap:** "Testing is done when we find no more bugs". That cannot be proven (testing shows presence, not absence of defects).
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What goes into a test completion (closure) report, and what do you do at test closure?
 
@@ -357,6 +391,8 @@ Topic: test-strategy | Standard | id: q0516
 **Trap:** A report with only pass and fail counts. The part decision-makers need is the residual risk.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## Test design techniques
 
@@ -384,6 +420,8 @@ With multiple fields, "each choice" coverage means each partition of each field 
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is boundary value analysis? Show 2-value and 3-value with an example.
 
 Topic: test-design | Core | id: q0518
@@ -406,6 +444,8 @@ Topic: test-design | Core | id: q0518
 **Trap:** Testing only the exact boundary value and not its neighbour. The bug is usually "off by one", and you only see it on the other side.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is decision table testing? Show a worked example.
 
@@ -440,6 +480,8 @@ Topic: test-design | Core | id: q0519
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is state transition testing? Show a worked example.
 
 Topic: test-design | Core | id: q0520
@@ -458,9 +500,9 @@ Topic: test-design | Core | id: q0520
 | S2 | S3, "account locked" email | S0, logged in, counter reset | | |
 | S3 | S3 | S3, rejected even with the right password | S0 | S0 |
 
-4. Valid transitions: 8 (counting the S3 self-loops as separate checks, 10). 0-switch coverage means one step through each.
+4. Valid transitions: 10, one per filled cell (two of them are the S3 self-loops). 0-switch coverage means one step through each. The 6 empty cells are the invalid transitions.
 5. A sequence test that finds a classic bug: bad, bad, good, bad, bad. The user must not be locked, because the good login reset the counter. A system that never resets locks on the fourth attempt overall, because it counts the third bad password.
-6. A test for an invalid transition: in S3 enter the right password and expect rejection. Test one invalid transition per test case, so a failure does not mask another.
+6. A test for an invalid transition: in S0 use the reset link and expect no change, since that cell is empty. Test one invalid transition per test case, so a failure does not mask another.
 
 **Follow-ups:**
 - *Why a state table over a diagram?* The table shows invalid transitions as empty cells, so you remember to test them.
@@ -469,6 +511,8 @@ Topic: test-design | Core | id: q0520
 **Trap:** Testing each state once and each event once. The bugs are in the sequences and in the transitions nobody drew.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is pairwise (combinatorial) testing and when do you use it?
 
@@ -490,6 +534,8 @@ Topic: test-design | Standard | id: q0521
 
 **Source:** NIST, Combinatorial Testing: https://www.nist.gov/programs-projects/combinatorial-testing ; NIST CSRC, Interactions involved in software failures: https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures
 
+Verified: 2026-11-30
+
 ### What are error guessing and checklist-based testing?
 
 Topic: test-design | Standard | id: q0522
@@ -504,11 +550,13 @@ Topic: test-design | Standard | id: q0522
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.4.1 and 4.4.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What are statement coverage and branch coverage, and what do they tell you?
 
 Topic: test-design | Standard | id: q0523
 
-**Say:** Statement coverage is the percentage of executable statements that tests ran. Branch coverage is the percentage of decision outcomes tests ran, so for each `if` both the true and the false way. Branch coverage is stronger: 100% branch coverage implies 100% statement coverage, but not the other way. For `if (x > 0) { y = 1 }` one test with x = 5 gives 100% statement coverage and 50% branch coverage, because the false path never ran. Coverage shows which code tests never touched. It does not show that the tests check anything.
+**Say:** Statement coverage is the percentage of executable statements that tests ran. Branch coverage is the percentage of branches tests ran, where the conditional branches are the true and the false way of each `if`. Branch coverage is stronger: 100% branch coverage implies 100% statement coverage, but not the other way. For `if (x > 0) { y = 1 }` one test with x = 5 gives 100% statement coverage, but branch coverage stays below 100%, because the false path never ran (it covers one of the two outcomes of the `if`). Coverage shows which code tests never touched. It does not show that the tests check anything.
 
 **Follow-ups:**
 - *Who uses this?* Developers at component level, mostly. A QA engineer should know it to review unit tests and to talk about coverage numbers sensibly.
@@ -517,6 +565,8 @@ Topic: test-design | Standard | id: q0523
 **Trap:** Treating coverage as quality. See the coverage entry above.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.3.1 and 4.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between black-box, white-box and grey-box testing?
 
@@ -530,7 +580,9 @@ Topic: test-levels | Core | id: q0524
 
 **Trap:** Saying black-box is "manual" and white-box is "automated". Both can be either.
 
-**Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+**Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.2 and 4.3.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between a test scenario, a test case and a checklist? When do you use each?
 
@@ -545,6 +597,8 @@ Topic: test-design | Standard | id: q0525
 **Trap:** Writing a test case with eight steps and four checks. When it fails you do not know which part failed.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 4.4.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What does a good test case look like? Show one.
 
@@ -566,6 +620,8 @@ Topic: test-design | Standard | id: q0526
 **Trap:** Expected result like "works correctly". It cannot fail.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What negative test cases would you write for a GET API?
 
@@ -616,6 +672,8 @@ The URLs, header and the cap of 100 are my assumptions for this example. I read 
 
 **Source:** Playwright, API testing: https://playwright.dev/docs/api-testing ; HTTP semantics, RFC 9110 status codes: https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### What is a test oracle, and how do you know the expected result?
 
 Topic: test-design | Standard | id: q0528
@@ -628,7 +686,9 @@ Topic: test-design | Standard | id: q0528
 
 **Trap:** Using the application's own output as the expected value in an automated test. The test then proves nothing.
 
-**Source:** ISTQB Glossary (test oracle, test basis): https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL v4.0.1, section 1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+**Source:** ISTQB Glossary (test basis, expected result): https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL v4.0.1, section 1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### Which test technique do you use when the requirements are incomplete, or time is short?
 
@@ -642,6 +702,8 @@ Topic: requirements | Core | id: q0529
 **Trap:** "I wait for the requirements." Time keeps moving, and the product owner often does not know the answer until they see the behaviour.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you test data-driven scenarios with large data sets?
 
@@ -681,6 +743,8 @@ The endpoint is invented for the example. The rows are the boundary values from 
 
 **Source:** Playwright, Test parameterization: https://playwright.dev/docs/test-parameterize
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## "Test this" exercises: login, elevator, pencil, checkout
 
 ### How do you answer a "test this object or feature" question in an interview?
@@ -705,6 +769,8 @@ Topic: test-design | Standard | id: q0531
 **Trap:** A flat list of 40 ideas with no questions, no risk order and no layers.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 (test analysis and design) and 4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How would you test a login page?
 
@@ -749,6 +815,8 @@ Labels, names and the URL are placeholders. The credentials come from environmen
 
 **Source:** OWASP Web Security Testing Guide, authentication and session testing: https://owasp.org/www-project-web-security-testing-guide/ ; Playwright, Locators: https://playwright.dev/docs/locators
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How would you test an elevator? (And two lifts in sync in a four-floor building?)
 
 Topic: test-design | Standard | id: q0533
@@ -773,6 +841,8 @@ Topic: test-design | Standard | id: q0533
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.3 and 4.2.4 (decision tables, state transitions): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How would you test a pencil?
 
 Topic: test-design | Standard | id: q0534
@@ -795,6 +865,8 @@ Topic: test-design | Standard | id: q0534
 **Trap:** Answering "I write with it and see". Name the users, the standard, the risks and measurable checks.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.1 (test analysis and design: what to test, how to test): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How would you test a checkout flow?
 
@@ -824,6 +896,8 @@ Topic: test-design | Standard | id: q0535
 
 **Source:** OWASP Web Security Testing Guide, business logic and authorization testing: https://owasp.org/www-project-web-security-testing-guide/ ; OWASP Top 10:2025 (A01 Broken Access Control): https://owasp.org/Top10/2025/
 
+Verified: 2026-11-30
+
 ### How would you test a search box?
 
 Topic: test-design | Standard | id: q0536
@@ -837,6 +911,8 @@ Topic: test-design | Standard | id: q0536
 **Trap:** Only testing a word that exists.
 
 **Source:** OWASP Web Security Testing Guide (input validation testing): https://owasp.org/www-project-web-security-testing-guide/
+
+Verified: 2026-11-30
 
 ### How do you approach testing a new feature?
 
@@ -860,6 +936,8 @@ Topic: web-testing | Core | id: q0537
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1, 2.1.5 and 5.1.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ## Test levels and types
 
 ### What are the test levels, and what is the difference between unit, integration, system and acceptance testing?
@@ -876,6 +954,8 @@ Topic: test-levels | Core | id: q0538
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the difference between functional and non-functional testing? Give examples.
 
 Topic: test-levels | Core | id: q0539
@@ -890,11 +970,13 @@ Topic: test-levels | Core | id: q0539
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the difference between smoke, sanity and regression testing?
 
 Topic: test-levels | Core | id: q0540
 
-**Say:** A smoke test is a small, fast check of the main functions to see if a build is stable enough to test further. If it fails, we stop and send the build back. A regression test checks that a change did not break something that worked before, and it is wide. Sanity testing is the one with confusing definitions. The ISTQB glossary lists "sanity test" as a synonym of smoke test. In common practice many teams use it for a narrow check after a small change or bug fix, to see that the change makes sense before deeper testing. So I say: smoke is broad and shallow on the whole build, sanity is narrow and focused on the change, and regression is broad and deep over what already existed. I also say that the terms vary by team, so I define them at the start of a project.
+**Say:** A smoke test is a small, fast check of the main functions to see if a build is stable enough to test further. If it fails, we stop and send the build back. A regression test checks that a change did not break something that worked before, and it is wide. Sanity testing is the one with confusing definitions. The ISTQB glossary of 2023 listed "sanity test" as a synonym of smoke test, and the current online glossary has no sanity entry at all. In common practice many teams use it for a narrow check after a small change or bug fix, to see that the change makes sense before deeper testing. So I say: smoke is broad and shallow on the whole build, sanity is narrow and focused on the change, and regression is broad and deep over what already existed. I also say that the terms vary by team, so I define them at the start of a project.
 
 **Full process:** how this looks in a pipeline.
 1. On every build: smoke suite, 5 to 10 tests of the core flows, a few minutes. Failed means the build is rejected.
@@ -905,9 +987,11 @@ Topic: test-levels | Core | id: q0540
 - *Is a smoke test automated?* Almost always, because it runs on every build.
 - *Smoke test versus regression test in one sentence?* Smoke asks "is the build worth testing", regression asks "did the change break what worked".
 
-**Trap:** Claiming one strict definition of sanity as if it were official. The official glossary says the opposite of the popular split, so say both.
+**Trap:** Claiming one strict definition of sanity as if it were official. The 2023 glossary treated sanity as smoke, and the current one does not define it, so say the split is team practice.
 
 **Source:** ISTQB Glossary (smoke test, regression testing), Foundation V4.1: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL Syllabus v4.0.1, section 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between retesting (confirmation testing) and regression testing?
 
@@ -921,7 +1005,9 @@ Topic: test-levels | Standard | id: q0541
 
 **Trap:** Using the words as synonyms.
 
-**Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+**Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.1.2 and 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### You ran 10 tests and 5 failed. Do you rerun the whole regression or only the failed tests?
 
@@ -943,6 +1029,8 @@ Topic: test-levels | Standard | id: q0542
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### A production issue needs validation, but the full regression takes hours. What do you do?
 
 Topic: test-levels | Standard | id: q0543
@@ -956,6 +1044,8 @@ Topic: test-levels | Standard | id: q0543
 **Trap:** Going silent while you run everything, or releasing with no stated scope.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.3 (maintenance testing, hot fixes, impact analysis): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you stop an E2E suite from becoming a bottleneck?
 
@@ -979,6 +1069,8 @@ Topic: test-levels | Standard | id: q0544
 
 **Source:** Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; Playwright, Parallelism and sharding: https://playwright.dev/docs/test-parallel
 
+Verified: 2026-11-30
+
 ### Why do you use mocks, stubs or emulation in E2E tests?
 
 Topic: test-levels | Standard | id: q0545
@@ -992,6 +1084,8 @@ Topic: test-levels | Standard | id: q0545
 **Trap:** Mocking the backend in an "end-to-end" test and calling it E2E.
 
 **Source:** Kent C. Dodds, Static vs Unit vs Integration vs E2E (mock as little as possible): http://kentcdodds.com/blog/static-vs-unit-vs-integration-vs-e2e-tests ; Playwright, Mock APIs: https://playwright.dev/docs/mock
+
+Verified: 2026-11-30
 
 ### What are the integration testing strategies (big bang, top-down, bottom-up)?
 
@@ -1007,6 +1101,8 @@ Topic: test-levels | Standard | id: q0546
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is maintenance testing, and how do you test a hotfix?
 
 Topic: test-levels | Standard | id: q0547
@@ -1020,6 +1116,8 @@ Topic: test-levels | Standard | id: q0547
 **Trap:** Treating hotfixes as exempt from testing.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## Risk-based testing
 
@@ -1055,6 +1153,8 @@ Topic: test-risk | Standard | id: q0548
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Explain risk-based testing to a non-technical stakeholder.
 
 Topic: test-risk | Standard | id: q0549
@@ -1067,6 +1167,8 @@ Topic: test-risk | Standard | id: q0549
 **Trap:** Jargon such as "likelihood-impact matrix". Use money and customer words.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you prioritise testing when there is not enough time to test everything?
 
@@ -1081,6 +1183,8 @@ Topic: test-risk | Standard | id: q0550
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 (principle 2) and 5.1.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you identify high-risk areas when you join a project and do not know the codebase?
 
 Topic: test-risk | Standard | id: q0551
@@ -1088,7 +1192,7 @@ Topic: test-risk | Standard | id: q0551
 **Say:** I use several sources. I ask people: product owner (what hurts the business), support (what customers complain about), developers (what is fragile or changes often). I read the defect history, because defects cluster. I look at code churn in the repository, the areas with the most changes and authors. I read production incidents and monitoring. And I map the architecture to find integration points and third parties. Then I run a short risk workshop to turn this into a ranked list.
 
 **Full process:**
-1. Collect: last 6 months of bugs by area; production incidents; support tags; the most-changed files (`git log --since="6 months ago" --name-only --pretty=format: | sort | uniq -c | sort -rn | head`).
+1. Collect: last 6 months of bugs by area; production incidents; support tags; the most-changed files (`git log --since="6 months ago" --name-only --pretty=format: | grep . | sort | uniq -c | sort -rn | head`).
 2. Interview three people: product, support, development.
 3. Draw the main flows and integration points.
 4. Rank in a workshop, as above.
@@ -1099,6 +1203,8 @@ Topic: test-risk | Standard | id: q0551
 **Trap:** Starting with a coverage tool. It shows untested code, not risk.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 4, defects cluster) and 5.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you communicate what will not be tested, and who accepts the remaining risk?
 
@@ -1112,6 +1218,8 @@ Topic: test-risk | Standard | id: q0552
 **Trap:** Keeping the risk in your head, or treating a release sign-off as your own decision when it is the business's.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1.3 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between a project risk and a product risk?
 
@@ -1127,6 +1235,8 @@ Topic: test-risk | Standard | id: q0553
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you handle being asked to cut corners on testing?
 
 Topic: test-risk | Standard | id: q0554
@@ -1139,6 +1249,8 @@ Topic: test-risk | Standard | id: q0554
 **Trap:** Saying yes to keep the peace, with no written risk.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1.3 (running out of time is a valid exit if risk is accepted) and 5.2.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## Manual and exploratory testing
 
@@ -1155,6 +1267,8 @@ Topic: test-manual | Core | id: q0555
 **Trap:** "Exploratory means no documentation." Session-based testing produces notes, session sheets and debriefs.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Elisabeth Hendrickson, Exploratory Testing in an Agile Context: https://www.agilealliance.org/wp-content/uploads/2016/01/ETinAgile-agile2011-final-1.pdf
+
+Verified: 2026-11-30
 
 ### What is a test charter? Write me three.
 
@@ -1175,6 +1289,8 @@ Session output: a short session sheet with charter, build, time, notes log, bugs
 **Trap:** A charter that is a script in disguise.
 
 **Source:** Elisabeth Hendrickson, Exploratory Testing in an Agile Context (charter template, recon): https://www.agilealliance.org/wp-content/uploads/2016/01/ETinAgile-agile2011-final-1.pdf ; ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you test an application that has no documentation?
 
@@ -1197,6 +1313,8 @@ Topic: test-manual | Core | id: q0557
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you decide what to automate and what to keep manual?
 
 Topic: test-manual | Core | id: q0558
@@ -1211,6 +1329,8 @@ Topic: test-manual | Core | id: q0558
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 6.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### When should manual testing be preferred?
 
 Topic: test-manual | Standard | id: q0559
@@ -1223,6 +1343,8 @@ Topic: test-manual | Standard | id: q0559
 **Trap:** Presenting manual testing as inferior.
 
 **Source:** Playwright, Accessibility testing (disclaimer on manual checks): https://playwright.dev/docs/accessibility-testing
+
+Verified: 2026-11-30
 
 ### If an automation engineer on your team refuses to do manual testing, how do you handle it?
 
@@ -1238,6 +1360,8 @@ Topic: test-manual | Standard | id: q0560
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5 (essential skills, whole team approach): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Are you mainly a manual tester or an automation engineer?
 
 Topic: test-manual | Standard | id: q0561
@@ -1250,6 +1374,8 @@ Topic: test-manual | Standard | id: q0561
 **Trap:** Hiding the manual history, or pretending to be only a developer.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.1 (generic skills required for testing): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## Defects and root cause
 
@@ -1273,6 +1399,8 @@ Topic: test-bugs | Core | id: q0562
 
 **Source:** ISTQB Glossary, severity and priority: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; Atlassian, Jira statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/
 
+Verified: 2026-11-30
+
 ### Describe the bug life cycle.
 
 Topic: test-bugs | Core | id: q0563
@@ -1294,6 +1422,8 @@ Topic: test-bugs | Core | id: q0563
 **Trap:** Reciting a seven-step list as if it were a standard.
 
 **Source:** Mozilla BMO Bug Statuses: https://wiki.mozilla.org/BMO/UserGuide/BugStatuses ; WebKit Bug Life Cycle: https://webkit.org/bug-life-cycle/ ; ISTQB CTFL Syllabus v4.0.1, section 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What makes a good bug report? Show one.
 
@@ -1334,6 +1464,8 @@ The numbers and names are an invented example. ISTQB lists these elements: ident
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.5 (defect report content): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the difference between an error, a defect, a bug, a failure and an incident?
 
 Topic: test-bugs | Core | id: q0565
@@ -1349,6 +1481,8 @@ Topic: test-bugs | Core | id: q0565
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.2.3 and 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Atlassian, Problem management vs incident management: https://www.atlassian.com/incident-management/devops/incident-vs-problem-management
 
+Verified: 2026-11-30
+
 ### How do you handle a defect found in production?
 
 Topic: test-bugs | Core | id: q0566
@@ -1363,6 +1497,8 @@ Topic: test-bugs | Core | id: q0566
 
 **Source:** Atlassian, Incident management process: https://www.atlassian.com/incident-management/itsm
 
+Verified: 2026-11-30
+
 ### How do you handle a disagreement with a developer over defect priority?
 
 Topic: test-bugs | Standard | id: q0567
@@ -1375,6 +1511,8 @@ Topic: test-bugs | Standard | id: q0567
 **Trap:** Making it personal, or escalating before you have talked.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.1 (communication skills): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you handle a bug you cannot reproduce, or one that happens intermittently?
 
@@ -1397,6 +1535,8 @@ Output: the number of failed runs out of 200, and a trace for each failure under
 
 **Source:** Playwright, Test CLI (--repeat-each): https://playwright.dev/docs/test-cli
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you do root cause analysis for a defect?
 
 Topic: test-bugs | Standard | id: q0569
@@ -1417,6 +1557,8 @@ Topic: test-bugs | Standard | id: q0569
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Which defect metrics do you track, and which are misleading?
 
 Topic: test-bugs | Standard | id: q0570
@@ -1429,6 +1571,8 @@ Topic: test-bugs | Standard | id: q0570
 **Trap:** Ranking testers by bug count.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### Tell me about a time you prevented a critical defect from reaching production.
 
@@ -1443,6 +1587,8 @@ Topic: test-bugs | Standard | id: q0571
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 3, early testing saves time and money): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What happens in a bug triage meeting?
 
 Topic: test-bugs | Standard | id: q0572
@@ -1455,6 +1601,8 @@ Topic: test-bugs | Standard | id: q0572
 **Trap:** A triage that turns into a debugging session.
 
 **Source:** WebKit, Bug Life Cycle (confirming bugs): https://webkit.org/bug-life-cycle/
+
+Verified: 2026-11-30
 
 ### A defect appears between your system and a partner's. How do you decide whose it is?
 
@@ -1469,6 +1617,8 @@ Topic: test-bugs | Standard | id: q1059
 **Trap:** Assigning the defect to the side that shows the error. The symptom often appears downstream of the cause.
 
 **Source:** https://www.w3.org/TR/trace-context/
+
+Verified: 2026-11-30
 
 ## Requirements analysis
 
@@ -1494,6 +1644,8 @@ Topic: requirements | Core | id: q0573
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.1.5 (shift left: review specs for ambiguity) and 4.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What do you do when the requirements are unclear or incomplete?
 
 Topic: requirements | Core | id: q0574
@@ -1507,6 +1659,8 @@ Topic: requirements | Core | id: q0574
 **Trap:** "I wait", or "I test what the developer built", which turns the code into the spec.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.4.2 and 4.5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What makes a requirement testable? What are acceptance criteria and INVEST?
 
@@ -1528,6 +1682,8 @@ Topic: requirements | Core | id: q0575
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.5.1 and 4.5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the Software Testing Life Cycle (STLC)?
 
 Topic: requirements | Core | id: q0576
@@ -1540,6 +1696,8 @@ Topic: requirements | Core | id: q0576
 **Trap:** Reciting a six-box diagram as if every project followed it in order.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is traceability, and why does it matter?
 
@@ -1554,6 +1712,8 @@ Topic: requirements | Standard | id: q0577
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What have you tested that was not in the requirements?
 
 Topic: requirements | Standard | id: q0578
@@ -1566,6 +1726,8 @@ Topic: requirements | Standard | id: q0578
 **Trap:** Saying "nothing, I follow the spec".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 7, absence-of-defects fallacy): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## UAT
 
@@ -1583,6 +1745,8 @@ Topic: test-uat | Standard | id: q0579
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you run UAT with a client?
 
 Topic: test-uat | Standard | id: q0580
@@ -1596,6 +1760,8 @@ Topic: test-uat | Standard | id: q0580
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.1 and 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you manage testing across environments such as QA, staging and UAT?
 
 Topic: test-uat | Standard | id: q0581
@@ -1608,6 +1774,8 @@ Topic: test-uat | Standard | id: q0581
 **Trap:** Testing in one environment and assuming another behaves the same.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.1 and 5.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between a bug and a change request found during UAT?
 
@@ -1623,13 +1791,15 @@ Topic: test-uat | Standard | id: q0582
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ## Test management tools: Jira, Xray, TestRail, Zephyr
 
 ### Which test management tools have you used, and how do they differ?
 
 Topic: test-mgmt-tools | Core | id: q0583
 
-**Say:** TestRail is a dedicated test management tool: projects, suites, sections, test cases, test runs, plans and milestones, with Jira integration through references. Zephyr (Squad and Scale) and Xray are Jira apps. Xray stores tests, test plans and test executions as Jira issue types, so JQL, workflows and automation apply to them. All of them give the same core: test cases, runs, results, traceability to requirements and defects, and reports. If you have used TestRail, Zephyr or Xray, say how they fit into your workflow alongside Jira for defects and planning; if not, say so, and explain that they work on the same ideas.
+**Say:** TestRail is a dedicated test management tool: projects, suites, sections, test cases, test runs, plans and milestones, with Jira integration through references. Zephyr (called Zephyr Scale until 2025), Zephyr Essential (formerly Zephyr Squad) and Xray are Jira apps. Xray stores tests, test plans and test executions as Jira issue types, so JQL, workflows and automation apply to them. All of them give the same core: test cases, runs, results, traceability to requirements and defects, and reports. If you have used TestRail, Zephyr or Xray, say how they fit into your workflow alongside Jira for defects and planning; if not, say so, and explain that they work on the same ideas.
 
 **Full process:** how the pieces map between tools, from the vendor migration guides.
 1. Test case (TestRail, Zephyr) maps to a Test (Xray).
@@ -1646,6 +1816,8 @@ Topic: test-mgmt-tools | Core | id: q0583
 
 **Source:** Xray docs, migration from Zephyr Scale (entity mapping): https://docs.getxray.app/space/XRAYCLOUD/44565677/Tips%20for%20a%20successful%20migration%20path%20from%20Zephyr%20Scale%20to%20Xray ; TestRail, test management webinar recap: https://www.testrail.com/blog/test-management-webinar-recap/
 
+Verified: 2026-11-30
+
 ### Where do you keep test cases: Excel, a tool, or the code?
 
 Topic: test-mgmt-tools | Core | id: q0584
@@ -1659,6 +1831,8 @@ Topic: test-mgmt-tools | Core | id: q0584
 **Trap:** "A tool is always better." A tool nobody updates is worse than a short, accurate list.
 
 **Source:** TestRail, Best Practices Guide: Test Metrics: https://support.testrail.com/hc/en-us/articles/32965382569108-Best-Practices-Guide-Test-Metrics
+
+Verified: 2026-11-30
 
 ### How do you use Jira as a QA engineer?
 
@@ -1682,6 +1856,8 @@ project = SHOP AND issuetype = Bug AND fixVersion = "4.2" AND statusCategory != 
 
 **Source:** Atlassian, work item statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/ ; Atlassian, advanced search with JQL: https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/
 
+Verified: 2026-11-30
+
 ### How do you connect automated test results to a test management tool?
 
 Topic: test-mgmt-tools | Core | id: q0586
@@ -1700,6 +1876,8 @@ Topic: test-mgmt-tools | Core | id: q0586
 **Trap:** Creating a duplicate source of truth that drifts.
 
 **Source:** TestRail, Test management webinar recap (API endpoints for automation): https://www.testrail.com/blog/test-management-webinar-recap/ ; Atlassian, Xray test types and test executions: https://www.atlassian.com/devops/testing-tutorials/jira-xray-integration-manage-test-cases
+
+Verified: 2026-11-30
 
 ## Web application testing
 
@@ -1730,11 +1908,13 @@ Topic: web-testing | Core | id: q0587
 
 **Source:** MDN, Introduction to cross-browser testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
+Verified: 2026-11-30
+
 ### How do you decide which browsers and devices to test? How do you build a device matrix?
 
 Topic: web-testing | Core | id: q0588
 
-**Say:** From usage data, not from taste. I take analytics for the real browsers, versions, operating systems and screen sizes, and cover the top share of users with full testing. I split browsers into tiers, the way MDN describes: A-grade modern browsers get full testing, B-grade older ones get a basic but working experience, and the rare ones are not tested but should work thanks to defensive code. Mobile gets at least one real iPhone and one Android phone, because emulation misses hardware and engine differences. Safari matters because iOS browsers must use WebKit outside the EU (the EU has allowed other engines since iOS 17.4).
+**Say:** From usage data, not from taste. I take analytics for the real browsers, versions, operating systems and screen sizes, and cover the top share of users with full testing. I split browsers into tiers, the way MDN describes: A-grade modern browsers get full testing, B-grade older ones get a basic but working experience, and the rare ones are not tested but should work thanks to defensive code. Mobile gets at least one real iPhone and one Android phone, because emulation misses hardware and engine differences. Safari matters because iOS browsers must use WebKit outside the EU and Japan (the EU has allowed other engines since iOS 17.4, Japan since iOS 26.2).
 
 **Full process:** matrix and Playwright setup.
 1. Pull the last 90 days of analytics: browser, version, OS, viewport.
@@ -1765,6 +1945,8 @@ Each project runs the same tests under another browser or device profile. The `g
 
 **Source:** MDN, Strategies for carrying out testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing/Testing_strategies ; Playwright, Projects: https://playwright.dev/docs/test-projects ; Playwright, Emulation: https://playwright.dev/docs/emulation
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you test responsive design and mobile web?
 
 Topic: web-testing | Core | id: q0589
@@ -1777,6 +1959,8 @@ Topic: web-testing | Core | id: q0589
 **Trap:** Resizing the desktop browser window once and calling it responsive testing.
 
 **Source:** Playwright, Emulation (devices, viewport, touch): https://playwright.dev/docs/emulation
+
+Verified: 2026-11-30
 
 ### How do you test web performance from the front end?
 
@@ -1791,6 +1975,8 @@ Topic: web-testing | Core | id: q0590
 **Trap:** Reading one Lighthouse score on a fast laptop as a result.
 
 **Source:** web.dev, How the Core Web Vitals metrics thresholds were defined: https://web.dev/articles/defining-core-web-vitals-thresholds
+
+Verified: 2026-11-30
 
 ### What are the security checks a QA engineer should do on a web application?
 
@@ -1822,6 +2008,8 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 
 **Source:** OWASP Top 10:2025: https://owasp.org/Top10/2025/ ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you test accessibility on a web application?
 
 Topic: web-testing | Standard | id: q0592
@@ -1851,6 +2039,8 @@ The package is `@axe-core/playwright`. The page URL is a placeholder.
 
 **Source:** Playwright, Accessibility testing: https://playwright.dev/docs/accessibility-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What do you check in the browser DevTools when testing?
 
 Topic: web-testing | Standard | id: q0593
@@ -1864,11 +2054,13 @@ Topic: web-testing | Standard | id: q0593
 
 **Source:** MDN, Introduction to cross-browser testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing
 
+Verified: 2026-11-30
+
 ### A bug happens only in Safari. How do you approach it?
 
 Topic: web-testing | Standard | id: q0594
 
-**Say:** I confirm it on a real Safari, same version, and note the OS. Safari uses WebKit, and on iOS outside the EU every browser must use WebKit (the EU has allowed other engines since iOS 17.4), so it should also reproduce in Chrome on an iPhone. I reduce it to the smallest case, check the console and network for differences with Chrome, and check which feature is involved: a CSS property, a date format, storage behaviour (stricter cookie and tracking rules), an API that WebKit does not support. I report with the exact version, steps, and a minimal example, and I add a Playwright WebKit project so it is caught from then on.
+**Say:** I confirm it on a real Safari, same version, and note the OS. Safari uses WebKit, and on iOS outside the EU and Japan every browser must use WebKit (the EU has allowed other engines since iOS 17.4, Japan since iOS 26.2), so it should also reproduce in Chrome on an iPhone. I reduce it to the smallest case, check the console and network for differences with Chrome, and check which feature is involved: a CSS property, a date format, storage behaviour (stricter cookie and tracking rules), an API that WebKit does not support. I report with the exact version, steps, and a minimal example, and I add a Playwright WebKit project so it is caught from then on.
 
 **Follow-ups:**
 - *Playwright's WebKit is not Safari. Is it enough?* It is the same engine family and good for most cases, but the final check is a real device.
@@ -1876,6 +2068,8 @@ Topic: web-testing | Standard | id: q0594
 **Trap:** "Safari is weird, skip it."
 
 **Source:** Playwright, Projects (webkit, Mobile Safari): https://playwright.dev/docs/test-projects
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test forms and validation?
 
@@ -1889,6 +2083,8 @@ Topic: web-testing | Standard | id: q0595
 **Trap:** Only checking that required fields show an error.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## Shift left and quality culture
 
@@ -1913,6 +2109,8 @@ Topic: shift-left | Standard | id: q0596
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the difference between QA, QC and testing?
 
 Topic: shift-left | Standard | id: q0597
@@ -1925,6 +2123,8 @@ Topic: shift-left | Standard | id: q0597
 **Trap:** Giving a strict textbook split and then using the words interchangeably.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### How do you define quality, and who is responsible for it?
 
@@ -1939,6 +2139,8 @@ Topic: shift-left | Standard | id: q0598
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.5.2 and 1.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How do you advocate for testing in a developer-dominated culture?
 
 Topic: shift-left | Standard | id: q0599
@@ -1952,6 +2154,8 @@ Topic: shift-left | Standard | id: q0599
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.2 (whole team approach): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Tell me about a time you improved a testing process.
 
 Topic: shift-left | Standard | id: q0600
@@ -1964,6 +2168,8 @@ Topic: shift-left | Standard | id: q0600
 **Trap:** A tooling story without an outcome.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.6 (retrospectives and process improvement): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is the Definition of Done and the Definition of Ready?
 
@@ -1979,6 +2185,8 @@ Topic: shift-left | Standard | id: q0601
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is independence of testing, with its pros and cons?
 
 Topic: shift-left | Standard | id: q0602
@@ -1989,9 +2197,11 @@ Topic: shift-left | Standard | id: q0602
 - *Which level is best?* None in general. It depends on the risk: high-risk or regulated areas need more independence, low-risk ones less.
 - *How do you keep independence and fast feedback?* Keep testers in the team with their own view and test design, and let developers write the unit and component tests.
 
-**Trap:** Assuming more independence is always better, or that independent testers replace developer testing. Full separation slows feedback and loses context, and developers still catch most defects early.
+**Trap:** Assuming more independence is always better, or that independent testers replace developer testing. Full separation slows feedback and loses context, and developers can still find many defects in their own code.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## ISTQB and terminology
 
@@ -2009,6 +2219,8 @@ Topic: istqb | Core | id: q0603
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### Which ISTQB syllabus version do you hold, and what has changed since?
 
 Topic: istqb | Core | id: q0604
@@ -2020,7 +2232,9 @@ Topic: istqb | Core | id: q0604
 **Follow-ups:**
 - *Will you take the new exam?* Only if the role needs the current certificate. The content is what matters, and I know it.
 
-**Source:** ISTQB, CTFL v4.0 release note: https://istqb.org/istqb-releases-certified-tester-foundation-level-v4-0-ctfl/ ; ISTQB.com CTFL page (current revision 4.0.1): https://www.istqb.com/certifications/ctfl/
+**Source:** ISTQB, CTFL v4.0 release note: https://istqb.org/istqb-releases-certified-tester-foundation-level-v4-0-ctfl/ ; ISTQB, CTFL v4.0 page (current syllabus 4.0.1): https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
+
+Verified: 2026-11-30
 
 ### What is the difference between verification and validation?
 
@@ -2034,6 +2248,8 @@ Topic: istqb | Core | id: q0605
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the difference between testing and debugging?
 
 Topic: istqb | Core | id: q0606
@@ -2041,9 +2257,11 @@ Topic: istqb | Core | id: q0606
 **Say:** Testing triggers failures or finds defects. Debugging finds the cause of a failure, analyses it and removes it: reproduce, diagnose, fix. Then confirmation testing checks the fix, and regression testing checks side effects.
 
 **Follow-ups:**
-- *Do testers debug?* They can narrow it down: a minimal repro, logs, a trace, the failing request. Fixing the code is usually the developer's job, though testing can include fixing product bugs.
+- *Do testers debug?* They can narrow it down: a minimal repro, logs, a trace, the failing request. Fixing the code is usually the developer's job. The syllabus calls debugging a non-testing activity.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.1.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### Explain test basis, test condition, test case, test procedure, test suite and testware.
 
@@ -2055,6 +2273,8 @@ Topic: istqb | Core | id: q0607
 - *Example of a test condition?* "A stay of the maximum length is accepted", derived from the requirement "1 to 14 nights". The test case then gives the input (14 nights) and the expected result.
 
 **Source:** ISTQB Glossary (test condition, testware), Foundation V4.1: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf
+
+Verified: 2026-11-30
 
 ### What is the difference between static and dynamic testing?
 
@@ -2068,6 +2288,8 @@ Topic: istqb | Standard | id: q0608
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, chapter 3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### What is the main purpose of equivalence partitioning, and what is the main difference between black-box and experience-based techniques?
 
 Topic: istqb | Standard | id: q0609
@@ -2079,6 +2301,8 @@ Topic: istqb | Standard | id: q0609
 - *Example of an experience-based technique?* Error guessing or exploratory testing with a charter.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ## BDD, TDD, ATDD and Gherkin
 
@@ -2095,6 +2319,8 @@ Topic: bdd | Standard | id: q0610
 **Trap:** Saying BDD means "tests written in Gherkin". The conversation is the point, and the files are a side effect.
 
 **Source:** Cucumber, Behaviour-Driven Development: https://cucumber.io/docs/bdd/ ; Dan North, Introducing BDD: https://dannorth.net/blog/introducing-bdd/ ; ISTQB CTFL Syllabus v4.0.1, section 2.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is Gherkin? Explain Feature, Scenario, Given/When/Then, Background and Scenario Outline.
 
@@ -2135,6 +2361,8 @@ Each row is one case. The step text maps to step definitions written in code.
 
 **Source:** Cucumber, Gherkin Reference: https://cucumber.io/docs/gherkin/reference/ ; Cucumber, Writing better Gherkin: https://cucumber.io/docs/bdd/better-gherkin/
 
+Verified: 2026-11-30
+
 ### What is the Three Amigos, and what is Example Mapping?
 
 Topic: bdd | Standard | id: q0612
@@ -2142,6 +2370,8 @@ Topic: bdd | Standard | id: q0612
 **Say:** The Three Amigos is a short conversation between a product owner, a developer and a tester about a story before development, to find gaps and agree on examples. Example Mapping is a way to run it with four colours of cards: a story (yellow), rules (blue), examples (green), and open questions (red). It should fit in about 25 minutes per story, and if it does not, the story is too big or unclear.
 
 **Source:** Cucumber, Discovery workshop: https://github.com/cucumber/website/blob/main/docs/bdd/discovery-workshop.md ; Matt Wynne, Introducing Example Mapping: https://medium.com/@mattwynne/introducing-example-mapping-42ccd15f8adf
+
+Verified: 2026-11-30
 
 ### What are the downsides and anti-patterns of BDD with Cucumber?
 
@@ -2157,6 +2387,8 @@ Topic: bdd | Standard | id: q0613
 
 **Source:** Cucumber, Writing better Gherkin: https://cucumber.io/docs/bdd/better-gherkin/ ; Gojko Adzic, Specification by Example, 10 years later: https://gojko.net/2020/03/17/sbe-10-years.html ; Playwright-BDD docs: https://vitalets.github.io/playwright-bdd/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is ATDD, and how would you start it in a team?
 
 Topic: bdd | Standard | id: q0614
@@ -2164,6 +2396,8 @@ Topic: bdd | Standard | id: q0614
 **Say:** ATDD, acceptance test-driven development, is a test-first approach: before a story is built, the customer, developer and tester analyse it in a specification workshop, write acceptance tests as examples, and the team implements the story until those tests pass. Positive cases come first, then negative cases, then non-functional ones. State clearly if you have not run it as a team practice. I would start with one team and one story type: a short workshop per story, examples in Given, When, Then or a table, and one automated example at API level.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+Verified: 2026-11-30
 
 ### What is TDD, and does a QA engineer need it?
 
@@ -2173,6 +2407,8 @@ Topic: bdd | Standard | id: q0615
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+Verified: 2026-11-30
+
 ### How does Given-When-Then relate to Arrange-Act-Assert?
 
 Topic: bdd | Standard | id: q0616
@@ -2180,3 +2416,5 @@ Topic: bdd | Standard | id: q0616
 **Say:** They are the same idea in two vocabularies. Given is the setup (arrange), When is the exercised behaviour (act), Then is the verification (assert). Martin Fowler also links it to the Four-Phase Test pattern. I use the shape in any test, with or without Cucumber.
 
 **Source:** Martin Fowler, Given When Then: https://martinfowler.com/bliki/GivenWhenThen.html
+
+Verified: 2026-11-30
