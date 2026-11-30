@@ -16,6 +16,23 @@ FONT_SIZES = {"12": 12, "13": 13, "14": 14, "16": 16, "18": 18, "21": 21, "24": 
 SPACES = [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 120]
 RADII = {"2": "2px", "4": "4px", "6": "6px", "pill": "99px"}
 TOKEN_BLOCKS = (":root", ":root[data-theme=dark]")
+# rule 14: the first selector of a rule that may draw a box (a border and a background); a new box uses .panel or .callout
+BOX_PARTS = {".panel", ".callout", ".btn", ".chip", ".tip", "input:not([type=checkbox], [type=file])"}
+BOX_ONE_OFFS = {
+    "header": "the sticky page header",
+    ".iconbtn": "the theme button",
+    ".stack::before": "the stack behind the index card",
+    ".icard": "the index card",
+    "#side": "the Learn side panel",
+    ".side-head": "the Learn side panel's sticky head",
+    ".editor textarea": "the code field shown until the editor loads",
+    ".editor .cm-editor": "the code editor's dark look",
+    ".editor .cm-gutters": "the code editor's line numbers",
+    ".out": "the output box",
+    ".rate": "the fixed rating row",
+    "#loc-frame": "the drill's frozen page frame",
+    ".map-btn": "the question map button",
+}
 
 HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
 COLOR_FN = re.compile(r"\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(")
@@ -145,7 +162,40 @@ def check_css(css):
             say(line, selector, prop, value, "colour written out, use a token")
         for why in declaration_problems(selector, prop, value):
             say(line, selector, prop, value, why)
+    problems += box_problems(css)
     return problems
+
+
+def box_problems(css):
+    """Rule 14. A rule's declarations come one after another, so they are grouped by runs of the same selector."""
+    runs = []
+    for selector, prop, value, line in declarations(css):
+        if not runs or runs[-1][0] != selector:
+            runs.append((selector, line, []))
+        runs[-1][2].append((prop, value))
+    problems = []
+    for selector, line, decls in runs:
+        border = any(re.fullmatch(r"border(-(top|right|bottom|left))?", p) and v not in ("0", "none") for p, v in decls)
+        background = any(p in ("background", "background-color") and v not in ("none", "transparent") for p, v in decls)
+        first = parts_of_selector(selector)[0]
+        if border and background and first not in BOX_PARTS and first not in BOX_ONE_OFFS:
+            problems.append(f"line {line}: {selector}: a box (border and background) outside a shared part; use .panel or .callout,"
+                            " or add it to BOX_ONE_OFFS in tools/style_check.py with its reason")
+    return problems
+
+
+def parts_of_selector(selector):
+    """A selector list split on commas outside brackets."""
+    out, depth, cur = [], 0, ""
+    for ch in selector:
+        depth += ch in "(["
+        depth -= ch in ")]"
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    return out + [cur.strip()]
 
 
 def declaration_problems(selector, prop, value):

@@ -161,6 +161,28 @@ class CssCases(unittest.TestCase):
             both = add_dark(add_light(CSS))
             self.assertEqual(style_check.check_css(both), BASE)
 
+    def test_fm109_box_outside_a_shared_part(self):
+        look = "border:1px solid var(--line); background:var(--card);"
+        bad = [
+            ("border and background on a new class", f".note-box {{ {look} }}"),
+            ("left accent border and background", ".note-box { border-left:3px solid var(--acc); background:var(--acc-soft); }"),
+            ("inside @media", f"@media (max-width:560px) {{ .note-box {{ {look} }} }}"),
+        ]
+        for label, extra in bad:
+            with self.subTest("reported: " + label):
+                self.reported(extra, [".note-box"], label)
+        good = [
+            ("shared part .panel", f".panel {{ {look} }}"),
+            ("border:0", ".note-box { border:0; background:var(--card); }"),
+            ("border:none", ".note-box { border:none; background:var(--card); }"),
+            ("transparent background", ".note-box { border:1px solid var(--line); background:transparent; }"),
+            ("border-color only", ".note-box { border-color:var(--line); background:var(--card); }"),
+            ("named one-off .out", f".out {{ {look} }}"),
+        ]
+        for label, extra in good:
+            with self.subTest("clean: " + label):
+                self.clean(extra, label)
+
 
 class ScriptCases(unittest.TestCase):
     def reported(self, text, needles, label):

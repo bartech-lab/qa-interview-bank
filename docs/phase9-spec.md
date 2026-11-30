@@ -44,7 +44,7 @@ Sizes that no scale covers, on purpose: line heights, border and outline widths,
 
 Each part has one shared rule. "Members" lists what the rule's selector list names; new markup uses the class in the first column.
 
-Every member of a section heading, question title, panel title, sub-heading, ruled top, panel or callout also carries that part's class in the markup (a `.trap` is written `class="trap callout warn"`), so code copied from any member shows the pattern. A callout carries its tone class: `warn`, `bad` or `plain`; the accent tone has none. The old class names stay because tests and other rules select them. Not carried: the button, chip, bar, tag, field, table and tooltip members. There the part's class already has rules of its own beyond the shared look (`.tag` colours, `.bar` width, `.chip.on`), or the member is reached by element (`input`, `table`).
+The rules of the section heading, question title, panel title, sub-heading, ruled top, panel and callout (and its tones) select only the part's class; the "Members" column names the elements that carry it. Every member of a section heading, question title, panel title, sub-heading, ruled top, panel or callout also carries that part's class in the markup (a `.trap` is written `class="trap callout warn"`), so code copied from any member shows the pattern. A callout carries its tone class: `warn`, `bad` or `plain`; the accent tone has none. The old class names stay because tests and other rules select them. Not carried: the button, chip, bar, tag, field, table and tooltip members. There the part's class already has rules of its own beyond the shared look (`.tag` colours, `.bar` width, `.chip.on`), or the member is reached by element (`input`, `table`).
 
 | Part | Class | Members | Look (computed) |
 |---|---|---|---|
@@ -103,6 +103,10 @@ Rules of `check_script` (for `src/js/*.js` and `src/index.html`):
 11. A `matchMedia('(max-width:Npx)')` breakpoint is one the stylesheet uses in `@media (max-width:Npx)`.
 13. A stylesheet that a script writes as text, between `<style>` and `</style>` (the drill's highlight rule for the frozen page), follows rules 2, 3 and 4, and has no colour name in a colour property. A frozen page cannot read the app's tokens, so the script reads one: `${v('--r-4')}` counts as `var(--r-4)`. Any other `${…}` inside a checked value is a problem (`padding:${gap}px`). A whole stylesheet passed in as one `${…}` (the frozen page's own CSS, the drill's colour tokens) is not checked; its colours still fall under rule 9.
 
+Rule of `check_css` for boxes:
+
+14. A box look outside a shared part is a problem: a rule that sets both a border (`border`, or `border-top`, `-right`, `-bottom`, `-left`, with a value other than `0` or `none`) and a background (`background` or `background-color`, other than `none` or `transparent`). Allowed when the rule's first selector is a shared part's (`.panel`, `.callout`, `.btn`, `.chip`, `.tip`, the field rule `input:not([type=checkbox], [type=file])`) or a one-off in the script's named list: `header`, `.iconbtn` (theme button), `.stack::before` (index card stack), `.icard` (index card), `#side` and `.side-head` (Learn side panel), `.editor textarea`, `.editor .cm-editor` and `.editor .cm-gutters` (code editor), `.out` (output box), `.rate` (rating row), `#loc-frame` (drill frame), `.map-btn` (question map button). A new box uses `.panel` or `.callout`, or joins the list with its reason. Limit: a border and a background set in two different rules are not seen together.
+
 Rules of `check_assets`:
 
 12. The manifest's `theme_color` and `background_color`, and every hex colour in the icon, equal the Light value of some token. These files cannot read tokens.
@@ -143,6 +147,7 @@ Each line is covered by at least one test. Numbers continue from `docs/phase8-sp
 82. `check_assets`: the real manifest and icon pass. A manifest with `theme_color` `#123456` is reported; an icon with `fill="#123456"` is reported.
 83. `src/locators/pages/style.css` holds colours written out, and `main()` still exits 0: the folder is not checked.
 108. `check_script` on a script holding `<style>…</style>`: `font-size:15px`, `border-radius:5px`, `padding:9px`, `padding:${gap}px` and `color:red` inside it are reported, also when the `<style>` text spans several lines; `font-size:${v('--fs-14')}`, `border-radius:${v('--r-4')}`, `margin:0 auto`, `outline:3px solid ${v('--match')}` and `<style>${css}</style>` are not. The message names the script and the line of the declaration.
+109. Rule 14: `.note-box { border:1px solid var(--line); background:var(--card); }` is reported, and so are `.note-box { border-left:3px solid var(--acc); background:var(--acc-soft); }` and the same rule inside `@media`. Not reported: `.panel` with the same look, `.note-box` with `border:0` or `border:none` and a background, `.note-box` with a border and `background:transparent`, `.note-box` with only `border-color` and a background, and `.out` with a border and a background (a named one-off).
 
 ### Fonts (both themes)
 
