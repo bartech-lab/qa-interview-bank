@@ -70,7 +70,7 @@ INSERT INTO order_items (id, order_id, sku, quantity, unit_price) VALUES
   (12, 109, 'MOUSE',    1,  20.00);
 ```
 
-What the data looks like: six customers (two named Anna Nowak with different emails, Eva Kral and the second Anna have no orders), ten orders (order 110 has no items), twelve order items. Order totals are 101: 90.00, 102: 200.00, 103: 50.00, 104: 20.00, 105: 400.00, 106: 25.00, 107: 50.00, 108: 70.00, 109: 220.00. MySQL differences in the schema: use `AUTO_INCREMENT` instead of `GENERATED ALWAYS AS IDENTITY`, and `DATETIME` instead of `timestamp`.
+What the data looks like: six customers (two named Anna Nowak with different emails, Eva Kral and the second Anna have no orders), ten orders (order 110 has no items), twelve order items. Order totals are 101: 90.00, 102: 200.00, 103: 50.00, 104: 20.00, 105: 400.00, 106: 25.00, 107: 50.00, 108: 70.00, 109: 220.00. MySQL differences in the schema: use `AUTO_INCREMENT` instead of `GENERATED ALWAYS AS IDENTITY`, `DATETIME` instead of `timestamp`, `varchar(255)` instead of `text` for the `UNIQUE` email column, and a table-level `FOREIGN KEY (col) REFERENCES t (id)` clause for each key, because MySQL 8.4 ignores a `REFERENCES` written on the column.
 
 ## Questions asked in real screenings
 
@@ -477,7 +477,7 @@ Try `WHERE orders >= 3` in place of `HAVING`: PostgreSQL answers `column "orders
 MySQL difference: MySQL also allows aliases in `GROUP BY` and `HAVING`, and in `WHERE` it does not. PostgreSQL allows an alias in `GROUP BY` and `ORDER BY` but not in `HAVING`.
 
 **Follow-ups:**
-- *Why does this matter in practice?* It explains why `WHERE` is faster than `HAVING` for a plain row filter: rows are removed before grouping, so the database groups less data.
+- *Why does this matter in practice?* A row filter in `WHERE` runs before grouping, so the database groups less data. PostgreSQL moves a plain `HAVING` filter into `WHERE` by itself; MySQL 8.4 does not. I write row filters in `WHERE` either way.
 - *Where does a window function run?* After `GROUP BY` and `HAVING`, before `SELECT DISTINCT` and `ORDER BY`. So you cannot use a window function in `WHERE`, you wrap it in a subquery or CTE.
 
 **Trap:** Believing the database runs the query top to bottom as written. A tester who knows the logical order finds the cause of "alias not found" and "aggregate not allowed in WHERE" errors quickly.
@@ -507,7 +507,7 @@ Output: `Anna Nowak 510.00`, `Clara Diaz 425.00`. Ben (50.00) and Dawid (70.00) 
 **Follow-ups:**
 - *Can HAVING be used without GROUP BY?* Yes, then the whole result is one group. It is rare.
 
-**Trap:** Putting a non-aggregate condition in `HAVING` (`HAVING status = 'paid'`). It works in some cases but it is slower and shows the author did not understand the order.
+**Trap:** Putting a non-aggregate condition in `HAVING` (`HAVING status = 'paid'`). It works when the column is in `GROUP BY`, and PostgreSQL even moves it into `WHERE`, but MySQL 8.4 filters after grouping. It also shows the author did not understand the order.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
@@ -1445,9 +1445,9 @@ EXPLAIN (COSTS OFF) SELECT customer_id FROM big_orders WHERE status = 'paid';
 --   Filter: (status = 'paid'::text)
 ```
 
-The first query uses both columns, so the index fits. The second filters only on the second column, so the database scans the table. In this test `status` has only 4 values, so even a skip-scan would not help much.
+The first query uses both columns, so the index fits. The second filters only on the second column, so the database scans the table. PostgreSQL 16 has no skip scan (PostgreSQL 18 adds one), and a skip scan only pays off when the first column has few distinct values; `customer_id` here has 5,000.
 
-PostgreSQL can occasionally use a non-leading column of a multi-column index, but it scans the whole index, which is rarely better than a scan of the table. MySQL follows the same leftmost-prefix rule.
+PostgreSQL can occasionally use a non-leading column of a multi-column index, but it scans the whole index, which is rarely better than a scan of the table. MySQL follows the same leftmost-prefix rule, but since 8.0.13 it can skip-scan when the first column has few distinct values (`Using index for skip scan` in `EXPLAIN`).
 
 **Follow-ups:**
 - *Index on (a, b) and a query ORDER BY a, b?* The index returns rows already sorted, so the database skips the sort step.
@@ -1488,8 +1488,8 @@ Topic: sql-core | Standard | id: q0445
 2. Check the column is not wrapped: `WHERE lower(email) = ...` needs an index on `lower(email)`. `WHERE ordered_at::date = ...` needs a range instead: `ordered_at >= ... AND ordered_at < ...`.
 3. Check the pattern: `LIKE '%x'` cannot use a B-tree index. A prefix `LIKE 'x%'` needs `text_pattern_ops` in a non-C collation.
 4. Run `ANALYZE table;` and explain again. Stale statistics give a wrong row estimate, and the planner picks a wrong plan.
-5. Check the share of rows: `WHERE status = 'paid'` returning 25% of the table is faster as a scan, so a plain index on `status` is ignored. A partial index (`CREATE INDEX ... ON orders (id) WHERE status = 'new'`) fits a small hot subset.
-6. Check the types: a `text` column compared to a number, or `integer` against `numeric`, can force a cast on the column.
+5. Check the share of rows: a filter that returns most of the table (in a test, `status IN ('paid', 'new', 'shipped')`, 75% of the rows) is faster as a scan, so a plain index on `status` is ignored. A partial index (`CREATE INDEX ... ON orders (id) WHERE status = 'new'`) fits a small hot subset.
+6. Check the types: an `integer` column compared to a `numeric` value (`customer_id = 42.0`) casts the column, so its index is not used. PostgreSQL refuses a `text` column compared to a number.
 
 To prove the planner could use an index, temporarily run `SET enable_seqscan = off;` in your session and explain again. Never leave it on, and never set it in production.
 
@@ -1516,7 +1516,7 @@ SELECT c.name, COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.id G
 ```
 
 2. Read each node:
-   - Scan nodes tell how rows are read. `Seq Scan` reads the whole table, `Index Scan` walks an index and fetches rows, `Bitmap Heap Scan` collects row locations from an index, then reads pages in order. `Index Only Scan` never visits the table.
+   - Scan nodes tell how rows are read. `Seq Scan` reads the whole table, `Index Scan` walks an index and fetches rows, `Bitmap Heap Scan` collects row locations from an index, then reads pages in order. `Index Only Scan` visits the table only for rows the visibility map does not mark as all-visible (`Heap Fetches` counts them).
    - Join nodes tell how tables are combined. `Nested Loop` repeats an inner lookup per outer row (good for few outer rows and an index). `Hash Join` builds a hash table of one side (good for large unsorted sets). `Merge Join` merges two sorted inputs.
    - `actual rows` against `rows` (estimate): a gap of 10x or more points to stale or missing statistics.
    - `loops`: the node ran this many times. Multiply actual time by loops to get the total.
@@ -1996,7 +1996,7 @@ Run the same query on both sides. The checksum above is the value for the seed d
 
 Cheap aggregates catch many errors too: `SUM(unit_price * quantity)`, `MIN(ordered_at)`, `MAX(ordered_at)`, `COUNT(DISTINCT customer_id)`.
 
-MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and raise `group_concat_max_len`, because the default (1,024 bytes) cuts the string off with only a warning (`Row 1 was cut by GROUP_CONCAT()`). MySQL also has `CHECKSUM TABLE`, but its value depends on the storage format and is not comparable across engines or servers of different versions.
+MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and raise `group_concat_max_len`, because the default (1,024 bytes) cuts the string off with only a warning (`Row N was cut by GROUP_CONCAT()`). MySQL also has `CHECKSUM TABLE`, but its value depends on the storage format and is not comparable across engines or servers of different versions.
 
 **Follow-ups:**
 - *Is md5 secure enough?* Not for security, and it is fine here. The goal is to detect accidental differences.
@@ -2379,9 +2379,9 @@ ORDER BY customer_id, ordered_at;
 ```
 
 **Follow-ups:**
-- *MySQL?* Use `DATEDIFF(a, b)` for the subtraction. The rest is the same in 8.0.
+- *MySQL?* Use `DATEDIFF(a, b)` for the subtraction and `DATE(ordered_at)` instead of `ordered_at::date`. The rest is the same in 8.0.
 
-**Trap:** No `PARTITION BY`, so customer 3's first order is compared with customer 1's last.
+**Trap:** No `PARTITION BY`, so customer 3's first order (105) is compared with customer 1's order just before it in time (102).
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
@@ -2887,7 +2887,7 @@ Topic: db-nosql | Niche | id: q0488
 **Follow-ups:**
 - *How would you approach testing one?* The same questions: what is the schema contract, how does data get in, and what do I verify after an action. I would learn its query language first, and check the consistency guarantees of the specific product.
 
-**Trap:** Saying "NoSQL has no schema". The schema still exists, but the application enforces it instead of the database.
+**Trap:** Saying "NoSQL has no schema". The schema still exists. The application enforces it, or the database does (MongoDB has optional schema validation).
 
 **Source:** https://www.mongodb.com/docs/manual/core/data-modeling-introduction/
 
@@ -2915,7 +2915,7 @@ Topic: db-nosql | Niche | id: q0490
 
 **Trap:** Mixing up CAP "consistency" with ACID "consistency".
 
-**Source:** https://www.mongodb.com/docs/manual/core/transactions/
+**Source:** https://www.mongodb.com/docs/manual/core/read-isolation-consistency-recency/
 
 ### How would you test data stored in a document database?
 
@@ -3012,7 +3012,7 @@ Topic: data-testing | Standard | id: q0495
 
 **Trap:** Claiming warehouse experience from SQL skills. The query language is the same, the architecture and tools differ.
 
-**Source:** https://docs.getdbt.com/docs/build/incremental-models
+**Source:** https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/
 
 ### How do you make a data pipeline test deterministic?
 
