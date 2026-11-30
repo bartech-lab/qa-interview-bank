@@ -188,7 +188,10 @@ function locBridge() {
     if (ref) { try { out.ref = index(match(read(ref))); } catch (err) { out.ref = null; } }
     parent.postMessage(out, '*');
   });
-  parent.postMessage({ ready: true }, '*');
+  // This script runs in the head, before the body is parsed: say ready only once the page's elements exist, or the first
+  // locator can match nothing (FM101 in CI run 46427653151: "No element matches" for getByRole('button') after a theme switch).
+  const ready = () => parent.postMessage({ ready: true }, '*');
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', ready); else ready();
 }
 
 async function locLoad() {
