@@ -92,7 +92,7 @@ def main(argv: list[str]) -> int:
     files = [Path(a) for a in argv] or sorted((ROOT / "topics").glob("*.md"))
     problems, titles, missing, total, unverified, tools = [], {}, {k: 0 for k in OPTIONAL}, 0, 0, build.tool_versions()
     for f in files:
-        name = f.relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f
+        name = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f
         for line, title, body in questions(f):
             total += 1
             m = TOPIC.search(body)

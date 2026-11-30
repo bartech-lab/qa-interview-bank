@@ -70,6 +70,13 @@ class Base(unittest.TestCase):
 
 
 class CleanFiles(Base):
+    def test_a_topic_file_given_as_a_relative_path_is_checked(self):
+        # A review session checks one file: "python3 tools/content_check.py topics/13-live-coding.md" from the repository root.
+        code, out = self.run_tool("topics/13-live-coding.md", cwd=ROOT)
+        self.assertEqual(code, 0, out)
+        self.assertIn("content_check: 45 questions", out)
+        self.assertIn("Verified: 0", out)
+
     def test_clean_file_exits_0(self):
         p = self.write("ok.md", doc(block("q9001", "What is a flaky test?"), block("q9002", "What is a fixture?")))
         code, out = self.run_tool(p)
