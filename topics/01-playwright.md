@@ -1,6 +1,6 @@
 # Playwright, part 1: core runner, locators, waits, fixtures, config, auth, parallelism, interactions
 
-How to study this file: read the **Say** line out loud until it sounds like you, then read **Full process** once so you can type the code from memory. Sections run most-asked first. Current Playwright is 1.65.0 (checked 2026-11-05 against the GitHub release); the answers say when a feature is recent. The **Trap** line is the answer that sounds right and loses the point. Some answers state a team practice (no `toPass()`, no `force`, `exact: true`, no new test ids, no `networkidle`) and still explain the feature, because an interviewer may ask about it.
+How to study this file: read the **Say** line out loud until it sounds like you, then read **Full process** once so you can type the code from memory. Sections run most-asked first. Current Playwright is 1.65.1 (checked 2026-11-30 against the GitHub release); the answers say when a feature is recent. The **Trap** line is the answer that sounds right and loses the point. Some answers state a team practice (no `toPass()`, no `force`, `exact: true`, no new test ids, no `networkidle`) and still explain the feature, because an interviewer may ask about it.
 
 ## Section 1: Auto-waiting and web-first assertions
 
@@ -23,7 +23,7 @@ test('web-first versus one-shot', async ({ page }) => {
   await page.goto('https://playwright.dev/');
 
   // web-first: retries until visible, fails after the expect timeout
-  await expect(page.getByRole('heading', { name: 'Playwright enables reliable web automation for modern apps.', exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Playwright enables reliable web automation', exact: false })).toBeVisible();
 
   // not web-first: isVisible() returns at once, then a plain boolean is compared
   const visible = await page.getByRole('link', { name: 'Get started', exact: true }).isVisible();
@@ -41,6 +41,8 @@ Other web-first matchers: `toHaveText`, `toContainText`, `toHaveURL`, `toHaveTit
 **Trap:** Saying "it waits for the element". Auto-waiting for actions and web-first assertions are two different mechanisms. Actions wait for actionability, assertions retry a condition. Another trap is "the timeout is the test timeout": the expect timeout is separate.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is auto-waiting, and what exactly does Playwright check before a click?
 
@@ -70,6 +72,8 @@ await page.getByRole('button', { name: 'Save', exact: true }).click();
 **Trap:** Believing auto-wait means "Playwright waits for the page to finish loading". It waits for one element and one action, not for network or rendering of the rest of the page. Also, `click()` on a disabled button waits for it to become enabled, so a test can pass even when the button was wrongly disabled for too long.
 
 **Source:** https://playwright.dev/docs/actionability
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Which assertions retry and which do not? Name examples of each.
 
@@ -159,6 +163,8 @@ Run on Playwright 1.65.1 as written: the first test fails, the other two pass.
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Why should you not use `waitForTimeout`, and what do you use instead?
 
 Topic: pw-waits-assertions | Core | id: q0004
@@ -195,6 +201,8 @@ expect((await saved).ok()).toBeTruthy();
 **Trap:** "I use `waitForTimeout` with a short value, only 500 ms." Any value is a guess about the machine. CI is slower than a laptop, so the guess fails exactly where it matters.
 
 **Source:** https://playwright.dev/docs/actionability
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What are the different timeouts in Playwright Test, and what are their defaults?
 
@@ -283,6 +291,8 @@ Run on Playwright 1.65.1 with a local page in place of `/booking/summary`: all f
 
 **Source:** https://playwright.dev/docs/test-timeouts
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does `expect.poll` do and when do you use it?
 
 Topic: pw-waits-assertions | Standard | id: q0006
@@ -351,6 +361,8 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is `expect().toPass()` and why would you avoid it?
 
 Topic: pw-waits-assertions | Standard | id: q0007
@@ -399,6 +411,8 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are soft assertions and when are they a good idea?
 
 Topic: pw-waits-assertions | Standard | id: q0008
@@ -428,6 +442,8 @@ await page.getByRole('link', { name: 'next page', exact: true }).click();
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Why can a test be flaky even though Playwright has auto-waiting?
 
 Topic: pw-waits-assertions | Standard | id: q0009
@@ -450,6 +466,8 @@ Topic: pw-waits-assertions | Standard | id: q0009
 
 **Source:** https://playwright.dev/docs/actionability
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between `toHaveText` and `toContainText`, and what does `toHaveText` normalize?
 
 Topic: pw-waits-assertions | Standard | id: q0010
@@ -470,13 +488,15 @@ await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveVa
 ```
 
 **Follow-ups:**
-- *How do you assert on a number formatted per locale?* Build the expected string with `Intl.NumberFormat` in the same locale. In pl-PL a thousands separator is a non-breaking space, which is easy to mistype.
+- *How do you assert on a number formatted per locale?* Build the expected string with `Intl.NumberFormat` in the same locale. In pl-PL a thousands separator is a non-breaking space. A string in `toHaveText` tolerates a plain space; a regular expression or `toHaveValue` does not.
 - *Why not match LLM output exactly?* I do not assert on generated text at all. I assert UI that always renders, or a stable fragment by regex.
 - *Is `toHaveText([...])` order sensitive?* Yes.
 
-**Trap:** Typing a space where the app renders a non-breaking space. The test fails and the text looks identical.
+**Trap:** Typing a plain space where the app renders a non-breaking space, in a regular expression or in `toHaveValue`. A string in `toHaveText` is normalized and matches either, but `/1 200/` fails where `/1\s200/` passes. The text looks identical.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### When is an explicit wait the right tool? What is `locator.waitFor`?
 
@@ -506,6 +526,8 @@ await expect(page.getByRole('row')).toHaveCount(10);
 
 **Source:** https://playwright.dev/docs/actionability
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you wait for a network response triggered by a click without a race?
 
 Topic: pw-waits-assertions | Standard | id: q0012
@@ -530,11 +552,13 @@ expect(response.status()).toBe(201);
 **Follow-ups:**
 - *Why not `await` the click first?* Because the response can arrive during the click, before `waitForResponse` is called.
 - *Is a response wait always needed?* No. If a visible effect follows the response, a web-first assertion on it is enough and simpler. I use the response wait when the effect is not visible, or when I want to assert on the status.
-- *`expect(response).toBeOK()`?* Better than an `if (!response.ok())` throw: it reports the status in the failure.
+- *`expect(response).toBeOK()`?* Not on the `Response` from `waitForResponse`: `toBeOK` takes only an `APIResponse` from the `request` fixture. Here I assert `expect(response.status()).toBe(201)`, which reports the status in the failure.
 
 **Trap:** `await click(); await waitForResponse(...)`. It works on a laptop and fails on CI.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-response
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does `timeout: 0` mean, and how do you check the current state once without waiting?
 
@@ -550,11 +574,13 @@ Topic: pw-waits-assertions | Standard | id: q0013
 **Follow-ups:**
 - *What does `toPass` default to?* Timeout 0, which in that API also means it retries until the test timeout.
 - *What does `isVisible()` do with a `timeout` option?* The option is ignored. `isVisible()` returns at once.
-- *Where do you see the timeout in a failure?* In the error: "expect.toHaveText with timeout 5000ms" followed by the "waiting for" line.
+- *Where do you see the timeout in a failure?* In the call log of the error: `Expect "toHaveText" locator('p') with timeout 5000ms`, followed by the "waiting for" line.
 
 **Trap:** Setting `timeout: 0` thinking it makes the check immediate. It makes it unbounded.
 
 **Source:** https://playwright.dev/docs/test-timeouts
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why is `networkidle` a bad wait, and what do you wait for instead?
 
@@ -583,6 +609,8 @@ await expect(page.getByRole('row')).toHaveCount(11);
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-load-state
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is the difference between a failing and a flaky test in the Playwright report?
 
 Topic: pw-waits-assertions | Standard | id: q0015
@@ -603,6 +631,8 @@ Topic: pw-waits-assertions | Standard | id: q0015
 **Trap:** Calling a green run with flaky tests "all passed".
 
 **Source:** https://playwright.dev/docs/test-retries
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Does an assertion on a negated state need anything special, for example "the dialog is closed"?
 
@@ -627,11 +657,13 @@ await expect(dialog).toBeHidden();
 **Follow-ups:**
 - *`toBeHidden` or `not.toBeVisible`?* Equivalent in effect. `toBeHidden` also passes when the element is not in the DOM.
 - *`toBeInViewport` versus `toBeVisible`?* `toBeVisible` checks the box and visibility, `toBeInViewport` checks intersection with the viewport. I assert visible first, so a missing element and an off-screen element fail differently.
-- *Do these two pass for clipped content?* Yes, both pass for content clipped by a too-short container, so for clipping I compare the bounding box with the container.
+- *Do these two pass for clipped content?* `toBeVisible` passes for content clipped by a too-short container, because its box is not empty. `toBeInViewport` fails for it, because the clipped part does not intersect the viewport. To see the clipping itself, I compare the bounding box with the container.
 
 **Trap:** A single `toBeHidden()` after an action that may have done nothing.
 
 **Source:** https://playwright.dev/docs/actionability
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do `test.step` and a custom `expect` message help reporting?
 
@@ -653,13 +685,15 @@ await test.step('Log in', async () => {
 ```
 
 **Follow-ups:**
-- *Do steps change timeouts?* No. They are reporting only.
+- *Do steps change timeouts?* Not by default: a step runs inside the test timeout. A step's own `timeout` option limits that one step, and a timed-out step fails the test.
 - *Where do diagnostics go?* `testInfo.attach()` instead of `console.log`, so they land in the report.
 - *Is a step a place for an assertion?* Yes, assertions inside steps are fine, and a failure marks the step.
 
 **Trap:** Using steps to hide long scripts. A step is a label, not a structure for reuse (fixtures and page objects do that).
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Section 2: Locators
 
@@ -691,6 +725,8 @@ await expect(page.getByText('Order placed', { exact: true })).toBeVisible();
 
 **Source:** https://playwright.dev/docs/locators
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How does `getByRole` work, and how do you find the accessible name?
 
 Topic: pw-locators | Core | id: q0019
@@ -718,6 +754,8 @@ await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveAcce
 **Trap:** Forgetting that the name match is a substring by default. A button "Save" and one called "Save and close" both match without `exact: true`.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is strictness in Playwright locators? What do you do on a "strict mode violation"?
 
@@ -749,6 +787,8 @@ await row.getByRole('button', { name: 'Delete', exact: true }).click();
 
 **Source:** https://playwright.dev/docs/locators
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you filter and chain locators?
 
 Topic: pw-locators | Core | id: q0021
@@ -778,6 +818,8 @@ await expect(page.getByRole('status')).toHaveText('1 item in cart');
 
 **Source:** https://playwright.dev/docs/locators
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is `locator.within()`, and what else is new in locators in recent versions?
 
 Topic: pw-locators | Core | id: q0022
@@ -797,6 +839,8 @@ Topic: pw-locators | Core | id: q0022
 **Trap:** Quoting an API from a release note without checking the repo's pinned version.
 
 **Source:** https://playwright.dev/docs/release-notes
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you work with iframes in Playwright?
 
@@ -823,9 +867,11 @@ await expect(page.getByRole('heading', { name: 'Thank you', exact: true })).toBe
 - *Does a locator inside the iframe need a wait before it, because it is "in a frame"?* No. Adding `waitFor` merely for the context is redundant.
 - *Cross-origin iframe?* Playwright can reach it, unlike tools that run inside the page.
 
-**Trap:** Using `page.locator('iframe').contentFrame()` or `elementHandle().contentFrame()` and then timing issues with a stale handle.
+**Trap:** Using `elementHandle().contentFrame()` and then timing issues with a stale handle. `locator.contentFrame()` is fine: it returns a frame locator that waits like `frameLocator()`.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Do Playwright locators pierce shadow DOM?
 
@@ -846,6 +892,8 @@ Topic: pw-locators | Standard | id: q0024
 **Trap:** Believing you need `>>` chains or JS evaluation for shadow DOM.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### When is `getByTestId` the right choice?
 
@@ -874,6 +922,8 @@ export default defineConfig({ use: { testIdAttribute: 'data-test-id' } });
 
 **Source:** https://playwright.dev/docs/locators
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Why do Playwright locators re-resolve, and how is that different from an element handle?
 
 Topic: pw-locators | Standard | id: q0026
@@ -900,6 +950,8 @@ await expect(status).toHaveText('Saved');    // query 2, fresh node
 **Trap:** Saying "locators cache the element". They do the opposite.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you assert on a list or a table with locators?
 
@@ -929,6 +981,8 @@ await expect(invoice.getByRole('cell').nth(2)).toHaveText('PAID');
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Section 3: Why Playwright, architecture, comparison
 
 ### Why Playwright? What is it and what does it give you?
@@ -953,6 +1007,8 @@ Topic: pw-general | Core | id: q0028
 
 **Source:** https://playwright.dev/docs/intro
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ### How is Playwright built? Explain the architecture, the browsers and the protocols.
 
 Topic: pw-general | Core | id: q0029
@@ -974,6 +1030,8 @@ Topic: pw-general | Core | id: q0029
 **Trap:** Saying Playwright uses WebDriver like Selenium. It does not: it uses each browser's own automation protocol.
 
 **Source:** https://playwright.dev/docs/api/class-browsertype
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is a browser context, and why does it matter for tests?
 
@@ -1017,6 +1075,8 @@ test('admin and visitor chat', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/browser-contexts
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between the Playwright library and Playwright Test?
 
 Topic: pw-general | Core | id: q0031
@@ -1049,6 +1109,8 @@ await browser.close();
 
 **Source:** https://playwright.dev/docs/library
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ### Compare Playwright and Cypress.
 
 Topic: tools-other-e2e | Core | id: q0032
@@ -1071,6 +1133,8 @@ Topic: tools-other-e2e | Core | id: q0032
 
 **Source:** https://docs.cypress.io/app/references/trade-offs
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Compare Playwright and Selenium.
 
 Topic: tools-other-e2e | Core | id: q0033
@@ -1092,6 +1156,8 @@ Topic: tools-other-e2e | Core | id: q0033
 **Trap:** Saying "Selenium is outdated". It is a standard with a large installed base.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is new in recent Playwright versions that you would care about?
 
@@ -1116,6 +1182,8 @@ Topic: pw-general | Core | id: q0034
 
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How does the Playwright test runner execute tests: processes, files and order?
 
 Topic: pw-general | Standard | id: q0035
@@ -1137,6 +1205,8 @@ Topic: pw-general | Standard | id: q0035
 **Trap:** Thinking tests in one file run in parallel by default. They do not.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Section 4: Fixtures
 
@@ -1195,6 +1265,8 @@ test('adds an item', async ({ todoPage, page }) => {
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is the difference between test-scoped and worker-scoped fixtures?
 
 Topic: pw-fixtures | Core | id: q0037
@@ -1234,6 +1306,8 @@ export { expect };
 **Trap:** Putting mutable data in a worker fixture. The second test that edits it fails, and a worker restart hides it as flakiness.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you write teardown in a fixture?
 
@@ -1275,6 +1349,8 @@ export const test = base.extend<{ project: Project }>({
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is an automatic fixture?
 
 Topic: pw-fixtures | Core | id: q0039
@@ -1312,6 +1388,8 @@ export const test = base.extend<{ saveLogs: void }>({
 **Trap:** Using an automatic fixture for setup that only some tests need. It slows all tests.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are option fixtures? How do they relate to `use` in the config?
 
@@ -1357,6 +1435,8 @@ export default defineConfig<TestOptions>({
 
 **Source:** https://playwright.dev/docs/test-parameterize
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you combine fixtures from several files? What is `mergeTests`?
 
 Topic: pw-fixtures | Standard | id: q0041
@@ -1386,6 +1466,8 @@ export const expect = mergeExpects(pagesExpect, apiExpect);
 **Trap:** Importing `test` from `@playwright/test` in one spec and from the fixtures file in another, so some tests miss the custom fixtures.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the order of fixture setup and teardown? Can fixtures depend on each other?
 
@@ -1420,6 +1502,8 @@ export const test = base.extend({
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Fixtures versus hooks versus page objects: how do you decide?
 
 Topic: pw-fixtures | Standard | id: q0043
@@ -1441,11 +1525,13 @@ Topic: pw-fixtures | Standard | id: q0043
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30
+
 ### How do you share a worker-scoped value that needs the `browser`?
 
 Topic: pw-fixtures | Standard | id: q0044
 
-**Say:** A worker fixture can depend on the worker-scoped `browser` fixture, so I can open my own page or context inside it. I use that to create an account or sign in once per worker, and then save a storage state file that the test-scoped `storageState` option reads. I make sure to authenticate in a clean environment by passing `storageState: undefined` to `newPage`, otherwise the project's state is applied.
+**Say:** A worker fixture can depend on the worker-scoped `browser` fixture, so I can open my own page or context inside it. I use that to create an account or sign in once per worker, and then save a storage state file that the test-scoped `storageState` option reads. I make sure to authenticate in a clean environment by passing `storageState: undefined` to `newPage`, otherwise the project's state is applied. A page I open from `browser` does not get the config's `baseURL`, so I pass it too.
 
 **Full process:**
 1. Declare a worker fixture that depends on `browser`.
@@ -1467,7 +1553,8 @@ export const test = baseTest.extend<{}, { workerStorageState: string }>({
       const id = test.info().parallelIndex;
       const file = path.resolve(test.info().project.outputDir, `.auth/${id}.json`);
       if (!fs.existsSync(file)) {
-        const page = await browser.newPage({ storageState: undefined });
+        const { baseURL } = test.info().project.use;
+        const page = await browser.newPage({ baseURL, storageState: undefined });
         await page.goto('/login');
         await page.getByLabel('Email', { exact: true }).fill(`worker${id}@example.com`);
         await page.getByLabel('Password', { exact: true }).fill(process.env.TEST_PASSWORD ?? '');
@@ -1491,6 +1578,8 @@ export const test = baseTest.extend<{}, { workerStorageState: string }>({
 **Trap:** Forgetting `storageState: undefined` when logging in inside a fixture. The page starts already logged in as another user.
 
 **Source:** https://playwright.dev/docs/auth
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Section 5: Config and projects
 
@@ -1545,6 +1634,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What are projects in Playwright, and what do you use them for?
 
 Topic: pw-config | Core | id: q0046
@@ -1583,6 +1674,8 @@ npx playwright test --project="*"   # all three
 
 **Source:** https://playwright.dev/docs/test-projects
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Project dependencies versus `globalSetup`: which and why?
 
 Topic: pw-config | Core | id: q0047
@@ -1594,7 +1687,7 @@ Topic: pw-config | Core | id: q0047
 2. Add a project `{ name: 'setup', testMatch: /.*\.setup\.ts/ }`.
 3. Add `dependencies: ['setup']` on the projects that need it.
 4. For teardown, set `teardown: 'cleanup'` on the setup project, with another project that matches `*.teardown.ts`.
-5. `--no-deps` skips dependencies and teardown.
+5. `--project=chromium --no-deps` runs only that project, without its setup and teardown. `--no-deps` alone still runs every project.
 
 ```ts
 import { defineConfig } from '@playwright/test';
@@ -1616,6 +1709,8 @@ export default defineConfig({
 **Trap:** "globalSetup is the standard way". The docs put project dependencies first.
 
 **Source:** https://playwright.dev/docs/test-global-setup-teardown
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle environments and secrets in the config?
 
@@ -1650,6 +1745,8 @@ export default defineConfig({ use: { baseURL } });
 **Trap:** Putting a real password in the repo "temporarily".
 
 **Source:** https://playwright.dev/docs/test-parameterize
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does the `webServer` option work?
 
@@ -1688,6 +1785,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-webserver
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are `retries`, and how do you configure them well?
 
 Topic: pw-config | Standard | id: q0050
@@ -1709,6 +1808,8 @@ Topic: pw-config | Standard | id: q0050
 **Trap:** Using retries to hide infrastructure or backend errors.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do tags, grep and annotations work?
 
@@ -1745,6 +1846,8 @@ test('export on firefox', async ({ browserName }) => {
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What can you put in `use`, and how do you scope it?
 
 Topic: pw-config | Standard | id: q0052
@@ -1778,6 +1881,8 @@ test('date uses German format', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-use-options
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What do `--repeat-each`, `--last-failed`, `--only-changed`, `--max-failures` and `--list` do?
 
 Topic: pw-config | Standard | id: q0053
@@ -1799,6 +1904,8 @@ Topic: pw-config | Standard | id: q0053
 **Trap:** Trusting one passing run. One run proves nothing about flakiness.
 
 **Source:** https://playwright.dev/docs/test-cli
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Section 6: Auth and storage state
 
@@ -1861,6 +1968,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/auth
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does storage state contain, and what does it not?
 
 Topic: pw-auth | Core | id: q0055
@@ -1895,6 +2004,8 @@ await context.addInitScript((data) => {
 **Trap:** Saying "storage state saves the whole session". It saves cookies, local storage, and optionally IndexedDB.
 
 **Source:** https://playwright.dev/docs/api/class-browsercontext
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test with multiple roles, for example admin and a regular user?
 
@@ -1937,6 +2048,8 @@ test('admin sees what the user submitted', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/auth
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### When do tests need one account per worker?
 
 Topic: pw-auth | Core | id: q0057
@@ -1961,6 +2074,8 @@ Topic: pw-auth | Core | id: q0057
 
 **Source:** https://playwright.dev/docs/auth
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you deal with expiring tokens or sessions in long runs?
 
 Topic: pw-auth | Core | id: q0058
@@ -1981,6 +2096,8 @@ Topic: pw-auth | Core | id: q0058
 **Trap:** Letting a stale state file in a CI cache cause "random" login failures.
 
 **Source:** https://playwright.dev/docs/auth
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you authenticate with the API instead of the UI?
 
@@ -2017,6 +2134,8 @@ setup('authenticate via API', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/auth
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Section 7: Parallelism and sharding
 
 ### How does Playwright run tests in parallel? What are workers and `fullyParallel`?
@@ -2050,6 +2169,8 @@ export default defineConfig({
 **Trap:** Believing `workers` can exceed useful limits for free. Past the CPU count it only adds contention.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is serial mode and why do you avoid it?
 
@@ -2089,6 +2210,8 @@ test('checkout flow', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you make tests isolated for parallel runs?
 
 Topic: pw-parallel | Core | id: q0062
@@ -2120,6 +2243,8 @@ test('creates an order', async ({ page }, testInfo) => {
 **Trap:** Module-level variables shared between tests. They work in order and break in parallel.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does sharding work, and how do you merge reports?
 
@@ -2187,6 +2312,8 @@ jobs:
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is a test lock, and when do you use it?
 
 Topic: pw-parallel | Core | id: q0064
@@ -2209,6 +2336,8 @@ Topic: pw-parallel | Core | id: q0064
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you find tests that depend on each other?
 
 Topic: pw-parallel | Standard | id: q0065
@@ -2230,6 +2359,8 @@ Topic: pw-parallel | Standard | id: q0065
 **Trap:** Assuming "passes in CI" means independent. CI may run in the same order every time.
 
 **Source:** https://playwright.dev/docs/release-notes
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Section 8: Page interactions
 
@@ -2270,6 +2401,8 @@ test('opens docs in a new tab', async ({ page, context }) => {
 
 **Source:** https://playwright.dev/docs/pages
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you handle alerts, confirms, prompts and `beforeunload` dialogs?
 
 Topic: pw-general | Standard | id: q0067
@@ -2307,6 +2440,8 @@ test('confirm delete', async ({ page }) => {
 **Trap:** Registering the handler after the click.
 
 **Source:** https://playwright.dev/docs/dialogs
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test a file download?
 
@@ -2347,6 +2482,8 @@ test('exports a CSV', async ({ page }, testInfo) => {
 **Trap:** Clicking first and listening after.
 
 **Source:** https://playwright.dev/docs/downloads
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you upload a file?
 
@@ -2390,6 +2527,8 @@ test('uploads an avatar', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/input
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you do drag and drop?
 
 Topic: pw-general | Standard | id: q0070
@@ -2397,7 +2536,7 @@ Topic: pw-general | Standard | id: q0070
 **Say:** The simple way is `source.dragTo(target)`. It hovers the source, presses the left mouse button, moves to the target, and releases. When an app needs finer control, for example it relies on `dragover` events, I do the steps by hand with `hover()`, `mouse.down()`, hovering the target twice, and `mouse.up()`. I assert on the result, such as the new order of items.
 
 **Full process:**
-1. Locate source and target by role and name.
+1. Locate source and target by their visible text, or by role and name when the element has a name.
 2. Try `dragTo`.
 3. If the app does not react, use manual mouse steps.
 4. Assert the new order with `toHaveText([...])`.
@@ -2407,8 +2546,8 @@ import { test, expect } from '@playwright/test';
 
 test('reorders cards', async ({ page }) => {
   await page.goto('/board');
-  const first = page.getByRole('listitem', { name: 'Card A', exact: true });
-  const third = page.getByRole('listitem', { name: 'Card C', exact: true });
+  const first = page.getByText('Card A', { exact: true });
+  const third = page.getByText('Card C', { exact: true });
 
   await first.dragTo(third);
   await expect(page.getByRole('listitem')).toHaveText(['Card B', 'Card C', 'Card A']);
@@ -2430,6 +2569,8 @@ test('reorders cards', async ({ page }) => {
 **Trap:** Using `force` to drag when the target is covered. Find the overlay.
 
 **Source:** https://playwright.dev/docs/input
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you control time in a test? What is the clock API?
 
@@ -2463,6 +2604,8 @@ test('logs out after 5 minutes of inactivity', async ({ page }) => {
 **Trap:** Faking time on the page for a rule enforced by the backend. The test then proves nothing.
 
 **Source:** https://playwright.dev/docs/clock
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you emulate time zones, locale and geolocation?
 
@@ -2505,6 +2648,8 @@ test('shows Rome pharmacies', async ({ page, context }) => {
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you test with a mobile device emulation?
 
 Topic: pw-browsers | Core | id: q0073
@@ -2525,6 +2670,8 @@ Topic: pw-browsers | Core | id: q0073
 **Trap:** Claiming mobile coverage from a viewport resize alone.
 
 **Source:** https://playwright.dev/docs/emulation
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Section 9: Scenario questions
 
@@ -2552,6 +2699,8 @@ Topic: pw-general | Standard | id: q0074
 
 **Source:** https://playwright.dev/docs/test-retries
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### A test is flaky, about 5% of runs. How do you approach it?
 
 Topic: pw-waits-assertions | Standard | id: q0075
@@ -2573,6 +2722,8 @@ Topic: pw-waits-assertions | Standard | id: q0075
 **Trap:** Reporting a fix after one green run.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### The suite takes 90 minutes. How do you speed it up without losing coverage?
 
@@ -2597,6 +2748,8 @@ Topic: pw-parallel | Standard | id: q0076
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### A click times out. What do you look at?
 
 Topic: pw-waits-assertions | Standard | id: q0077
@@ -2619,6 +2772,8 @@ Topic: pw-waits-assertions | Standard | id: q0077
 **Trap:** Adding `{ force: true }`, `waitForTimeout`, or `.first()` until it passes.
 
 **Source:** https://playwright.dev/docs/actionability
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How would you start automating a new web application from scratch with Playwright?
 
@@ -2645,6 +2800,8 @@ Topic: pw-general | Standard | id: q0078
 
 **Source:** https://playwright.dev/docs/intro
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### The tests pass but the product has a bug. Why might that happen with Playwright tests?
 
 Topic: pw-general | Standard | id: q0079
@@ -2667,13 +2824,15 @@ Topic: pw-general | Standard | id: q0079
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Section 10: Code reading, "what is wrong with this test?"
 
 ### What is wrong with this test? (missing `await`)
 
 Topic: pw-waits-assertions | Standard | id: q0080
 
-**Say:** Two things. The assertion has no `await`, so the test function ends before it runs, and the test passes even when the text is wrong. Second, `click()` is not awaited either, so the next line can run before the click. The fix is to await every Playwright call and every async matcher. I also turn on the lint rule for floating promises so the compiler catches it.
+**Say:** Two things. The assertion has no `await`, so the test function ends before it finishes. The test then fails with a "Test ended" error instead of the real text difference, even when the text is right. Second, `click()` is not awaited either, so the next line can run before the click, and nothing reports it. The fix is to await every Playwright call and every async matcher. I also turn on the lint rule for floating promises so the compiler catches it.
 
 **Full process:**
 Buggy code:
@@ -2701,7 +2860,7 @@ test('saves the profile', async ({ page }) => {
 ```
 
 **Follow-ups:**
-- *Why does the buggy test often pass?* The un-awaited assertion is a floating promise, so the test finishes first and the failure appears nowhere, or in a later test.
+- *Does the buggy test pass?* A locator assertion without `await` fails with "Test ended", which hides the real cause. An un-awaited `expect.poll(...)` or `click()` can pass silently, because nothing waits for it.
 - *How do you prevent it?* ESLint `@typescript-eslint/no-floating-promises`, and the `eslint-plugin-playwright` rules.
 - *Same bug with `forEach`?* `items.forEach(async (i) => await ...)` awaits nothing. Use `for...of`.
 
@@ -2709,11 +2868,13 @@ test('saves the profile', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is wrong with this test? (one-shot check and sleep)
 
 Topic: pw-waits-assertions | Standard | id: q0081
 
-**Say:** It sleeps for a fixed time and then reads the state once. On a slow CI machine three seconds is not enough, and on a fast one it wastes three seconds every run. `isVisible()` also does not wait, and `toBe(true)` is a plain matcher with no retry, so the failure message says only "expected true, got false". The fix is to remove the sleep and assert with a web-first matcher, which waits as long as needed up to the expect timeout.
+**Say:** It sleeps for a fixed time and then reads the state once. On a slow CI machine three seconds is not enough, and on a fast one it wastes three seconds every run. `isVisible()` also does not wait, and `toBe(true)` is a plain matcher with no retry, so the failure message says only "Expected: true, Received: false". The fix is to remove the sleep and assert with a web-first matcher, which waits as long as needed up to the expect timeout.
 
 **Full process:**
 Buggy code:
@@ -2749,6 +2910,8 @@ test('shows the confirmation', async ({ page }) => {
 **Trap:** Keeping the sleep "to be safe".
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with this test? (strict mode and brittle selectors)
 
@@ -2791,6 +2954,8 @@ test('deletes an invoice', async ({ page }) => {
 **Trap:** Replacing `.first()` with `.nth(0)`. It is the same problem.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with this test? (a race with a response)
 
@@ -2837,6 +3002,8 @@ test('saves settings', async ({ page }) => {
 **Trap:** Thinking the order of two awaited lines does not matter.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-response
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with this fixture and test? (shared state and teardown)
 
@@ -2891,13 +3058,15 @@ test('renames the project', async ({ page, project }) => {
 ```
 
 **Follow-ups:**
-- *Why does `beforeAll` hurt in parallel?* With `fullyParallel`, each parallel test executes `beforeAll` for itself, and module variables are not shared across workers.
+- *Why does `beforeAll` hurt in parallel?* `beforeAll` runs once per worker process. With `fullyParallel`, the tests of one file spread over several workers, so each worker runs its own `beforeAll`, and module variables are not shared across workers.
 - *What if the fixture's own delete fails?* It fails the teardown and is visible in the report.
 - *Is the failure of the first buggy version deterministic?* No, it depends on order and workers, so it looks like flakiness.
 
 **Trap:** Sharing created data across tests to "save time".
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this config? (CI settings)
 
@@ -2951,6 +3120,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is wrong with this test? (auth in every test and a leaked state)
 
 Topic: pw-auth | Standard | id: q0086
@@ -2993,7 +3164,8 @@ export const test = base.extend<{}, { workerStorageState: string }>({
       const id = test.info().parallelIndex;
       const file = path.resolve(test.info().project.outputDir, `.auth/${id}.json`);
       if (!fs.existsSync(file)) {
-        const page = await browser.newPage({ storageState: undefined });
+        const { baseURL } = test.info().project.use;
+        const page = await browser.newPage({ baseURL, storageState: undefined });
         await page.goto('/login');
         await page.getByLabel('Email', { exact: true }).fill(`qa${id}@example.com`);
         await page.getByLabel('Password', { exact: true }).fill(process.env.TEST_PASSWORD ?? '');
@@ -3028,6 +3200,8 @@ test('turns on dark mode', async ({ page }) => {
 **Trap:** Moving login to `beforeAll` and sharing the page across tests.
 
 **Source:** https://playwright.dev/docs/auth
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this test? (iframe, hidden check and `networkidle`)
 
@@ -3073,6 +3247,8 @@ test('closes the widget', async ({ page }) => {
 **Trap:** Believing `toBeHidden()` alone proves the close action.
 
 **Source:** https://playwright.dev/docs/locators
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with this page object and test? (assertions in the page object, handles, class fields)
 
@@ -3150,11 +3326,13 @@ test('wrong password shows an error', async ({ page }) => {
 
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is wrong with this time-zone and date test?
 
 Topic: pw-browsers | Core | id: q0089
 
-**Say:** The test pins `timezoneId` and the clock for the whole suite so that a date assertion passes, which hides the real problem. If the product has a bug at a DST change, a pinned zone and a frozen date never see it. The fix is to leave the suite unpinned, and put the zone and the date on the one test that needs them, ideally on the DST transition date in a zone that observes DST, with an expected value built from the same zone.
+**Say:** The config pins `timezoneId` and `locale` for the whole suite so that a date assertion passes, which hides the real problem. If the product has a bug at a DST change, a pinned zone never sees it. The fix is to leave the suite unpinned, and put the zone and the date on the one test that needs them, ideally on the DST transition date in a zone that observes DST, with an expected value built from the same zone.
 
 **Full process:**
 Buggy code:
@@ -3194,6 +3372,8 @@ test.describe('around the spring DST change in Warsaw', () => {
 
 **Source:** https://playwright.dev/docs/clock
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ## Network (`pw-network`)
 
 ### What is HAR in Playwright trace logs?
@@ -3216,6 +3396,8 @@ Topic: pw-network | Core | id: q0090
 **Trap:** Saying "the HAR is inside the trace and you replay the trace". It is not, and a trace cannot be used as a mock.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How can I use HAR to mock something in Playwright? Walk me through the whole process.
 
@@ -3264,6 +3446,8 @@ Verified by running it on Playwright 1.65.0 (2026-11-06, local test server, Chro
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What does a HAR file look like when it holds many responses from many endpoints?
 
 Topic: pw-network | Core | id: q0092
@@ -3308,8 +3492,8 @@ Topic: pw-network | Core | id: q0092
 }
 ```
 
-1. Count entries fast: `node -e "const h=require('./tests/hars/offers.har');console.log(h.log.entries.length)"`.
-2. List what is in it: `node -e "for (const e of require('./tests/hars/offers.har').log.entries) console.log(e.request.method, e.request.url, e.response.status)"`.
+1. Count entries fast: `node -e "const h=JSON.parse(require('fs').readFileSync('./tests/hars/offers.har','utf8'));console.log(h.log.entries.length)"`.
+2. List what is in it: `node -e "const h=JSON.parse(require('fs').readFileSync('./tests/hars/offers.har','utf8'));for (const e of h.log.entries) console.log(e.request.method, e.request.url, e.response.status)"`.
 3. With `updateContent: 'attach'` the `content` object has no inline text. It refers to a body file next to the HAR instead. Edit that file to change a body.
 4. A `.zip` HAR path makes Playwright store the HAR and the bodies inside one archive.
 
@@ -3320,6 +3504,8 @@ Topic: pw-network | Core | id: q0092
 **Trap:** Thinking a HAR is a script that plays responses in recorded order. It is a lookup table.
 
 **Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How does Playwright match a request to a HAR entry?
 
@@ -3353,6 +3539,8 @@ test('HAR for the list, a handler for the volatile endpoint', async ({ page }) =
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### routeFromHAR: `notFound: 'abort'` versus `'fallback'`. When do you use each?
 
 Topic: pw-network | Core | id: q0094
@@ -3383,6 +3571,8 @@ test('freeze only the pricing call, the rest hits the real backend', async ({ pa
 **Trap:** Setting `fallback` to make a red test green. That hides the missing recording and removes the isolation you wanted.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-route-from-har
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Does `routeFromHAR` apply until the test ends, or only for the next request?
 
@@ -3418,6 +3608,8 @@ test('HAR stays active for the whole test', async ({ page }) => {
 **Trap:** "It applies to the next step". Steps do not exist at network level. Routes belong to the page or context for its lifetime.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### HAR versus `page.route`: when do you use which?
 
@@ -3456,6 +3648,8 @@ The `page.route` was registered last, so it runs first for `/api/stats`. Everyth
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you record a HAR from the command line, without writing a test?
 
 Topic: pw-network | Standard | id: q0097
@@ -3479,6 +3673,8 @@ npx playwright open --save-har=tests/hars/offers.har --save-har-glob="**/api/**"
 **Trap:** Forgetting to close the browser or the context. The HAR is written on close, so a killed process leaves no file.
 
 **Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### `routeFromHAR` with `update` versus `recordHar` in a context. What is the difference?
 
@@ -3511,6 +3707,8 @@ await browser.close();
 
 **Source:** https://playwright.dev/docs/api/class-browser#browser-new-context
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Where do the HAR files land, and how do you organise them in the repo?
 
 Topic: pw-network | Standard | id: q0099
@@ -3527,7 +3725,7 @@ tests/
     <hash>.json     (body files when updateContent is 'attach')
 ```
 2. Check the real names after your first record: `ls tests/hars`. Do not guess the body file names.
-3. Run tests from the project root. A different working directory means a different resolved path, and the replay then looks in the wrong place and aborts every request.
+3. Run tests from the project root. A different working directory means a different resolved path, and the replay then fails at once with `ENOENT: no such file or directory`.
 4. `.gitignore` must not exclude `*.har` or the body files.
 5. For many files, a helper keeps paths in one place:
 ```ts
@@ -3543,6 +3741,8 @@ export const harPath = (name: string) => path.join('tests', 'hars', `${name}.har
 
 **Source:** https://playwright.dev/docs/api/class-page#page-route-from-har
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you edit a recorded HAR?
 
 Topic: pw-network | Standard | id: q0100
@@ -3554,7 +3754,7 @@ Topic: pw-network | Standard | id: q0100
 2. Find the body file: open the HAR, find the entry by URL, read `response.content`, and open the file it refers to.
 3. Edit the body, for example add an item to the list.
 4. Replay without `update`. The page now shows your edit.
-5. Warning: running again with `update: true` overwrites your edits with the live API.
+5. Warning: running again with `update: true` rebuilds the HAR from the live API, so your edit stops being replayed. One exception: body files are named by a hash of the recorded content and an existing file is not rewritten, so if the live body did not change, your edited file is reused. Replay after a re-record to see what you have.
 6. Rule: a HAR you edited by hand is no longer a record of the API. Put a note in the commit message, and prefer `page.route` with `route.fetch()` and `fulfill({ response, json })` when you only need a small patch on live data.
 
 **Follow-ups:**
@@ -3563,6 +3763,8 @@ Topic: pw-network | Standard | id: q0100
 **Trap:** Editing the HAR and then re-recording with `update: true` the same day. The edits vanish silently.
 
 **Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you sanitise a HAR, and what secrets can be in one?
 
@@ -3603,6 +3805,8 @@ Run: `npx tsx scripts/sanitise-har.ts tests/hars/offers.har`.
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Do you store HAR files in git? What are the downsides?
 
 Topic: pw-network | Standard | id: q0102
@@ -3624,6 +3828,8 @@ Topic: pw-network | Standard | id: q0102
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between the HAR you get from the trace viewer Network tab and a HAR you record?
 
 Topic: pw-network | Standard | id: q0103
@@ -3642,6 +3848,8 @@ Topic: pw-network | Standard | id: q0103
 **Trap:** Telling the interviewer you "export the HAR from the trace and replay it". The docs do not describe that workflow.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you mock a GraphQL API with Playwright?
 
@@ -3686,6 +3894,8 @@ test('GraphQL error shows the error banner', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/network
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you mock only the first request and let the next ones go through? (scenario)
 
 Topic: pw-network | Standard | id: q0105
@@ -3716,6 +3926,8 @@ test('retry after one 503 succeeds', async ({ page }) => {
 **Trap:** A global counter shared between tests. Parallel tests then see each other's count.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-route
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Glob URL patterns in `page.route`: how do they work and what goes wrong?
 
@@ -3749,6 +3961,8 @@ test('route matches the endpoint with a query string', async ({ page }) => {
 **Trap:** `**/api/users` with a trailing query string. It matches the whole URL or nothing.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Explain `route.fulfill`, `route.continue`, `route.fallback` and `route.abort`.
 
@@ -3784,6 +3998,8 @@ test('the four route outcomes', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/api/class-route
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you modify a real response, for example add one item to a list from the live API?
 
 Topic: pw-network | Standard | id: q0108
@@ -3817,6 +4033,8 @@ test('real list plus one forced item', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you assert that the app sent the right request body, without mocking it?
 
 Topic: pw-network | Standard | id: q0109
@@ -3849,6 +4067,8 @@ test('checkout sends the cart', async ({ page }) => {
 **Trap:** `await page.getByRole(...).click(); const request = await page.waitForRequest(...)`. If the request already went out, it never comes and the test times out.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you wait for a response after a click without a race condition?
 
@@ -3887,6 +4107,8 @@ test('save settings waits for the PUT and shows the toast', async ({ page }) => 
 
 **Source:** https://playwright.dev/docs/network
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Code reading: this test is flaky. Find the bug.
 
 Topic: pw-network | Standard | id: q0111
@@ -3916,7 +4138,7 @@ test('fixed: wait started before the click', async ({ page }) => {
   expect(response.ok()).toBeTruthy();
 });
 ```
-1. Reproduce: add `await page.route('**/api/settings', r => r.fulfill({ json: {} }))` to make the response instant, and the buggy version fails often.
+1. Reproduce: run the buggy test many times under load, for example `npx playwright test --repeat-each=100 -j 8`. It fails only now and then. A mocked instant response does not make it fail more often.
 2. Confirm the fix with `npx playwright test --repeat-each=50 -j 1`, which should stay green.
 
 **Follow-ups:**
@@ -3925,6 +4147,8 @@ test('fixed: wait started before the click', async ({ page }) => {
 **Trap:** "Add a `waitForTimeout`". That hides the race and makes the suite slower.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Code reading: the mock never fires and the real API gets called. Why?
 
@@ -3963,6 +4187,8 @@ test('fixed: route before goto', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/network
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Why does `page.route` not see requests when the app uses a service worker (for example MSW)?
 
 Topic: pw-network | Standard | id: q0113
@@ -3989,6 +4215,8 @@ export default defineConfig({
 **Trap:** Debugging the glob for an hour when the real cause is a service worker.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between `page.route` and `context.route`?
 
@@ -4023,6 +4251,8 @@ test('popup also has the blocks', async ({ page }) => {
 **Trap:** Registering on `page` and wondering why the new tab was not mocked.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test slow responses, server errors and offline mode?
 
@@ -4067,6 +4297,8 @@ test('shows the offline banner', async ({ page, context }) => {
 
 **Source:** https://playwright.dev/docs/api/class-route
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What would you mock in an E2E suite and what would you leave real? (scenario)
 
 Topic: pw-network | Standard | id: q0116
@@ -4087,6 +4319,8 @@ Topic: pw-network | Standard | id: q0116
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30
+
 ### The HAR replay test passes locally and fails in CI with aborted requests. How do you debug it? (scenario)
 
 Topic: pw-network | Standard | id: q0117
@@ -4095,7 +4329,7 @@ Topic: pw-network | Standard | id: q0117
 
 **Full process:**
 1. Download the CI trace and open `npx playwright show-trace trace.zip`. Look for requests with an error status.
-2. Compare to the HAR: `node -e "for (const e of require('./tests/hars/offers.har').log.entries) console.log(e.request.method, e.request.url)"`.
+2. Compare to the HAR: `node -e "const h=JSON.parse(require('fs').readFileSync('./tests/hars/offers.har','utf8'));for (const e of h.log.entries) console.log(e.request.method, e.request.url)"`.
 3. Check the cwd: the HAR path is resolved against the current working directory. Print `process.cwd()` in a debug run.
 4. Check the base URL: the HAR holds absolute URLs. A different host in CI means no match. Record on the same host that CI uses.
 5. Check volatile values: timestamps, ids, cache busters. Make them deterministic or move that endpoint to `page.route`.
@@ -4107,6 +4341,8 @@ Topic: pw-network | Standard | id: q0117
 **Trap:** Re-running the job until it passes.
 
 **Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you block third-party scripts to make tests faster and more stable?
 
@@ -4137,6 +4373,8 @@ export { expect };
 **Trap:** A broad regex that also blocks your own scripts.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ## API testing in Playwright (`pw-api`)
 
@@ -4181,6 +4419,8 @@ test('creates an issue', async ({ request }) => {
 **Trap:** Asserting only `ok()`. A 200 with a wrong body passes.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mix API setup with UI checks in one test?
 
@@ -4228,6 +4468,8 @@ test('closing an issue in the UI is saved on the server', async ({ page, request
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you share authentication between the API client and the browser?
 
 Topic: pw-api | Core | id: q0121
@@ -4259,6 +4501,8 @@ setup('api login', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you validate an API response schema in Playwright?
 
 Topic: pw-api | Core | id: q0122
@@ -4272,7 +4516,7 @@ import { z } from 'zod';
 
 const User = z.object({
   id: z.number().int(),
-  email: z.string().email(),
+  email: z.email(),
   role: z.enum(['admin', 'agent']),
 });
 
@@ -4289,11 +4533,13 @@ test('GET /users/1 matches the contract', async ({ request }) => {
 3. Put schemas in a shared folder and reuse them in mocks, so a mock and the real API follow the same contract.
 
 **Follow-ups:**
-- *Zod or Ajv?* Zod gives TypeScript types from the schema. Ajv validates JSON Schema or OpenAPI files directly. I pick Ajv if the team already maintains an OpenAPI spec.
+- *Zod or Ajv?* Zod gives TypeScript types from the schema. Ajv validates JSON Schema, including a schema you take from an OpenAPI spec. I pick Ajv if the team already maintains an OpenAPI spec.
 
 **Trap:** Asserting every field by hand in each test. It is long, and nobody updates it.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you create and dispose a custom `APIRequestContext`? Why would you?
 
@@ -4330,6 +4576,8 @@ test('admin can list users', async ({ adminApi }) => {
 **Trap:** Forgetting `dispose()` in a `beforeAll` context. It leaks until the worker ends.
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test an asynchronous backend job (a report, an import) through the API?
 
@@ -4368,6 +4616,8 @@ test('export job finishes and has rows', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### API test or UI test: how do you decide where a check belongs? (scenario)
 
 Topic: pw-api | Standard | id: q0125
@@ -4403,6 +4653,8 @@ for (const { email, status } of cases) {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Trace viewer and debugging (`pw-debug`)
 
 ### What does a Playwright trace contain, and how do you record one?
@@ -4431,6 +4683,8 @@ export default defineConfig({
 **Trap:** Saying "a trace is a video". It is a time-travel debugger with DOM snapshots, and it has no video unless you also record one.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Which trace modes exist, and which do you use in CI and why?
 
@@ -4461,6 +4715,8 @@ Topic: pw-debug | Core | id: q0127
 
 **Source:** https://playwright.dev/docs/test-use-options
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### A test failed in CI. How do you read its trace?
 
 Topic: pw-debug | Core | id: q0128
@@ -4483,6 +4739,8 @@ Topic: pw-debug | Core | id: q0128
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is UI mode and how is it different from the trace viewer and the inspector?
 
 Topic: pw-debug | Core | id: q0129
@@ -4502,6 +4760,8 @@ Topic: pw-debug | Core | id: q0129
 **Trap:** Describing UI mode as "the headed browser". It is a separate test runner interface.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you debug with `--debug`, the inspector and `page.pause()`?
 
@@ -4528,9 +4788,11 @@ test('debug the checkout step', async ({ page }) => {
 **Follow-ups:**
 - *`--debug` changes timeouts. Is that a problem?* A bug that depends on the timeout will not show under `--debug`, so confirm with a normal run.
 
-**Trap:** Leaving a `page.pause()` in a committed test. CI hangs.
+**Trap:** Leaving a `page.pause()` in a committed test. Headless CI ignores it, but any headed run stops there and waits for a person.
 
 **Source:** https://playwright.dev/docs/debug
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is codegen and when do you use it?
 
@@ -4551,6 +4813,8 @@ Topic: pw-debug | Standard | id: q0131
 **Trap:** "Codegen writes my suite." It writes a draft.
 
 **Source:** https://playwright.dev/docs/codegen
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Video and screenshot options: what are the modes and what do they cost?
 
@@ -4581,6 +4845,8 @@ export default defineConfig({
 **Trap:** `video: 'on'` for a big suite in CI.
 
 **Source:** https://playwright.dev/docs/test-use-options
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you make a failing test easier to read: steps, attachments, annotations?
 
@@ -4620,6 +4886,8 @@ test('checkout with a saved card', async ({ page, request }, testInfo) => {
 
 **Source:** https://playwright.dev/docs/release-notes
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you debug a test that fails only when run in parallel or in CI? (scenario)
 
 Topic: pw-debug | Standard | id: q0134
@@ -4639,6 +4907,8 @@ Topic: pw-debug | Standard | id: q0134
 **Trap:** Setting `retries: 3` to make the report green.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Visual testing (`pw-visual`)
 
@@ -4672,11 +4942,13 @@ test('pricing page looks right', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-snapshots
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Why do screenshot baselines differ per platform, and how do you handle it?
 
 Topic: pw-visual | Core | id: q0136
 
-**Say:** The file name has the browser and the platform in it, like `pricing-chromium-linux.png`, because rendering differs by OS, fonts, hardware and headless mode. A baseline made on a Mac fails on a Linux CI. So the rule is: make and run baselines in the same environment. The usual solution is to generate and run them in the official Playwright Docker image, in CI and locally, so fonts and rendering are the same.
+**Say:** The file name has the project name (often `chromium`) and the platform in it, like `pricing-chromium-linux.png`, because rendering differs by OS, fonts, hardware and headless mode. A baseline made on a Mac fails on a Linux CI. So the rule is: make and run baselines in the same environment. The usual solution is to generate and run them in the official Playwright Docker image, in CI and locally, so fonts and rendering are the same.
 
 **Full process:**
 1. Run in the same container locally and in CI:
@@ -4696,6 +4968,8 @@ docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwr
 
 **Source:** https://playwright.dev/docs/docker
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you reduce flaky screenshots: thresholds, masking and animations?
 
 Topic: pw-visual | Core | id: q0137
@@ -4707,7 +4981,7 @@ Topic: pw-visual | Core | id: q0137
 import { test, expect } from '@playwright/test';
 
 test('dashboard without dynamic parts', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-15T10:00:00') });
+  await page.clock.setFixedTime(new Date('2026-01-15T10:00:00'));
   await page.goto('/dashboard');
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
 
@@ -4720,7 +4994,7 @@ test('dashboard without dynamic parts', async ({ page }) => {
 ```
 1. `mask` covers each locator with a pink box (`#FF00FF`, change with `maskColor`).
 2. `stylePath` takes a stylesheet, which pierces the shadow DOM and inner frames, to hide the rest.
-3. Freeze time with `page.clock` if the page shows dates. Seed the data so the content is the same.
+3. Freeze time with `page.clock.setFixedTime()` if the page shows dates. Seed the data so the content is the same.
 4. Move the mouse away so hover states do not show: `await page.mouse.move(-1, -1)`.
 
 **Follow-ups:**
@@ -4731,6 +5005,8 @@ test('dashboard without dynamic parts', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/api/class-pageassertions
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Native Playwright screenshots versus Percy (or Applitools): how do you choose?
 
 Topic: pw-visual | Core | id: q0138
@@ -4739,7 +5015,7 @@ Topic: pw-visual | Core | id: q0138
 
 **Full process:**
 1. Native: `expect(page).toHaveScreenshot()`, baselines in the repo, diffs in the HTML report.
-2. Percy (concept, not verified in this pack): the test calls the Percy SDK for Playwright to send a snapshot, and the run goes through the Percy CLI. Percy renders the snapshot in its cloud, compares it to the approved baseline of the branch, and shows diffs for approval. Read the current BrowserStack Percy docs before you promise details.
+2. Percy (concept, not verified in this pack): the test calls the Percy SDK for Playwright to send a snapshot, and the run goes through the Percy CLI. Percy renders the snapshot in its cloud, compares it to a base build picked from your git history (the merge base for a pull request, otherwise the latest build on the default branch), and shows diffs for approval. Read the current BrowserStack Percy docs before you promise details.
 3. Choose native when: one browser, few pages, a small team, no budget.
 4. Choose hosted when: many browsers and viewports, designers need to approve, or baseline management in git has become painful.
 
@@ -4749,6 +5025,8 @@ Topic: pw-visual | Core | id: q0138
 **Trap:** Claiming experience with Percy.
 
 **Source:** https://playwright.dev/docs/test-snapshots
+
+Verified: 2026-11-30
 
 ### What is an aria snapshot test and when is it better than a screenshot?
 
@@ -4779,6 +5057,8 @@ test('todo page structure', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/api/class-pageassertions
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you do visual checks across viewports (responsive layouts)?
 
 Topic: pw-visual | Standard | id: q0140
@@ -4807,6 +5087,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Scenario: visual tests pass locally and fail in CI after a font change. What do you do?
 
 Topic: pw-visual | Standard | id: q0141
@@ -4826,6 +5108,8 @@ Topic: pw-visual | Standard | id: q0141
 **Trap:** Updating all baselines to make the job green.
 
 **Source:** https://playwright.dev/docs/test-snapshots
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Component testing (`pw-component`)
 
@@ -4858,6 +5142,8 @@ test('click should expand', async ({ mount }) => {
 
 **Source:** https://playwright.dev/docs/test-components
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### When would you use component tests, and when not?
 
 Topic: pw-component | Core | id: q0143
@@ -4877,6 +5163,8 @@ Topic: pw-component | Core | id: q0143
 
 **Source:** https://playwright.dev/docs/test-components
 
+Verified: 2026-11-30
+
 ### How are component tests different from E2E tests in Playwright?
 
 Topic: pw-component | Core | id: q0144
@@ -4895,6 +5183,8 @@ Topic: pw-component | Core | id: q0144
 **Trap:** Believing component tests run in Node. The test runs in Node, the component runs in the browser.
 
 **Source:** https://playwright.dev/docs/test-components
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Reporters (`pw-reporting`)
 
@@ -4927,6 +5217,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you merge reports from sharded runs?
 
 Topic: pw-reporting | Core | id: q0146
@@ -4948,6 +5240,8 @@ Topic: pw-reporting | Core | id: q0146
 **Trap:** `if: success()` on the merge job. A failing shard then means no report at all.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you make flaky tests visible in a JUnit report?
 
@@ -4978,6 +5272,8 @@ export default defineConfig({
 **Trap:** Saying JUnit cannot show flaky tests. That is only the default.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you write a custom reporter?
 
@@ -5021,6 +5317,8 @@ export default SummaryReporter;
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do Allure and ReportPortal work with Playwright?
 
 Topic: pw-reporting | Core | id: q0149
@@ -5029,10 +5327,10 @@ Topic: pw-reporting | Core | id: q0149
 
 **Full process:**
 1. Allure: install the `allure-playwright` package and add it: `reporter: [['list'], ['allure-playwright']]`. Run the tests, then build the report with the Allure command line. Check the package docs for the exact output folder and commands.
-2. ReportPortal: install the Playwright agent from the ReportPortal project (`agent-js-playwright`), and add the reporter with your server endpoint, project and API key in its options. Keep the key in an environment variable, never in the repo.
+2. ReportPortal: install the Playwright agent from the ReportPortal project (the npm package `@reportportal/agent-js-playwright`), and add the reporter with your server endpoint, project and API key in its options. Keep the key in an environment variable, never in the repo.
 3. Both can run next to the built-in `html` reporter.
 4. With shards, decide one way to send results (merge first, or send from each shard under one launch name) and write it down. Each tool has its own rules for this.
-5. History and trends need a persistent store: for Allure keep the history folder between runs, for ReportPortal the server holds it.
+5. History and trends need a persistent store: for Allure keep the history between runs (the `history` folder in Allure Report 2, the `historyPath` file in Allure Report 3), for ReportPortal the server holds it.
 
 **Follow-ups:**
 - *Why not just the HTML report?* It is a report of one run. Dashboards over many runs show flaky tests and trends, and let a team triage failures.
@@ -5040,6 +5338,8 @@ Topic: pw-reporting | Core | id: q0149
 **Trap:** Putting the API key in the config file.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+Verified: 2026-11-30
 
 ### The HTML report is too large and slow on CI. What do you do?
 
@@ -5067,6 +5367,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you get test results into a Slack alert or a dashboard? (scenario)
 
 Topic: pw-reporting | Standard | id: q0151
@@ -5092,6 +5394,8 @@ console.log(`passed ${expected}, failed ${unexpected}, flaky ${flaky}, skipped $
 **Trap:** An alert on every red run. People mute the channel.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ## Cross-browser and devices (`pw-browsers`)
 
@@ -5125,6 +5429,8 @@ export default defineConfig({
 **Trap:** Running all browsers on every merge request. It multiplies the run time for little extra signal.
 
 **Source:** https://playwright.dev/docs/browsers
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you run only some tests in some browsers?
 
@@ -5172,6 +5478,8 @@ test('drag and drop', async ({ page, browserName }) => {
 
 **Source:** https://playwright.dev/docs/test-projects
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What does device emulation not cover?
 
 Topic: pw-browsers | Standard | id: q0154
@@ -5205,6 +5513,8 @@ test('shows the German locale and the Berlin store', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are the WebKit caveats in Playwright?
 
 Topic: pw-browsers | Standard | id: q0155
@@ -5224,6 +5534,8 @@ Topic: pw-browsers | Standard | id: q0155
 **Trap:** Telling a product owner "WebKit passed, Safari is fine".
 
 **Source:** https://playwright.dev/docs/browsers
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why and when would you use BrowserStack with Playwright?
 
@@ -5245,6 +5557,8 @@ Topic: pw-browsers | Standard | id: q0156
 
 **Source:** https://www.browserstack.com/docs/automate/playwright/getting-started/nodejs
 
+Verified: 2026-11-30
+
 ### Scenario: a bug appears only on iPhone Safari. How do you test it?
 
 Topic: pw-browsers | Standard | id: q0157
@@ -5264,6 +5578,8 @@ Topic: pw-browsers | Standard | id: q0157
 **Trap:** Declaring it fixed because the emulated test passes when the emulated test never failed.
 
 **Source:** https://playwright.dev/docs/emulation
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## WebSockets and realtime (`pw-websockets`)
 
@@ -5311,6 +5627,8 @@ test('a message from the agent reaches the visitor', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/api/class-websocket
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you wait for or assert on WebSocket messages?
 
 Topic: pw-websockets | Core | id: q0159
@@ -5345,6 +5663,8 @@ test('the server sends a typing event', async ({ page }) => {
 **Trap:** Registering the `websocket` listener after `goto` and missing the connection.
 
 **Source:** https://playwright.dev/docs/network
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How does `routeWebSocket` work, and when do you use it?
 
@@ -5391,11 +5711,13 @@ test('rewrite one message to the server', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you test reconnect behaviour?
 
 Topic: pw-websockets | Core | id: q0161
 
-**Say:** I make the connection drop on purpose and check what the user sees and what survives. With `routeWebSocket` I can close the mocked socket from the server side with `ws.close()`, and then check that the UI shows a "reconnecting" state, the client opens a new socket, and the messages are not lost or doubled. A simpler way is `context.setOffline(true)` and then `false`. I assert on the UI, and I count connections inside the route handler. Reconnect races were a main source of flaky tests for me, so I test the exact order: drop, reconnect, then continue.
+**Say:** I make the connection drop on purpose and check what the user sees and what survives. With `routeWebSocket` I can close the mocked socket from the server side with `ws.close()`, and then check that the UI shows a "reconnecting" state, the client opens a new socket, and the messages are not lost or doubled. `context.setOffline(true)` is not a shortcut: in Chromium it blocks new connections but does not close an open socket, so the client sees no close event. I assert on the UI, and I count connections inside the route handler. Reconnect races were a main source of flaky tests for me, so I test the exact order: drop, reconnect, then continue.
 
 **Full process:**
 ```ts
@@ -5434,6 +5756,8 @@ test('client reconnects after the server closes the socket', async ({ page }) =>
 **Trap:** Asserting right after sending, while the client is still reconnecting.
 
 **Source:** https://playwright.dev/docs/api/class-websocketroute
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Code reading: this realtime test is flaky. Find the bug.
 
@@ -5484,6 +5808,8 @@ test('fixed: web-first assertion on the receiver', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Playwright and AI (`pw-general`)
 
 ### What are Playwright Test Agents: planner, generator and healer?
@@ -5493,7 +5819,7 @@ Topic: pw-general | Standard | id: q0163
 **Say:** The Playwright docs describe three agents that come with Playwright. The planner explores the app and writes a Markdown test plan. The generator turns that plan into Playwright test files, checking locators and assertions live in a browser. The healer runs failing tests, inspects the page, proposes a patch such as a locator update or a wait change, and re-runs until it passes or a guardrail stops it. You can use them one by one or in a loop. I treat their output as a draft that I review, because a healer can make a test pass by weakening it.
 
 **Full process:**
-1. Add agent definitions to the repo for your AI tool: `npx playwright init-agents --loop=claude` (other values: `vscode`, `codex`, `opencode`). Regenerate after every Playwright update.
+1. Add agent definitions to the repo for your AI tool: `npx playwright init-agents --loop=claude` (other values include `vscode`, `codex`, `copilot` and `opencode`). Regenerate after every Playwright update.
 2. Planner input: a request ("plan for guest checkout"), a seed test `tests/seed.spec.ts` that sets up the environment, and optionally a product requirements document. Output: `specs/<name>.md`.
 3. Generator input: the Markdown plan. Output: test files under `tests/`, with a comment that names the spec and the seed.
 4. Healer input: the failing test name. It replays, inspects, patches and re-runs.
@@ -5514,6 +5840,8 @@ test('seed', async ({ page }) => {
 **Trap:** Believing the agents are a separate paid product. They are definitions you generate into your repo, and they run in your own AI tool.
 
 **Source:** https://playwright.dev/docs/test-agents
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is Playwright MCP, and how is it different from the test agents?
 
@@ -5539,6 +5867,8 @@ Topic: pw-general | Standard | id: q0164
 
 **Source:** https://playwright.dev/mcp/introduction
 
+Verified: 2026-11-30
+
 ### How would you use AI agents with Playwright safely in a real team? (scenario)
 
 Topic: pw-general | Standard | id: q0165
@@ -5558,6 +5888,8 @@ Topic: pw-general | Standard | id: q0165
 **Trap:** Merging generated tests because they are green.
 
 **Source:** https://playwright.dev/docs/test-agents
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Playwright overall (`pw-general`)
 
@@ -5579,6 +5911,8 @@ Topic: pw-general | Standard | id: q0166
 **Trap:** Quoting a feature list from a blog without checking it against the current docs.
 
 **Source:** https://playwright.dev/docs/intro
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you upgrade Playwright safely?
 
@@ -5613,6 +5947,8 @@ export class LoginPage {
 
 **Source:** https://playwright.dev/docs/release-notes
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is new in recent Playwright versions that matters in practice?
 
 Topic: pw-general | Standard | id: q0168
@@ -5642,6 +5978,8 @@ test('restart the server', { lock: '-exclusive-' }, async () => {});
 
 **Source:** https://playwright.dev/docs/release-notes
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How would you migrate a suite from Cypress or Selenium to Playwright? (scenario)
 
 Topic: pw-general | Standard | id: q0169
@@ -5664,6 +6002,8 @@ Topic: pw-general | Standard | id: q0169
 **Trap:** A line-by-line translation that keeps all the old flakiness.
 
 **Source:** https://playwright.dev/docs/intro
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you structure a Playwright project at scale?
 
@@ -5711,6 +6051,8 @@ export { expect } from '@playwright/test';
 
 **Source:** https://playwright.dev/docs/pom
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What would you not test in Playwright?
 
 Topic: pw-general | Standard | id: q0171
@@ -5720,7 +6062,7 @@ Topic: pw-general | Standard | id: q0171
 **Full process:**
 1. Logic and edge cases of a function: unit test.
 2. Every validation rule: API test with a table of cases.
-3. Load: a load tool such as JMeter. Playwright runs one browser per test and is not a load generator.
+3. Load: a load tool such as JMeter. Playwright starts a browser per worker and a fresh browser context per test, and it is an end-to-end test tool, not a load generator.
 4. Native app: a native automation tool. Playwright covers web and mobile web emulation.
 5. Third-party UI that I do not control: contract at the boundary, with a mock.
 6. LLM output: check the UI that always renders, such as the bubble and the state, not the words.
@@ -5731,6 +6073,8 @@ Topic: pw-general | Standard | id: q0171
 **Trap:** "Playwright can do everything, so everything goes into E2E." The suite becomes slow and flaky.
 
 **Source:** https://playwright.dev/docs/intro
+
+Verified: 2026-11-30
 
 ### Scenario: the E2E suite takes 45 minutes and is flaky. What do you do?
 
@@ -5752,3 +6096,5 @@ Topic: pw-general | Standard | id: q0172
 **Trap:** Adding more machines to a flaky suite. You get faster flakiness.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1
