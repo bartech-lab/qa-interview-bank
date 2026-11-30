@@ -26,6 +26,8 @@ Topic: ts-core | Core | id: q0173
 
 **Source:** https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/ and https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is the difference between `typeof` and `keyof`?
 
 Topic: ts-core | Core | id: q0174
@@ -60,6 +62,8 @@ const bad: UserKey = 'email';
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/typeof-types.html and https://www.typescriptlang.org/docs/handbook/2/keyof-types.html
 
+Verified: 2026-11-30
+
 ### Why TypeScript at all, and what is the difference between compile time and runtime?
 
 Topic: ts-core | Core | id: q0175
@@ -78,7 +82,7 @@ async function getTodo(id: number): Promise<Todo> {
 }
 ```
 
-2. `res.json()` returns `Promise<any>` in the DOM and Node typings, so the `as Todo` is a promise from you, not a check. If the server sends `{ "id": "7" }`, the code compiles and the first wrong value surfaces later, far from the cause.
+2. `res.json()` returns `Promise<any>` in the DOM typings and `Promise<unknown>` in the Node typings. Either way the `as Todo` is a promise from you, not a check. If the server sends `{ "id": "7" }`, the code compiles and the first wrong value surfaces later, far from the cause.
 3. Add the runtime check. For a QA suite that is a schema assertion on the response, a hand-written guard function (see the type guard entry), or a schema library. Then the type and the check agree.
 4. Run the compile-time step on its own in CI: `npx tsc --noEmit`. Run the tests after it. Two different failures, two different messages.
 
@@ -90,6 +94,8 @@ async function getTodo(id: number): Promise<Todo> {
 **Trap:** "TypeScript validates the data coming from the API." It cannot, because the types do not exist at runtime.
 
 **Source:** https://playwright.dev/docs/test-typescript and https://nodejs.org/api/typescript.html
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### Explain generics in TypeScript.
 
@@ -147,6 +153,8 @@ const res = ok<Todo>({ id: 1, title: 'write tests' }); // res.data.title is a st
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
+Verified: 2026-11-30
+
 ### What are generic constraints?
 
 Topic: ts-core | Core | id: q0177
@@ -198,6 +206,8 @@ getProp(user, 'nmae');
 **Trap:** forgetting that `K extends keyof T` and `T[K]` appear together. Without the link, the result type is a union of all property types or `any`.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html#generic-constraints
+
+Verified: 2026-11-30
 
 ### How do you use generics in Playwright fixtures or typed test helpers?
 
@@ -251,6 +261,8 @@ export { expect };
 **Trap:** typing the fixture value with `any` to make an error go away. Then the editor stops helping in every test that uses it.
 
 **Source:** https://playwright.dev/docs/test-fixtures#typescript-with-fixtures
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are utility types? Name the ones you use.
 
@@ -312,6 +324,8 @@ const admin = buildUser({ role: 'admin' });
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What does `Partial<T>` do, and how would you implement it yourself?
 
 Topic: ts-core | Standard | id: q0180
@@ -353,6 +367,8 @@ const p: MyPick<User, 'id'> = { id: 1 };
 **Trap:** thinking `Partial` is deep. It only makes the top-level properties optional. Nested objects stay required.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/mapped-types.html
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### Explain conditional types and `infer` at a reading level.
 
@@ -399,6 +415,8 @@ type Y = Unwrap<string>;          // string
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
 
+Verified: 2026-11-30
+
 ### What does `Awaited<T>` do, and where does it show up?
 
 Topic: ts-core | Standard | id: q0182
@@ -426,6 +444,8 @@ type Session = Awaited<ReturnType<typeof loginViaApi>>; // { token: string; user
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#awaitedtype
 
+Verified: 2026-11-30
+
 ### What are `Exclude`, `Extract` and `NonNullable`?
 
 Topic: ts-core | Standard | id: q0183
@@ -447,6 +467,8 @@ type Defined = NonNullable<string | null | undefined>; // string
 **Trap:** Using `Exclude` to drop object properties. It filters the members of a union, so for keys of an object use `Omit`. Also, `NonNullable` removes only `null` and `undefined`, not `0` or `''`, and it checks nothing at run time.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#excludeuniontype-excludedmembers
+
+Verified: 2026-11-30
 
 ### What is the difference between `type` and `interface`?
 
@@ -495,6 +517,8 @@ const s: Settings = { theme: 'dark', language: 'pl' };
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is the difference between `any`, `unknown` and `never`?
 
 Topic: ts-core | Standard | id: q0185
@@ -513,7 +537,7 @@ a.toFixed(2); // compiles, throws at runtime: a.toFixed is not a function
 
 ```ts
 function describe(value: unknown): string {
-  // @ts-expect-error Object is of type 'unknown'
+  // @ts-expect-error 'value' is of type 'unknown'
   value.toUpperCase();
 
   if (typeof value === 'string') {
@@ -558,6 +582,8 @@ function area(s: Shape): number {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html and https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is narrowing? Name the ways to narrow a type.
 
 Topic: ts-core | Standard | id: q0186
@@ -591,7 +617,7 @@ function when(input: string | Date): number {
 }
 ```
 
-3. Narrowing is lost across function boundaries and mutation. Inside a callback, a `let` variable you checked earlier can be widened again. A `const` stays narrowed.
+3. Narrowing is lost across function boundaries and mutation. Inside a callback, a `let` variable you checked earlier is widened again if it is assigned after the callback is created (since TypeScript 5.4; before that, always). A `const` stays narrowed.
 4. `Array.isArray(x)` narrows to an array.
 
 **Follow-ups:**
@@ -601,6 +627,8 @@ function when(input: string | Date): number {
 **Trap:** using `as string` to force the type instead of narrowing. It compiles and hides the error.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is a user-defined type guard?
 
@@ -647,6 +675,8 @@ function assertUser(value: unknown): asserts value is User {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is a discriminated union and why is it useful?
 
 Topic: ts-core | Standard | id: q0188
@@ -690,6 +720,8 @@ function code(r: Result): number {
 **Trap:** using a plain `boolean` flag next to optional fields instead of a literal discriminant. The compiler cannot narrow that.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### How do you shape a type for test data, and what do you pay attention to?
 
@@ -747,6 +779,8 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 **Trap:** One shared test-data object imported by many tests. It is shared state, and it breaks under parallel runs.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should the types of your test data implement business rules, for example a value from 0 to 18?
 
@@ -810,11 +844,13 @@ Run on Playwright 1.65.1 against a local backend with that rule: four pass, and 
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Enums or a union of string literals?
 
 Topic: ts-core | Standard | id: q0191
 
-**Say:** I prefer a union of string literals, or a const object with `as const`. They are erased at runtime, easy to print in logs and in test names, and work with Node's type stripping. A regular `enum` generates real JavaScript code, and it does not run under Node's type stripping or with `erasableSyntaxOnly`. Numeric enums also accept any number in older TypeScript versions. An enum is fine if the codebase already uses them. I follow the codebase.
+**Say:** I prefer a union of string literals, or a const object with `as const`. They are erased at runtime, easy to print in logs and in test names, and work with Node's type stripping. A regular `enum` generates real JavaScript code, and it does not run under Node's type stripping or with `erasableSyntaxOnly`. Numeric enums accept any `number` value that is not a literal, and before TypeScript 5.0 out-of-range literals too. An enum is fine if the codebase already uses them. I follow the codebase.
 
 **Full process:**
 
@@ -837,11 +873,13 @@ const s: Status = Status.Sent;
 
 **Follow-ups:**
 - *Why do the literals help in data-driven tests?* Loop over the array to generate one test per role, and the type guarantees each role is valid.
-- *What is `const enum`?* It is inlined at compile time. It causes trouble with single-file transpilers (Babel, esbuild, type stripping), so I avoid it.
+- *What is `const enum`?* It is inlined at compile time. Tools that compile one file at a time cannot always inline it: `isolatedModules` rejects ambient const enums, and Node's type stripping refuses it. So I avoid it.
 
 **Trap:** "enums are always bad". They work. The honest point is the runtime footprint and the tooling limits.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/enums.html and https://nodejs.org/api/typescript.html
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What does `as const` do?
 
@@ -890,6 +928,8 @@ for (const c of cases) {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What does `satisfies` do, and how is it different from a type annotation?
 
 Topic: ts-core | Standard | id: q0193
@@ -907,7 +947,7 @@ const envs = {
 } satisfies Record<string, Env>;
 
 envs.dev.baseUrl;   // ok, string
-envs.prod.retries;  // number | undefined, exact
+envs.prod.retries;  // number, exact (the annotation Record<string, Env> would give number | undefined)
 // envs.stage        // error: 'stage' does not exist (with a Record annotation this would be allowed)
 
 const annotated: Record<string, Env> = envs;
@@ -924,6 +964,8 @@ annotated.stage;    // typed as Env, no error, even though it does not exist
 **Trap:** confusing it with `as`. `as` overrides the checker. `satisfies` adds a check.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What are optional chaining `?.` and nullish coalescing `??`? How is `??` different from `||`?
 
@@ -964,6 +1006,8 @@ function run(cb?: () => void, list?: number[]): number | undefined {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### What does the non-null assertion `!` do and when is it acceptable?
 
 Topic: ts-core | Standard | id: q0195
@@ -1000,11 +1044,13 @@ void raw; void unsafe; void safe;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What does `strict` mode turn on, and why use it?
 
 Topic: ts-core | Standard | id: q0196
 
-**Say:** `"strict": true` is a switch that turns on a family of checks: `strictNullChecks` (null and undefined are separate types), `noImplicitAny` (no silent `any`), `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `useUnknownInCatchVariables`, `alwaysStrict`, and `noImplicitThis`. It catches the most common bugs: reading a field of something that can be undefined, and untyped parameters. Since TypeScript 6.0 it is on by default, so a new project gets it without asking. For old suites I turn it on, then fix files gradually.
+**Say:** `"strict": true` is a switch that turns on a family of checks: `strictNullChecks` (null and undefined are separate types), `noImplicitAny` (no silent `any`), `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `strictBuiltinIteratorReturn`, `useUnknownInCatchVariables`, `alwaysStrict`, and `noImplicitThis`. It catches the most common bugs: reading a field of something that can be undefined, and untyped parameters. Since TypeScript 6.0 it is on by default, so a new project gets it without asking. For old suites I turn it on, then fix files gradually.
 
 **Full process:**
 1. A minimal strict `tsconfig.json` for a test project (the options are real, check the names against the tsconfig reference):
@@ -1031,12 +1077,14 @@ Topic: ts-core | Standard | id: q0196
 
 **Follow-ups:**
 - *What does `strictNullChecks` change in practice?* `string` no longer accepts `null` or `undefined`. A `Locator | undefined` must be checked before use.
-- *What is `skipLibCheck`?* It skips type-checking `.d.ts` files in dependencies. It speeds up the run and hides errors in libraries you cannot fix.
+- *What is `skipLibCheck`?* It skips type-checking all `.d.ts` files, your own included. It speeds up the run and hides errors in libraries you cannot fix, and also in your own declaration files.
 - *`strictPropertyInitialization`?* A class property must be assigned in the constructor, or marked with `!` or `?`.
 
 **Trap:** claiming strict is optional "because tests are not production". Tests that lie about types fail in confusing ways.
 
 **Source:** https://www.typescriptlang.org/tsconfig/#strict
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### Walk me through a tsconfig.json for a Playwright or Node test project.
 
@@ -1066,7 +1114,7 @@ Topic: ts-core | Standard | id: q0197
 }
 ```
 
-2. With `paths`, `import { LoginPage } from '@pages/login'` works in Playwright, because it reads the tsconfig. Plain Node does not read `tsconfig.json`, so use Node subpath imports (`#...` in `package.json`) there.
+2. With `paths`, `import { LoginPage } from '@pages/login.js'` works in Playwright, because it reads the tsconfig. In an ESM project `tsc` needs the `.js` here too (step 5). Plain Node does not read `tsconfig.json`, so use Node subpath imports (`#...` in `package.json`) there.
 3. Add a script `"typecheck": "tsc --noEmit -p tsconfig.json"` and run it in CI before the tests.
 4. TypeScript 6.0 and 7.0 changed defaults and dropped old options (`moduleResolution: node10`, `baseUrl` as lookup root, `target: es5`, `outFile`). A config copied from an old blog may fail with a deprecation error. Fix the options. The temporary switch `ignoreDeprecations: "6.0"` works on 6.0 only.
 5. With `nodenext`, relative imports in ESM files need a file extension (`./helpers.js` in the source, even though the file is `.ts`). Playwright handles the TypeScript extension for you at runtime, but `tsc` follows the Node rules.
@@ -1079,6 +1127,8 @@ Topic: ts-core | Standard | id: q0197
 **Trap:** adding `"types"` entries by trial and error. Since 6.0 the default is empty, so an omitted `node` entry makes `process` and `Buffer` disappear.
 
 **Source:** https://www.typescriptlang.org/tsconfig/
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### What is a declaration file (`.d.ts`) and what is `@types`?
 
@@ -1119,6 +1169,8 @@ export async function isAppReady(page: Page): Promise<boolean> {
 **Trap:** putting `declare global` in a file without any import or export. The file is then a script, not a module, and `declare global` is an error. Add `export {}`.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you type API responses in tests, and how do you keep the types honest?
 
@@ -1170,6 +1222,8 @@ export async function getOrder(baseURL: string, id: string): Promise<Order> {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How would you type a page object?
 
 Topic: ts-core | Standard | id: q0200
@@ -1218,6 +1272,8 @@ export class CartPage {
 
 **Source:** https://playwright.dev/docs/pom
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### What is the difference between union and intersection types?
 
 Topic: ts-core | Standard | id: q0201
@@ -1245,6 +1301,8 @@ function show(e: Either): string {
 **Trap:** Reading `&` as "or" because it joins two types. An intersection means both, so `{ a: string } & { a: number }` has `a: never`. A union only lets you use the members all alternatives share until you narrow.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types
+
+Verified: 2026-11-30
 
 ### What is structural typing? Why does an object with extra properties sometimes error?
 
@@ -1276,6 +1334,8 @@ void ok; void err; void m;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks
 
+Verified: 2026-11-30
+
 ### What is the difference between a type assertion (`as`) and a type annotation?
 
 Topic: ts-core | Standard | id: q0203
@@ -1302,6 +1362,8 @@ void fromJson; void annotated; void forced;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions
 
+Verified: 2026-11-30
+
 ### What is `readonly` and what does `Readonly<T>` do?
 
 Topic: ts-core | Standard | id: q0204
@@ -1327,6 +1389,8 @@ roles.push('guest');
 **Trap:** Treating `readonly` as a runtime guarantee or as deep. `Readonly<T>` is shallow, so `Readonly<{ tags: string[] }>` still lets you `push` into `tags`. `as const` makes a literal deeply readonly in the type, and `Object.freeze` is shallow at run time.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties
+
+Verified: 2026-11-30
 
 ### How do you type functions: optional and default parameters, rest, overloads?
 
@@ -1363,6 +1427,8 @@ void waitFor; void joinAll; void n; void s;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/functions.html
 
+Verified: 2026-11-30
+
 ### How do tuples and index signatures work, and what is `noUncheckedIndexedAccess`?
 
 Topic: ts-core | Standard | id: q0206
@@ -1392,6 +1458,8 @@ void num; void text; void priceOfB; void firstTitle;
 
 **Source:** https://www.typescriptlang.org/tsconfig/#noUncheckedIndexedAccess
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What are type-only imports, and does Node run TypeScript directly?
 
 Topic: ts-core | Standard | id: q0207
@@ -1411,6 +1479,8 @@ Topic: ts-core | Standard | id: q0207
 **Trap:** Saying "Node runs TypeScript, so I do not need `tsc`". Node removes the types without checking them, so a type error still runs. Keep `tsc --noEmit` in CI.
 
 **Source:** https://nodejs.org/api/typescript.html
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What are template literal types and `Record`-based lookups, at a reading level?
 
@@ -1439,11 +1509,13 @@ void url; void bad;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### How do you extend a third-party type, for example add a custom `expect` matcher in Playwright?
 
 Topic: ts-core | Standard | id: q0209
 
-**Say:** I use `expect.extend` to register the matcher and declaration merging to tell the types about it. Playwright documents a pattern with `mergeTests` and `expect.extend` that returns a new typed `expect`, so matchers stay typed without global augmentation. If you have written many custom matchers, describe them; if you have only read this pattern, say so. A strict rule: assertions in tests are the standard web-first ones, and I add a custom matcher only when a repeated check deserves a name.
+**Say:** I use `expect.extend`, which returns a new `expect` that already knows the matcher's types, so no declaration merging or global augmentation is needed. To combine matchers from several files, Playwright documents `mergeExpects`. If you have written many custom matchers, describe them; if you have only read this pattern, say so. A strict rule: assertions in tests are the standard web-first ones, and I add a custom matcher only when a repeated check deserves a name.
 
 **Full process:**
 1. In `fixtures.ts` create a typed `expect`:
@@ -1472,9 +1544,11 @@ export const expect = baseExpect.extend({
 **Follow-ups:**
 - *Why not write a plain helper function?* A matcher fits into `expect` chains and failure output.
 
-**Trap:** Calling the new matcher through `(expect as any)` or importing the base `expect` in a test. The cast compiles but loses all typing. The base `expect` does not have the matcher at all, so import the extended `expect` from your fixtures file.
+**Trap:** Calling the new matcher through `(expect as any)` or importing the base `expect` in a test. The cast compiles but loses all typing. The base `expect` does not have the matcher in its types, so import the extended `expect` from your fixtures file.
 
 **Source:** https://playwright.dev/docs/test-assertions#add-custom-matchers-using-expectextend
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are generics used for in a test data builder or factory?
 
@@ -1509,6 +1583,8 @@ Add variation: random or counter-based values in `defaults` keep tests from shar
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is an indexed access type, `T['key']`?
 
 Topic: ts-core | Standard | id: q0211
@@ -1539,6 +1615,8 @@ void setRole;
 **Trap:** Treating it as a run-time lookup. It exists only in the type world and reads no value. An optional property gives a type with `undefined`, so `T['email']` for `email?: string` is `string | undefined`.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### How do you type a mocked API response with `page.route()` so it matches the real API?
 
@@ -1577,6 +1655,8 @@ test('shows todos from a mocked API', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does `typeof` return at runtime in JavaScript, and what is its odd case?
 
 Topic: ts-core | Standard | id: q0213
@@ -1605,6 +1685,8 @@ console.log(typeof NaN);       // number
 **Trap:** `typeof null === 'object'` used as a null check. It matches both objects and null.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+
+Verified: 2026-11-30
 
 ### How do you handle errors in TypeScript, and what type is `e` in `catch (e)`?
 
@@ -1647,11 +1729,13 @@ A custom error with a `status` field lets a test helper throw something specific
 
 **Source:** https://www.typescriptlang.org/tsconfig/#useUnknownInCatchVariables
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### How would you migrate a JavaScript test suite to TypeScript?
 
 Topic: ts-core | Standard | id: q0215
 
-**Say:** In small steps that keep the suite green. First rename config and helpers, add a `tsconfig.json` with `allowJs` and `checkJs` off, and add the `tsc --noEmit` step to CI. Then convert files one folder at a time, starting with the shared helpers and page objects, because their types help every test. Keep `strict` off at first and turn it on when the error count is small, or turn it on and fix by folder. Avoid a big-bang rename, because review of hundreds of files finds nothing.
+**Say:** In small steps that keep the suite green. First rename config and helpers, add a `tsconfig.json` with `allowJs` on and `checkJs` off, and add the `tsc --noEmit` step to CI. Then convert files one folder at a time, starting with the shared helpers and page objects, because their types help every test. Keep `strict` off at first and turn it on when the error count is small, or turn it on and fix by folder. Avoid a big-bang rename, because review of hundreds of files finds nothing.
 
 **Full process:**
 1. Install: `npm install -D typescript @types/node`. Playwright already reads `.ts` files with no extra loader.
@@ -1667,6 +1751,8 @@ Topic: ts-core | Standard | id: q0215
 **Trap:** converting everything in one huge merge request. Large mechanical changes are skimmed, so real mistakes hide inside.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/migrating-from-javascript.html
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ## JavaScript (js-core)
 
@@ -1709,6 +1795,8 @@ list = [];
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
 
+Verified: 2026-11-30
+
 ### What is hoisting?
 
 Topic: js-core | Core | id: q0217
@@ -1734,6 +1822,8 @@ Run it and the second line throws `ReferenceError: Cannot access 'sub' before in
 **Trap:** Saying `let` and `const` are not hoisted. They are hoisted but stay in the temporal dead zone until the line runs. That is why the error says "Cannot access before initialization" and not "is not defined".
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Hoisting
+
+Verified: 2026-11-30
 
 ### What is a closure? Where do you see it in test code?
 
@@ -1781,6 +1871,8 @@ test('the page calls the API once', async ({ page }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How does `this` work in JavaScript?
 
 Topic: js-core | Core | id: q0219
@@ -1820,6 +1912,8 @@ console.log(arrow());              // 3: the arrow keeps this from the instance
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 
+Verified: 2026-11-30
+
 ### Arrow functions vs regular functions: what are the differences?
 
 Topic: js-core | Core | id: q0220
@@ -1843,6 +1937,8 @@ console.log(double(2), makeUser('Ann'), noReturn(3)); // 4 { name: 'Ann', active
 **Trap:** Using an arrow function as an object method and expecting `this` to be the object. In `{ name: 'a', hi: () => this.name }` the arrow takes `this` from the surrounding scope, not from the object.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+
+Verified: 2026-11-30
 
 ### What is the prototype chain? Is JavaScript class-based?
 
@@ -1875,6 +1971,8 @@ console.log(child.greet());                                          // hi, via 
 **Trap:** "classes in JavaScript work like classes in Java". They are syntax over prototypes, with no separate class object model.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
+
+Verified: 2026-11-30
 
 ### Which array methods do you use daily, and which ones mutate?
 
@@ -1910,6 +2008,8 @@ In Playwright, `await locator.allTextContents()` returns `string[]`, then compar
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What are destructuring, spread and rest?
 
 Topic: js-core | Standard | id: q0223
@@ -1941,6 +2041,8 @@ console.log(sum(...[1, 2, 3]));          // 6
 **Trap:** Believing a default in destructuring covers `null`. `const { role = 'member' } = user` applies only when the value is `undefined`, so `null` stays `null`. Also, spread is a shallow copy, and with `{ ...a, ...b }` the later object wins.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring
+
+Verified: 2026-11-30
 
 ### What is the difference between `==` and `===`? What is truthy and falsy?
 
@@ -1974,6 +2076,8 @@ console.log(Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON); // true
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness
 
+Verified: 2026-11-30
+
 ### ESM vs CommonJS: what is the difference and how does Node decide?
 
 Topic: js-core | Standard | id: q0225
@@ -2005,6 +2109,8 @@ console.log(text.length);
 **Trap:** forgetting `.js` or `.ts` extensions on relative ESM imports under `nodenext`.
 
 **Source:** https://nodejs.org/api/esm.html
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What is Node.js, and which parts do you use for test automation?
 
@@ -2044,6 +2150,8 @@ main().catch((err: unknown) => {
 
 **Source:** https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### What do npm scripts and the lockfile do? What is the difference between `npm install` and `npm ci`?
 
 Topic: js-core | Standard | id: q0227
@@ -2076,6 +2184,8 @@ Topic: js-core | Standard | id: q0227
 **Trap:** using `npm install` in CI, which can change the lockfile and hide drift.
 
 **Source:** https://docs.npmjs.com/cli/v11/commands/npm-ci and https://docs.npmjs.com/cli/v11/using-npm/scripts
+
+Verified: 2026-11-30
 
 ### How do you copy objects and arrays safely? What is a shallow vs deep copy?
 
@@ -2111,6 +2221,8 @@ A safe pattern for test data is a function that returns a new object on each cal
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone
 
+Verified: 2026-11-30
+
 ### What are common number, string and date traps in JavaScript tests?
 
 Topic: js-core | Standard | id: q0229
@@ -2140,6 +2252,8 @@ console.log(next.toISOString());            // fine in UTC; local-day logic can 
 **Trap:** pinning `timezoneId` or the clock in the suite config to make a failing date test pass. It hides the real product bug.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat
+
+Verified: 2026-11-30, Node 26.13.1
 
 ### What are higher-order functions and callbacks? Implement `debounce`.
 
@@ -2178,6 +2292,8 @@ log('abc');                 // only this call prints, after 50 ms
 **Trap:** Leaving out `clearTimeout`. Then every call still fires after the delay, and the function is only delayed, not debounced. Also create the debounced function once, because a new one per call has its own timer and debounces nothing.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the difference between an array and a `Set`? How do you sort them, where does a new value go, and which is faster?
 
@@ -2221,6 +2337,8 @@ test('orders have unique ids', async ({ request }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### What is a constructor?
 
 Topic: js-core | Standard | id: q0232
@@ -2253,6 +2371,8 @@ test('login page shows the email field', async ({ page }) => {
 - *Can a constructor be async?* No. Do async setup in a separate method or a static factory, such as `static async create()`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### How do `Map`, `Set`, `for...of`, `for...in` and `JSON` work in everyday code?
 
@@ -2287,6 +2407,8 @@ console.log(JSON.stringify({ a: 1, b: undefined, d: new Date(0) }));
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
 
+Verified: 2026-11-30
+
 ### How does JavaScript garbage collection work, and what causes memory leaks?
 
 Topic: js-core | Standard | id: q0234
@@ -2313,6 +2435,8 @@ export function remember(id: number): void {
 **Trap:** Saying JavaScript cannot leak because it has garbage collection, or that you must set variables to `null`. The collector frees only unreachable objects. Data that is still reachable but forgotten, such as a global cache, stays forever.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management
+
+Verified: 2026-11-30
 
 ## Async, Promises and the event loop (js-async)
 
@@ -2346,6 +2470,8 @@ console.log('D');
 **Trap:** "JavaScript is multi-threaded because it can do things in parallel". It has one thread for your code. The runtime does the waiting.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop and https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+
+Verified: 2026-11-30, Node 26.13.1
 
 ### What does this print? (microtasks vs macrotasks)
 
@@ -2419,6 +2545,8 @@ Output: `start`, `a1`, `b1`, `executor`, `end`, `a2`, `then`, `timeout`. The pro
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
 
+Verified: 2026-11-30, Node 26.13.1
+
 ### What is a Promise, and what are its states?
 
 Topic: js-async | Core | id: q0237
@@ -2455,6 +2583,8 @@ parseAge('42')
 **Trap:** forgetting `return` inside a `then` callback, so the next step gets `undefined` and does not wait.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+
+Verified: 2026-11-30, Node 26.13.1
 
 ### How does `async/await` work?
 
@@ -2496,6 +2626,8 @@ void main();
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### What does `Promise.all` do, and what happens when one promise fails?
 
 Topic: js-async | Core | id: q0239
@@ -2534,6 +2666,8 @@ Typed result: for a tuple input, TypeScript gives a tuple output, so `a` is `str
 **Trap:** `Promise.all` on thousands of requests at once. It starts them all. Use a concurrency limit.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is the difference between `Promise.all`, `allSettled`, `race` and `any`?
 
@@ -2589,6 +2723,8 @@ The timer keeps running after the race ends, so in real code clear it, or use `A
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### How do you handle errors in async code? What is an unhandled rejection?
 
 Topic: js-async | Standard | id: q0241
@@ -2626,11 +2762,13 @@ run().catch((e: unknown) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#error_handling
 
+Verified: 2026-11-30, Node 26.13.1
+
 ### What happens when you forget `await` in a Playwright test?
 
 Topic: js-async | Standard | id: q0242
 
-**Say:** The call returns a promise that nobody waits for, so the test goes on to the next line while the browser is still doing the action. The result is a flaky test or a false pass. An assertion without `await` is the worst case: `expect(locator).toBeVisible()` returns a promise, and if it is not awaited, a failure becomes an unhandled rejection after the test has already passed, or the check never gets enforced. I catch it with the lint rule `@typescript-eslint/no-floating-promises` or `playwright/missing-playwright-await`, so it fails in review and not in CI.
+**Say:** The call returns a promise that nobody waits for, so the test goes on to the next line while the browser is still doing the action. The result is a flaky test or a false pass. An assertion without `await` is the worst case: `expect(locator).toBeVisible()` returns a promise, and if it is not awaited, nothing waits for its result. In Playwright 1.65 the test then usually fails with a confusing "Test ended" error instead of the real one, and a floating `click()` before an awaited check can pass silently. I catch it with the lint rule `@typescript-eslint/no-floating-promises` or `playwright/missing-playwright-await`, so it fails in review and not in CI.
 
 **Full process:**
 1. The bug:
@@ -2645,9 +2783,9 @@ test('adds an item to the cart', async ({ page }) => {
 });
 ```
 
-2. What happens: the click is sent but not waited for, the assertion is created but nothing waits for its result, and the test ends. The result depends on timing.
+2. What happens: the click is sent but not waited for, the assertion is created but nothing waits for its result, and the test ends. Playwright 1.65 cuts off the unfinished call and fails with "Test ended", which points at the wrong line. The result depends on timing.
 3. The fix is `await` on both lines.
-4. Prevent it. Turn on type-aware linting and the rule `@typescript-eslint/no-floating-promises` (reports a promise that is not awaited, returned or handled). The `eslint-plugin-playwright` rule `missing-playwright-await` knows Playwright calls and matchers.
+4. Prevent it. Turn on type-aware linting and the rule `@typescript-eslint/no-floating-promises` (reports a promise that is not awaited, returned or handled). The `eslint-plugin-playwright` rule `missing-playwright-await` checks matchers, `expect.poll`, `test.step` and `waitFor*` calls, and page or locator methods such as `click()` only with `includePageLocatorMethods: true`; `@typescript-eslint/no-floating-promises` catches the rest.
 5. A related slip is an async callback passed where a sync one is expected, such as `array.forEach(async ...)` (see the forEach entry).
 
 **Follow-ups:**
@@ -2657,6 +2795,8 @@ test('adds an item to the cart', async ({ page }) => {
 **Trap:** adding `await page.waitForTimeout(...)` after a missing-`await` bug. It treats the symptom.
 
 **Source:** https://typescript-eslint.io/rules/no-floating-promises/
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why does `forEach` with an async callback not work as expected?
 
@@ -2700,6 +2840,8 @@ void demo();
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Sequential vs parallel: how do you choose?
 
 Topic: js-async | Standard | id: q0244
@@ -2741,6 +2883,8 @@ Measure with `console.time`: sequential is the sum of the delays, parallel is th
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
 
+Verified: 2026-11-30
+
 ### How do you start a wait together with the action that triggers it in Playwright?
 
 Topic: js-async | Standard | id: q0245
@@ -2777,6 +2921,8 @@ test('saves the order and gets a 201', async ({ page }) => {
 **Trap:** awaiting the click and then calling `waitForResponse`. It is a race that passes locally and fails on slow CI.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-response
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### You must call a backend until the wanted result comes, on the 1st call or the 40th. How do you make that fast?
 
@@ -2842,6 +2988,8 @@ Run on Playwright 1.65.1 against a local backend that answers in 100 ms, returns
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you run async tasks with a concurrency limit, or retry an async function?
 
 Topic: js-async | Standard | id: q0247
@@ -2900,6 +3048,8 @@ console.log(await retry(async () => 'ok', 3, 10));
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Callbacks, `promisify` and `fetch` with a timeout: how do you bridge old and new styles?
 
 Topic: js-async | Standard | id: q0248
@@ -2936,6 +3086,8 @@ main().catch((e: unknown) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ## OOP, SOLID and patterns in test code (oop-patterns)
 
 ### What are the four OOP pillars, and where do they show up in a test framework?
@@ -2948,6 +3100,8 @@ Topic: oop-patterns | Standard | id: q0249
 - *Which pillar do tests break most often?* Encapsulation: tests that reach into a page object's locators and repeat the steps. The page object should hold the steps.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
+
+Verified: 2026-11-30
 
 ### How do classes work in TypeScript? Explain access modifiers, `readonly`, `abstract` and `implements`.
 
@@ -2994,6 +3148,8 @@ new ConsoleReporter().report(String(client.calls));
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Composition vs inheritance: which do you prefer in test code?
 
 Topic: oop-patterns | Standard | id: q0251
@@ -3025,6 +3181,8 @@ void DashboardPage;
 - *Why does deep inheritance hurt?* A change to the base class has unknown reach, and a subclass inherits methods it does not need.
 
 **Source:** https://playwright.dev/docs/pom
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is SOLID, and how do you apply it to test code?
 
@@ -3059,6 +3217,8 @@ console.log(await seedUsers(new FakeApi(), ['Ann', 'Bob'])); // [3, 3]
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html#implements-clauses
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### What is the Factory pattern, and where would you use it in tests?
 
 Topic: oop-patterns | Standard | id: q0253
@@ -3086,6 +3246,8 @@ The counter makes each call return different data, which avoids tests sharing on
 - *Factory vs fixture?* A fixture sets up and tears down an environment. A factory only builds objects.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the Builder pattern, and how is it different from a factory?
 
@@ -3124,6 +3286,8 @@ console.log(order);
 
 **Source:** https://refactoring.guru/design-patterns/builder
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### DRY vs readable tests: how far do you go?
 
 Topic: oop-patterns | Standard | id: q0255
@@ -3141,6 +3305,8 @@ Topic: oop-patterns | Standard | id: q0255
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### Which design patterns appear in a test automation framework?
 
 Topic: oop-patterns | Standard | id: q0256
@@ -3152,6 +3318,8 @@ Topic: oop-patterns | Standard | id: q0256
 
 **Source:** https://refactoring.guru/design-patterns
 
+Verified: 2026-11-30
+
 ### What makes test code clean? Describe your rules.
 
 Topic: oop-patterns | Standard | id: q0257
@@ -3162,6 +3330,8 @@ Topic: oop-patterns | Standard | id: q0257
 - *How do you enforce it?* Lint rules in CI, so a rule is not just a review comment.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30
 
 ## Unit test frameworks (unit-frameworks)
 
@@ -3177,6 +3347,8 @@ Topic: unit-frameworks | Niche | id: q0258
 **Trap:** claiming Mocha or Chai experience. Say you have used Jest, and explain how you know how Mocha differs.
 
 **Source:** https://vitest.dev/guide/ and https://jestjs.io/docs/getting-started
+
+Verified: 2026-11-30
 
 ### Show me a unit test in Vitest or Jest, and how you run it.
 
@@ -3226,6 +3398,8 @@ describe('withVat', () => {
 
 **Source:** https://vitest.dev/guide/
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What is the difference between a mock, a stub, a spy and a fake?
 
 Topic: unit-frameworks | Niche | id: q0260
@@ -3266,6 +3440,8 @@ Jest has the same API under `jest.fn` and `jest.spyOn`.
 - *Risk of over-mocking?* The test passes while the real integration is broken.
 
 **Source:** https://vitest.dev/api/vi.html and https://jestjs.io/docs/mock-functions
+
+Verified: 2026-11-30
 
 ### How do you mock a module or fake timers?
 
@@ -3309,6 +3485,8 @@ Module mock shape (needs a real module path to run):
 
 **Source:** https://vitest.dev/api/vi.html
 
+Verified: 2026-11-30
+
 ### How do you test async code and errors in unit tests?
 
 Topic: unit-frameworks | Niche | id: q0262
@@ -3339,6 +3517,8 @@ it('rejects for a bad id', async () => {
 
 **Source:** https://jestjs.io/docs/asynchronous
 
+Verified: 2026-11-30
+
 ### What is Supertest, and how would you approach it?
 
 Topic: unit-frameworks | Niche | id: q0263
@@ -3351,6 +3531,8 @@ Topic: unit-frameworks | Niche | id: q0263
 **Trap:** claiming production use without having it. Say: here is how it works, and whether you have used it in production.
 
 **Source:** https://github.com/ladjs/supertest
+
+Verified: 2026-11-30
 
 ### Supertest crash course: show a minimal API test.
 
@@ -3424,6 +3606,8 @@ describe('users API', () => {
 
 **Source:** https://github.com/ladjs/supertest
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### What do you test in a unit test and what in E2E? Where is the line?
 
 Topic: unit-frameworks | Niche | id: q0265
@@ -3435,6 +3619,8 @@ Topic: unit-frameworks | Niche | id: q0265
 - *A unit runner pinned to UTC?* It never crosses a DST change, so DST bugs need a test in a DST-observing zone or an E2E run with the clock set to that date.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30
 
 ### How do you know unit tests are good? What is mutation testing?
 
@@ -3452,6 +3638,8 @@ Topic: unit-frameworks | Niche | id: q0266
 - *Is 100% coverage a goal?* No, it is a signal for gaps. Chasing it produces tests that assert the implementation.
 
 **Source:** https://stryker-mutator.io/docs/
+
+Verified: 2026-11-30
 
 ### pytest vs unittest: what is the difference?
 
@@ -3483,6 +3671,8 @@ def test_negative_net_is_rejected() -> None:
 - *What is a pytest fixture?* A function decorated with `@pytest.fixture` that provides setup, and teardown after a `yield`. Tests ask for it by parameter name.
 
 **Source:** https://docs.pytest.org/en/stable/getting-started.html
+
+Verified: 2026-11-30
 
 ## React, HTML, CSS and the DOM (react-frontend)
 
@@ -3517,7 +3707,7 @@ export function Counter({ label, start = 0 }: CounterProps) {
 2. `useState(start)` returns the current value and a setter. Calling the setter schedules a re-render.
 3. `setCount((c) => c + 1)` uses the updater form, which is correct when the next value depends on the previous one.
 4. The returned markup is JSX. The button has a text, so `getByRole('button', { name: 'Clicks: 0', exact: true })` finds it.
-5. A Playwright test clicks it and asserts `toHaveText('Clicks: 1')`. The assertion retries until React has re-rendered.
+5. A Playwright test clicks it and asserts `toHaveText('Clicks: 1')` on a locator that does not depend on the count, such as `getByRole('button', { name: /^Clicks:/ })`: the name from step 4 stops matching once the text changes. The assertion retries until React has re-rendered.
 
 **Follow-ups:**
 - *What is the virtual DOM?* React's in-memory description of the UI. On each render React compares the new description with the previous one and applies the smallest set of real DOM changes.
@@ -3527,6 +3717,8 @@ export function Counter({ label, start = 0 }: CounterProps) {
 **Trap:** pretending to be a React developer. Say what you do: read, fix small things, test the behaviour users see.
 
 **Source:** https://react.dev/learn
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are components and props? How does TypeScript help?
 
@@ -3571,6 +3763,8 @@ export function UserList() {
 **Trap:** Changing props inside the child. Props are read-only and flow down from the parent. To send something up, the parent passes a callback prop.
 
 **Source:** https://react.dev/learn/passing-props-to-a-component
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is state, and why does a component re-render?
 
@@ -3622,6 +3816,8 @@ export function Todo() {
 
 **Source:** https://react.dev/learn/state-a-components-memory
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does `useEffect` do, and what is the dependency array?
 
 Topic: react-frontend | Standard | id: q0271
@@ -3666,6 +3862,8 @@ export function UserName({ id }: { id: number }) {
 
 **Source:** https://react.dev/reference/react/useEffect
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What are `useMemo`, `useCallback` and `useContext`?
 
 Topic: react-frontend | Standard | id: q0272
@@ -3679,6 +3877,8 @@ Topic: react-frontend | Standard | id: q0272
 **Trap:** Saying `useMemo` keeps data like state. It is a cache of a calculation, and React may throw it away.
 
 **Source:** https://react.dev/reference/react/useMemo
+
+Verified: 2026-11-30
 
 ### Why are `key` props needed in lists, and what goes wrong with a bad key?
 
@@ -3714,6 +3914,8 @@ Experiment: with `key={index}` and uncontrolled inputs, type into row 1, delete 
 
 **Source:** https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Controlled vs uncontrolled inputs: how does Playwright interact with them?
 
 Topic: react-frontend | Standard | id: q0274
@@ -3745,6 +3947,8 @@ Test: `await page.getByLabel('Search', { exact: true }).fill('playwright');` the
 
 **Source:** https://react.dev/reference/react-dom/components/input
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does React mean for test automation? What problems does it cause?
 
 Topic: react-frontend | Standard | id: q0275
@@ -3759,6 +3963,8 @@ Topic: react-frontend | Standard | id: q0275
 **Trap:** adding `waitForTimeout` after each click because "React is slow".
 
 **Source:** https://playwright.dev/docs/actionability
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is React Testing Library, and how does it differ from Playwright?
 
@@ -3794,6 +4000,8 @@ The query style (`getByRole`) is the same idea as in Playwright, so locator habi
 
 **Source:** https://testing-library.com/docs/react-testing-library/intro/
 
+Verified: 2026-11-30
+
 ### What is semantic HTML, and why does it matter for tests?
 
 Topic: react-frontend | Standard | id: q0277
@@ -3815,7 +4023,7 @@ export function Good({ onSave }: { onSave: () => void }) {
 
 2. Test the good one: `page.getByRole('button', { name: 'Save', exact: true })`.
 3. Check the tree: Playwright's `locator.ariaSnapshot()` or the browser DevTools Accessibility tab show roles and names.
-4. A wrapper with `role="button"` around a real control makes two tab stops. Make the wrapper inert.
+4. A wrapper with `role="button"` and `tabindex="0"` around a real control makes two tab stops. Remove the role and the `tabindex` from the wrapper, not the control: `inert` on the wrapper would disable the control inside it too.
 
 **Follow-ups:**
 - *`aria-label` vs visible text?* Prefer a visible label. Use `aria-label` when there is no visible text, such as an icon button.
@@ -3824,6 +4032,8 @@ export function Good({ onSave }: { onSave: () => void }) {
 **Trap:** Adding `role` and `aria-label` to every element to make it testable. Wrong ARIA is worse than none, because it changes what a screen reader announces. Use the native element first.
 
 **Source:** https://playwright.dev/docs/locators#locate-by-role
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### CSS for testers: selectors, specificity, the box model and what "visible" means.
 
@@ -3839,6 +4049,8 @@ Topic: react-frontend | Standard | id: q0278
 **Trap:** Calling a long chain such as `div > div:nth-child(3) > span` precise. It breaks on any layout change. Scope with a role or label locator, then add short CSS only if needed.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Explain the DOM and events: bubbling, capturing and delegation. What about shadow DOM and iframes?
 
@@ -3870,6 +4082,8 @@ Playwright with an iframe: `page.frameLocator('iframe[title="Payment"]').getByRo
 
 **Source:** https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Python (python)
 
 ### What do you use Python for, and how good are you at it?
@@ -3884,6 +4098,8 @@ Topic: python | Standard | id: q0280
 **Trap:** overselling it. Bounded, honest, then the transferable skills.
 
 **Source:** https://docs.python.org/3/tutorial/index.html
+
+Verified: 2026-11-30
 
 ### Show a small Python script that reads JSON, calls an API and fails with an exit code.
 
@@ -3939,6 +4155,8 @@ if __name__ == "__main__":
 
 **Source:** https://docs.python.org/3/library/argparse.html
 
+Verified: 2026-11-30
+
 ### What are the Python basics an interviewer asks? Types, comprehensions, mutable defaults.
 
 Topic: python | Standard | id: q0282
@@ -3977,6 +4195,8 @@ print(doubled, by_name, unique)
 
 **Source:** https://docs.python.org/3/faq/programming.html
 
+Verified: 2026-11-30
+
 ### What is a virtual environment and how do you manage dependencies in Python?
 
 Topic: python | Standard | id: q0283
@@ -3994,6 +4214,8 @@ Topic: python | Standard | id: q0283
 - *Why not install globally?* Two projects needing different versions of the same package would break each other.
 
 **Source:** https://docs.python.org/3/library/venv.html
+
+Verified: 2026-11-30
 
 ### How does Playwright for Python differ from the TypeScript version?
 
@@ -4020,6 +4242,8 @@ Install with `pip install pytest-playwright` and `playwright install`, then run 
 
 **Source:** https://playwright.dev/python/docs/intro
 
+Verified: 2026-11-30
+
 ## Java and C# (java-dotnet)
 
 ### Do you know Java or C#?
@@ -4035,16 +4259,20 @@ Topic: java-dotnet | Core | id: q0285
 
 **Source:** https://playwright.dev/java/docs/intro and https://playwright.dev/dotnet/docs/intro
 
+Verified: 2026-11-30
+
 ### How do Java or C# test frameworks compare to what you know?
 
 Topic: java-dotnet | Core | id: q0286
 
-**Say:** The structure is the same: a test is a method marked with an annotation or attribute (`@Test` in JUnit 5, `[Test]` in NUnit, `[Fact]` in xUnit), setup and teardown have their own annotations, and assertions come from a library. Dependency injection and parameterised tests exist in all of them. The difference from TypeScript is the heavier build and types, and no `async` event loop, because Java and C# use threads (and `async/await` with `Task` in C#). I would map concepts one to one: fixtures to setup methods or constructor injection, `test.each` to parameterised tests.
+**Say:** The structure is the same: a test is a method marked with an annotation or attribute (`@Test` in JUnit 5 and 6, `[Test]` in NUnit, `[Fact]` in xUnit), setup and teardown have their own annotations, and assertions come from a library. Dependency injection and parameterised tests exist in all of them. The difference from TypeScript is the heavier build and types, and no `async` event loop, because Java and C# use threads (and `async/await` with `Task` in C#). I would map concepts one to one: fixtures to setup methods or constructor injection, `test.each` to parameterised tests.
 
 **Follow-ups:**
 - *What carries over directly?* Page objects, test data builders, flaky-test analysis, CI design, API contract thinking.
 
 **Source:** https://junit.org/junit5/docs/current/user-guide/ and https://learn.microsoft.com/en-us/dotnet/core/testing/
+
+Verified: 2026-11-30
 
 ### Which language would you choose for a new test suite, and why?
 
@@ -4056,6 +4284,8 @@ Topic: java-dotnet | Core | id: q0287
 - *Does Playwright feature-parity hold across languages?* The test runner is richest in TypeScript. Other languages use their own runners, so some runner features differ.
 
 **Source:** https://playwright.dev/docs/languages
+
+Verified: 2026-11-30
 
 ## Practice tasks: write this, or say what it prints
 
@@ -4082,6 +4312,8 @@ Output: `object object function number undefined`.
 **Trap:** Answering `'null'` for `typeof null`, `'array'` for an array, or `'NaN'` for `typeof NaN`. The first two are `'object'`, and `NaN` is a `number`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+
+Verified: 2026-11-30
 
 ### Task 2: What does this print? (`var` and `let` in a loop with `setTimeout`)
 
@@ -4110,6 +4342,8 @@ Output: `var 3` three times, then `let 0`, `let 1`, `let 2`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
 
+Verified: 2026-11-30
+
 ### Task 3: What does this print? (`map(parseInt)`)
 
 Topic: js-core | Standard | id: q0290
@@ -4133,6 +4367,8 @@ Output: `[ 1, NaN, NaN ]`, then `[ 1, 2, 3 ]`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt
 
+Verified: 2026-11-30
+
 ### Task 4: What does this print? (`sort` without a comparator)
 
 Topic: js-core | Standard | id: q0291
@@ -4155,6 +4391,8 @@ Output: `[ 1, 10, 100, 9 ]`, then `[ 1, 9, 10, 100 ]`.
 **Trap:** Believing `sort()` sorts numbers by value, or that it returns a copy. It compares strings and it changes the array in place.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+
+Verified: 2026-11-30
 
 ### Task 5: What does this print? (coercion)
 
@@ -4180,7 +4418,9 @@ Output: `53`, `2`, `1,2`, `false`, then `2 0 12 NaN`.
 
 **Trap:** Saying `Number('')` is `NaN`. It is `0`, while `Number('1,5')` is `NaN`, so a price typed with a comma needs parsing before `Number`.
 
-**Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness
+**Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition and https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion
+
+Verified: 2026-11-30
 
 ### Task 6: What does this print? (closures)
 
@@ -4209,6 +4449,8 @@ Output: `1 2 10 3 20`.
 **Trap:** Saying the two counters share `n`, or that `n` resets on each call. Each `makeCounter` call creates a new scope, and the returned function keeps its own `n` alive.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures
+
+Verified: 2026-11-30
 
 ### Task 7: What does this print? (async order)
 
@@ -4243,6 +4485,8 @@ Output, one per line: `A`, `first start`, `second`, `B`, `first end`, `then 1`, 
 **Trap:** Putting `timeout` before `then 1` because the delay is zero. A zero-delay timer still waits for the next macrotask, after every microtask.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
+
+Verified: 2026-11-30
 
 ### Task 8: What does this print? (`allSettled`, `all`, `race`)
 
@@ -4279,6 +4523,8 @@ Output: `[ 'a', 'x', 'c' ]`, `all failed with x`, `fast`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
 
+Verified: 2026-11-30
+
 ### Task 9: What does this print? (lost `this`)
 
 Topic: js-core | Standard | id: q0296
@@ -4309,6 +4555,8 @@ Output: `hi Ann`, then `hi undefined`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 
+Verified: 2026-11-30
+
 ### Task 10: What does this print? (`||` vs `??`)
 
 Topic: ts-core | Standard | id: q0297
@@ -4330,11 +4578,13 @@ Output: `3 0`, then `none ` (the second value is an empty string), then `5000`.
 
 **Follow-ups:**
 - *Can you mix `??` with `||` without parentheses?* No, that is a syntax error.
-- *What does `??=` do?* It assigns only when the left side is `null` or `undefined`: `config.timeout ??= 5000`.
+- *What does `??=` do?* It assigns only when the left side is `null` or `undefined`: `config.timeout ??= { ms: 5000 }`.
 
 **Trap:** Using `||` for defaults of numbers, booleans or strings. `retries || 3` turns a valid `0` into `3`, and `false` or `''` get replaced too.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
+
+Verified: 2026-11-30, TypeScript 7.0.2
 
 ### Task 11: Write a function that counts how often each word appears in a text.
 
@@ -4365,6 +4615,8 @@ Input `'The cat and the hat'` gives `{ the: 2, cat: 1, and: 1, hat: 1 }`. A `Map
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Task 12: Write a generic `unique` function that removes duplicates and keeps the type.
 
 Topic: ts-core | Standard | id: q0299
@@ -4389,6 +4641,8 @@ Output: `[ 1, 2, 3 ] [ 'a', 'b' ]`.
 **Trap:** Writing `items.filter((x, i) => items.indexOf(x) === i)`. It works but is quadratic. Another wrong belief is that a `Set` removes objects with equal content. It compares references.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 13: Write `pick(obj, keys)` that returns an object with only the chosen keys, fully typed.
 
@@ -4421,6 +4675,8 @@ Output: `{ id: 1, name: 'Ann' }`. `pick(user, ['nmae'])` does not compile.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys
 
+Verified: 2026-11-30, TypeScript 7.0.2
+
 ### Task 14: Write `chunk(items, size)` that splits an array into groups.
 
 Topic: js-core | Standard | id: q0301
@@ -4451,6 +4707,8 @@ Output: `[ [ 1, 2 ], [ 3, 4 ], [ 5 ] ]`, then `[]`.
 **Trap:** Using `splice` inside the loop. It changes the caller's array, so the data is gone after the call. `slice` leaves the input alone.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 15: Write `flatten` for arbitrarily nested arrays (and name the built-in).
 
@@ -4485,6 +4743,8 @@ Output: `[ 1, 2, 3, 4, 5 ]` for both.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Task 16: Write `reverse` without `Array.reverse`, and a palindrome check.
 
 Topic: js-core | Standard | id: q0303
@@ -4515,6 +4775,8 @@ Output: `cba true false`.
 **Trap:** Writing `text.split('').reverse().join('')`. `split('')` cuts by UTF-16 units, so an emoji breaks into two broken halves. Also forgetting to lowercase and strip punctuation in the palindrome check.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 17: Write `findDuplicates` that returns the values appearing more than once.
 
@@ -4547,6 +4809,8 @@ Output: `[ 2, 1 ]` for `[1, 2, 3, 2, 1, 4, 2]`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Task 18: Write `missingNumber`: numbers from 1 to n with one missing, find it.
 
 Topic: js-core | Standard | id: q0305
@@ -4573,6 +4837,8 @@ Output: `3` for `[1, 2, 4, 5]` with n = 5.
 **Trap:** Using `numbers.length` as `n`. The array has `n - 1` items, so `n` must be passed in, or use `length + 1`. This off-by-one is the usual wrong answer.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 19: What are the types `A` to `E`? (utility types)
 
@@ -4613,6 +4879,8 @@ Output: `all five type checks compile`. Types: `A` is `{ id: number; email?: str
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### Task 20: Write an exhaustive `switch` over a union of three statuses.
 
 Topic: ts-core | Standard | id: q0307
@@ -4651,3 +4919,5 @@ Output: `data: x loading`.
 **Trap:** Writing `default: return 'unknown'`. It still compiles when a fourth status is added, so the missing case shows up at run time instead of in the build.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
