@@ -289,6 +289,15 @@ class VerifiedLine(Base):
         code, out = self.run_tool(full)
         self.assertEqual(code, 0, "control: a reviewed file whose every question has the line passes\n" + out)
 
+    def test_fm120_a_comment_line_inside_a_code_block_does_not_end_the_question(self):
+        # A "# " line in a yaml or bash block is code, not a file heading (q0063 and q0267 lost their Verified line this way).
+        body = block("q9001", "Comment in code?").replace("**Full process:**\n1. Step one.",
+                                                         "**Full process:**\n```yaml\n# a comment, not a heading\nname: CI\n```")
+        p = self.write("13-live-coding.md", doc(verified(body, "Verified: 2026-11-30")))
+        code, out = self.run_tool(p)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.missing(out), 0, out)
+
     def test_fm120_it_prints_how_many_questions_have_no_verified_line(self):
         text = doc(verified(block("q9001", "One?"), "Verified: 2026-11-30"), block("q9002", "Two?"), block("q9003", "Three?"), block("q9004", "Four?"))
         p = self.write("count.md", text)

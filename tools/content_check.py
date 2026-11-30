@@ -35,10 +35,16 @@ def norm(title: str) -> str:
 
 
 def questions(path: Path):
-    """(line number, title, body) for each ### question in the file."""
-    lines, out, cur = path.read_text(encoding="utf-8").splitlines(), [], None
+    """(line number, title, body) for each ### question in the file. A "# " line inside a code block (a shell or YAML comment)
+    is code, not a heading: it neither ends the question nor drops its later lines (its Verified line among them)."""
+    lines, out, cur, fence = path.read_text(encoding="utf-8").splitlines(), [], None, False
     for n, line in enumerate(lines, 1):
-        if line.startswith("### "):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        if fence or line.lstrip().startswith("```"):
+            if cur:
+                cur[2].append(line)
+        elif line.startswith("### "):
             cur = [n, line[4:].strip(), []]
             out.append(cur)
         elif line.startswith("## ") or line.startswith("# "):

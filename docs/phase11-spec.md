@@ -90,15 +90,17 @@ Every ` ```ts ` code block in an answer gets a link `Open in TypeScript Playgrou
 
 It prints, as information, how many questions have no Verified line. When every topic file is a reviewed file, rule 6 covers every question: that is gate 4's "fails on a question without the field".
 
+A `# ` line inside a code block (a shell, YAML or Python comment) is code, not a heading: it does not end the question. A dry run with a Verified line on all 1,060 questions and every file listed found q0063 and q0267 cut short that way; with the fix, the check, the build and the browser suite passed on it (one unrelated storage flake, FM63, which then passed 40 of 40 runs alone).
+
 `VERIFIED_FILES` starts with `13-live-coding.md` once the pilot ends. Each review session adds its files in its last commit.
 
 ## 7. The review method (F1 to F5)
 
 Per question, in file order:
 
-- (a) **Run.** Every runnable block: TypeScript and SQL Run blocks in the page's runner (the built page), and Playwright code in real Playwright, in a scratch project under `tools-local/review/` (git-ignored; the real copy lives in `~/.agents/repos/qa-interview-bank/tools-local/review/`). The project pins the versions of the tool table. A block that needs the network or a paid service is marked as such, not run.
+- (a) **Run.** Every runnable block: TypeScript with `node` and `tsc` (strict, the tsconfig the file intro names), SQL on sql.js from the repository's `node_modules` (the engine the page's runner uses) with the section's seed, and Playwright code in real Playwright, in a scratch project under `tools-local/review/` (git-ignored; the real copy lives in `~/.agents/repos/qa-interview-bank/tools-local/review/`). The project pins the versions of the tool table. A block that needs the network or a paid service is marked as such, not run.
 - (b) **Check claims against current docs.** Every claim that names a version, an API, a default, a limit or a behaviour is checked against the tool's current docs (Context7 first, then the question's Source link, then the release notes).
-- (c) **Check the Source links.** `python3 tools/link_check.py topics/<file>.md`.
+- (c) **Check the Source links.** `python3 tools/link_check.py` checks every file (it takes no file argument); run it once per session and read the rows of the session's files. Then open each Source of a reviewed question and confirm it supports the claim it is cited for. (13-live-coding has no Source lines, so the pilot did not exercise this step.)
 - (d) **Fix** only what is wrong, stale or unclear, in the author's voice. Correct answers are not rewritten. A changed title goes into `tests/retitled.json` with its reason in the retitle table of `docs/phase10-spec.md`. A question no longer worth asking is listed for removal in the plan's State entry; it is removed only with the maintainer's yes.
 - (e) **Set the Verified line** with today's date and the versions actually run or read. A question with nothing to run names the versions of the docs it was checked against; a tool-free question gets only the date.
 
@@ -132,7 +134,7 @@ Not verified in the pilot:
 - q1030: whether the newest PostgreSQL turns `LEFT JOIN ... IS NULL` on a `NOT NULL` column into an anti-join (a patch under review in 2026). The new text does not depend on it.
 - q1033: "the standard does not allow an alias in GROUP BY". The MySQL manual says so for `WHERE` only.
 - q1016: a worker restarts after a failed test. Checked in the docs, not run.
-- q1027, q1028 and q1029: the Playwright lines (`expect.poll` options, `page.clock`, `toEqual` and `toStrictEqual`). Checked in the docs, not run.
+- q1028: the `page.clock` lines were checked in the docs; the same calls (`install`, `runFor`) ran in q1041. The `expect.poll` options of q1027 and the `toEqual` and `toStrictEqual` claim of q1029 were run on Playwright 1.65.1 after the workers' pass.
 - q1038: pairwise testing is in the ISTQB Test Analyst syllabus, not the Foundation one.
 
 Projection for F1 to F5 (172 to 225 questions per row): about 4 to 5 times the pilot, so roughly 40 to 50 points of the 5-hour window and 4 to 5 points of the 7-day window per row. The other files hold more claims to check in docs and less code to run, so plan on half as much again. A row still fits one session; the stop rule above covers a row that does not.
