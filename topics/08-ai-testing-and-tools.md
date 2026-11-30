@@ -25,6 +25,8 @@ Output lands as a normal commit and merge request, so a human reviewer and CodeR
 
 **Source:** https://code.claude.com/docs/en/memory
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Which AI tools have you used, and what is each one for?
 
 Topic: ai-tools | Core | id: q0777
@@ -38,6 +40,8 @@ Topic: ai-tools | Core | id: q0777
 **Trap:** Listing every tool you ever opened. Claim only what you used. A stretch on Cursor or Copilot is fine when an ad asks, but say "used about three to four months ago".
 
 **Source:** https://docs.coderabbit.ai/
+
+Verified: 2026-11-30
 
 ### What is Claude Code, and how do you configure it for a project?
 
@@ -59,6 +63,8 @@ The memory file loads at every session start; Claude treats it as context, not a
 **Trap:** Saying the rules file "forces" the behaviour. The docs say the files are context, and a hook is the way to block an action.
 
 **Source:** https://code.claude.com/docs/en/memory
+
+Verified: 2026-11-30
 
 ### How do you check that a test written by AI is a good test?
 
@@ -85,6 +91,8 @@ The output is a test that failed once on purpose, passes repeatedly, and has a r
 
 **Source:** https://stryker-mutator.io/docs/
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What does AI usually get wrong in tests?
 
 Topic: ai-tools | Core | id: q0780
@@ -100,6 +108,8 @@ Topic: ai-tools | Core | id: q0780
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are the limits of AI in test automation?
 
 Topic: ai-tools | Standard | id: q0781
@@ -112,7 +122,9 @@ Topic: ai-tools | Standard | id: q0781
 
 **Trap:** "AI will replace testers" or "AI is useless". Both are lazy. The honest answer is a division of labour: AI drafts, a person owns the oracle and the decision.
 
-**Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (see LLM09 Misinformation: overreliance on unverified output)
+**Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (see LLM09:2025 Misinformation: overreliance on unverified output)
+
+Verified: 2026-11-30
 
 ### How do you use AI to analyse and migrate existing tests?
 
@@ -135,6 +147,8 @@ Topic: ai-tools | Standard | id: q0782
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you use AI to find out why a test failed?
 
 Topic: ai-tools | Standard | id: q0783
@@ -155,6 +169,8 @@ Topic: ai-tools | Standard | id: q0783
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Generate a test strategy with an AI tool. Where does the AI's answer fail at scale?
 
 Topic: ai-tools | Standard | id: q0784
@@ -169,6 +185,8 @@ Topic: ai-tools | Standard | id: q0784
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
+Verified: 2026-11-30
+
 ### What does a QA engineer do when AI writes most of the code?
 
 Topic: ai-tools | Standard | id: q0785
@@ -182,7 +200,9 @@ Topic: ai-tools | Standard | id: q0785
 
 **Trap:** "QA becomes unnecessary" or "QA just reviews prompts". The honest shift is more verification, not less.
 
-**Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM09 Misinformation, LLM06 Excessive Agency)
+**Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM09:2025 Misinformation, LLM06:2025 Excessive Agency)
+
+Verified: 2026-11-30
 
 ### How do you work with an AI code reviewer such as CodeRabbit?
 
@@ -192,11 +212,13 @@ Topic: ai-tools | Standard | id: q0786
 
 **Follow-ups:**
 - *How did you decide?* Does it name a concrete failing case? Does the fix match our conventions? Does it change behaviour? If I could not tell, I tested it.
-- *Can a bot approve an MR?* No. It can raise a flag. A person still decides.
+- *Can a bot approve an MR?* CodeRabbit can, when Automatic Approvals is switched on, and the branch rules decide whether that approval counts. I would not rely on it; a person still decides.
 
 **Trap:** Counting bot comments as quality. The number of findings measures the bot, not the code.
 
 **Source:** https://docs.coderabbit.ai/
+
+Verified: 2026-11-30
 
 ### What should you never paste into an AI tool?
 
@@ -206,11 +228,13 @@ Topic: ai-tools | Standard | id: q0787
 
 **Follow-ups:**
 - *Is a model-based detector enough?* No. It misses things, so I combine it with rules and a manual sample check, and I treat any leak as an incident.
-- *What about the agent reading `.env`?* Keep secrets out of reach with permission rules, and give the agent only the variables it needs.
+- *What about the agent reading `.env`?* Add permission deny rules for files such as `.env`, keep secrets outside the project folder, and give the agent only the variables it needs; a deny rule stops the agent's file tools, not a script that opens the file itself.
 
 **Trap:** "The vendor says it does not train on my data, so it is fine". Policy is not a control. Do not send what should not leave the machine.
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM02 Sensitive Information Disclosure)
+
+Verified: 2026-11-30
 
 ### What is your honest experience with Cursor and Copilot?
 
@@ -225,6 +249,8 @@ Topic: ai-tools | Standard | id: q0788
 
 **Source:** https://docs.github.com/en/copilot
 
+Verified: 2026-11-30
+
 ### How do you measure whether AI actually helps your testing work?
 
 Topic: ai-tools | Standard | id: q0789
@@ -237,6 +263,8 @@ Topic: ai-tools | Standard | id: q0789
 **Trap:** Quoting a productivity percentage from a vendor. I would only quote a number I measured and can describe the method of.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ## AI agents and MCP
 
@@ -261,6 +289,8 @@ Over time the context grows with each result, so long runs get slower and costli
 
 **Source:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
 
+Verified: 2026-11-30
+
 ### How would you bring agentic AI flows into our test automation?
 
 Topic: ai-tools | Standard | id: q0791
@@ -277,6 +307,8 @@ Topic: ai-tools | Standard | id: q0791
 
 **Source:** https://playwright.dev/docs/test-agents
 
+Verified: 2026-11-30
+
 ### How would you audit our current QA process and decide where AI helps?
 
 Topic: test-strategy | Core | id: q0792
@@ -289,6 +321,8 @@ Topic: test-strategy | Core | id: q0792
 **Trap:** proposing tools in week one. Measure first, or the "improvement" cannot be shown.
 
 **Source:** none
+
+Verified: 2026-11-30
 
 ### What is MCP (Model Context Protocol), and what is an MCP server?
 
@@ -303,6 +337,8 @@ Topic: ai-prompting | Niche | id: q0793
 **Trap:** Describing MCP as a plugin for one vendor. It is an open protocol supported by many clients.
 
 **Source:** https://modelcontextprotocol.io/docs/getting-started/intro
+
+Verified: 2026-11-30
 
 ### How do you add an MCP server to Claude Code?
 
@@ -326,6 +362,8 @@ Precedence when the same name exists twice is local, then project, then user.
 
 **Source:** https://code.claude.com/docs/en/mcp
 
+Verified: 2026-11-30
+
 ### What is Playwright MCP, and how is it different from Playwright tests?
 
 Topic: ai-prompting | Niche | id: q0795
@@ -339,6 +377,8 @@ Topic: ai-prompting | Niche | id: q0795
 **Trap:** Saying the agent runs your regression instead of Playwright. Regression must be repeatable.
 
 **Source:** https://playwright.dev/docs/getting-started-mcp
+
+Verified: 2026-11-30
 
 ### What are Playwright Test Agents (planner, generator, healer)?
 
@@ -355,6 +395,8 @@ Topic: ai-prompting | Niche | id: q0796
 
 **Source:** https://playwright.dev/docs/test-agents
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are the security risks of MCP servers and agent tools?
 
 Topic: ai-prompting | Niche | id: q0797
@@ -369,6 +411,8 @@ Topic: ai-prompting | Niche | id: q0797
 
 **Source:** https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
 
+Verified: 2026-11-30
+
 ### What is context, and why does context engineering matter?
 
 Topic: ai-prompting | Niche | id: q0798
@@ -381,6 +425,8 @@ Topic: ai-prompting | Niche | id: q0798
 **Trap:** Pasting the whole repo and hoping.
 
 **Source:** https://code.claude.com/docs/en/memory
+
+Verified: 2026-11-30
 
 ## Prompting
 
@@ -411,6 +457,8 @@ Steps: (1) run the plan past the requirement, (2) generate, (3) `npx playwright 
 
 **Source:** https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What prompt engineering techniques do you use?
 
 Topic: ai-prompting | Niche | id: q0800
@@ -424,6 +472,8 @@ Topic: ai-prompting | Niche | id: q0800
 **Trap:** Collecting tricks with no eval. Without a test set you cannot tell whether a prompt change helped.
 
 **Source:** https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+
+Verified: 2026-11-30
 
 ### How do you test a prompt, so you know a change did not make things worse?
 
@@ -446,6 +496,8 @@ Topic: ai-prompting | Niche | id: q0801
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+Verified: 2026-11-30
+
 ### How do you measure robustness to prompt variations?
 
 Topic: ai-prompting | Niche | id: q0802
@@ -458,6 +510,8 @@ Topic: ai-prompting | Niche | id: q0802
 **Trap:** Testing one phrasing.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### How do you get structured output from a model, and how do you test it?
 
@@ -487,6 +541,8 @@ Test cases: valid output, extra text around the JSON, an unknown label, a missin
 
 **Source:** https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+
 ### What is a system prompt versus a user prompt, and why does it matter for testing?
 
 Topic: ai-prompting | Niche | id: q0804
@@ -499,6 +555,8 @@ Topic: ai-prompting | Niche | id: q0804
 **Trap:** Storing secrets or access rules in the system prompt.
 
 **Source:** https://genai.owasp.org/llm-top-10/
+
+Verified: 2026-11-30
 
 ### What is a good golden set of prompts to run after any prompt or model change?
 
@@ -513,6 +571,8 @@ Topic: ai-prompting | Niche | id: q0805
 **Trap:** A golden set of easy cases only, so it always passes.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ## Testing non-deterministic output
 
@@ -530,6 +590,8 @@ Topic: ai-testing | Niche | id: q0806
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+Verified: 2026-11-30
+
 ### What is a good test oracle for a non-deterministic LLM response?
 
 Topic: ai-testing | Niche | id: q0807
@@ -542,6 +604,8 @@ Topic: ai-testing | Niche | id: q0807
 **Trap:** Using a model judge for everything because it is easy.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### What are property assertions and semantic assertions? Show an example.
 
@@ -556,7 +620,7 @@ export function checkReply(reply: string) {
   if (reply.length === 0) problems.push('empty');
   if (reply.length > 800) problems.push('too long');
   if (/\b[\w.+-]+@[\w-]+\.[\w.]+\b/.test(reply)) problems.push('contains an email address');
-  if (/ignore (all|previous) instructions/i.test(reply)) problems.push('echoes an injection');
+  if (/ignore (all )?(previous )?instructions/i.test(reply)) problems.push('echoes an injection');
   return problems; // empty array means pass
 }
 ```
@@ -568,6 +632,8 @@ Run it over every case. The result is a list of failing cases with a reason, whi
 **Trap:** A similarity threshold picked by feel.
 
 **Source:** https://www.promptfoo.dev/docs/configuration/guide/
+
+Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you handle flaky failures in LLM tests, and what do repeated runs and thresholds do?
 
@@ -595,6 +661,8 @@ Output: one line per case with its pass rate, and a non-zero exit code when a ru
 
 **Source:** https://playwright.dev/docs/test-retries
 
+Verified: 2026-11-30
+
 ### Does temperature 0 make an LLM deterministic?
 
 Topic: ai-testing | Niche | id: q0810
@@ -608,6 +676,8 @@ Topic: ai-testing | Niche | id: q0810
 **Trap:** Saying "set temperature to 0 and the test is stable".
 
 **Source:** https://platform.claude.com/docs/en/api/messages (temperature parameter description)
+
+Verified: 2026-11-30
 
 ### What is a golden set, and how do you build and maintain one?
 
@@ -629,6 +699,8 @@ Topic: ai-testing | Niche | id: q0811
 **Trap:** Treating the golden set as finished.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### How do you catch a regression between two model or prompt versions?
 
@@ -654,6 +726,8 @@ Output: two lists. The job fails if `worse` contains a protected id. Repeat the 
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+Verified: 2026-11-30
+
 ### When is an LLM used as a judge appropriate, and what are its risks?
 
 Topic: ai-testing | Niche | id: q0813
@@ -667,6 +741,8 @@ Topic: ai-testing | Niche | id: q0813
 **Trap:** Using a model to grade its own output without checking the grader.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### How would you test a chatbot you have never seen? Give me your plan.
 
@@ -682,6 +758,8 @@ Topic: ai-testing | Niche | id: q0814
 
 **Source:** https://genai.owasp.org/llm-top-10/
 
+Verified: 2026-11-30
+
 ### You tested the UI of an AI agent. What did that cover, and what did it not?
 
 Topic: ai-testing | Niche | id: q0815
@@ -696,6 +774,8 @@ Topic: ai-testing | Niche | id: q0815
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### What are the risks of using real customer data to test an AI feature, and how do you reduce them?
 
 Topic: ai-testing | Niche | id: q0816
@@ -708,6 +788,8 @@ Topic: ai-testing | Niche | id: q0816
 **Trap:** Trusting one automatic scrubber.
 
 **Source:** https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/
+
+Verified: 2026-11-30
 
 ## Evaluation concepts and metrics
 
@@ -737,6 +819,8 @@ Check by hand with the formulas: precision = tp / (tp + fp); recall = tp / (tp +
 
 **Source:** https://scikit-learn.org/stable/modules/model_evaluation.html
 
+Verified: 2026-11-30
+
 ### What is a confusion matrix, and how do you read it?
 
 Topic: ai-testing | Niche | id: q0818
@@ -750,6 +834,8 @@ Topic: ai-testing | Niche | id: q0818
 **Trap:** Quoting accuracy without looking at the matrix.
 
 **Source:** https://scikit-learn.org/stable/modules/model_evaluation.html
+
+Verified: 2026-11-30
 
 ### What is balanced accuracy, and why use it instead of accuracy?
 
@@ -771,6 +857,8 @@ const balancedAccuracy = (tp: number, fn: number, tn: number, fp: number) =>
 
 **Source:** https://scikit-learn.org/stable/modules/model_evaluation.html
 
+Verified: 2026-11-30
+
 ### How do you choose a threshold for a classifier, and what did you learn from it?
 
 Topic: ai-testing | Niche | id: q0820
@@ -790,6 +878,8 @@ Topic: ai-testing | Niche | id: q0820
 
 **Source:** https://scikit-learn.org/stable/modules/model_evaluation.html
 
+Verified: 2026-11-30
+
 ### How do you evaluate a classifier or an LLM feature when you only have a small labelled set?
 
 Topic: ai-testing | Niche | id: q0821
@@ -802,6 +892,8 @@ Topic: ai-testing | Niche | id: q0821
 **Trap:** Quoting three decimals as if they were certain.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### Have you done model evaluation at work?
 
@@ -816,6 +908,8 @@ Topic: ai-testing | Niche | id: q0822
 **Trap:** Dressing up personal projects as employer experience.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ## Safety, security and cost
 
@@ -832,6 +926,8 @@ Topic: ai-testing | Niche | id: q0823
 **Trap:** Testing only questions the model answers well.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+
+Verified: 2026-11-30
 
 ### What is prompt injection, and how do you test for it?
 
@@ -855,6 +951,8 @@ Mitigations to confirm: least privilege, human approval for high-risk actions, u
 
 **Source:** https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 
+Verified: 2026-11-30
+
 ### Have you done jailbreak testing or red teaming?
 
 Topic: ai-testing | Niche | id: q0825
@@ -867,6 +965,8 @@ Topic: ai-testing | Niche | id: q0825
 **Trap:** Claiming red-team experience.
 
 **Source:** https://genai.owasp.org/llm-top-10/
+
+Verified: 2026-11-30
 
 ### How would you test guardrails on an LLM feature?
 
@@ -881,6 +981,8 @@ Topic: ai-testing | Niche | id: q0826
 **Trap:** Measuring only how many bad prompts get blocked, and not how many good ones.
 
 **Source:** https://genai.owasp.org/llm-top-10/
+
+Verified: 2026-11-30
 
 ### What is RAG, and how would you evaluate it? (Honest gap)
 
@@ -903,6 +1005,8 @@ Tools such as DeepEval offer these metrics (faithfulness, contextual precision, 
 
 **Source:** https://deepeval.com/docs/metrics-faithfulness
 
+Verified: 2026-11-30
+
 ### How do you test the cost and latency of an AI feature?
 
 Topic: ai-testing | Niche | id: q0828
@@ -923,6 +1027,8 @@ Topic: ai-testing | Niche | id: q0828
 **Trap:** Testing quality only.
 
 **Source:** https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/
+
+Verified: 2026-11-30
 
 ### What happens when the AI service is down or slow? What do you test?
 
@@ -947,6 +1053,8 @@ The test asserts UI that always renders, not model text. Add one test for a slow
 
 **Source:** https://playwright.dev/docs/mock
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you check for bias, toxicity and unsafe content?
 
 Topic: ai-testing | Niche | id: q0830
@@ -960,6 +1068,8 @@ Topic: ai-testing | Niche | id: q0830
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+Verified: 2026-11-30
+
 ### How do you monitor an AI feature after release?
 
 Topic: ai-testing | Niche | id: q0831
@@ -972,6 +1082,8 @@ Topic: ai-testing | Niche | id: q0831
 **Trap:** Thinking the pre-release suite covers production.
 
 **Source:** https://docs.langchain.com/langsmith/evaluation-concepts
+
+Verified: 2026-11-30
 
 ## Tools for AI evaluation (concepts, not used)
 
@@ -1004,6 +1116,8 @@ Run `npx promptfoo eval`. The output is a results table with one column per prov
 
 **Source:** https://www.promptfoo.dev/docs/configuration/guide/
 
+Verified: 2026-11-30
+
 ### What is DeepEval?
 
 Topic: ai-testing | Niche | id: q0833
@@ -1035,6 +1149,8 @@ Run with `deepeval test run test_example.py`. Scores are 0 to 1 and the threshol
 
 **Source:** https://deepeval.com/docs/getting-started
 
+Verified: 2026-11-30
+
 ### What are Langfuse and LangSmith?
 
 Topic: ai-testing | Niche | id: q0834
@@ -1047,6 +1163,8 @@ Topic: ai-testing | Niche | id: q0834
 **Trap:** Claiming familiarity from reading the landing page.
 
 **Source:** https://langfuse.com/docs/evaluation/overview
+
+Verified: 2026-11-30
 
 ## Working habits with AI output
 
@@ -1063,6 +1181,8 @@ Topic: ai-tools | Standard | id: q0835
 
 **Source:** https://docs.coderabbit.ai/
 
+Verified: 2026-11-30
+
 ### How do you use AI to generate test data, and what do you check?
 
 Topic: ai-tools | Standard | id: q0836
@@ -1075,6 +1195,8 @@ Topic: ai-tools | Standard | id: q0836
 **Trap:** Calling the model inside the test to create data.
 
 **Source:** https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+
+Verified: 2026-11-30
 
 ### What is the difference between evaluating a model and testing an application that uses one?
 
@@ -1089,6 +1211,8 @@ Topic: ai-testing | Niche | id: q0837
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+Verified: 2026-11-30
+
 ### How do you keep an agent from doing damage in your workflow?
 
 Topic: ai-tools | Standard | id: q0838
@@ -1102,6 +1226,8 @@ Topic: ai-tools | Standard | id: q0838
 
 **Source:** https://code.claude.com/docs/en/hooks-guide
 
+Verified: 2026-11-30
+
 ### An interviewer says "AI will write all the tests soon". How do you respond?
 
 Topic: ai-tools | Standard | id: q0839
@@ -1114,6 +1240,8 @@ Topic: ai-tools | Standard | id: q0839
 **Trap:** Defensiveness, or agreeing with no reservations.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+Verified: 2026-11-30
 
 ### How do you catch it when an AI tool gives you a wrong or invented answer in your work?
 
@@ -1129,6 +1257,8 @@ Topic: ai-tools | Standard | id: q1060
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
 
+Verified: 2026-11-30
+
 ## Rare tools from the ads
 
 ### What are LangGraph and Phoenix, and how would they help you test an agent?
@@ -1143,3 +1273,5 @@ Topic: ai-testing | Niche | id: q0840
 **Trap:** Pretending to have used them. Say you haven't, explain what they are, and show how you would test the agent.
 
 **Source:** https://docs.langchain.com/oss/python/langgraph/overview and https://arize.com/docs/phoenix
+
+Verified: 2026-11-30
