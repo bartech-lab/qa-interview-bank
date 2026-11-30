@@ -1718,7 +1718,7 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: api-tools | Core | id: q0353
 
-**Say:** A collection is a group of requests, organised in folders by feature, with shared auth and scripts set once at the collection or folder level. An environment is a set of variables per target, such as `dev`, `staging` and `local`, with `baseUrl`, credentials and IDs. The requests use `{{baseUrl}}`, so the same collection runs against any environment. Secrets go in the environment's secret or current value fields, not in the shared collection. Variables have scopes: local, data, environment, collection and global, and the narrower one wins.
+**Say:** A collection is a group of requests, organised in folders by feature, with shared auth and scripts set once at the collection or folder level. An environment is a set of variables per target, such as `dev`, `staging` and `local`, with `baseUrl`, credentials and IDs. The requests use `{{baseUrl}}`, so the same collection runs against any environment. Secrets go in secure variables or Postman Vault secrets, not in the shared collection. Variables have scopes: local, data, environment, collection and global, and the narrower one wins.
 
 **Full process:** building a collection from a spec.
 1. Create the collection, and import the OpenAPI file if there is one. This creates folders and requests.
