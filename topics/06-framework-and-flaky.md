@@ -1,6 +1,6 @@
 # Framework design, test data and flaky tests
 
-How to study this file: read the sections in order, because the framework walkthrough at the top is the one interviewers ask most. Say the **Say** text out loud until it sounds like you, then read **Full process** once so you can draw or type it when an interviewer says "show me". Every Playwright claim was checked against the current docs (Playwright 1.64 era). The Selenium and Cypress answers are deliberately short and conceptual.
+How to study this file: read the sections in order, because the framework walkthrough at the top is the one interviewers ask most. Say the **Say** text out loud until it sounds like you, then read **Full process** once so you can draw or type it when an interviewer says "show me". Every Playwright claim was checked against the current docs (Playwright 1.65). The Selenium and Cypress answers are deliberately short and conceptual.
 
 ## Framework design
 
@@ -54,6 +54,8 @@ Over time: the suite starts at a few smoke tests, grows by feature, and the nigh
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Walk me through your `playwright.config.ts`. Why each option?
 
 Topic: fw-architecture | Core | id: q0618
@@ -103,13 +105,15 @@ export default defineConfig({
 Output: a run prints per-test results, writes `blob-report/` on CI or `playwright-report/` locally, and keeps `test-results/` with traces for failures.
 
 **Follow-ups:**
-- *Why not `retries: 2` like the Playwright template?* The template's default is a starting point. With retries on, a test that fails once then passes is reported flaky, and teams stop looking. I want the first failure to be a failure, and I measure flakiness on purpose with repeat runs.
+- *Why not `retries: 2` like the Playwright template?* The template sets `retries: process.env.CI ? 2 : 0`, so it retries on CI only, and that is a starting point. With retries on, a test that fails once then passes is reported flaky, and teams stop looking. I want the first failure to be a failure, and I measure flakiness on purpose with repeat runs.
 - *Why a setup project and not `globalSetup`?* The docs recommend project dependencies: setup is a real test, so it appears in the HTML report and has traces. `globalSetup` has fewer features.
 - *What about timeouts?* I keep the defaults (30 s per test, 5 s per assertion). When a test needs more, I find out why. Raising a timeout to pass is hiding a slow product.
 
 **Trap:** Copy-pasting `retries: 2` and `workers: 1` on CI "to be safe". Both hide problems: retries hide flakiness, one worker hides isolation bugs and slows the suite down.
 
 **Source:** https://playwright.dev/docs/api/class-testconfig
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Explain your automation framework and its architecture.
 
@@ -133,6 +137,8 @@ Topic: fw-architecture | Core | id: q0619
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30
+
 ### How do you structure the tests, page objects and helpers in folders so it stays maintainable?
 
 Topic: fw-architecture | Core | id: q0620
@@ -153,6 +159,8 @@ Topic: fw-architecture | Core | id: q0620
 **Trap:** `utils.ts` with 80 functions. It becomes the place where everything lands and nobody can tell what is used.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you design fixtures? Give me an example.
 
@@ -209,6 +217,8 @@ export async function createAccount(request: APIRequestContext): Promise<Account
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you handle authentication in the framework?
 
 Topic: fw-architecture | Standard | id: q0622
@@ -247,6 +257,8 @@ What to know about the state file: it stores cookies, `localStorage` and, only w
 
 **Source:** https://playwright.dev/docs/auth
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you manage environments: local, staging, preview, production?
 
 Topic: fw-test-data | Core | id: q0623
@@ -262,7 +274,8 @@ const targets = {
 } as const;
 
 const name = (process.env.TARGET_ENV ?? 'local') as keyof typeof targets;
-if (!(name in targets)) throw new Error(`Unknown TARGET_ENV: ${name}`);
+if (!Object.hasOwn(targets, name)) throw new Error(`Unknown TARGET_ENV: ${name}`);
+for (const key of ['E2E_USER', 'E2E_PASSWORD']) if (!process.env[key]) throw new Error(`Missing ${key}`);
 
 export const env = { ...targets[name], name };
 ```
@@ -280,6 +293,8 @@ export const env = { ...targets[name], name };
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you set up reporting and CI for the suite?
 
 Topic: fw-architecture | Standard | id: q0624
@@ -288,7 +303,7 @@ Topic: fw-architecture | Standard | id: q0624
 
 **Full process:**
 1. Config: `reporter: process.env.CI ? 'blob' : 'html'`.
-2. Matrix job runs `npx playwright test --shard=${INDEX}/${TOTAL}` and uploads the `blob-report` folder as an artifact. Use `if: ${{ !cancelled() }}` (GitHub Actions) or `when: always` (GitLab CI) on the upload.
+2. Matrix job runs `npx playwright test --shard=${INDEX}/${TOTAL}` and uploads the `blob-report` folder as an artifact. Use `if: ${{ !cancelled() }}` (GitHub Actions) or `artifacts: when: always` (GitLab CI) on the upload.
 3. A merge job that needs all shards downloads the blobs into one folder and runs `npx playwright merge-reports --reporter html ./all-blob-reports`. The result is `playwright-report/`, uploaded as an artifact with a retention period.
 4. GitHub Actions example from the docs: `strategy: { fail-fast: false, matrix: { shardIndex: [1,2,3,4], shardTotal: [4] } }`. `fail-fast: false` lets all shards finish.
 5. GitLab CI has `parallel: 4` and the variables `CI_NODE_INDEX` and `CI_NODE_TOTAL`, so the command is `npx playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL`.
@@ -298,11 +313,13 @@ Topic: fw-architecture | Standard | id: q0624
 **Follow-ups:**
 - *Which report do you like?* HTML for people, JUnit for CI tools, and a custom reporter for flake counts. Allure works too when a team wants history and categories.
 - *Why a blob report?* Shards cannot be merged from HTML reports. Blobs carry all results and attachments.
-- *Do merged reports show flaky tests?* The final status only. A custom reporter or the list output must record flaky tests, or they disappear.
+- *Do merged reports show flaky tests?* Yes. Blob reports keep every attempt, so the merged report marks a test that passed on retry as flaky.
 
 **Trap:** Uploading artifacts only when the job passes. The failure is the case where you need the artifact.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you keep test scripts maintainable and scalable?
 
@@ -326,6 +343,8 @@ Topic: fw-architecture | Standard | id: q0625
 **Trap:** Saying "page object model" and stopping. POM is one tool. Independence and stable locators matter more.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you scale a suite to thousands of tests?
 
@@ -353,6 +372,8 @@ Topic: fw-architecture | Standard | id: q0626
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### You are given a take-home task to build a framework. What do you ship and how do you defend it?
 
 Topic: fw-architecture | Standard | id: q0627
@@ -376,6 +397,8 @@ Topic: fw-architecture | Standard | id: q0627
 
 **Source:** https://playwright.dev/docs/running-tests
 
+Verified: 2026-11-30
+
 ### How do you make sure the test environment matches what customers use?
 
 Topic: fw-architecture | Standard | id: q0628
@@ -396,6 +419,8 @@ Topic: fw-architecture | Standard | id: q0628
 **Trap:** Mirroring production data into staging. That is a privacy problem. Compare configuration, not customer data.
 
 **Source:** https://playwright.dev/docs/test-configuration
+
+Verified: 2026-11-30
 
 ## Page objects, fixtures and other patterns
 
@@ -455,6 +480,8 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 
 **Source:** https://playwright.dev/docs/pom
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Page objects vs fixtures vs Screenplay: what is the difference, and what do you prefer?
 
 Topic: fw-pom | Core | id: q0630
@@ -464,7 +491,7 @@ Topic: fw-pom | Core | id: q0630
 **Full process:**
 1. Fixture: `test.extend({ account: async ({ request }, use) => { ...create; await use(a); ...delete } })`. Lifetime and cleanup are its job.
 2. Page object: a class with locators and actions for one page or component.
-3. Screenplay: `Actor.named('Ann').whoCan(BrowseTheWeb.using(page)).attemptsTo(Login.with(...), AddToCart.item('book'))`. Tasks and interactions are small classes composed by the actor. In TypeScript, Serenity/JS implements it.
+3. Screenplay: `actorCalled('Ann').attemptsTo(Login.with(...), AddToCart.item('book'))`. Tasks and interactions are small classes composed by the actor. In TypeScript, Serenity/JS implements it, and its Playwright integration gives the actor the ability to browse.
 4. How they combine in Playwright: a fixture builds the page object, so `test` only names it. Page objects do not create data. Fixtures do not click.
 5. Decision rule: more than three tests share the same UI steps, make a page or component object. Setup that needs cleanup, make a fixture. A one-off, keep it in the test.
 
@@ -475,6 +502,8 @@ Topic: fw-pom | Core | id: q0630
 **Trap:** Saying "fixtures replace POM" or "POM is dead". They are not the same layer.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+Verified: 2026-11-30
 
 ### What are the anti-patterns of the Page Object Model?
 
@@ -498,6 +527,8 @@ Topic: fw-pom | Core | id: q0631
 **Trap:** Saying "no anti-patterns, POM is best practice". Interviewers want to know you have seen it fail.
 
 **Source:** https://playwright.dev/docs/pom
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why does the Page Object Model fail at scale, and what do you do instead?
 
@@ -621,6 +652,8 @@ Each class has three parts: the fields (locators and components), the constructo
 
 **Source:** https://playwright.dev/docs/pom
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Should assertions be inside page objects?
 
 Topic: fw-pom | Core | id: q0633
@@ -640,6 +673,8 @@ Topic: fw-pom | Core | id: q0633
 **Trap:** Saying "both are fine". Pick one and give the reason.
 
 **Source:** https://playwright.dev/docs/pom
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why store `Locator` objects in page objects and not element handles?
 
@@ -661,6 +696,8 @@ Topic: fw-pom | Standard | id: q0634
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you prevent state leaking between page objects in parallel tests?
 
 Topic: fw-pom | Standard | id: q0635
@@ -679,6 +716,8 @@ Topic: fw-pom | Standard | id: q0635
 **Trap:** Thinking the page object is safe because tests run in different files. Workers reuse module state for tests in the same worker process.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you handle data-driven tests with page objects?
 
@@ -713,6 +752,8 @@ for (const { name, email, error } of cases) {
 
 **Source:** https://playwright.dev/docs/test-parameterize
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Test data and environments
 
 ### How do you manage test data in automation? What is your strategy?
@@ -738,6 +779,8 @@ Topic: fw-test-data | Core | id: q0637
 **Trap:** Saying "Excel or JSON files". That describes where data is stored, not how tests stay independent.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you seed test data through the API? Show me.
 
@@ -789,6 +832,8 @@ test('support can cancel an order', async ({ page, order }) => {
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ### A result appears about once in 40 calls, and you cannot seed the environment or mock. How do you test it, and on which level?
 
 Topic: fw-test-data | Core | id: q0639
@@ -816,6 +861,8 @@ Topic: fw-test-data | Core | id: q0639
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30
+
 ### How do you keep test data safe when tests run in parallel?
 
 Topic: fw-test-data | Core | id: q0640
@@ -837,6 +884,8 @@ Topic: fw-test-data | Core | id: q0640
 **Trap:** `workers: 1` as the cure for data collisions. The suite becomes slow, and the first time someone raises the workers, it breaks.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you clean up test data?
 
@@ -860,6 +909,8 @@ Topic: fw-test-data | Standard | id: q0641
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Why is deterministic test data preferred over fully random data?
 
 Topic: fw-test-data | Standard | id: q0642
@@ -881,6 +932,8 @@ Topic: fw-test-data | Standard | id: q0642
 **Trap:** "Random is better because it finds more bugs." It also finds bugs nobody can reproduce.
 
 **Source:** https://playwright.dev/docs/api/class-testinfo
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you handle test data privacy and PII? What about data masking?
 
@@ -904,6 +957,8 @@ Topic: fw-test-data | Standard | id: q0643
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### How do you test a data migration? Tell me about a tool you built for it.
 
 Topic: fw-test-data | Standard | id: q0644
@@ -925,6 +980,8 @@ Topic: fw-test-data | Standard | id: q0644
 **Trap:** Reporting "migrated 100%" from a row count. Counts match even when content is wrong.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30
 
 ### How do you handle test environments and configuration across them (a test environment management strategy)?
 
@@ -949,6 +1006,8 @@ Topic: fw-test-data | Standard | id: q0645
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+Verified: 2026-11-30
+
 ### How do you test with third-party integrations and credentials (webhooks, Shopify, email)?
 
 Topic: fw-test-data | Standard | id: q0646
@@ -969,6 +1028,8 @@ Topic: fw-test-data | Standard | id: q0646
 **Trap:** Mocking everything. Then the test proves your mock, and the real integration can fail unseen.
 
 **Source:** https://playwright.dev/docs/api/class-testconfig
+
+Verified: 2026-11-30
 
 ## Flaky tests
 
@@ -995,6 +1056,8 @@ Topic: fw-flaky | Core | id: q0647
 **Trap:** "I add retries" or "I add a wait". Both are the answer interviewers expect you to avoid.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you detect flaky tests in the first place?
 
@@ -1045,6 +1108,8 @@ export default FlakeReporter;
 
 **Source:** https://playwright.dev/docs/test-cli
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you measure a flake rate and report it?
 
 Topic: fw-flaky | Core | id: q0649
@@ -1068,6 +1133,8 @@ Topic: fw-flaky | Core | id: q0649
 
 **Source:** https://playwright.dev/docs/api/class-testcase
 
+Verified: 2026-11-30
+
 ### What are the root causes of flaky tests? How do you classify them?
 
 Topic: fw-flaky | Core | id: q0650
@@ -1090,6 +1157,8 @@ Topic: fw-flaky | Core | id: q0650
 **Trap:** One bucket called "timing". It blocks diagnosis.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### If Playwright has auto-waiting, why do flaky tests still happen?
 
@@ -1121,6 +1190,8 @@ await expect(page.getByRole('status')).toHaveText('Saved');
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Should retries be used to fix flaky tests?
 
 Topic: fw-flaky | Standard | id: q0652
@@ -1150,6 +1221,8 @@ test.describe('bulk ticket merge', () => {
 
 **Source:** https://playwright.dev/docs/test-retries
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### A flaky test is blocking a release. Do you disable it?
 
 Topic: fw-flaky | Standard | id: q0653
@@ -1178,6 +1251,8 @@ or tag it `@quarantine` and run the tag in a separate non-blocking job with `--g
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you prove a flaky test is really fixed?
 
 Topic: fw-flaky | Standard | id: q0654
@@ -1201,6 +1276,8 @@ Topic: fw-flaky | Standard | id: q0654
 
 **Source:** https://playwright.dev/docs/test-cli
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Tell me about the last flaky test you fixed. Walk me through the process.
 
 Topic: fw-flaky | Standard | id: q0655
@@ -1223,6 +1300,8 @@ Topic: fw-flaky | Standard | id: q0655
 **Trap:** A story where the fix was a longer timeout or a retry.
 
 **Source:** https://playwright.dev/docs/test-cli
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you debug a flaky test with Playwright traces?
 
@@ -1249,6 +1328,8 @@ Topic: fw-flaky | Standard | id: q0656
 
 **Source:** https://playwright.dev/docs/test-cli
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is wrong with a fixed sleep, and what do you do instead?
 
 Topic: fw-flaky | Standard | id: q0657
@@ -1274,6 +1355,8 @@ Topic: fw-flaky | Standard | id: q0657
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you tell a flaky test from a real product bug?
 
 Topic: fw-flaky | Standard | id: q0658
@@ -1294,6 +1377,8 @@ Topic: fw-flaky | Standard | id: q0658
 **Trap:** Assuming every intermittent failure is a test problem.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you handle a test that passes locally but fails in CI?
 
@@ -1318,6 +1403,8 @@ Topic: fw-flaky | Standard | id: q0659
 **Trap:** "CI is just slow." Slow CI is where races show.
 
 **Source:** https://playwright.dev/docs/test-cli
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Tests are flaky with 4 workers on one machine. Someone fixed it with 1 worker and 4 shards. What do you do?
 
@@ -1377,7 +1464,7 @@ for (const offer of ['Majorka', 'Kreta', 'Rodos', 'Zanzibar']) {
 ```
 
 **Full process:**
-1. Reproduce: 4 workers, `--repeat-each=20`, `--retries=0`. Count the failures.
+1. Reproduce: 4 workers, `--repeat-each=20`, `--retries=0`, with `fullyParallel: true` so the tests in one file run side by side. Count the failures.
 2. Read the trace of a failed run and look for data the test did not create.
 3. Name the shared thing: an account, a record, a file, a port, or the machine's CPU.
 4. Fix the cause: own data per test through a fixture. For CPU: fewer workers or a bigger runner, said openly as a resource limit.
@@ -1390,6 +1477,8 @@ for (const offer of ['Majorka', 'Kreta', 'Rodos', 'Zanzibar']) {
 **Trap:** Saying "it works now, so it is fixed". Also the opposite mistake: saying shards always hide shared state. They hide only what lives on the machine.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you stop flaky tests from coming back?
 
@@ -1412,6 +1501,8 @@ Topic: fw-flaky | Standard | id: q0661
 **Trap:** A document of "best practices" nobody checks.
 
 **Source:** https://github.com/playwright-community/eslint-plugin-playwright
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Test automation strategy and suite maintenance
 
@@ -1437,6 +1528,8 @@ Topic: fw-automation | Core | id: q0662
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### Coverage versus value: how do you judge a test suite?
 
 Topic: fw-automation | Core | id: q0663
@@ -1458,6 +1551,8 @@ Topic: fw-automation | Core | id: q0663
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30
+
 ### How do you enforce test code rules? Tell me about ESLint for Playwright.
 
 Topic: fw-automation | Core | id: q0664
@@ -1474,7 +1569,7 @@ import playwright from 'eslint-plugin-playwright';
 
 export default defineConfig([
   {
-    files: ['tests/**'],
+    files: ['tests/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
     rules: {
       'playwright/no-force-option': 'error',
@@ -1504,6 +1599,8 @@ export default defineConfig([
 
 **Source:** https://github.com/playwright-community/eslint-plugin-playwright
 
+Verified: 2026-11-30
+
 ### What do you look for when you review test code?
 
 Topic: fw-automation | Core | id: q0665
@@ -1531,6 +1628,8 @@ Topic: fw-automation | Core | id: q0665
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### You take over a broken, flaky suite. What do you do in the first 30 days?
 
 Topic: fw-automation | Core | id: q0666
@@ -1555,6 +1654,8 @@ Topic: fw-automation | Core | id: q0666
 
 **Source:** https://playwright.dev/docs/test-retries
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you decide to remove or rewrite a test?
 
 Topic: fw-automation | Standard | id: q0667
@@ -1577,14 +1678,16 @@ Topic: fw-automation | Standard | id: q0667
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30
+
 ### How do you govern a skip list so skipped tests do not rot?
 
 Topic: fw-automation | Standard | id: q0668
 
-**Say:** A skip is a debt, so it needs a reason, an owner, a ticket and a date, and a place where everyone can see the count. Skips with no reason fail lint. A weekly or monthly review shows how many are skipped, how old they are, and which ones can come back. I prefer to quarantine by tag and run them in a non-blocking job, because then I still get data. When a test comes back, I prove it with a repeat run.
+**Say:** A skip is a debt, so it needs a reason, an owner, a ticket and a date, and a place where everyone can see the count. A conditional skip with no reason fails lint, and the report lists every other skip with its owner and age. A weekly or monthly review shows how many are skipped, how old they are, and which ones can come back. I prefer to quarantine by tag and run them in a non-blocking job, because then I still get data. When a test comes back, I prove it with a repeat run.
 
 **Full process:**
-1. Lint: `playwright/no-skipped-test` and `playwright/require-annotation-reason` as errors (the second rule requires a reason on `.skip()` and `.fixme()`).
+1. Lint: `playwright/no-skipped-test` and `playwright/require-annotation-reason` as errors. The second rule checks only the conditional form, such as `test.skip(condition, 'reason')`; it does not see `test.fixme(title, details, body)`, so the report in step 3 checks the step 2 annotation.
 2. Convention: `test.fixme(title, body)` for "broken, will fix", with a description with ticket and owner:
 ```ts
 test.fixme(
@@ -1600,11 +1703,13 @@ test.fixme(
 
 **Follow-ups:**
 - *Conditional skips (`test.skip(browserName === 'webkit')`)?* Fine when the reason is a real platform limit, stated in the message.
-- *A skip by a developer in a rush?* Review catches it; lint requires the reason.
+- *A skip by a developer in a rush?* Review catches it; lint requires the reason for a conditional skip, and the report shows the rest.
 
 **Trap:** `test.skip()` as a hiding place for product bugs. Never hide a product bug by any means.
 
 **Source:** https://playwright.dev/docs/test-annotations
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you use tags and projects to split a suite (smoke, regression, slow)?
 
@@ -1631,6 +1736,8 @@ test('guest can pay with a card', { tag: ['@smoke', '@checkout'] }, async ({ pag
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is a quality gate in CI, and how do you design one?
 
 Topic: fw-automation | Standard | id: q0670
@@ -1652,6 +1759,8 @@ Topic: fw-automation | Standard | id: q0670
 **Trap:** Making a long suite required, then adding retries to keep it passing.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+Verified: 2026-11-30
 
 ### How do you make accessibility the contract of your locators? Tell me the story.
 
@@ -1679,6 +1788,8 @@ Topic: fw-automation | Standard | id: q0671
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Tell me about migrating an E2E suite to a product redesign.
 
 Topic: fw-automation | Standard | id: q0672
@@ -1700,6 +1811,8 @@ Topic: fw-automation | Standard | id: q0672
 **Trap:** Rewriting all the tests at once in one merge request.
 
 **Source:** https://playwright.dev/docs/test-configuration
+
+Verified: 2026-11-30
 
 ### How do you use AI in test automation, and how do you stay in control?
 
@@ -1724,6 +1837,8 @@ Topic: fw-automation | Standard | id: q0673
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you keep a visual regression suite stable?
 
 Topic: fw-automation | Standard | id: q0674
@@ -1746,6 +1861,8 @@ Topic: fw-automation | Standard | id: q0674
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Other tools: Selenium, Cypress, WebdriverIO
 
 ### How does Playwright differ from Selenium? When would you choose one?
@@ -1757,7 +1874,7 @@ Topic: tools-other-e2e | Core | id: q0675
 **Full process:**
 1. Waiting: Selenium leaves synchronization to you (implicit, explicit and fluent waits). Playwright actions wait for actionability, and its assertions retry.
 2. Tooling: Playwright includes a runner, fixtures, reporters, trace viewer, codegen. Selenium is a browser-driving library; the runner, assertions and reports come from other tools (JUnit, TestNG, pytest, and so on).
-3. Languages: Selenium has the broadest language support. Playwright supports TypeScript/JavaScript, Python, Java and .NET.
+3. Languages: Selenium has the broadest language support. Playwright supports TypeScript/JavaScript, Python, Java and .NET; its own test runner, Playwright Test, is for TypeScript/JavaScript, and the other languages use pytest, JUnit or TestNG, and MSTest, NUnit or xUnit.
 4. Isolation: Playwright creates a fresh browser context per test, which is cheap. In Selenium you manage sessions and cleanup yourself.
 5. Network control: Playwright intercepts and mocks requests. Selenium 4 added some capabilities through BiDi, but it is less central to the workflow.
 6. Scale: both can run in parallel. Selenium Grid distributes sessions across nodes. Playwright shards a suite across CI machines.
@@ -1770,6 +1887,8 @@ Topic: tools-other-e2e | Core | id: q0675
 **Trap:** Claiming experience you do not have, or bashing Selenium. Be honest about the boundary and show you understand the concepts.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+Verified: 2026-11-30
 
 ### How do waits work in Selenium? Implicit, explicit and fluent.
 
@@ -1798,6 +1917,8 @@ button.click();
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+Verified: 2026-11-30
+
 ### Playwright versus Cypress: how do they differ?
 
 Topic: tools-other-e2e | Core | id: q0677
@@ -1820,6 +1941,8 @@ Topic: tools-other-e2e | Core | id: q0677
 
 **Source:** https://docs.cypress.io/app/core-concepts/retry-ability
 
+Verified: 2026-11-30
+
 ### How does Selenium's architecture work, and what is Selenium Grid?
 
 Topic: tools-other-e2e | Core | id: q0678
@@ -1840,6 +1963,8 @@ Topic: tools-other-e2e | Core | id: q0678
 **Trap:** Describing details you are not sure of. Keep it at the level you know and say so.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+Verified: 2026-11-30
 
 ### What are common Selenium exceptions and what do they tell you?
 
@@ -1862,6 +1987,8 @@ Topic: tools-other-e2e | Core | id: q0679
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is WebdriverIO and where does it sit?
 
 Topic: tools-other-e2e | Standard | id: q0680
@@ -1880,11 +2007,13 @@ Topic: tools-other-e2e | Standard | id: q0680
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+Verified: 2026-11-30
+
 ### How would you handle the Selenium tasks people ask about: iframes, dropdowns, file downloads, screenshots?
 
 Topic: tools-other-e2e | Standard | id: q0681
 
-**Say:** Iframes: in Selenium you switch the driver's context into the frame, act, switch back; Playwright instead narrows with `frameLocator()`. Dropdowns: Selenium has a `Select` helper for native selects; Playwright uses `selectOption`. Downloads: Selenium sets the browser's download directory through options; in Playwright you wait for the `download` event started with the click. Screenshots: `TakesScreenshot` in Selenium; in Playwright `page.screenshot()` and automatic screenshots on failure. For each check the current docs before writing code. If you have done these in Selenium daily, name the cases; if not, say so and map them from Playwright and the concept.
+**Say:** Iframes: in Selenium you switch the driver's context into the frame, act, switch back; Playwright instead narrows with `frameLocator()`. Dropdowns: Selenium has a `Select` helper for native selects; Playwright uses `selectOption`. Downloads: Selenium sets the browser's download directory through options; in Playwright you wait for the `download` event started with the click. Screenshots: `TakesScreenshot` in Selenium; in Playwright `page.screenshot()`, and automatic screenshots on failure with `screenshot: 'only-on-failure'` in the config (the default is off). For each check the current docs before writing code. If you have done these in Selenium daily, name the cases; if not, say so and map them from Playwright and the concept.
 
 **Full process:**
 1. iframe (Selenium): `driver.switchTo().frame(...)`, work, then `driver.switchTo().defaultContent()`. Playwright: `page.frameLocator('...').getByRole('button', { name: 'Pay', exact: true })`.
@@ -1898,6 +2027,8 @@ Topic: tools-other-e2e | Standard | id: q0681
 **Trap:** Using a JavaScript click or `executeScript` to get around a hidden or covered element. It skips what a user would hit.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## Migrating between tools
 
@@ -1926,6 +2057,8 @@ Topic: migration-frameworks | Niche | id: q0682
 
 **Source:** https://playwright.dev/docs/test-projects
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you run old and new suites side by side during a migration?
 
 Topic: migration-frameworks | Niche | id: q0683
@@ -1946,6 +2079,8 @@ Topic: migration-frameworks | Niche | id: q0683
 **Trap:** Turning off the old suite before the new one is trusted.
 
 **Source:** https://playwright.dev/docs/test-projects
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you convince a team to change test tools or frameworks?
 
@@ -1968,6 +2103,8 @@ Topic: migration-frameworks | Niche | id: q0684
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### What do you keep when you move from one tool to another, and what do you throw away?
 
 Topic: migration-frameworks | Niche | id: q0685
@@ -1986,6 +2123,8 @@ Topic: migration-frameworks | Niche | id: q0685
 **Trap:** Porting tests whose value nobody can state.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30
 
 ## General automation questions
 
@@ -2008,6 +2147,8 @@ Topic: fw-automation | Standard | id: q0686
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30
+
 ### What types of automation frameworks exist (data-driven, keyword-driven, hybrid, BDD)? Which do you use?
 
 Topic: fw-automation | Standard | id: q0687
@@ -2026,6 +2167,8 @@ Topic: fw-automation | Standard | id: q0687
 **Trap:** Naming a framework type as an achievement. Say what problem it solved.
 
 **Source:** https://playwright.dev/docs/test-parameterize
+
+Verified: 2026-11-30
 
 ### How do you mock APIs in tests, and when should you not?
 
@@ -2053,6 +2196,8 @@ await expect(page.getByRole('alert')).toHaveText('Orders are unavailable. Try ag
 
 **Source:** https://playwright.dev/docs/best-practices
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you test AI features (for example an AI support agent) in an automated suite?
 
 Topic: fw-automation | Standard | id: q0689
@@ -2064,7 +2209,7 @@ Topic: fw-automation | Standard | id: q0689
 2. Assert structure: the message list has one new bot message, the handoff button is enabled.
 3. Isolated state: each test creates its own conversation.
 4. Content: a regex for a stable fragment only.
-5. Quality evaluation: a golden set of fixed tasks, scored by code, run at temperature 0, compared to earlier runs to flag regressions.
+5. Quality evaluation: a golden set of fixed tasks, scored by code, run with the sampling settings fixed where the model allows it (some newer models reject a temperature setting), compared to earlier runs to flag regressions.
 
 **Follow-ups:**
 - *Prompt injection?* I test that instructions hidden in user content do not change behaviour; I check the output for forbidden actions, not for wording.
@@ -2072,3 +2217,5 @@ Topic: fw-automation | Standard | id: q0689
 **Trap:** Asserting `toHaveText('Sure, I can help you with that!')` on a model reply.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+Verified: 2026-11-30
