@@ -4953,7 +4953,7 @@ Topic: pw-visual | Core | id: q0136
 **Full process:**
 1. Run in the same container locally and in CI:
 ```bash
-docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test --update-snapshots
+docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --update-snapshots
 ```
 2. Pin the image tag to the same version as the `@playwright/test` package.
 3. Commit the baselines made in the container only.
@@ -5097,7 +5097,7 @@ Topic: pw-visual | Standard | id: q0141
 
 **Full process:**
 1. Open the HTML report. Check the expected, actual and diff images.
-2. Run in the CI image: `docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test tests/visual`.
+2. Run in the CI image: `docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test tests/visual`.
 3. Same result as CI: reproduced, and the cause is rendering in that image. Different result: the baselines are from another environment.
 4. Regenerate in the CI image with `--update-snapshots`, review the diff in git, and commit.
 5. Prevent: pin the image version and run baseline updates only through a CI job.
@@ -5936,7 +5936,7 @@ export class LoginPage {
   }
 }
 ```
-5. Update the CI image to `mcr.microsoft.com/playwright:v1.65.0-noble` and keep the `@playwright/test` version the same.
+5. Update the CI image to `mcr.microsoft.com/playwright:v1.65.1-noble` and keep the `@playwright/test` version the same.
 6. Regenerate agent definitions if you use them: `npx playwright init-agents --loop=claude`.
 
 **Follow-ups:**
