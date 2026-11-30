@@ -102,7 +102,7 @@ Per question, in file order:
 - (b) **Check claims against current docs.** Every claim that names a version, an API, a default, a limit or a behaviour is checked against the tool's current docs (Context7 first, then the question's Source link, then the release notes).
 - (c) **Check the Source links.** `python3 tools/link_check.py` checks every file (it takes no file argument); run it once per session and read the rows of the session's files. Then open each Source of a reviewed question and confirm it supports the claim it is cited for. (13-live-coding has no Source lines, so the pilot did not exercise this step.)
 - (d) **Fix** only what is wrong, stale or unclear, in the author's voice. Correct answers are not rewritten. A changed title goes into `tests/retitled.json` with its reason in the retitle table of `docs/phase10-spec.md`. A question no longer worth asking is listed for removal in the plan's State entry; it is removed only with the maintainer's yes.
-- (e) **Set the Verified line** with today's date and the versions actually run or read. A question with nothing to run names the versions of the docs it was checked against; a tool-free question gets only the date.
+- (e) **Set the Verified line** with today's date and the versions actually run or read. Name a tool only when the answer's point depends on it: its API, its behaviour, a default or a version. A question whose point holds without the tool gets only the date, even when a short check in it ran on Node or TypeScript (boundary values, decision tables, state transitions, pairwise): such answers do not age, and a named tool would mark them out of date after 12 months. A question with nothing to run names the versions of the docs it was checked against.
 
 Who does what:
 

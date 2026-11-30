@@ -1858,7 +1858,7 @@ console.log(`bva: ${cases.length} cases ok`);
 
 **Trap:** Giving only 17, 18, 65, 66 and nothing for the types of bad input. The other trap is not asking if the boundary is inclusive.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-11-30
 
 ### Whiteboard task, 15 min: shipping and discount rules depend on membership, order total and a coupon. Design the tests with a decision table.
 
@@ -1925,7 +1925,7 @@ console.log(`decision table: ${rules.length} rules ok`);
 
 **Trap:** Testing only the happy rule and one "negative" rule. The second trap is skipping the boundary on the total.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-11-30
 
 ### Whiteboard task, 15 min: an order goes through new, paid, shipped, delivered and can be cancelled. Design the tests with a state transition model.
 
@@ -1993,7 +1993,7 @@ console.log(`state: ${valid} valid and ${invalid} invalid pairs ok`);
 
 **Trap:** Testing the valid chain only. The second trap is not checking that a rejected event leaves the state, the stock and the money untouched.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-11-30
 
 ### Whiteboard task, 15 min: the checkout runs on 3 browsers, 3 operating systems, 3 payment methods and 2 languages. You cannot run 54 combinations. What do you run?
 
@@ -2092,7 +2092,7 @@ console.log(`pairwise: ${rows.length} rows instead of ${fullProduct}, every pair
 
 **Trap:** Saying "I would test everything" or "I would test only Chrome". The other trap is calling pairwise random sampling.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-11-30
 
 ### Whiteboard task, 15 min: "Test a file upload on a profile page." No requirements are given.
 
