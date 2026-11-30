@@ -145,6 +145,8 @@ Behaviour over time: PostgreSQL never refreshes a materialized view on its own. 
 
 **Source:** https://www.postgresql.org/docs/16/rules-materializedviews.html and https://www.postgresql.org/docs/16/sql-refreshmaterializedview.html
 
+Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+
 ### What is the difference between DELETE and TRUNCATE, and what happens with related tables?
 
 Topic: sql-core | Core | id: q0414
@@ -222,6 +224,8 @@ MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled bac
 
 **Source:** https://www.postgresql.org/docs/16/sql-truncate.html and https://dev.mysql.com/doc/refman/8.4/en/truncate-table.html
 
+Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+
 ### What is the difference between UNION and UNION ALL?
 
 Topic: sql-core | Core | id: q0415
@@ -263,6 +267,8 @@ Notes: `ORDER BY` goes once, at the end, and applies to the whole result. `UNION
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+Verified: 2026-11-30, MySQL 8.4.13
+
 ### Why do we use many smaller tables instead of one big table?
 
 Topic: sql-core | Core | id: q0416
@@ -303,6 +309,8 @@ GROUP BY c.id, c.name ORDER BY c.id;
 **Trap:** Answering only "to save space" or "it is faster". Space is a side effect. The main reason is consistency (one source of truth), and joins can make some reads slower, not faster.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+Verified: 2026-11-30
 
 ### How do you measure how fast a query is?
 
@@ -374,6 +382,8 @@ ROLLBACK;
 **Trap:** Calling `EXPLAIN ANALYZE` safe. It executes the statement, so an `UPDATE` or `DELETE` really changes data. The other trap: testing on a tiny table, where a sequential scan is the fastest plan and nothing looks wrong.
 
 **Source:** https://www.postgresql.org/docs/16/using-explain.html and https://www.postgresql.org/docs/16/pgstatstatements.html
+
+Verified: 2026-11-30, PostgreSQL 16.15
 
 ### How do you optimize a slow query?
 
@@ -449,6 +459,8 @@ Output: `106, 107, 108`.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html and https://www.postgresql.org/docs/16/indexes-opclass.html
 
+Verified: 2026-11-30, PostgreSQL 16.15
+
 ## SQL fundamentals
 
 ### In what order does a SELECT run?
@@ -484,6 +496,8 @@ MySQL difference: MySQL also allows aliases in `GROUP BY` and `HAVING`, and in `
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+
 ### What is the difference between WHERE and HAVING?
 
 Topic: sql-core | Standard | id: q0420
@@ -510,6 +524,8 @@ Output: `Anna Nowak 510.00`, `Clara Diaz 425.00`. Ben (50.00) and Dawid (70.00) 
 **Trap:** Putting a non-aggregate condition in `HAVING` (`HAVING status = 'paid'`). It works when the column is in `GROUP BY`, and PostgreSQL even moves it into `WHERE`, but MySQL 8.4 filters after grouping. It also shows the author did not understand the order.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
 ### Explain every kind of JOIN with a small example.
 
@@ -614,6 +630,8 @@ MySQL differences: MySQL has no `FULL JOIN`. Emulate it with a `LEFT JOIN` plus 
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+Verified: 2026-11-30
+
 ### What is the difference between a condition in ON and in WHERE on a LEFT JOIN?
 
 Topic: sql-core | Standard | id: q0422
@@ -654,6 +672,8 @@ Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 a
 **Trap:** A query that "has a LEFT JOIN" but filters the right table in `WHERE`. It returns the same rows as an inner join, and the author thinks it keeps unmatched rows.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+Verified: 2026-11-30
 
 ### How do NULLs behave in comparisons and aggregates?
 
@@ -700,6 +720,8 @@ MySQL difference: `FILTER (WHERE ...)` does not exist, use `SUM(coupon IS NULL)`
 
 **Source:** https://www.postgresql.org/docs/16/functions-comparison.html
 
+Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+
 ### Why can NOT IN return no rows, and what do you use instead?
 
 Topic: sql-core | Standard | id: q0424
@@ -722,6 +744,8 @@ SELECT * FROM a WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.id = a.id);    -- (1, 
 **Trap:** Testing the query only on data without `NULL`s and concluding it works. A test that finds "customers without orders" with `NOT IN` passes until the first row with a `NULL` foreign key.
 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
+
+Verified: 2026-11-30
 
 ### What are the rules for GROUP BY, and why does "must appear in the GROUP BY clause" happen?
 
@@ -767,6 +791,8 @@ Note `COUNT(o.id)` and not `COUNT(*)`: with the `LEFT JOIN`, `COUNT(*)` gives 1 
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What is DISTINCT and when do you avoid it?
 
 Topic: sql-core | Standard | id: q0426
@@ -803,6 +829,8 @@ FROM orders ORDER BY customer_id, ordered_at DESC;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### How does LIKE work and what are its performance limits?
 
 Topic: sql-core | Standard | id: q0427
@@ -828,6 +856,8 @@ To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME\_10' ESCAPE '
 **Trap:** Using `LIKE '%text%'` for a search feature on a big table and expecting an index to help.
 
 **Source:** https://www.postgresql.org/docs/16/functions-matching.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you write a CASE expression, and where is it useful?
 
@@ -879,6 +909,8 @@ The portable form works in MySQL too: `SUM(CASE WHEN status = 'paid' THEN 1 ELSE
 **Trap:** Forgetting `ELSE`, which leaves `NULL`s that then disappear in a later `<>` filter.
 
 **Source:** https://www.postgresql.org/docs/16/functions-conditional.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### What is the difference between a subquery, a correlated subquery and a CTE?
 
@@ -942,6 +974,8 @@ MySQL difference: CTEs work from MySQL 8.0. `date_trunc` does not exist, use `DA
 
 **Source:** https://www.postgresql.org/docs/16/queries-with.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### How do you work with dates and times in SQL?
 
 Topic: sql-core | Standard | id: q0430
@@ -978,6 +1012,8 @@ MySQL differences: `NOW()`, `CURDATE()`, `DATEDIFF(a, b)`, `DATE_ADD(ts, INTERVA
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What are INTERSECT and EXCEPT, and when do you use them in testing?
 
 Topic: sql-core | Standard | id: q0431
@@ -1010,6 +1046,8 @@ MySQL: `INTERSECT` and `EXCEPT` exist from 8.0.31. Oracle calls `EXCEPT` `MINUS`
 **Trap:** Running `EXCEPT` in one direction only. It shows rows missing in the second table but not extra rows there.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ## Window functions, duplicates and ranking
 
@@ -1054,6 +1092,8 @@ MySQL: window functions exist from MySQL 8.0, not in 5.7.
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-window.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### What is the difference between ROW_NUMBER, RANK and DENSE_RANK?
 
 Topic: sql-core | Standard | id: q0433
@@ -1092,6 +1132,8 @@ Reading it: the two monitors tie for first. `RANK` jumps to 3 for the keyboards,
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### How do you get the latest row per group (the latest order per customer)?
 
 Topic: sql-core | Standard | id: q0434
@@ -1128,6 +1170,8 @@ Customers 5 and 6 have no orders, so they do not appear.
 **Trap:** `GROUP BY customer_id` with `MAX(ordered_at)` and then trying to add the order id: it is not allowed, or gives the wrong order's id.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you find the Nth highest value (for example the second highest order total)?
 
@@ -1168,6 +1212,8 @@ MySQL: `LIMIT 1 OFFSET 1`, or `LIMIT 1, 1`, with the same `DISTINCT`.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### How do you compare a row with the previous row (LAG and LEAD)?
 
 Topic: sql-core | Standard | id: q0436
@@ -1205,6 +1251,8 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 **Trap:** Forgetting `PARTITION BY`, so the first order of customer 3 is compared with the last order of customer 1.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you find duplicate rows, and how do you delete them safely?
 
@@ -1250,6 +1298,8 @@ MySQL differences: the delete form is `DELETE c FROM customers c JOIN (...) d ON
 
 **Source:** https://www.postgresql.org/docs/16/sql-delete.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ## Transactions, ACID, isolation and locks
 
 ### What is a transaction and what does ACID mean?
@@ -1281,6 +1331,8 @@ PostgreSQL runs every statement in an implicit transaction (autocommit) when you
 **Trap:** Saying "consistency" means the same as in the CAP theorem. In ACID it means the data obeys the rules (constraints), which is different from the consistency of replicas in distributed systems.
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-transactions.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What are the isolation levels and which anomalies do they allow?
 
@@ -1325,6 +1377,8 @@ MySQL InnoDB: Repeatable Read is the default, and it uses next-key locks to bloc
 
 **Source:** https://www.postgresql.org/docs/16/transaction-iso.html and https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What kinds of locks exist, and what is a deadlock?
 
 Topic: sql-core | Standard | id: q0440
@@ -1362,6 +1416,8 @@ MySQL InnoDB also detects deadlocks and rolls back one transaction (error 1213).
 
 **Source:** https://www.postgresql.org/docs/16/explicit-locking.html and https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What is the difference between pessimistic and optimistic locking?
 
 Topic: sql-core | Standard | id: q0441
@@ -1393,6 +1449,8 @@ The check for a tester: after two parallel saves, exactly one succeeds and the o
 
 **Source:** https://www.postgresql.org/docs/16/explicit-locking.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ## Indexes and performance
 
 ### How does an index work and what is a B-tree?
@@ -1422,6 +1480,8 @@ SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'orders' ORDER BY i
 **Trap:** "Index everything". Each index slows writes and uses space.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-types.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How does the column order in a composite index matter?
 
@@ -1457,6 +1517,8 @@ PostgreSQL can occasionally use a non-leading column of a multi-column index, bu
 
 **Source:** https://www.postgresql.org/docs/16/indexes-multicolumn.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What is a covering index?
 
 Topic: sql-core | Standard | id: q0444
@@ -1475,6 +1537,8 @@ If the plan shows `Heap Fetches: N` with a high number, run `VACUUM` on the tabl
 **Trap:** Expecting an index-only scan right after loading data. Until `VACUUM` (or autovacuum) runs, PostgreSQL still visits the table.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-index-only-scans.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### When is an index not used?
 
@@ -1499,6 +1563,8 @@ To prove the planner could use an index, temporarily run `SET enable_seqscan = o
 **Trap:** Forcing the index with hints. PostgreSQL has no query hints by design. Fix statistics, the query, or the index.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you read the output of EXPLAIN and EXPLAIN ANALYZE?
 
@@ -1535,6 +1601,8 @@ MySQL: `EXPLAIN` shows a table with `type` (`ALL` is a full scan, `ref`, `range`
 
 **Source:** https://www.postgresql.org/docs/16/using-explain.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What is the N+1 query problem?
 
 Topic: sql-core | Standard | id: q0447
@@ -1563,6 +1631,8 @@ How a tester finds it: turn on statement logging (`log_statement = 'all'` in a t
 
 **Source:** https://www.postgresql.org/docs/16/runtime-config-logging.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### What is a query plan cache and parameterized query, and why do they matter?
 
 Topic: sql-core | Standard | id: q0448
@@ -1585,6 +1655,8 @@ In application code the driver does this for you: pass values as parameters, nev
 **Trap:** Believing that escaping quotes by hand is as good as parameters.
 
 **Source:** https://www.postgresql.org/docs/16/sql-prepare.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ## Schema design, constraints and database objects
 
@@ -1623,6 +1695,8 @@ The result is the schema at the top of this file.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+Verified: 2026-11-30
+
 ### What is denormalization and when do you use it?
 
 Topic: sql-core | Standard | id: q0450
@@ -1647,6 +1721,8 @@ Every row returned is a consistency bug. (Not runnable on the seed schema, which
 **Trap:** Denormalizing "for speed" before measuring. Fix the query and the indexes first.
 
 **Source:** https://www.postgresql.org/docs/16/rules-materializedviews.html
+
+Verified: 2026-11-30
 
 ### What constraints exist, and why do they matter?
 
@@ -1694,6 +1770,8 @@ MySQL: `CHECK` is enforced from MySQL 8.0.16. Earlier versions parsed and ignore
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What are the foreign key actions (ON DELETE and ON UPDATE)?
 
 Topic: sql-core | Standard | id: q0452
@@ -1724,6 +1802,8 @@ PostgreSQL does not index the child column of a foreign key by itself. Without a
 **Trap:** Mixing up `TRUNCATE` and `DELETE`: `TRUNCATE` does not follow the `ON DELETE` rule, it simply refuses (see the real screening question above).
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### What is the difference between a stored procedure, a function and a trigger?
 
@@ -1785,6 +1865,8 @@ MySQL: `CREATE PROCEDURE ... BEGIN ... END` with `DELIMITER` in the client, `CAL
 
 **Source:** https://www.postgresql.org/docs/16/sql-createprocedure.html and https://www.postgresql.org/docs/16/sql-createtrigger.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### What are DDL, DML, DCL and TCL?
 
 Topic: sql-core | Standard | id: q0454
@@ -1811,6 +1893,8 @@ Each line above is DCL. I use a read-only role when a test only needs to check t
 
 **Source:** https://www.postgresql.org/docs/16/sql-commands.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Which data type do you use for money, ids and timestamps?
 
 Topic: sql-core | Standard | id: q0455
@@ -1834,6 +1918,8 @@ MySQL: `DECIMAL(10,2)`, `BIGINT UNSIGNED AUTO_INCREMENT`, `DATETIME` or `TIMESTA
 **Trap:** Testing money with `float` in the test code too (`0.1 + 0.2` in JavaScript). Compare as integers (cents) or use a decimal library.
 
 **Source:** https://www.postgresql.org/docs/16/datatype-numeric.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ## SQL for a QA engineer
 
@@ -1888,6 +1974,8 @@ test('new order is stored', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-assertions#expectpoll
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, PostgreSQL 16.16
+
 ### How do you set up and clean up test data in a database?
 
 Topic: sql-core | Standard | id: q0457
@@ -1920,6 +2008,8 @@ ROLLBACK;
 **Trap:** A cleanup that deletes by a broad filter (`DELETE ... WHERE status = 'new'`). It can delete another team's or another test's rows.
 
 **Source:** https://www.postgresql.org/docs/16/sql-createdatabase.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you check a data migration with SQL (before and after comparison)?
 
@@ -1970,6 +2060,8 @@ For a large table, compare in key ranges (for example by id bucket), so a mismat
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### How do you use row counts and checksums to compare two tables?
 
 Topic: sql-core | Standard | id: q0459
@@ -2005,6 +2097,8 @@ MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and 
 **Trap:** `string_agg` without `ORDER BY`. The row order is not guaranteed, so equal data can produce different hashes.
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you find orphan rows and missing related rows?
 
@@ -2048,6 +2142,8 @@ On the seed schema this lists three foreign keys: `customers_referred_by_fkey`, 
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Which database-level checks catch bugs that UI tests miss?
 
 Topic: sql-core | Standard | id: q0461
@@ -2081,6 +2177,8 @@ Queries 1 to 3 return nothing on the seed data. Query 4 returns `110`.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Which SQL mistakes do you see in test code?
 
 Topic: sql-core | Standard | id: q0462
@@ -2095,6 +2193,8 @@ Topic: sql-core | Standard | id: q0462
 **Trap:** Believing a query without `ORDER BY` returns rows in insertion order. It often does on small tables and then stops doing so.
 
 **Source:** https://www.postgresql.org/docs/16/monitoring-stats.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ## Hands-on query tasks (25)
 
@@ -2126,6 +2226,8 @@ SELECT id, name, email FROM customers WHERE country = 'PL' ORDER BY name, id;
 **Trap:** `ORDER BY name` alone leaves ties in an undefined order, which makes a test that asserts the list flaky.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 2: Count the orders per customer, including customers with none.
 
@@ -2159,6 +2261,8 @@ GROUP BY c.id, c.name ORDER BY c.id;
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 3: Find the customers who have never placed an order.
 
 Topic: sql-core | Standard | id: q0465
@@ -2186,6 +2290,8 @@ ORDER BY c.id;
 **Trap:** `NOT IN (SELECT customer_id FROM orders)` on a nullable column.
 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 4: Show the total of every order, including an order that has no items.
 
@@ -2223,6 +2329,8 @@ GROUP BY o.id, o.status ORDER BY o.id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 5: Which customers spent more than 200 on paid or shipped orders?
 
 Topic: sql-core | Standard | id: q0467
@@ -2255,6 +2363,8 @@ ORDER BY spent DESC;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 6: Find the order with the second highest total.
 
 Topic: sql-core | Standard | id: q0468
@@ -2286,6 +2396,8 @@ SELECT id, total FROM ranked WHERE rnk = 2 ORDER BY id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 7: Return the latest order of each customer.
 
 Topic: sql-core | Standard | id: q0469
@@ -2315,6 +2427,8 @@ WHERE rn = 1 ORDER BY customer_id;
 **Trap:** `MAX(ordered_at)` with `GROUP BY` cannot also return the order id.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 8: Rank order items by price with RANK, DENSE_RANK and ROW_NUMBER.
 
@@ -2349,6 +2463,8 @@ FROM order_items WHERE id IN (1, 3, 4, 5, 7, 11) ORDER BY rn;
 **Trap:** `RANK` skips numbers after a tie, so "rank 2" may not exist.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 9: For customers 1 and 3, show the days since their previous order.
 
@@ -2385,6 +2501,8 @@ ORDER BY customer_id, ordered_at;
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 10: Find customers that share the same name.
 
 Topic: sql-core | Standard | id: q0472
@@ -2410,6 +2528,8 @@ FROM customers GROUP BY name HAVING COUNT(*) > 1;
 **Trap:** Deleting by name alone merges two different people.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 11: Delete the duplicates from Task 10, keeping the lowest id, and undo it.
 
@@ -2445,6 +2565,8 @@ ROLLBACK;
 
 **Source:** https://www.postgresql.org/docs/16/sql-delete.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 12: Monthly revenue of paid and shipped orders.
 
 Topic: sql-core | Standard | id: q0474
@@ -2478,6 +2600,8 @@ SELECT month, revenue FROM monthly ORDER BY month;
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 13: Running total of Anna's orders (customer 1).
 
 Topic: sql-core | Standard | id: q0475
@@ -2510,6 +2634,8 @@ FROM t ORDER BY ordered_at;
 **Trap:** Using `GROUP BY` and losing the individual rows.
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-window.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 14: Label each order small, medium or large by total.
 
@@ -2549,6 +2675,8 @@ GROUP BY o.id ORDER BY o.id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-conditional.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 15: Count orders with and without a coupon, and find the ones that do not use WELCOME10.
 
 Topic: sql-core | Standard | id: q0477
@@ -2578,6 +2706,8 @@ FROM orders;
 **Trap:** Believing `coupon <> 'WELCOME10'` covers the orders without a coupon.
 
 **Source:** https://www.postgresql.org/docs/16/functions-comparison.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 16: List the orders placed in March 2026.
 
@@ -2609,6 +2739,8 @@ ORDER BY ordered_at;
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 17: Which customers have at least one cancelled order?
 
 Topic: sql-core | Standard | id: q0479
@@ -2635,6 +2767,8 @@ WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = '
 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 18: Customers who ordered in February or March: compare UNION and UNION ALL.
 
 Topic: sql-core | Standard | id: q0480
@@ -2658,6 +2792,8 @@ ORDER BY customer_id;
 **Trap:** Counting rows from a `UNION` and expecting the sum of the two counts.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 19: Show each customer with the name of the customer who referred them.
 
@@ -2691,6 +2827,8 @@ ORDER BY c.id;
 
 **Source:** https://www.postgresql.org/docs/16/queries-with.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 20: Use a FULL OUTER JOIN to list customers without orders (and orders without customers).
 
 Topic: sql-core | Standard | id: q0482
@@ -2720,6 +2858,8 @@ ORDER BY c.id;
 **Trap:** Expecting an orphan order row. The foreign key makes that impossible here.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 21: Find what changed between a copy of orders and the current orders.
 
@@ -2762,6 +2902,8 @@ Reading: 105 is changed, 110 is missing, 111 is new.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+
 ### Task 22: Compute a row count and a checksum for the orders table.
 
 Topic: sql-core | Standard | id: q0484
@@ -2790,6 +2932,8 @@ FROM orders;
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 23: Find order items without an order, and orders without items.
 
 Topic: sql-core | Standard | id: q0485
@@ -2812,6 +2956,8 @@ SELECT o.id FROM orders o LEFT JOIN order_items i ON i.order_id = o.id WHERE i.i
 **Trap:** Zero rows on data where the constraint already prevents the problem proves nothing about imported data.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 24: Delete an order inside a transaction, see the cascade, and undo it.
 
@@ -2845,6 +2991,8 @@ SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_item
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-fk.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Task 25: Verify the newest order of ben@example.com with its items, as a test would after a UI action.
 
 Topic: sql-core | Standard | id: q0487
@@ -2876,6 +3024,8 @@ ORDER BY i.id;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ## NoSQL (concept only)
 
 ### What is NoSQL, and how is it different from a relational database?
@@ -2891,6 +3041,8 @@ Topic: db-nosql | Niche | id: q0488
 
 **Source:** https://www.mongodb.com/docs/manual/core/data-modeling-introduction/
 
+Verified: 2026-11-30
+
 ### When would you choose a document or key-value store over a relational database?
 
 Topic: db-nosql | Niche | id: q0489
@@ -2903,6 +3055,8 @@ Topic: db-nosql | Niche | id: q0489
 **Trap:** Choosing NoSQL "because it is faster". It is faster for some access patterns and slower for others.
 
 **Source:** https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/
+
+Verified: 2026-11-30
 
 ### What does eventual consistency mean, and what does it change for a tester?
 
@@ -2917,6 +3071,8 @@ Topic: db-nosql | Niche | id: q0490
 
 **Source:** https://www.mongodb.com/docs/manual/core/read-isolation-consistency-recency/
 
+Verified: 2026-11-30
+
 ### How would you test data stored in a document database?
 
 Topic: db-nosql | Niche | id: q0491
@@ -2929,6 +3085,8 @@ Topic: db-nosql | Niche | id: q0491
 **Trap:** Testing only new documents and missing the old shapes.
 
 **Source:** https://www.mongodb.com/docs/manual/core/data-modeling-introduction/
+
+Verified: 2026-11-30
 
 ## Data pipelines and ETL testing (concept, one real migration)
 
@@ -2960,6 +3118,8 @@ SELECT id, COUNT(*) FROM orders GROUP BY id HAVING COUNT(*) > 1;
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### Which data quality checks do you run on a dataset?
 
 Topic: data-testing | Standard | id: q0493
@@ -2987,6 +3147,8 @@ Tools that run such checks declaratively: dbt tests (`unique`, `not_null`, `acce
 
 **Source:** https://docs.greatexpectations.io/docs/home/
 
+Verified: 2026-11-30, PostgreSQL 16.16
+
 ### How do you test a migration of data from an old system to a new one?
 
 Topic: data-testing | Standard | id: q0494
@@ -3001,6 +3163,8 @@ Topic: data-testing | Standard | id: q0494
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
+Verified: 2026-11-30
+
 ### What is a data warehouse, and how does it differ from a transactional database?
 
 Topic: data-testing | Standard | id: q0495
@@ -3013,6 +3177,8 @@ Topic: data-testing | Standard | id: q0495
 **Trap:** Claiming warehouse experience from SQL skills. The query language is the same, the architecture and tools differ.
 
 **Source:** https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/
+
+Verified: 2026-11-30
 
 ### How do you make a data pipeline test deterministic?
 
@@ -3027,6 +3193,8 @@ Topic: data-testing | Standard | id: q0496
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
+Verified: 2026-11-30
+
 ## Rare tools from the ads
 
 ### What is Cosmos DB, and what would you watch for in testing?
@@ -3037,6 +3205,8 @@ Topic: data-platforms | Niche | id: q0497
 
 **Source:** https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
 
+Verified: 2026-11-30
+
 ### What are Spark and Databricks, and how do you test a data job?
 
 Topic: data-platforms | Niche | id: q0498
@@ -3044,3 +3214,5 @@ Topic: data-platforms | Niche | id: q0498
 **Say:** Spark is an engine for processing large data across many machines, and Databricks is a cloud platform built around it. Testing a data job is close to the ETL checks you know: compare row counts and totals between source and target, check the schema, find duplicates and nulls, and rerun the job to confirm it doesn't double the data. Use a small hand-checked dataset, so the expected result is known. If you have used them, name what you tested with them; if not, say so and that this is from the docs.
 
 **Source:** https://docs.databricks.com/aws/en/introduction/ and https://spark.apache.org/docs/latest/
+
+Verified: 2026-11-30
