@@ -177,6 +177,8 @@ test.describe('Login', () => {
 
 **Trap:** Asserting that a spinner is hidden as the proof of success. `toBeHidden` also passes if the spinner never appeared. Assert the result that proves the login worked. A second trap is a single wrong-password sample presented as "negative testing".
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Live task, 15 min: test a file download (export to CSV).
 
 Topic: pw-general | Core | id: q1014
@@ -247,6 +249,8 @@ test('Export CSV downloads a file with the expected name and rows', async ({ pag
 - *Does the file stay on disk?* Playwright deletes its temporary download when the context closes. A copy from `saveAs` stays in the test output folder.
 
 **Trap:** Clicking, then calling `waitForEvent('download')`. The event can fire before the listener exists, so the test hangs until the timeout. The other trap is checking only that a download happened, not what is inside.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### Live task, 15 min: this suite creates tests inside `beforeEach`. It fails. Explain why and fix it.
 
@@ -367,6 +371,8 @@ test('one test can group its stages with test.step', async ({ page }) => {
 
 **Trap:** Believing a hook can "generate" tests at run time. A second trap is a `test.describe` callback marked `async`.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Live task, 15 min: write a fixture with worker scope and explain when it runs.
 
 Topic: pw-fixtures | Core | id: q1016
@@ -458,6 +464,8 @@ test.afterAll(() => {
 - *What does `scope: 'worker'` do after a test fails?* Playwright restarts the worker after a failed test, so the worker fixtures are created again.
 
 **Trap:** Putting a database reset in a worker fixture and expecting a clean database for each test. That needs test scope, or the data must be unique per test.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Live task, 15 min: a page shows a spinner while a report loads. Write a test that does not break on slow loads.
 
@@ -562,6 +570,8 @@ test('waits for the report, not for the spinner', async ({ page }) => {
 
 **Trap:** `await page.waitForTimeout(3000)` or `waitForLoadState('networkidle')`. Another one is `await expect(spinner).toBeHidden()` as the only check after the click: it can pass before the spinner appears, and the test then reads the old table.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Live task, 20 min: on https://demo.playwright.dev/todomvc add todos, complete one and check the filters.
 
 Topic: pw-general | Core | id: q1018
@@ -645,6 +655,8 @@ test('completing a todo updates the count and the Completed filter', async ({ pa
 
 **Trap:** Selecting with `.todo-list li:nth-child(1) input`. It breaks on any markup change and reads as noise in the report.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Live coding: TypeScript and JavaScript
 
 All of these files are standalone: save as `name.ts`, run `node name.ts` (Node 22.18 or later runs TypeScript by removing the types), and the asserts at the bottom print `ok` or throw. They need `"type": "module"` in `package.json`, and they compile with `npx tsc --noEmit` under `strict`. In the interview, write the function, then write three or four asserts out loud: empty input, one item, the normal case, and the nasty case. Interviewers at this level watch for the edge cases more than for the clever solution.
@@ -720,6 +732,8 @@ console.log('reverse: ok');
 
 **Trap:** Saying "reverse in place" for a string in JavaScript, or a loop that concatenates one character at a time and calls it O(n) without a word about it. The other trap is not mentioning that characters and code units differ.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Live task, 10 min: count the words in a text, and count how often each word appears.
 
 Topic: js-core | Core | id: q1020
@@ -785,6 +799,8 @@ console.log('wordcount: ok');
 - *What is the complexity?* O(n) to count. Sorting adds O(k log k) for k distinct words.
 
 **Trap:** `text.split(' ').length`. It counts the empty pieces between double spaces and gives 1 for an empty string.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 10 min: remove duplicates from an array. Then: from an array of objects by a key.
 
@@ -868,6 +884,8 @@ console.log('dedupe: ok');
 
 **Trap:** Using `Set` on objects and expecting value comparison.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Live task, 10 min: flatten a nested array of any depth.
 
 Topic: js-core | Core | id: q1022
@@ -927,6 +945,8 @@ console.log('flatten: ok');
 - *What about objects that contain arrays?* The task changes: it needs a path walk. I ask what the output should be.
 
 **Trap:** `[].concat(...arr)`, which flattens exactly one level, presented as the full answer.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 10 min: group an array of test results by status.
 
@@ -1008,6 +1028,8 @@ console.log('groupby: ok');
 
 **Trap:** `reduce` with a spread of the accumulator in each step, `{...acc, [k]: [...]}`. It copies the object each time and makes the algorithm O(n squared).
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Live task, 5 min: FizzBuzz.
 
 Topic: js-core | Standard | id: q1024
@@ -1062,6 +1084,8 @@ console.log('fizzbuzz: ok');
 - *How is it related to testing?* It is a small decision table, which is a test design technique.
 
 **Trap:** Testing 3 and 5 before 15, which prints "Fizz" for 15.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 10 min: check if two strings are anagrams.
 
@@ -1126,6 +1150,8 @@ console.log('anagram: ok');
 
 **Trap:** Comparing only the sets of characters. `aab` and `abb` have the same set and are not anagrams.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Live task, 10 min: find the first non-repeating character in a string.
 
 Topic: js-core | Standard | id: q1026
@@ -1176,6 +1202,8 @@ console.log('first-unique: ok');
 - *Why not `indexOf` and `lastIndexOf` in a loop?* It works and is O(n squared). It is a good first answer, and the `Map` is the improvement.
 
 **Trap:** Deciding on a character before the whole string is counted, which gives a wrong answer for input like `aab`. The count must be complete before the search starts.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 15 min: write a function that polls until a condition is true or a timeout ends.
 
@@ -1274,6 +1302,8 @@ void main();
 - *Linear or growing interval?* Growing intervals (backoff) put less load on a slow system. Short at first and then slower is the usual choice.
 
 **Trap:** A loop with no deadline, or a `while (true)` that waits forever when the condition never comes true.
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 15 min: implement `debounce` with a `cancel` method.
 
@@ -1380,6 +1410,8 @@ console.log('debounce: ok');
 
 **Trap:** Forgetting `clearTimeout`, which makes every call fire. Also keeping the arguments of the first call and not the last.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Live task, 20 min: write a deep equality function.
 
 Topic: js-core | Standard | id: q1029
@@ -1446,6 +1478,8 @@ console.log('deepequal: ok');
 - *Which assertion does Playwright use?* `toEqual` ignores `undefined` properties and `toStrictEqual` does not. Knowing which one the test needs is the point.
 
 **Trap:** Comparing with `==` or `JSON.stringify` and presenting that as deep equality.
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1, TypeScript 7.0.2
 
 ## Live coding: SQL at a whiteboard
 
@@ -1541,6 +1575,8 @@ ORDER BY c.id;
 
 **Trap:** `NOT IN` with a nullable column, and filtering the joined table in `WHERE`, which silently drops the customers you wanted.
 
+Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+
 ### Whiteboard task, 15 min: for each customer, return their latest order.
 
 Topic: sql-core | Core | id: q1031
@@ -1591,6 +1627,8 @@ ORDER BY customer_id;
 - *What if the table has 100 million rows?* An index on `(customer_id, created_at DESC)` lets the engine read only the newest rows per customer.
 
 **Trap:** `GROUP BY customer_id` with `MAX(created_at)` and then selecting other columns. Other columns come from an unspecified row, or the query is rejected, depending on the engine and its settings. SQLite is the exception for a single `MAX`: it returns the row that holds the maximum, but still picks one row on a tie.
+
+Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
 
 ### Whiteboard task, 15 min: find duplicate emails, then delete the duplicates and keep the oldest row.
 
@@ -1649,6 +1687,8 @@ SELECT id, name, email FROM customers ORDER BY id;
 
 **Trap:** Running the delete without a `WHERE`-checked select first, and keeping `MAX(id)` when the business wants the oldest.
 
+Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+
 ### Whiteboard task, 15 min: revenue per month for the last months, only paid or shipped orders, only months with at least 300 revenue.
 
 Topic: sql-core | Core | id: q1033
@@ -1700,6 +1740,8 @@ ORDER BY month;
 - *What about the timestamps with time zones?* The month boundary depends on the zone. Convert to the business zone before truncating.
 
 **Trap:** Putting `SUM(total) >= 300` in `WHERE`, which is an error, and counting cancelled orders into revenue.
+
+Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
 
 ### Whiteboard task, 15 min: per customer, show a running total of their orders and the change from the previous order, ignoring cancelled orders.
 
@@ -1762,6 +1804,8 @@ ORDER BY spent DESC;
 
 **Trap:** Forgetting the `PARTITION BY`, which makes one running total across all customers.
 
+Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+
 ## Live coding: test design at a whiteboard
 
 Each task asks for test cases, not code, but the worked solutions below include a short TypeScript check that was run, so the technique is not just a table on a slide. Say the technique's name, apply it to the example, and then say what it does not cover. All files run with `node file.ts` and compile under `strict`.
@@ -1813,6 +1857,8 @@ console.log(`bva: ${cases.length} cases ok`);
 - *What do you do if the requirement is not clear?* I ask and write the assumption in the test name, because an undocumented boundary is a requirements defect.
 
 **Trap:** Giving only 17, 18, 65, 66 and nothing for the types of bad input. The other trap is not asking if the boundary is inclusive.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Whiteboard task, 15 min: shipping and discount rules depend on membership, order total and a coupon. Design the tests with a decision table.
 
@@ -1879,6 +1925,8 @@ console.log(`decision table: ${rules.length} rules ok`);
 
 **Trap:** Testing only the happy rule and one "negative" rule. The second trap is skipping the boundary on the total.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Whiteboard task, 15 min: an order goes through new, paid, shipped, delivered and can be cancelled. Design the tests with a state transition model.
 
 Topic: test-design | Core | id: q1037
@@ -1944,6 +1992,8 @@ console.log(`state: ${valid} valid and ${invalid} invalid pairs ok`);
 - *Where does the model live in your tests?* As data, with the transition table next to the product's own, and the test generates the cases from it.
 
 **Trap:** Testing the valid chain only. The second trap is not checking that a rejected event leaves the state, the stock and the money untouched.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ### Whiteboard task, 15 min: the checkout runs on 3 browsers, 3 operating systems, 3 payment methods and 2 languages. You cannot run 54 combinations. What do you run?
 
@@ -2042,6 +2092,8 @@ console.log(`pairwise: ${rows.length} rows instead of ${fullProduct}, every pair
 
 **Trap:** Saying "I would test everything" or "I would test only Chrome". The other trap is calling pairwise random sampling.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Whiteboard task, 15 min: "Test a file upload on a profile page." No requirements are given.
 
 Topic: test-design | Core | id: q1039
@@ -2066,6 +2118,9 @@ Topic: test-design | Core | id: q1039
 - *What if the developer says the check is only in the frontend?* Then the API test is the important one, because anyone can skip the frontend. I would raise it as a defect.
 
 **Trap:** A flat list of 40 cases with no questions and no priority. The interviewer is judging how you think, so show the structure first.
+
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Home tasks: Playwright
 
 A home task is judged twice: on the code, and on how you present it. Open the call with what you covered, what you left out and why, and how you would run it in CI. The "Say" part is that presentation.
@@ -2140,6 +2195,8 @@ test.describe('Cart', () => {
 - *What about the price total?* Assert it with a value built from the data, not typed by hand, and use several carts, not one.
 
 **Trap:** Sharing a `let` cart or product list between tests, or running tests in the order they are written and relying on the cart from the previous test. Each test must start empty and pass alone.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: test a search box that waits for the user to stop typing (debounce). Prove only one request goes out.
 
@@ -2230,6 +2287,8 @@ test('nothing is sent before the debounce delay ends', async ({ page }) => {
 
 **Trap:** Asserting only the final list. A page without debounce also shows the right list, only after sending four requests. The request count is the real contract.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: test a sortable table. Check that sorting is right, not only that something moved.
 
 Topic: pw-general | Core | id: q1042
@@ -2316,6 +2375,8 @@ test.describe('Sortable table', () => {
 - *Why wait for `aria-sort` first?* It is a user-facing state, and it proves the click was handled before the cells are read.
 
 **Trap:** Reading the cells with `allTextContents()` right after the click and comparing at once. That reads the old order if the sort is asynchronous. Use a web-first assertion on the locator, which retries.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: this raw test works but is messy. Turn it into page objects and fixtures.
 
@@ -2433,6 +2494,8 @@ test('add two products then remove one', async ({ shopPage }) => {
 
 **Trap:** Wrapping every Playwright call in a method (`click(selector)`, `type(selector, text)`). That adds a layer and removes the auto-wait and error messages. A second trap is storing element handles instead of locators.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: the page calls `/api/orders`. Test it with the API mocked: data, empty list, server error, network failure, slow response.
 
 Topic: pw-network | Core | id: q1044
@@ -2541,6 +2604,8 @@ test.describe('Orders page with a mocked API', () => {
 
 **Trap:** Mocking everything and trusting the green run. The risk is that the mock drifts from the real contract. Keep the mock data typed or generated from the schema, and keep a few tests on the real stack.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: record network traffic into a HAR file and replay it in a test. Describe the whole process.
 
 Topic: pw-network | Core | id: q1045
@@ -2633,6 +2698,8 @@ test('record a HAR once, then replay it with the server stopped', async ({ brows
 - *What about dynamic values such as tokens and timestamps?* A HAR replays the recorded value. If the page sends a changing query parameter, the match fails, so I narrow the match with `url` or use `page.route` for that call.
 
 **Trap:** Forgetting that the file is only written on `context.close()`, and recording secrets into a file that goes to git. Check the HAR for tokens and cookies before committing it.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### Home task: this test is flaky. Find the reasons and fix it.
 
@@ -2754,6 +2821,8 @@ test('save a note', async ({ page }) => {
 
 **Trap:** Replacing `waitForTimeout(300)` with `waitForTimeout(1000)`. It is slower and still a guess. A second trap is removing the assertion that fails, which turns the test into a pass that proves nothing.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: two users chat. Write a test where one user sends a message and the other sees it.
 
 Topic: pw-websockets | Core | id: q1047
@@ -2864,6 +2933,8 @@ test('a message from Ann reaches Bob, and his reply reaches Ann', async ({ users
 
 **Trap:** Using `page.waitForTimeout(1000)` "for the message to arrive", or using one context for two users. Both pass on the developer's machine and fail for the wrong reason.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### Home task: fixtures or `let` variables in hooks? Show the difference on the cart tests.
 
 Topic: pw-fixtures | Core | id: q1048
@@ -2962,6 +3033,8 @@ test('a test that needs no shop does not pay for one', async ({ page }) => {
 
 **Trap:** Sharing a `page` created in `beforeAll` across tests to save time. It saves milliseconds and costs isolation. The failure shows up as "flaky" tests that fail only in a certain order.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: a form posts JSON to `/api/orders`. Test the request payload and the error from the server.
 
 Topic: pw-network | Core | id: q1049
@@ -3046,6 +3119,8 @@ test('a 422 from the server is shown to the user', async ({ page }) => {
 - *Where do you keep the order shape?* In a shared TypeScript type used by the test and the mock, so a contract change breaks compilation, not production.
 
 **Trap:** Calling `await click()` and then `page.waitForRequest()`. The request may already be gone. Also checking only the success message, which cannot see a wrong request body.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: log in once and reuse the session in all other tests (storage state).
 
@@ -3166,6 +3241,8 @@ test.describe('a test that needs a signed-out user', () => {
 
 **Trap:** Committing the state file, or using one stored session for tests that change the account's settings in parallel.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Home tasks: TypeScript
 
 These run like the live TypeScript tasks: standalone files, `node name.ts`, asserts at the bottom.
@@ -3255,6 +3332,8 @@ void main();
 
 **Trap:** Retrying every error, including a 4xx, and swallowing the final error. The other trap is a real `setTimeout` in the test, which makes the test slow.
 
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+
 ### Home task: parse a log file and count the errors per service.
 
 Topic: js-core | Standard | id: q1052
@@ -3325,6 +3404,8 @@ console.log('parse-log: ok');
 - *Would you script it or use the shell?* For a one-off look, `grep` and `sort | uniq -c` on the command line. A script is better when a test must check the result.
 
 **Trap:** Splitting on spaces and indexing, which breaks when the message has spaces, and a parser that throws on the first bad line.
+
+Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
 ## Home tasks: API with Playwright
 
@@ -3518,6 +3599,8 @@ test.describe('Users API', () => {
 
 **Trap:** Asserting only `response.ok()`. A 200 with the wrong body, or a 201 without the stored resource, passes. Another trap is using a fixed email, so the second run fails with 409 and the test looks flaky.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: the API needs a token. Log in, then call a protected endpoint. Chain the calls.
 
 Topic: pw-auth | Core | id: q1054
@@ -3593,6 +3676,8 @@ test('a wrong password returns 401 and no token', async ({ playwright, api }) =>
 
 **Trap:** Copying a token from the browser into the test file. It expires, and it ends up in git.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: verify the response schema, not just a few fields.
 
 Topic: pw-api | Core | id: q1055
@@ -3661,6 +3746,8 @@ test('the list envelope has the documented shape', async ({ request, api }) => {
 - *What is contract testing, then?* A schema test checks one side against a document. Contract testing with a consumer-driven tool such as Pact checks both sides. OpenAPI contract tests have been used, not Pact.
 
 **Trap:** `expect(body.name).toBeTruthy()` for every field. A number `1` and a string `"1"` both pass.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: the page calls a GraphQL endpoint. Mock it and test a success and an error.
 
@@ -3741,6 +3828,8 @@ test('a GraphQL error comes with HTTP 200 and the page shows it', async ({ page 
 
 **Trap:** Mocking by URL only and answering every POST the same way, so the test passes for the wrong query. Another trap is treating status 200 as success.
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### Home task: test the full life of a resource and pagination, and clean up after yourself.
 
 Topic: pw-api | Core | id: q1057
@@ -3807,3 +3896,5 @@ test('walking all pages returns every user exactly once', async ({ request, api 
 - *What if the delete in teardown fails?* A failing cleanup should be loud, because it leaves data behind. I would assert the status unless 404 is expected.
 
 **Trap:** Tests that depend on data from a previous test, or on the total count of the shared environment. Both break when the order or the data changes.
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2

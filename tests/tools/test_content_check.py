@@ -191,6 +191,9 @@ class Failures(Base):
         tree = self.tmp / "repo"
         (tree / "tools").mkdir(parents=True)
         shutil.copy(TOOL, tree / "tools" / "content_check.py")
+        shutil.copy(ROOT / "tools" / "build.py", tree / "tools" / "build.py")  # the Verified parser and the tool table are the build's (phase 11)
+        (tree / "src").mkdir()
+        shutil.copy(ROOT / "src" / "tool-versions.json", tree / "src" / "tool-versions.json")
         (tree / "topics").mkdir()
         (tree / "topics" / "01-a.md").write_text(doc(block("q9001", "Fine?")), encoding="utf-8")
         (tree / "topics" / "02-b.md").write_text(doc(block("q9002", "Broken?", say=False)), encoding="utf-8")
@@ -202,6 +205,100 @@ class Failures(Base):
         (tree / "topics" / "02-b.md").write_text(doc(block("q9002", "Fixed?")), encoding="utf-8")
         r = subprocess.run([sys.executable, str(tree / "tools" / "content_check.py")], capture_output=True, text=True, cwd=tree, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+# ---- Phase 11, FM120: the Verified line rules (docs/phase11-spec.md, section 6). The tool table is src/tool-versions.json of this repository:
+# Playwright 1.65, TypeScript 7.0, Node 26, SQLite 3.54 (at least). A file named 13-live-coding.md is a reviewed file.
+def verified(text, line, after=None):
+    """The block text with a Verified line as its last line, optionally followed by one more line."""
+    out = text.rstrip("\n") + "\n\n" + line + "\n"
+    return out + ("\n" + after + "\n" if after else "")
+
+
+class VerifiedLine(Base):
+    def one(self, line, name="notes.md", after=None):
+        text = doc(block("q9001", "Fine one?"), verified(block("q9002", "Checked one?"), line, after))
+        p = self.write(name, text)
+        code, out = self.run_tool(p)
+        return code, out, text
+
+    def missing(self, out):
+        """The number the output gives for questions without a Verified line: right after the word Verified ("Verified: 3") or before "questions ... Verified"."""
+        for l in out.split("\n"):
+            m = re.search(r"verified[^\d\n]*(\d+)", l, re.I) or re.search(r"(\d+)\s+questions?[^\d\n]*verified", l, re.I)
+            if m:
+                return int(m.group(1))
+        self.fail(f"no count of questions without a Verified line in:\n{out}")
+
+    def test_fm120_lines_that_pass(self):
+        for line in ("Verified: 2026-11-30", "Verified: 2026-11-30, Playwright 1.65.1", "Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2",
+                     "Verified: 2024-02-29", "Verified: 2026-11-30, Node 26.13.1", "Verified: 2026-11-30, Node 26", "Verified: 2026-11-30, Playwright 1.65",
+                     "Verified: 2026-11-30, Playwright 1.64.1", "Verified: 2026-11-30, SQLite 3.54.0"):
+            with self.subTest(line=line):
+                code, out, _ = self.one(line)
+                self.assertEqual(code, 0, out)
+
+    def test_fm120_rule_1_a_verified_line_that_is_not_the_last_line_names_file_line_and_id(self):
+        code, out, text = self.one("Verified: 2026-11-30", after="**Trap:** a late trap line")
+        self.assertEqual(code, 1, out)
+        self.names_line(out, line_of(text, "### Checked one?"), line_of(text, "**Trap:** a late trap line"), "q9002", "notes.md")
+        self.assertNotIn("q9001", out)
+
+    def test_fm120_rule_2_a_line_that_does_not_match_the_format_names_file_line_and_id(self):
+        for bad in ("Verified: 30.11.2026", "Verified: 2026-11-30 Playwright 1.65", "Verified: 2026-11-30, Playwright", "Verified: 2026-11-30, Playwright 1.65.1.2",
+                    "Verified: 2026-11-30, Playwright v1.65", "Verified: 2026-11-30,", "Verified:2026-11-30", "Verified: 2026-1-3"):
+            with self.subTest(line=bad):
+                code, out, text = self.one(bad)
+                self.assertEqual(code, 1, out)
+                self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
+                self.assertNotIn("q9001", out)
+
+    def test_fm120_rule_3_a_date_that_does_not_exist_or_lies_in_the_future(self):
+        for bad in ("Verified: 2026-02-30", "Verified: 2026-02-29", "Verified: 2026-13-01", "Verified: 2099-01-01"):
+            with self.subTest(line=bad):
+                code, out, text = self.one(bad)
+                self.assertEqual(code, 1, out)
+                self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
+
+    def test_fm120_rule_4_a_tool_that_is_not_in_the_table_or_is_written_in_another_case(self):
+        for bad in ("Verified: 2026-11-30, Playwrite 1.65", "Verified: 2026-11-30, playwright 1.65", "Verified: 2026-11-30, Playwright 1.65.1, Cypress 13"):
+            with self.subTest(line=bad):
+                code, out, text = self.one(bad)
+                self.assertEqual(code, 1, out)
+                self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
+
+    def test_fm120_rule_5_a_version_above_the_table_at_the_precision_of_its_entry(self):
+        for bad in ("Verified: 2026-11-30, Playwright 9.0", "Verified: 2026-11-30, Playwright 1.66", "Verified: 2026-11-30, Playwright 1.100.0",
+                    "Verified: 2026-11-30, Node 27", "Verified: 2026-11-30, TypeScript 8.0.1"):
+            with self.subTest(line=bad):
+                code, out, text = self.one(bad)
+                self.assertEqual(code, 1, out)
+                self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
+
+    def test_fm120_rule_6_a_missing_line_fails_in_a_reviewed_file_and_passes_elsewhere(self):
+        text = doc(verified(block("q9001", "Has the line?"), "Verified: 2026-11-30"), block("q9002", "Has no line?"))
+        reviewed = self.write("13-live-coding.md", text)
+        code, out = self.run_tool(reviewed)
+        self.assertEqual(code, 1, out)
+        self.names_line(out, line_of(text, "### Has no line?"), len(text.split("\n")), "q9002", "13-live-coding.md")
+        self.assertNotIn("q9001", out)
+        other = self.write("14-not-reviewed.md", text)
+        code, out = self.run_tool(other)
+        self.assertEqual(code, 0, out)
+        full = self.write("sub/13-live-coding.md", doc(verified(block("q9003", "Both lines?"), "Verified: 2026-11-30")))
+        code, out = self.run_tool(full)
+        self.assertEqual(code, 0, "control: a reviewed file whose every question has the line passes\n" + out)
+
+    def test_fm120_it_prints_how_many_questions_have_no_verified_line(self):
+        text = doc(verified(block("q9001", "One?"), "Verified: 2026-11-30"), block("q9002", "Two?"), block("q9003", "Three?"), block("q9004", "Four?"))
+        p = self.write("count.md", text)
+        code, out = self.run_tool(p)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.missing(out), 3, out)
+        q = self.write("count2.md", doc(verified(block("q9005", "One?"), "Verified: 2026-11-30"), verified(block("q9006", "Two?"), "Verified: 2026-11-30")))
+        code, out = self.run_tool(q)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.missing(out), 0, out)
 
 
 if __name__ == "__main__":

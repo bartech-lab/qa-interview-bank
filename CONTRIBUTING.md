@@ -23,6 +23,8 @@ Topic: api-rest | Core | id: q0308
 - *A likely next question?* Its short answer.
 
 **Source:** https://link-to-the-docs
+
+Verified: 2026-11-30, Playwright 1.65.1
 ```
 
 Keep the `id` of an existing question when you edit it; saved progress and issue reports point to it. A new question takes the next free id.
@@ -48,6 +50,7 @@ npm test                        # builds the page and runs the browser tests
 - **Optional:** **Trap:**, **Full process:**, **Follow-ups:** and **Source:**. Add them when they help; the check only counts the questions without them.
 - **Titles** must not repeat, ignoring case and punctuation.
 - **Source** links start with `https://` (or `http://`). Link the page that shows the fact: the official docs, a changelog, a standard.
+- **Verified** is the last line: the day you checked the answer against the tool, and the versions you ran or read (`Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2`), or only the date for a question without a tool. Tool names and versions come from `src/tool-versions.json`: check against the version it names. An entry moves only together with a re-review of every answer that names the tool ([docs/phase11-spec.md](docs/phase11-spec.md), section 2). The page marks an answer as possibly out of date 12 months after that day, or when a version is behind the table. In a file listed in `VERIFIED_FILES` (`tools/content_check.py`) every question needs the line. How a review checks an answer: [docs/phase11-spec.md](docs/phase11-spec.md), section 7.
 - **Topic** is a slug from [docs/tiers.md](docs/tiers.md). A new topic also needs keyword patterns in `src/topic-keywords.json`, so the job-ad paste can find it; the build fails without them.
 
 ### Write for anyone

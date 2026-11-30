@@ -32,12 +32,16 @@ PACKS = {"codemirror": "codemirror.js", "sucrase": "sucrase.js", "sqljs": "sql-w
 LOCATORS = SRC / "locators"  # frozen e2e-casebook pages and the trainer's tasks (docs/phase4-spec.md)
 CASEBOOK = SRC / "casebook.json"  # links from questions to e2e-casebook cases (idea 51)
 KEYWORDS = SRC / "topic-keywords.json"  # keyword patterns per topic slug, for the job-ad paste (idea 59)
+TOOL_VERSIONS = SRC / "tool-versions.json"  # per tool, the version the bank checks against now (docs/phase11-spec.md, section 2)
 OFFLINE = ("sw.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png")  # served beside the page on Pages only (docs/phase6-spec.md, section 6)
 REPO_URL = "https://github.com/bartech-lab/qa-interview-bank"
 BUDGET = 4_500_000  # bytes for dist/index.html, docs/feasibility.md
 FONT = re.compile(r"url\(fonts/([\w.-]+\.woff2)\)")
 TOPIC = re.compile(r"^Topic: (\S+) \| (Core|Standard|Niche) \| id: (q\d{4})$", re.M)
 FENCE = re.compile(r"^([ \t]*)```(\w+)([^\n]*)\n(.*?)^[ \t]*```", re.M | re.S)
+# The Verified line (idea 7, docs/phase11-spec.md, section 1): the question's last line. Its items are ", <Tool> <version>".
+VERIFIED = re.compile(r"(?:\A|\n)Verified: ([^\n]*)\Z")
+VERIFIED_ITEMS = re.compile(r"(\d{4}-\d{2}-\d{2})((?:, [A-Za-z][\w.+-]*(?: [A-Za-z][\w.+-]*)* \d+(?:\.\d+){0,2})*)")
 STARTER = re.compile(r"^\*\*Starter:\*\*.*?(?=^\*\*[A-Z][\w -]*:\*\*|\Z)", re.M | re.S)
 TS_IMPORT_OK = re.compile(r"""^import .* from '(node:assert|node:assert/strict|node:test)';$""")
 # Names that mean the block needs a browser, Playwright, the network or Node APIs; "re.test(" or "homepage." do not count.
@@ -49,6 +53,25 @@ NOT_RUNNABLE: dict[tuple[str, int], str] = {
     ("q0418", 1): "PostgreSQL: generate_series is not in the page's SQLite",
     ("q0453", 2): "PostgreSQL: serial, timestamptz and a PL/pgSQL trigger",
 }
+
+
+def parse_verified(text: str):
+    """The part after "Verified: " as {"date", "tools": [{"name", "version"}]}, or None when it does not match the format."""
+    m = VERIFIED_ITEMS.fullmatch(text)
+    if not m:
+        return None
+    tools = [item.rsplit(" ", 1) for item in m.group(2).split(", ")[1:]]
+    return {"date": m.group(1), "tools": [{"name": name, "version": version} for name, version in tools]}
+
+
+def split_verified(body: str) -> tuple[str, str | None]:
+    """The question's Markdown without its Verified line, and the text after "Verified: " (None without the line)."""
+    m = VERIFIED.search(body)
+    return (body[:m.start()].rstrip(), m.group(1)) if m else (body, None)
+
+
+def tool_versions() -> dict:
+    return json.loads(TOOL_VERSIONS.read_text(encoding="utf-8"))
 
 
 def runnable(lang: str, code: str, seeded: bool) -> bool:
@@ -63,7 +86,8 @@ def runnable(lang: str, code: str, seeded: bool) -> bool:
 
 
 def mark_runnable(q: dict) -> None:
-    """Add "run" to the fence of each runnable block outside the Starter (the starter is the editor's text)."""
+    """Outside the Starter (the starter is the editor's text): add "play" to the fence of each ts block (idea 46, the Playground link)
+    and "run" to the fence of each runnable block."""
     body, starter = q["body"], STARTER.search(q["body"])
     skip = range(starter.start(), starter.end()) if starter else range(0)
     n = 0
@@ -71,10 +95,14 @@ def mark_runnable(q: dict) -> None:
         nonlocal n
         n += 1
         lang, info = m.group(2), m.group(3)
-        if m.start() in skip or "run" in info.split() or (q["id"], n) in NOT_RUNNABLE or not runnable(lang, m.group(4), "seed" in q):
+        if m.start() in skip:
             return m.group(0)
-        seed = f" seed={q['id']}" if lang == "sql" and "seed" in q else ""  # the page runs it on this question's seed
-        return f"{m.group(1)}```{lang}{info} run{seed}\n{m.group(4)}{m.group(0)[m.end(4) - m.start():]}"
+        words = ["play"] if lang == "ts" and "play" not in info.split() else []
+        if not ("run" in info.split() or (q["id"], n) in NOT_RUNNABLE or not runnable(lang, m.group(4), "seed" in q)):
+            words.append("run" + (f" seed={q['id']}" if lang == "sql" and "seed" in q else ""))  # seed: the page runs it on this question's seed
+        if not words:
+            return m.group(0)
+        return f"{m.group(1)}```{lang}{info} {' '.join(words)}\n{m.group(4)}{m.group(0)[m.end(4) - m.start():]}"
     q["body"] = FENCE.sub(fence, body)
 
 
@@ -99,8 +127,12 @@ def questions(topics: Path = TOPICS) -> tuple[list, list]:
                 if m.group(3) in ids:
                     problems.append(f"{f.name}: id {m.group(3)} repeats ({ids[m.group(3)]})")
                 ids[m.group(3)] = f.name
-                item = {"id": m.group(3), "file": f.stem, "topic": title, "section": section, "q": q, "body": body.strip(), "md": body.strip(),
-                        "slug": m.group(1), "tier": m.group(2)}
+                text, line = split_verified(body.strip())
+                verified = parse_verified(line) if line is not None else None
+                if line is not None and not verified:
+                    problems.append(f"{f.name}: {m.group(3)} has a Verified line that does not match 'Verified: YYYY-MM-DD[, <Tool> <version>...]': {line}")
+                item = {"id": m.group(3), "file": f.stem, "topic": title, "section": section, "q": q, "body": text, "md": text,
+                        "slug": m.group(1), "tier": m.group(2), "verified": verified}
                 starter = STARTER.search(item["body"])
                 sql_task = bool(starter and re.search(r"^```sql\s*$", starter.group(0), re.M))
                 if seed and (sql_task or "```sql" in body):
@@ -117,9 +149,9 @@ def questions(topics: Path = TOPICS) -> tuple[list, list]:
 
 
 def data_version(qs: list, root: Path = ROOT) -> str:
-    """The question set's label: commit date of the newest change to topics/, then a hash of ids, titles and bodies
-    (docs/phase6-spec.md, Words used here). Without git history the date part is "local"."""
-    h = hashlib.sha256(json.dumps(sorted((q["id"], q["q"], q["md"]) for q in qs), ensure_ascii=False).encode()).hexdigest()[:12]
+    """The question set's label: commit date of the newest change to topics/, then a hash of ids, titles, bodies and Verified lines
+    (docs/phase6-spec.md, Words used here; docs/phase11-spec.md, section 1). Without git history the date part is "local"."""
+    h = hashlib.sha256(json.dumps(sorted((q["id"], q["q"], q["md"], q.get("verified")) for q in qs), ensure_ascii=False).encode()).hexdigest()[:12]
     try:
         day = subprocess.run(["git", "log", "-1", "--format=%cs", "--", "topics"], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
@@ -140,7 +172,8 @@ def app_version(root: Path = ROOT):
 
 def questions_json(qs: list, version: str) -> str:
     """Idea 71: the questions as a reusable data file, bodies as written in topics/ (no run marks)."""
-    rows = [{"id": q["id"], "title": q["q"], "topic": q["slug"], "tier": q["tier"], "file": q["file"], "section": q["section"], "body": q["md"]}
+    rows = [{"id": q["id"], "title": q["q"], "topic": q["slug"], "tier": q["tier"], "file": q["file"], "section": q["section"], "body": q["md"],
+             "verified": q.get("verified")}
             for q in sorted(qs, key=lambda q: q["id"])]
     return json.dumps({"dataVersion": version, "license": "CC BY-SA 4.0", "source": REPO_URL, "questions": rows}, ensure_ascii=False, indent=1) + "\n"
 
@@ -250,7 +283,7 @@ def main() -> int:
     page_qs = [{k: v for k, v in q.items() if k not in ("md", "slug", "tier")} for q in qs]
     parts = {"data": json.dumps(page_qs, ensure_ascii=False).encode()} | {k: (VENDOR / f).read_bytes() for k, f in PACKS.items()} \
         | {"frozen": frozen_part, "keywords": kw_part}
-    page = page_source().replace("/*DATA_VERSION*/", json.dumps(version)).replace("/*APP_VERSION*/", json.dumps(app_version())).replace("/*PACKS*/", "\n".join(pack(k, v) for k, v in parts.items()))
+    page = page_source().replace("/*DATA_VERSION*/", json.dumps(version)).replace("/*APP_VERSION*/", json.dumps(app_version())).replace("/*TOOL_VERSIONS*/", json.dumps(tool_versions())).replace("/*PACKS*/", "\n".join(pack(k, v) for k, v in parts.items()))
     shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir()
     (DIST / "index.html").write_text(page, encoding="utf-8")

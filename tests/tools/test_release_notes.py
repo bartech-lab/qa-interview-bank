@@ -250,5 +250,72 @@ class UnknownTag(Base):
         self.assertEqual(self.notes(repo, tag="v1")[0], 1)
 
 
+# ---- Phase 11, FM119: a Verified line is not a change of the text, but it is part of the data version (docs/phase11-spec.md, section 1) ----
+import importlib.util
+import json
+
+_spec = importlib.util.spec_from_file_location("build_under_test", ROOT / "tools" / "build.py")
+build = importlib.util.module_from_spec(_spec)
+sys.path.insert(0, str(ROOT / "tools"))
+_spec.loader.exec_module(build)
+
+
+def vq(qid, title, verified, say="A short spoken answer."):
+    """q() with a closing Verified line."""
+    return q(qid, title, say) + f"\nVerified: {verified}\n"
+
+
+class Verified(Base):
+    def changed(self, repo):
+        code, out, err = self.notes(repo)
+        self.assertEqual(code, 0, err)
+        return self.lists(out)["Changed"], out
+
+    def test_fm119_a_question_that_gains_only_a_verified_line_is_not_changed(self):
+        repo = self.repo(files={"01-x.md": topics_file(q("q9001", "One?"), q("q9002", "Two?"))})
+        (repo / "topics" / "01-x.md").write_text(topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"), q("q9002", "Two?")), encoding="utf-8")
+        (n, text), out = self.changed(repo)
+        self.assertEqual(n, 0, out)
+        self.assertNotIn("q9001", out)
+
+    def test_fm119_a_verified_line_that_only_changes_or_goes_is_not_a_change_either(self):
+        repo = self.repo(files={"01-x.md": topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"), vq("q9002", "Two?", "2026-11-30"))})
+        (repo / "topics" / "01-x.md").write_text(topics_file(vq("q9001", "One?", "2027-01-05, Playwright 1.66.0, Node 26"), q("q9002", "Two?")), encoding="utf-8")
+        (n, text), out = self.changed(repo)
+        self.assertEqual(n, 0, out)
+        self.assertNotRegex(out, r"q900[12]")
+
+    def test_fm119_a_question_whose_text_changes_and_that_gains_a_verified_line_is_changed(self):
+        repo = self.repo(files={"01-x.md": topics_file(q("q9001", "One?", say="old words"), q("q9002", "Two?"))})
+        (repo / "topics" / "01-x.md").write_text(topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1", say="new words"), q("q9002", "Two?")), encoding="utf-8")
+        (n, text), out = self.changed(repo)
+        self.assertEqual(n, 1, out)
+        self.assertIn("q9001", text)
+        self.assertNotIn("q9002", text)
+
+    def test_fm119_the_release_notes_version_differs_when_only_a_verified_line_differs(self):
+        a = self.repo("a", {"01-x.md": topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"))})
+        b = self.repo("b", {"01-x.md": topics_file(vq("q9001", "One?", "2026-12-01, Playwright 1.65.1"))})
+        c = self.repo("c", {"01-x.md": topics_file(q("q9001", "One?"))})
+        d = self.repo("d", {"01-x.md": topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"))}, date="2026-12-05T12:00:00+0000")
+        hexes = [VERSION.search(self.notes(r)[1]).group(0).split("+")[1] for r in (a, b, c, d)]
+        self.assertEqual(len(set(hexes[:3])), 3, "date, and the line itself, each move the hash")
+        self.assertEqual(hexes[0], hexes[3], "control: the same tree on another commit date gives the same hash")
+
+    def test_fm119_build_data_version_moves_with_the_date_the_tools_and_a_new_line_but_not_with_nothing(self):
+        def label(name, text):
+            folder = self.tmp / name
+            folder.mkdir()
+            (folder / "01-x.md").write_text(topics_file(text), encoding="utf-8")
+            qs, problems = build.questions(folder)
+            self.assertEqual(problems, [])
+            return build.data_version(qs, self.tmp)
+        base = label("base", vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"))
+        self.assertEqual(label("same", vq("q9001", "One?", "2026-11-30, Playwright 1.65.1")), base, "control: the same tree, the same label")
+        for name, text in [("date", vq("q9001", "One?", "2026-12-01, Playwright 1.65.1")), ("tool", vq("q9001", "One?", "2026-11-30, Playwright 1.65.2")),
+                           ("more", vq("q9001", "One?", "2026-11-30, Playwright 1.65.1, Node 26")), ("none", q("q9001", "One?"))]:
+            self.assertNotEqual(label(name, text), base, name)
+
+
 if __name__ == "__main__":
     unittest.main()

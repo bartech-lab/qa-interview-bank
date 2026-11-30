@@ -3,6 +3,7 @@ let Q = [], files = [];  // filled by prepare() once the questions are unpacked 
 let BANK = 0;  // how many of Q are bank questions; the cards follow them (syncCards)
 const DATA_VERSION = /*DATA_VERSION*/;
 const APP_VERSION = /*APP_VERSION*/;  // { tag: 'v0.5.0', ahead: commits after it } from git, or null; set by tools/build.py  // the question set's label, set by tools/build.py (docs/phase6-spec.md)
+const TOOL_VERSIONS = /*TOOL_VERSIONS*/;  // per tool, the version the bank checks against now; set by tools/build.py (docs/phase11-spec.md)
 const META = {
   '01-playwright': 'Playwright', '02-typescript-javascript': 'TypeScript & JavaScript', '03-api': 'API testing',
   '04-sql-databases': 'SQL & databases', '05-testing-fundamentals': 'Testing fundamentals', '06-framework-and-flaky': 'Framework design & flaky tests',

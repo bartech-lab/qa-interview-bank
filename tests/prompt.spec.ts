@@ -22,7 +22,8 @@ function split(body: string): { before: string; parts: Record<string, string> } 
   const parts: Record<string, string> = {};
   const before: string[] = [];
   let key = '';
-  for (const l of body.split('\n')) {
+  // The question's last line "Verified: ..." is not part of its Markdown on the page (docs/phase11-spec.md, section 1).
+  for (const l of body.replace(/\nVerified: [^\n]*\s*$/, '').split('\n')) {
     const m = LABEL.exec(l);
     if (m) { key = m[1]; parts[key] = l.slice(m[0].length); } else if (key) parts[key] += '\n' + l; else if (!/^Topic: /.test(l)) before.push(l);
   }

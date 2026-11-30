@@ -1,0 +1,204 @@
+# Phase 11 spec: checked content (gate 4 of v1.0.0), ideas 7, 104 and 46, and the review method
+
+The contract for session E and for the content review sessions F1 to F5. Tests are written from this file and the older specs, not from the code. Rules from earlier specs still apply (`docs/phase2-spec.md` to `docs/phase10-spec.md`). No class or id that an existing test selects is renamed.
+
+Gate 4 says: every question carries a "last verified" date and tool version, and every answer was checked against the current tool version. This file defines the line that records it (idea 7), what the page shows from it (ideas 7 and 104), the TypeScript Playground link (idea 46), and the method a review session follows.
+
+## Words used here
+
+- **Verified line**: the line `Verified: …` that closes a question in `topics/*.md`.
+- **Tool table**: `src/tool-versions.json`, one entry per tool name, the version the bank checks against now. It is kept by hand and moves only as section 2 says.
+- **Stale**: what the page calls "may be out of date" (section 3).
+- **Reviewed file**: a topic file listed in `VERIFIED_FILES` in `tools/content_check.py`. Its review row in the plan is done.
+
+## 1. The Verified line
+
+Format, as the last non-blank line of a question (after the Source part, before the next `###` or `##` heading or the end of the file):
+
+    Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
+- `Verified: ` then a date `YYYY-MM-DD`, then zero or more `, <Tool> <version>` items.
+- `<Tool>` is a name in the tool table, written exactly as there (case counts). `<version>` is digits and dots, one to three parts (`26`, `1.65`, `1.65.1`).
+- A tool-free question (test design, soft skills) writes only the date: `Verified: 2026-11-30`.
+- One line per question. It is the last line so that the rest of the question stays one unbroken slice of the file (FM32 of phase 6 reads `questions.json` bodies as slices of the topics file).
+
+The build reads the line, removes it from the question's Markdown, and keeps it as a field. So:
+
+| Where | What it gets |
+|---|---|
+| The page (`body`) | No Verified line in the text; the parsed field `verified` |
+| `questions.json` | `body` as before (no Verified line); a new field `verified`: `{"date": "2026-11-30", "tools": [{"name": "Playwright", "version": "1.65.1"}]}`, or `null` for a question without the line. An added field, allowed by `docs/stability.md` |
+| Release notes (`tools/release_notes.py`) | Adding or changing only the Verified line is **not** a change: Changed compares title and Markdown, and the line is not in the Markdown |
+| Anki file | No change: the line is in no card field, and nothing below adds to a card (section 5) |
+| Data version | The hash covers id, title, Markdown **and** `verified`, so the label names exactly what the page shows. It moves when session E adds the first lines and again in each review session. (The plan note recommended "moves once"; the hash would only move once if it ignored the field, and then two different pages could carry one label.) |
+
+## 2. The tool table
+
+`src/tool-versions.json`, an object of tool name to version string, for example `{"Playwright": "1.65", "TypeScript": "7.0", "Node": "26", "SQLite": "3.54"}`.
+
+- The entry's precision says how much of a version is compared: `"1.65"` compares major and minor, `"26"` compares only the major (Node ships a minor every few weeks; being one minor behind is not out of date).
+- A new tool joins the table in the commit that first names it.
+- **An entry moves only together with a re-review of that tool's answers.** Raising an entry marks every answer checked with the older version as possibly out of date on the same day (Playwright ships a minor version about every month or two, and hundreds of answers name it). So the mark means "not yet checked against the version the bank now uses", and that is only true when someone then checks them. The content review sessions (F1 to F5) do not raise entries: they run and read at the table's version (Playwright 1.65.1, TypeScript 7.0.2, Node 26, SQLite 3.54.1), and the content check refuses a line above the table (section 6, rule 5). After gate 4, raising an entry is its own session: raise it, re-run and re-read every answer that names the tool, and set their Verified lines in the same release. How often that happens is the maintainer's decision; until it is made, entries stay where they are and the 12-month rule alone marks old answers.
+- The build puts the table into the page (as it puts the data version).
+
+## 3. What the page shows (idea 7)
+
+Under the Sources line of every bank question that has a Verified line, in the answer view (Learn, Quiz, Review, Mock, the shared list: everywhere `answer()` draws):
+
+- A line `Verified 2026-11-30 with Playwright 1.65.1 and TypeScript 7.0.2`, or `Verified 2026-11-30` without tools. Class `verified`. Three or more tools: commas, then "and" before the last.
+- The date is shown as written (year-month-day), never re-parsed into a `Date` and printed in a locale.
+
+When the question is stale, a mark right after that line, class `verified-stale`, with the `callout warn` look:
+
+- `May be out of date: verified more than 12 months ago.` when today (the reader's local date) is later than the date plus 12 months. On the anniversary itself it is not stale; the day after, it is. 29 February plus 12 months is 1 March.
+- `May be out of date: checked with Playwright 1.64.1; the bank now checks against 1.65.` when a tool's version, cut to the precision of its table entry, is lower than the entry. One sentence per tool behind.
+- Both reasons can show together, the date first.
+- A tool the table does not know is never stale on the page (the content check refuses it first).
+
+Dates are compared as numbers (year, month, day), never through `new Date('YYYY-MM-DD')`, which is midnight UTC and lands on the day before west of Greenwich.
+
+A question without the line shows neither (that is the count the content check reports). Own cards never show either.
+
+## 4. Checked with (idea 104)
+
+Every runnable example shows the version it was checked with, from the same Verified line:
+
+- A Run block in the answer (a code block with a Run button): a text `Checked with TypeScript 7.0.2 on 2026-11-30` in its button bar, class `checked-with`.
+- A runnable editor task (Starter with a Run button): the same text in the editor's button bar.
+- Without tools in the line: `Checked on 2026-11-30`. Without a Verified line: nothing.
+- Code blocks without a Run button get no such text.
+
+## 5. Open in TypeScript Playground (idea 46)
+
+Every ` ```ts ` code block in an answer gets a link `Open in TypeScript Playground`, class `play-link`, `target="_blank"`, `rel="noopener"`.
+
+- URL: `https://www.typescriptlang.org/play/#src=` followed by `encodeURIComponent(code)`, where `code` is the block's text exactly as shown (no trailing newline added or removed). The `#src=` form is documented in the Playground handbook ("URL Structures": "URLEncoded way to have the code for the editor"), next to `#code/` (lz-string). `#src=` needs no library in the page.
+- The link sits in the block's button bar: beside Run when the block runs, otherwise in a bar of its own under the block.
+- The Starter (the editor) gets no link; it is the learner's own text. SQL and other languages get no link.
+- The build marks such a block with the fence word `play`, as it marks `run`. The Anki file drops every fence word, so it has no links. `questions.json` keeps the Markdown as written, without `play`.
+
+## 6. The content check
+
+`tools/content_check.py` fails (exit 1, naming file, line and id) when a question:
+
+1. has a line starting `Verified:` that is not its last non-blank line;
+2. has a Verified line that does not match the format of section 1;
+3. names a date that does not exist (2026-02-30) or lies after today;
+4. names a tool not in the tool table;
+5. names a version higher than the tool table's entry, compared at the entry's precision (the table is behind: raise it);
+6. has no Verified line while its file is a reviewed file.
+
+It prints, as information, how many questions have no Verified line. When every topic file is a reviewed file, rule 6 covers every question: that is gate 4's "fails on a question without the field".
+
+`VERIFIED_FILES` starts with `13-live-coding.md` once the pilot ends. Each review session adds its files in its last commit.
+
+## 7. The review method (F1 to F5)
+
+Per question, in file order:
+
+- (a) **Run.** Every runnable block: TypeScript and SQL Run blocks in the page's runner (the built page), and Playwright code in real Playwright, in a scratch project under `tools-local/review/` (git-ignored; the real copy lives in `~/.agents/repos/qa-interview-bank/tools-local/review/`). The project pins the versions of the tool table. A block that needs the network or a paid service is marked as such, not run.
+- (b) **Check claims against current docs.** Every claim that names a version, an API, a default, a limit or a behaviour is checked against the tool's current docs (Context7 first, then the question's Source link, then the release notes).
+- (c) **Check the Source links.** `python3 tools/link_check.py topics/<file>.md`.
+- (d) **Fix** only what is wrong, stale or unclear, in the author's voice. Correct answers are not rewritten. A changed title goes into `tests/retitled.json` with its reason in the retitle table of `docs/phase10-spec.md`. A question no longer worth asking is listed for removal in the plan's State entry; it is removed only with the maintainer's yes.
+- (e) **Set the Verified line** with today's date and the versions actually run or read. A question with nothing to run names the versions of the docs it was checked against; a tool-free question gets only the date.
+
+Who does what:
+
+- **Bonsai** (`~/.agents/skills/bonsai/bonsai.sh`) only pre-sorts. Given one question's text, it lists the claims that name a version, an API or a default, as JSON lines. Its output is checkpointed to `tools-local/review/<file>.claims.jsonl`. Bonsai has no tools: it checks nothing.
+- **Workers** (sonnet subagents, one batch of questions each) run the code and check the claims, and propose each change with its evidence: the doc link or the run output.
+- **The main thread** judges every proposed change, applies it, and writes the review log.
+
+Record per session, in the review log below: questions reviewed, answers changed (by id, with the reason), and the time and quota used. Time is wall-clock from the first to the last question. Quota is the 5-hour and 7-day percentages from `~/.local/state/claude-usage/usage.log`, before and after; no other session may run meanwhile.
+
+The commit message lists every changed question by id with its reason.
+
+Rules added after the pilot (session E):
+
+- **Own knowledge is not a check.** Every claim needs a doc page, a source file or a run as evidence, or the worker reports it as unverified, and the main thread sends it back. In the pilot, the SQL batch's first pass left about 20 database claims "from my own knowledge"; the second pass, with docs, found the only two content errors of the batch (q1030, q1031).
+- **Other databases are checked in their own manuals.** A claim about PostgreSQL or MySQL is checked in that manual, even when the page runs SQLite. A testing-technique claim is checked in the ISTQB syllabus text, not in search snippets.
+- **The file intro is one more item.** Its claims about versions and project setup are checked like a question's. The pilot found a stale version (Playwright 1.64.1) and a missing `tsconfig.json` that `tsc` needs.
+- **Name only versions you can back.** A Verified line names the versions that ran, or the version a manual states on its pages (the MySQL 8.4 manual). A doc page without a version (PostgreSQL's "current") checks the claim but adds no tool to the line.
+- **Batches.** About 10 to 13 questions per worker, grouped by section, four workers at a time, each in its own scratch folder with `--workers 2`. A worker's leak check sees its siblings' browsers; the main thread runs `browser-leak-check` once all workers have finished.
+- **Stop rule.** A review session stops at 90% of the 5-hour window, writes its review log rows for the questions done, and the next session resumes at the first question without a row.
+
+## Review log
+
+| Session | File | Reviewed | Changed | Time | Quota (5-hour, 7-day) | Notes |
+|---|---|---|---|---|---|---|
+| E (pilot) | 13-live-coding | 45 | 5: q1015 (run version 1.64.1 to 1.65.1), q1030 (`LEFT JOIN ... IS NULL` is not always the same anti-join as `NOT EXISTS`), q1031 (SQLite returns the max row for a single `MAX`, so the trap does not show on the page's runner), q1032 (customer 4 has no orders; `ADD CONSTRAINT` is not SQLite), q1039 (Playwright refuses in-memory files over 50 MB); and the file intro (Playwright 1.65.1, the `tsconfig.json` the code needs, starters fail but not always on an assert) | Workers about 3 minutes in parallel, plus 4 minutes for the SQL batch's second pass; about 15 minutes in all with judging | 5-hour 48% to 58%, 7-day 39% to 40%; about 345,000 worker tokens, 7,700 per question. Shared with the main thread's code work and one other session, so an upper bound | Pre-sort: 439 claims in 103 s (served by Claude Haiku 5.5 through `bonsai.sh`'s credits route, not Bonsai); the pilot did not measure whether the list changed a result. Everything ran: about 70 Playwright tests (Chromium, Playwright 1.65.1, including the live TodoMVC demo), every TypeScript file with `node` and `tsc`, every SQL query on sql.js |
+
+Not verified in the pilot:
+
+- q1030: whether the newest PostgreSQL turns `LEFT JOIN ... IS NULL` on a `NOT NULL` column into an anti-join (a patch under review in 2026). The new text does not depend on it.
+- q1033: "the standard does not allow an alias in GROUP BY". The MySQL manual says so for `WHERE` only.
+- q1016: a worker restarts after a failed test. Checked in the docs, not run.
+- q1027, q1028 and q1029: the Playwright lines (`expect.poll` options, `page.clock`, `toEqual` and `toStrictEqual`). Checked in the docs, not run.
+- q1038: pairwise testing is in the ISTQB Test Analyst syllabus, not the Foundation one.
+
+Projection for F1 to F5 (172 to 225 questions per row): about 4 to 5 times the pilot, so roughly 40 to 50 points of the 5-hour window and 4 to 5 points of the 7-day window per row. The other files hold more claims to check in docs and less code to run, so plan on half as much again. A row still fits one session; the stop rule above covers a row that does not.
+
+## Failure modes
+
+Numbers continue from FM117 (`docs/phase10-spec.md`). Each FM names the file its tests go in; tests are added to the unit's existing test file.
+
+Test data: until the review sessions end, few real questions carry a Verified line. Python tests plant topic files in a temporary folder and call `build.questions(<folder>)` and `build.questions_json(...)`, or run `tools/content_check.py` on them. Page tests plant the field on a real question through the page's global `Q` (`Q[n].verified = {...}`) and then open that question, the same way the page draws it; a test may also use a real verified question of `13-live-coding.md` once the pilot has set them.
+
+### FM118 The build reads and strips the Verified line (`tests/tools/test_questions_json.py`)
+
+1. A question whose last line is `Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2` gets `verified` `{"date": "2026-11-30", "tools": [{"name": "Playwright", "version": "1.65.1"}, {"name": "TypeScript", "version": "7.0.2"}]}` in `questions.json`; `Verified: 2026-11-30` gets `"tools": []`; a question without the line gets `null`.
+2. No `body` in `questions.json` contains a line starting `Verified:`, and every body is still a slice of its topics file.
+3. A code block that prints the text `Verified: 2026-01-01` inside a question that is not last-line-verified stays in the body.
+
+Breaks it must catch: the line kept in the body; the field dropped; the tools list built from only the first tool.
+
+### FM119 Release notes and the data version (`tests/tools/test_release_notes.py`)
+
+1. A question that gains only a Verified line between the tag and now is not in Changed.
+2. A question whose text changes and that gains a Verified line is in Changed.
+3. The data version differs between two trees that differ only in a Verified line.
+
+Breaks it must catch: Changed comparing the raw text with the line; the data version ignoring `verified`.
+
+### FM120 The content check (`tests/tools/test_content_check.py`)
+
+One row per rule of section 6, each failing with the file, line and id: a Verified line followed by another non-blank line of the question; `Verified: 30.11.2026`; `Verified: 2026-02-30`; a date in 2099; `Playwrite 1.65`; Playwright `9.0` (above the table); a question without the line in a planted file named `13-live-coding.md` once it is a reviewed file. Rows that pass: `Verified: 2026-11-30`; `Node 26.13.1` against a table entry `26`; a question without the line in a file that is not reviewed. The missing count is printed.
+
+Breaks it must catch: each rule removed or inverted; the precision rule comparing the full version (`26.13.1` > `26` would then fail wrongly).
+
+### FM121 The Verified line and the stale mark in the page (`tests/page.spec.ts`)
+
+Under a fixed clock (Playwright `clock`), with `timezoneId: 'America/Los_Angeles'`, on a question of `13-live-coding.md`:
+
+1. The answer shows `.verified` under the Sources line, with the date as written and its tools.
+2. Clock at the date plus 12 months, 12:00 local: no `.verified-stale`. One day later: `.verified-stale` with the 12-month sentence. One day before: none.
+3. A question checked with a lower minor version than the table shows the version sentence naming both versions. The test plants it by raising an entry of the page's global object `TOOL_VERSIONS` (the tool table as the build put it in) and opening the question again; for example `Playwright` set to `1.100` against a question checked with `1.65.1`.
+4. Own cards show neither.
+
+Breaks it must catch: `>=` for `>` on the anniversary; the date parsed with `new Date('YYYY-MM-DD')` (shifts a day in Los Angeles); the version compared as strings (`1.9` > `1.10`).
+
+### FM122 Checked with (idea 104) (`tests/runner.spec.ts`)
+
+1. A Run block in a verified question shows `.checked-with` with the question's tools and date, in its button bar.
+2. A runnable editor task shows it in the editor's bar.
+3. A code block without Run shows none; a question without a Verified line shows none.
+
+Breaks it must catch: the text on every code block; the text taken from another question.
+
+### FM123 TypeScript Playground link (idea 46) (`tests/page.spec.ts`)
+
+1. For every `ts` block of a chosen question, the link's URL starts with `https://www.typescriptlang.org/play/#src=`, and `decodeURIComponent` of the rest equals the block's text exactly (compared with the text read from the page's `pre code`, not from the page's own encoder).
+2. A code block with characters that need escaping (`&`, `#`, `%`, a newline, a quote) round-trips.
+3. SQL blocks and the Starter editor have no link.
+
+Breaks it must catch: `encodeURI` instead of `encodeURIComponent` (`#` and `&` break the link); a trailing newline added; the link on SQL blocks.
+
+### FM124 Anki stays as it was (`tests/anki.spec.ts`)
+
+1. The Anki file has no `Verified`, `Checked with` or `typescriptlang.org/play` text.
+2. The Back field of a verified question equals the Back field the same page builds with the Verified line removed (a verified question's card does not change).
+
+Breaks it must catch: the line left in a card field; the Playground link drawn by `md()` for every `ts` block regardless of the fence word.
+
+## Seen failing
+
+Each FM is run against the code with its one-line break, and must fail there. The break and the result go in the commit message.

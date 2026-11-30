@@ -1,0 +1,7 @@
+{
+ "Playwright": "1.65",
+ "TypeScript": "7.0",
+ "Node": "26",
+ "SQLite": "3.54",
+ "MySQL": "8.4"
+}

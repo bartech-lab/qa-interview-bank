@@ -4,17 +4,26 @@
 Fails (exit 1, naming file, line and id) when:
 - a question has no "Topic: <topic> | <tier> | id: qNNNN" line, or no **Say:** part;
 - two question titles are equal after lowercasing and keeping only letters, digits and spaces;
-- a **Source:** part holds a link that does not start with http:// or https://.
-Prints how many questions lack Trap, Full process, Follow-ups and Source, as information only.
+- a **Source:** part holds a link that does not start with http:// or https://;
+- the Verified line (docs/phase11-spec.md, section 6) is not the question's last line, does not match its format, names a date
+  that does not exist or lies after today, names a tool not in src/tool-versions.json or a version above the table's entry;
+- a question of a reviewed file (VERIFIED_FILES) has no Verified line.
+Prints how many questions lack Trap, Full process, Follow-ups, Source and the Verified line, as information only.
 
 Usage: python3 tools/content_check.py [file.md ...]   (default: every topics/*.md)
 Dead links are checked by tools/link_check.py in the weekly Links workflow, not here: that needs the network.
 """
+import datetime
 import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402  (the Verified line's parser and the tool table are the build's own)
+
 ROOT = Path(__file__).resolve().parent.parent
+# Topic files whose content review is done (gate 4): every question in them needs its Verified line. All twelve = gate 4 met.
+VERIFIED_FILES = {"13-live-coding.md"}
 TOPIC = re.compile(r"^Topic: (\S+) \| (Core|Standard|Niche) \| id: (q\d{4})$", re.M)
 OPTIONAL = ("Trap", "Full process", "Follow-ups", "Source")
 # A link in a Source part: a Markdown link target, a bare URL, or a bare domain-like word such as www.example.com.
@@ -44,9 +53,38 @@ def source_part(body: str) -> str:
     return m.group(1) if m else ""
 
 
+def version_parts(v: str) -> list[int]:
+    return [int(x) for x in v.split(".")]
+
+
+def verified_problems(body: str, tools: dict, reviewed: bool) -> list[str]:
+    """What is wrong with the question's Verified line (docs/phase11-spec.md, section 6), or [] when it is fine."""
+    text, line = build.split_verified(body.rstrip())
+    if re.search(r"^Verified:", text, re.M):
+        return ["a Verified line that is not the question's last line"]
+    if line is None:
+        return ["no Verified line, and its file is a reviewed file (VERIFIED_FILES)"] if reviewed else []
+    v = build.parse_verified(line)
+    if not v:
+        return [f"Verified line does not match 'Verified: YYYY-MM-DD[, <Tool> <version>...]': {line}"]
+    out = []
+    try:
+        if datetime.date.fromisoformat(v["date"]) > datetime.date.today():
+            out.append(f"Verified date {v['date']} lies after today")
+    except ValueError:
+        out.append(f"Verified date {v['date']} does not exist")
+    for t in v["tools"]:
+        want = tools.get(t["name"])
+        if want is None:
+            out.append(f"Verified names {t['name']!r}, which src/tool-versions.json does not know")
+        elif version_parts(t["version"])[:len(version_parts(want))] > version_parts(want):
+            out.append(f"Verified names {t['name']} {t['version']}, above {want} in src/tool-versions.json: raise the table")
+    return out
+
+
 def main(argv: list[str]) -> int:
     files = [Path(a) for a in argv] or sorted((ROOT / "topics").glob("*.md"))
-    problems, titles, missing, total = [], {}, {k: 0 for k in OPTIONAL}, 0
+    problems, titles, missing, total, unverified, tools = [], {}, {k: 0 for k in OPTIONAL}, 0, 0, build.tool_versions()
     for f in files:
         name = f.relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f
         for line, title, body in questions(f):
@@ -66,10 +104,12 @@ def main(argv: list[str]) -> int:
             for link in (a or b for a, b in LINK.findall(source_part(body))):
                 if not re.match(r"https?://", link):
                     problems.append(f"{where}: Source link does not start with http:// or https://: {link}")
+            problems += [f"{where}: {p}" for p in verified_problems(body, tools, f.name in VERIFIED_FILES)]
+            unverified += not build.VERIFIED.search(body.rstrip())
             for k in OPTIONAL:
                 if not re.search(rf"^\*\*{re.escape(k)}:\*\*", body, re.M):
                     missing[k] += 1
-    print(f"content_check: {total} questions; without " + ", ".join(f"{k}: {n}" for k, n in missing.items()) + " (information only)")
+    print(f"content_check: {total} questions; without " + ", ".join(f"{k}: {n}" for k, n in missing.items()) + f", Verified: {unverified} (information only)")
     if problems:
         print(*problems, sep="\n", file=sys.stderr)
         print(f"content_check: {len(problems)} problem(s)", file=sys.stderr)

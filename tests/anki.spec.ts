@@ -281,3 +281,50 @@ for (const version of ['v0.4.0', 'v0.7.0']) {
     expect(now.rows.length).toBeGreaterThanOrEqual(old.length);
   });
 }
+
+
+// ---------------------------------------------------------------- Phase 11, FM124: the Anki file does not change (docs/phase11-spec.md, sections 1 and 5). Written from the spec only.
+const VER = { date: '2026-11-30', tools: [{ name: 'Playwright', version: '1.65.1' }, { name: 'TypeScript', version: '7.0.2' }] };
+const setVerified = (page: Page, v: typeof VER | null) => page.evaluate(vv => { for (const q of (0, eval)('Q')) q.verified = vv; }, v);
+// What the page adds for a verified question or a ts block, in any card field.
+const NEW_TEXT = /Verified:? ?\d{4}-\d\d-\d\d|Checked (with|on) |typescriptlang\.org\/play|Open in TypeScript Playground|play-link|class="verified|checked-with/;
+
+test('FM124.1 the file has no Verified line, no Checked with text and no Playground link, while the page itself has them', async ({ open }) => {
+  const page = await open({ time: NOW });
+  await setVerified(page, VER);
+  const a = await exportAnki(page);
+  const hits = a.rows.filter(r => NEW_TEXT.test(r.join('\t'))).map(r => r[0]);
+  expect(hits, 'rows with text the page adds from the Verified line or for ts blocks').toEqual([]);
+  expect(NEW_TEXT.test(a.text), 'nor in the header or anywhere else in the file').toBe(false);
+  // control: the same page does draw both on screen, so the file is clean because the export drops them, not because nothing was planted
+  const bank = await bankData(page);
+  const q = bank.find(x => /^q\d{4}$/.test(x.id) && fencedBlocks(x.id).length > 0 && bodies.get(x.id)!.some(l => l.startsWith('```ts')))!;
+  await page.evaluate(([f, id]) => { const w = window as unknown as { go: (v: string, a?: string) => void; pick: (i: number) => void }; w.go('learn', f); w.pick((0, eval)('Q').findIndex((x: { id: string }) => x.id === id)); }, [q.file, q.id] as const);
+  await expect(page.locator('#learn a.play-link').first()).toBeAttached();  // it may sit in the closed Full explanation fold
+  await expect(page.locator('#learn .verified')).toHaveCount(1);
+});
+
+test('FM124.1 the rows and GUIDs are the same with the Verified field planted, and no Back carries a fence or a play class', async ({ open }) => {
+  const page = await open({ time: NOW });
+  const before = await exportAnki(page);
+  await setVerified(page, VER);
+  const after = await exportAnki(page);
+  expect(after.rows.map(r => r[0])).toEqual(before.rows.map(r => r[0]));
+  expect(after.rows.filter(r => /```|class="[^"]*\bplay/.test(r[2])).map(r => r[0]), 'no fence or Playground class in a Back').toEqual([]);
+});
+
+test('FM124.2 the card of a verified question is the card it was without the line: Front, Back and tags, for every question', async ({ open }) => {
+  const page = await open({ time: NOW, seed: seedWith({ cards }) });
+  await setVerified(page, null);
+  const without = await exportAnki(page);
+  await setVerified(page, VER);
+  const withLine = await exportAnki(page);
+  expect(withLine.rows).toHaveLength(without.rows.length);
+  const was = new Map(without.rows.map(r => [r[0], r]));
+  const changed = withLine.rows.filter(r => JSON.stringify(r) !== JSON.stringify(was.get(r[0]))).map(r => r[0]);
+  expect(changed, 'cards that differ once the Verified field is set').toEqual([]);
+  expect(withLine.text).toBe(without.text);
+  // and a question with a real Run block and a ts block keeps its code in the Back, so the comparison covers code cards
+  const withCode = withLine.rows.filter(r => /<pre><code/.test(r[2])).length;
+  expect(withCode, 'control: many cards hold code').toBeGreaterThan(50);
+});

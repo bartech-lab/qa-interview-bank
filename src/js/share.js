@@ -53,7 +53,7 @@ function copyOut(text, field, status, ok, no) {
 // ---------- Copy prompt for a chat (idea 77) ----------
 // The question, the model answer and the learner's answer as one Markdown text for any chat. Nothing is sent anywhere.
 const PROMPT_ASK = 'I am practising for a QA job interview. Compare my answer with the model answer below. Tell me what I got right, what is missing or wrong, and how to say it better in an interview. Keep it short.';
-const asWritten = s => (s || '').replace(/^(\s*```.*?) run(?: seed=\S+)?$/gm, '$1').trim();  // without the build's run marks
+const asWritten = s => (s || '').replace(/^(\s*```.*?)(?: play)?(?: run(?: seed=\S+)?)?$/gm, '$1').trim();  // without the build's play and run marks
 function promptMine(q, box) {
   const typed = round === 'mock' && view === 'quiz' && deck[pos] === q ? (mock.texts[q.k] || '').trim() : '';
   if (typed) return typed;

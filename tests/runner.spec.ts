@@ -678,3 +678,94 @@ test('editor 8: Space and 1 typed in the editor of a quiz task neither reveal no
   await expect(page.getByRole('button', { name: /Show answer/ })).toBeVisible();
   await expect(editor(page)).toContainText(' 1');
 });
+
+
+// ---------------------------------------------------------------- Phase 11, FM122: Checked with (idea 104; docs/phase11-spec.md, section 4). Written from the spec only.
+type Ver = { date: string; tools: { name: string; version: string }[] } | null;
+const plantVerified = (page: import('@playwright/test').Page, id: string, v: Ver) =>
+  page.evaluate(([i, vv]) => { (0, eval)('Q').find((x: { id: string }) => x.id === i).verified = vv; }, [id, v] as const);
+const TS702 = { name: 'TypeScript', version: '7.0.2' };
+// A question of the bank (not a task) whose answer has ts blocks that get a Run button and ts blocks that do not.
+const mixedRun = async (page: import('@playwright/test').Page) => (await bankData(page)).find(q => {
+  const ts = blocks(q.body).filter(isTs);
+  return /^q\d{4}$/.test(q.id) && !isTask(q) && !/What does this print\?/.test(q.q) && ts.some(isRunTs) && ts.some(b => !isRunTs(b));
+})!;
+const runCount = (q: { body: string }) => blocks(q.body).filter(isRunTs).length;
+
+test('FM122.1 each Run block shows .checked-with in its button bar with the question\'s tools and date, and no other block does', async ({ open }) => {
+  const page = await open();
+  const q = await mixedRun(page);
+  expect(q, 'a question with a Run block and a ts block without Run').toBeTruthy();
+  await plantVerified(page, q.id, { date: '2026-11-30', tools: [TS702] });
+  await openById(page, q.id);
+  const n = runCount(q);
+  await expect(page.locator('.runblock .edbar button.run-block')).toHaveCount(n);
+  await expect(page.locator('.runblock .edbar .checked-with')).toHaveCount(n);
+  for (const t of await page.locator('.runblock .edbar .checked-with').allTextContents()) expect(norm(t)).toBe('Checked with TypeScript 7.0.2 on 2026-11-30');
+  await expect(page.locator('.checked-with'), 'a code block without Run shows none').toHaveCount(n);
+});
+
+test('FM122.1 several tools are listed in the order of the line, a date-only line reads "Checked on", and a question without the line shows none', async ({ open }) => {
+  const page = await open();
+  const q = await mixedRun(page);
+  const text = () => page.locator('.runblock .checked-with').first().textContent().then(t => norm(t || ''));
+  await plantVerified(page, q.id, { date: '2026-11-30', tools: [{ name: 'Playwright', version: '1.65.1' }, TS702] });
+  await openById(page, q.id);
+  expect(await text()).toMatch(/^Checked with .*Playwright 1\.65\.1.*TypeScript 7\.0\.2.* on 2026-11-30$/);
+  await plantVerified(page, q.id, { date: '2026-11-30', tools: [] });
+  await goTo(page, 'learn', '01-playwright');
+  await openById(page, q.id);
+  expect(await text()).toBe('Checked on 2026-11-30');
+  await expect(page.locator('.checked-with')).toHaveCount(runCount(q));
+  await plantVerified(page, q.id, null);
+  await goTo(page, 'learn', '01-playwright');
+  await openById(page, q.id);
+  await expect(page.locator('.runblock .run-block').first()).toBeAttached();  // it may sit in the closed Full explanation fold
+  await expect(page.locator('.checked-with')).toHaveCount(0);
+});
+
+test('FM122.1 the text comes from the question on the screen, not from another one', async ({ open }) => {
+  const page = await open();
+  const bank = await bankData(page);
+  const [a, b] = bank.filter(q => /^q\d{4}$/.test(q.id) && !isTask(q) && !/What does this print\?/.test(q.q) && runCount(q) > 0);
+  expect(b, 'two questions with a Run block').toBeTruthy();
+  await plantVerified(page, a.id, { date: '2026-11-30', tools: [TS702] });
+  await plantVerified(page, b.id, { date: '2026-10-05', tools: [{ name: 'Node', version: '26.1' }] });
+  await openById(page, a.id);
+  for (const t of await page.locator('.checked-with').allTextContents()) expect(norm(t)).toBe('Checked with TypeScript 7.0.2 on 2026-11-30');
+  await openById(page, b.id);
+  await expect(page.locator('.checked-with')).toHaveCount(runCount(b));
+  for (const t of await page.locator('.checked-with').allTextContents()) expect(norm(t)).toBe('Checked with Node 26.1 on 2026-10-05');
+  await plantVerified(page, b.id, null);
+  await openById(page, a.id);
+  await openById(page, b.id);
+  await expect(page.locator('.checked-with'), 'the question just left does not lend its text').toHaveCount(0);
+});
+
+test('FM122.2 a runnable editor task shows .checked-with in the editor\'s button bar, before and after the editor upgrades', async ({ open }) => {
+  const page = await open();
+  await plantVerified(page, 'q1019', { date: '2026-11-30', tools: [TS702] });
+  await openById(page, 'q1019');
+  await expect(page.locator('.editor .edbar .run-btn')).toHaveCount(1);
+  await expect(page.locator('.editor .edbar .checked-with')).toHaveCount(1);
+  await expect(page.locator('.editor .edbar .checked-with')).toHaveText('Checked with TypeScript 7.0.2 on 2026-11-30');
+  await upgraded(page);
+  await expect(page.locator('.editor .edbar .checked-with')).toHaveText('Checked with TypeScript 7.0.2 on 2026-11-30');
+  await plantVerified(page, 'q1030', { date: '2026-11-30', tools: [{ name: 'SQLite', version: '3.54.0' }] });
+  await openById(page, 'q1030');
+  await expect(page.locator('.editor .edbar .check-btn')).toHaveCount(1);
+  await expect(page.locator('.editor .edbar .checked-with')).toHaveText('Checked with SQLite 3.54.0 on 2026-11-30');
+});
+
+test('FM122.2 a task without a Run button and a task without a Verified line show none', async ({ open }) => {
+  const page = await open();
+  await plantVerified(page, 'q1013', { date: '2026-11-30', tools: [TS702] });
+  await openById(page, 'q1013');  // its Starter imports @playwright/test, so the editor has no Run button
+  await expect(page.locator('.editor')).toHaveCount(1);
+  await expect(page.locator('.editor .run-btn')).toHaveCount(0);
+  await expect(page.locator('.editor .checked-with')).toHaveCount(0);
+  await plantVerified(page, 'q1019', null);
+  await openById(page, 'q1019');
+  await expect(page.locator('.editor .run-btn')).toHaveCount(1);
+  await expect(page.locator('.checked-with')).toHaveCount(0);
+});

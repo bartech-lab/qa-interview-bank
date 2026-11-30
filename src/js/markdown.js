@@ -9,15 +9,21 @@ function inline(s) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 }
 const LIST = /^\s*([-*]|\d+\.) /;
+// Idea 104: while answer() draws a question, its "Checked with ..." text for the Run blocks (docs/phase11-spec.md, section 4).
+let mdChecked = '';
+// Idea 46: the TypeScript Playground opens the code from the #src= hash, URL-encoded (docs/phase11-spec.md, section 5).
+const playLink = code => `<a class="play-link small" href="https://www.typescriptlang.org/play/#src=${esc(encodeURIComponent(code))}" target="_blank" rel="noopener">Open in TypeScript Playground</a>`;
 function md(text) {
   const out = [], L = text.split('\n'); let i = 0;
   while (i < L.length) {
     const l = L[i];
     if (/^\s*```/.test(l)) { const b = [], info = l.trim().slice(3).split(/\s+/).filter(Boolean); i++; while (i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++]); i++;
-      const pre = `<pre><code>${esc(b.join('\n')).replace(/(^|\s)(\/\/.*|#\s.*|--\s.*)$/gm, '$1<span class="c">$2</span>')}</code></pre>`;
+      const code = b.join('\n'), pre = `<pre><code>${esc(code).replace(/(^|\s)(\/\/.*|#\s.*|--\s.*)$/gm, '$1<span class="c">$2</span>')}</code></pre>`;
       // "run" in the fence (added by the build, idea 39): a Run button under the block. "seed=ID": SQL runs on that question's seed.
-      const seed = (info.find(w => w.startsWith('seed=')) || '').slice(5);
-      out.push(info.includes('run') ? `<div class="runblock">${pre}<div class="edbar"><button class="btn run-block" data-lang="${esc(info[0])}"${seed ? ` data-seed="${esc(seed)}"` : ''} onclick="runBlock(this)">Run</button></div><div class="out" aria-live="polite"></div></div>` : pre);
+      // "play" (added by the build to ts blocks, idea 46): a Playground link in the same bar.
+      const seed = (info.find(w => w.startsWith('seed=')) || '').slice(5), play = info.includes('play') ? playLink(code) : '';
+      out.push(info.includes('run') ? `<div class="runblock">${pre}<div class="edbar"><button class="btn run-block" data-lang="${esc(info[0])}"${seed ? ` data-seed="${esc(seed)}"` : ''} onclick="runBlock(this)">Run</button>${play}${mdChecked ? `<span class="checked-with muted small">${esc(mdChecked)}</span>` : ''}</div><div class="out" aria-live="polite"></div></div>`
+        : play ? `${pre}<div class="edbar">${play}</div>` : pre);
       continue; }
     if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
       out.push('<table>' + rows.filter(r => !/^\|[\s:|-]+\|$/.test(r)).map((r, n) => '<tr>' + r.replace(/^\||\|$/g, '').split('|')

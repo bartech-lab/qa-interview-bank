@@ -204,5 +204,77 @@ class QuestionsJson(unittest.TestCase):
             self.assertEqual(json.loads(z.read(names[0])), self.data)
 
 
+# ---- Phase 11, FM118: the build reads and strips the Verified line (docs/phase11-spec.md, sections 1 and 7). Written from the spec only. ----
+import importlib.util
+import shutil
+import tempfile
+
+_spec = importlib.util.spec_from_file_location("build_under_test", ROOT / "tools" / "build.py")
+build = importlib.util.module_from_spec(_spec)
+sys.path.insert(0, str(ROOT / "tools"))
+_spec.loader.exec_module(build)
+
+
+def planted(qid, title, *tail, topic="pw-core"):
+    """One question as topics/ writes it, then the given closing lines (Source, Verified, a fenced block ...)."""
+    return "\n".join([f"### {title}", "", f"Topic: {topic} | Core | id: {qid}", "", "**Say:** A short spoken answer.", "", "**Full process:**", "1. Step one.", "",
+                      f"**Source:** https://example.com/{qid}", "", *tail])
+
+
+class PlantedVerified(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="qib-ver-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def rows(self, text, name="01-x.md"):
+        (self.dir / name).write_text(text, encoding="utf-8")
+        qs, problems = build.questions(self.dir)
+        self.assertEqual(problems, [])
+        data = json.loads(build.questions_json(qs, "local+000000000000"))
+        return {r["id"]: r for r in data["questions"]}
+
+    def test_fm118_the_line_becomes_the_field_with_every_tool_in_order_and_a_date_only_line_has_no_tools(self):
+        text = "\n".join(["# Planted", "", "## Section 1: Planted", "",
+                          planted("q9001", "Two tools?", "Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2", ""),
+                          planted("q9002", "Date only?", "Verified: 2026-11-30", ""),
+                          planted("q9003", "No line?"),
+                          planted("q9004", "Four tools?", "Verified: 2026-10-01, Node 26, SQLite 3.54, TypeScript 7.0, Playwright 1.65", ""),
+                          planted("q9005", "Short versions?", "Verified: 2026-11-30, Node 26, Playwright 1.65")])
+        r = self.rows(text)
+        self.assertEqual(r["q9001"]["verified"], {"date": "2026-11-30", "tools": [{"name": "Playwright", "version": "1.65.1"}, {"name": "TypeScript", "version": "7.0.2"}]})
+        self.assertEqual(r["q9002"]["verified"], {"date": "2026-11-30", "tools": []})
+        self.assertIn("verified", r["q9003"])
+        self.assertIsNone(r["q9003"]["verified"])
+        self.assertEqual(r["q9004"]["verified"], {"date": "2026-10-01", "tools": [
+            {"name": "Node", "version": "26"}, {"name": "SQLite", "version": "3.54"}, {"name": "TypeScript", "version": "7.0"}, {"name": "Playwright", "version": "1.65"}]})
+        self.assertEqual(r["q9005"]["verified"], {"date": "2026-11-30", "tools": [{"name": "Node", "version": "26"}, {"name": "Playwright", "version": "1.65"}]},
+                         "the last question of a file with no newline after its Verified line is read too")
+
+    def test_fm118_no_body_keeps_a_verified_line_and_every_body_is_still_a_slice_of_its_file(self):
+        text = "\n".join(["# Planted", "", "## Section 1: Planted", "",
+                          planted("q9001", "Before a question?", "Verified: 2026-11-30, Playwright 1.65.1", ""),
+                          planted("q9002", "Before a section?", "Verified: 2026-11-30", ""),
+                          "## Section 2: More", "",
+                          planted("q9003", "Last in the file?", "Verified: 2026-11-30, TypeScript 7.0.2\n")])
+        r = self.rows(text)
+        self.assertEqual(len(r), 3)
+        for qid, row in r.items():
+            self.assertFalse([l for l in row["body"].split("\n") if l.startswith("Verified:")], qid)
+            self.assertIn(row["body"].strip(), text, qid)
+            self.assertIn(f"**Source:** https://example.com/{qid}", row["body"], f"{qid}: only the Verified line goes, the Source line stays")
+            self.assertNotIn("2026-11-30", row["body"], qid)
+
+    def test_fm118_a_code_block_that_prints_verified_text_keeps_it_in_the_body(self):
+        text = "\n".join(["# Planted", "", "## Section 1: Planted", "",
+                          planted("q9001", "Prints a line?", "```text", "Verified: 2026-01-01", "```", ""),
+                          planted("q9002", "Prints one and is verified?", "```text", "Verified: 2026-01-01, Node 26", "```", "", "Verified: 2026-11-30, Playwright 1.65.1")])
+        r = self.rows(text)
+        self.assertIn("```text\nVerified: 2026-01-01\n```", r["q9001"]["body"])
+        self.assertIsNone(r["q9001"]["verified"])
+        self.assertIn("```text\nVerified: 2026-01-01, Node 26\n```", r["q9002"]["body"], "the printed line in the block stays, only the closing line goes")
+        self.assertEqual(r["q9002"]["verified"], {"date": "2026-11-30", "tools": [{"name": "Playwright", "version": "1.65.1"}]})
+        self.assertNotIn("2026-11-30", r["q9002"]["body"])
+
+
 if __name__ == "__main__":
     unittest.main()

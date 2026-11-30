@@ -242,6 +242,7 @@
   .sources { font:var(--fs-13)/1.5 var(--sans); color:var(--muted); margin-top:var(--sp-20); display:flex; flex-wrap:wrap; gap:var(--sp-8); align-items:center; }
   .sources a { text-decoration:none; }
   .report { margin-top:var(--sp-14); font-family:var(--sans); }
+  .verified { margin-top:var(--sp-10); font-family:var(--sans); }
   .editor { margin-top:var(--sp-4); }
   .editor textarea { display:block; width:100%; min-height:300px; background:var(--code-bg); color:var(--code-fg); caret-color:var(--code-fg); font:var(--fs-13)/1.55 var(--mono); padding:var(--sp-16) var(--sp-16); border-radius:var(--r-4); border:1px solid var(--line); resize:vertical; tab-size:2; white-space:pre; overflow:auto; }
   .editor textarea:focus { outline:2px solid var(--acc); outline-offset:1px; }
