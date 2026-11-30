@@ -1,6 +1,6 @@
 # Live coding, whiteboard and home tasks
 
-How to study this file. Live coding tasks are small on purpose. A real interview gives one of them, often with 15 to 20 minutes on camera, and a partial solution with clear narration usually passes. Home tasks are the longer kind: you get hours or days, then present the result on a call and defend your choices. Each entry has what to say, a worked solution and the usual mistakes. For a live task, copy the starter, set a timer, fill in the `// your code here` parts, then compare with "In the slot". The full solution after it is for study, not for the timer. TypeScript starters run with `node file.ts` and fail on their asserts until you fill them in. For a home task, build it once without looking, then practise presenting it in five minutes. Every solution was run, not just read: the Playwright tests ran on Playwright 1.64.1 with Chromium, and everything compiled with `strict` on TypeScript 7.0.2. Algorithm files run on Node 22.18 or later with `node file.ts` (Node strips the types). The project needs `@playwright/test`, `typescript` and `@types/node` as dev dependencies, and `"type": "module"` in `package.json`. Pages come from `page.setContent` or from `page.route`, so no test needs the network, with one marked exception (TodoMVC). The code follows common Playwright practice: user-facing locators, `exact: true`, no `waitForTimeout`, no `force`, no `networkidle`, assertions in the test and not in page objects. Say the "Say" part out loud while you type: interviewers grade the narration as much as the code.
+How to study this file. Live coding tasks are small on purpose. A real interview gives one of them, often with 15 to 20 minutes on camera, and a partial solution with clear narration usually passes. Home tasks are the longer kind: you get hours or days, then present the result on a call and defend your choices. Each entry has what to say, a worked solution and the usual mistakes. For a live task, copy the starter, set a timer, fill in the `// your code here` parts, then compare with "In the slot". The full solution after it is for study, not for the timer. TypeScript starters run with `node file.ts` and fail until you fill them in. For a home task, build it once without looking, then practise presenting it in five minutes. Every solution was run, not just read: the Playwright tests ran on Playwright 1.65.1 with Chromium, and everything compiled with `strict` on TypeScript 7.0.2. Algorithm files run on Node 22.18 or later with `node file.ts` (Node strips the types). The project needs `@playwright/test`, `typescript` and `@types/node` as dev dependencies, `"type": "module"` in `package.json`, and a `tsconfig.json` with `"strict": true`, `"target": "ES2024"`, `"module": "ESNext"` and `"moduleResolution": "Bundler"`. Bundler resolution lets `tsc` accept imports without a file extension (`./support/shop`), which Playwright runs as they are; ES2024 brings `Object.groupBy`. Pages come from `page.setContent` or from `page.route`, so no test needs the network, with one marked exception (TodoMVC). The code follows common Playwright practice: user-facing locators, `exact: true`, no `waitForTimeout`, no `force`, no `networkidle`, assertions in the test and not in page objects. Say the "Say" part out loud while you type: interviewers grade the narration as much as the code.
 
 ## Setup used by the Playwright tasks
 
@@ -316,7 +316,7 @@ test('first', async ({ page }) => {
 });
 ```
 
-2. Running it gives this, from the run on Playwright 1.64.1: the test `first` fails with `Error: Playwright Test did not expect test() to be called here.` The text lists the common reasons: calling `test()` in a config file, two versions of `@playwright/test`, or calling it from an async `describe`. The inner tests are never registered.
+2. Running it gives this, from the run on Playwright 1.65.1: the test `first` fails with `Error: Playwright Test did not expect test() to be called here.` The text lists the common reasons: calling `test()` in a config file, two versions of `@playwright/test`, or calling it from an async `describe`. The inner tests are never registered.
 3. Fix one: move the loop out of the hook. The hook keeps only the setup, and the loop sits inside `describe`.
 4. Fix two: when the stages belong to one scenario, keep one test and wrap each stage in `test.step`. Steps show in the report and the trace, but they are not separate tests.
 5. This version runs: four tests pass.
@@ -1535,7 +1535,7 @@ ORDER BY c.id;
 5. The `NOT IN` trap, checked: `SELECT 1 WHERE 5 NOT IN (1, NULL)` returns zero rows, because `5 <> NULL` is unknown, not true.
 
 **Follow-ups:**
-- *Which one is faster?* Modern planners in PostgreSQL and MySQL 8 turn `NOT EXISTS` and the `LEFT JOIN ... IS NULL` form into the same anti-join. I would look at `EXPLAIN` and not guess.
+- *Which one is faster?* PostgreSQL and MySQL 8.0.17 and later turn `NOT EXISTS` into an anti-join. The `LEFT JOIN ... IS NULL` form gets the same plan only in some cases: in PostgreSQL it depends on which column the `IS NULL` tests, and MySQL uses a similar shortcut called "Not exists". I would look at `EXPLAIN` and not guess.
 - *How do you test this query?* A customer with no orders, one with one, one with many, and a `NULL` foreign key case if the column allows it.
 - *What index helps?* An index on `orders.customer_id`. Most databases do not create one for a foreign key automatically (MySQL InnoDB does, PostgreSQL does not).
 
@@ -1590,7 +1590,7 @@ ORDER BY customer_id;
 - *How do you get the top 3 orders per customer?* Change `rn = 1` to `rn <= 3`.
 - *What if the table has 100 million rows?* An index on `(customer_id, created_at DESC)` lets the engine read only the newest rows per customer.
 
-**Trap:** `GROUP BY customer_id` with `MAX(created_at)` and then selecting other columns. Other columns come from an unspecified row, or the query is rejected, depending on the engine and its settings.
+**Trap:** `GROUP BY customer_id` with `MAX(created_at)` and then selecting other columns. Other columns come from an unspecified row, or the query is rejected, depending on the engine and its settings. SQLite is the exception for a single `MAX`: it returns the row that holds the maximum, but still picks one row on a tie.
 
 ### Whiteboard task, 15 min: find duplicate emails, then delete the duplicates and keep the oldest row.
 
@@ -1640,10 +1640,10 @@ SELECT id, name, email FROM customers ORDER BY id;
 ```
 
 4. In MySQL, deleting from a table while selecting from the same table in a subquery fails with error 1093. The workaround is to wrap the subquery in a derived table, or to use a multi-table `DELETE` with a self-join. PostgreSQL accepts the SQLite form above, and also `DELETE ... USING` or a `ctid`-based form.
-5. Then add the constraint: `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. Note that `orders` of the deleted customer must be moved first, or the foreign key blocks the delete.
+5. Then add the constraint (PostgreSQL and MySQL syntax; SQLite has no `ADD CONSTRAINT`): `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. If the deleted customer had orders, move them first, or the foreign key blocks the delete. Here customer 4 has none.
 
 **Follow-ups:**
-- *What about the orders of customer 4?* They reference a customer I am deleting. I would first move them to customer 1 with an `UPDATE`, in the same transaction, or the foreign key rejects the delete.
+- *What if the duplicate customer had orders?* Here customer 4 has none. With real data I would first move them to the kept customer with an `UPDATE`, in the same transaction, or the foreign key rejects the delete.
 - *Case differences like `Ann@Example.com`?* Group by `LOWER(email)`. A unique index on `LOWER(email)` works in PostgreSQL. In MySQL the default collation is already case-insensitive.
 - *How is this different from `DELETE` versus `TRUNCATE`?* `DELETE` removes the rows you choose with `WHERE`. `TRUNCATE` empties the whole table fast, and a foreign key that points at the table blocks it (PostgreSQL allows it with `CASCADE`). PostgreSQL can roll a `TRUNCATE` back inside a transaction, while MySQL commits it at once.
 
@@ -2062,7 +2062,7 @@ Topic: test-design | Core | id: q1039
 
 **Follow-ups:**
 - *What is the first test you automate?* The valid file end to end: upload, see the result, reload, still there. It protects the main value.
-- *How do you test the size limit without a huge file?* Build the buffer in memory with `Buffer.alloc(maxSize)` and send it through `setInputFiles` or the API.
+- *How do you test the size limit without a huge file?* Build the buffer in memory with `Buffer.alloc(maxSize)` and send it through the API, or through `setInputFiles` while the limit is under 50 MB. Playwright refuses an in-memory buffer larger than 50 MB. Above that, write a temporary file and pass its path.
 - *What if the developer says the check is only in the frontend?* Then the API test is the important one, because anyone can skip the frontend. I would raise it as a defect.
 
 **Trap:** A flat list of 40 cases with no questions and no priority. The interviewer is judging how you think, so show the structure first.
