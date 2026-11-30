@@ -211,6 +211,35 @@ class ScriptCases(unittest.TestCase):
                 self.clean(text, label)
 
 
+    def test_fm108_stylesheet_written_in_a_script(self):
+        bad = [
+            ("font-size 15px", "const head = `<style>[data-qa-match] { font-size:15px; }</style>`;", ["15px"]),
+            ("border-radius 5px", "const head = `<style>[data-qa-match] { border-radius:5px; }</style>`;", ["5px"]),
+            ("padding 9px", "const head = `<style>[data-qa-match] { padding:9px; }</style>`;", ["9px"]),
+            ("padding with ${gap}", "const head = `<style>[data-qa-match] { padding:${gap}px; }</style>`;", ["gap"]),
+            ("colour name", "const head = `<style>[data-qa-match] { color:red; }</style>`;", ["red"]),
+        ]
+        for label, text, needles in bad:
+            with self.subTest("reported: " + label):
+                self.reported(text, needles, label)
+        with self.subTest("reported: declaration on a later line of a multi-line <style>"):
+            text = "const head = `<style>\n  [data-qa-match] {\n    font-size:15px;\n  }\n</style>`;"
+            problems = style_check.check_script("zz.js", text, CSS)
+            self.assertTrue(problems, f"nothing reported for {text!r}")
+            self.assertTrue(mentions(problems, "zz.js:3"), f"no problem names zz.js:3: {problems}")
+            self.assertFalse(mentions(problems, "zz.js:1:"), f"a problem names the <style> line, not the declaration: {problems}")
+        good = [
+            ("font-size token", "const head = `<style>[data-qa-match] { font-size:${v('--fs-14')}; }</style>`;"),
+            ("border-radius token", "const head = `<style>[data-qa-match] { border-radius:${v('--r-4')}; }</style>`;"),
+            ("margin 0 auto", "const head = `<style>[data-qa-match] { margin:0 auto; }</style>`;"),
+            ("outline with a token", "const head = `<style>[data-qa-match] { outline:3px solid ${v('--match')}; }</style>`;"),
+            ("whole stylesheet as one ${...}", "const head = `<style>${css}</style>`;"),
+        ]
+        for label, text in good:
+            with self.subTest("clean: " + label):
+                self.clean(text, label)
+
+
 class AssetCases(unittest.TestCase):
     def test_fm82_real_assets_pass(self):
         self.assertEqual(style_check.check_assets(MANIFEST, ICON, CSS), [])

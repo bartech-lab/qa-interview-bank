@@ -143,26 +143,27 @@ def check_css(css):
             continue  # a token's own value; any other declaration in the block is checked like the rest
         if has_color(value):
             say(line, selector, prop, value, "colour written out, use a token")
-        elif COLOR_PROPS.match(prop) and any(word in NAMED for word in re.findall(r"[a-z]+", re.sub(r"var\([^)]*\)", "", value.lower()))):
-            say(line, selector, prop, value, "colour name, use a token")
-        if prop == "font-size":
-            why = font_size_problem(selector, value)
-            if why:
-                say(line, selector, prop, value, why)
-        if prop == "font" and value != "inherit":
-            size = next((p.split("/")[0] for p in parts(value) if re.match(r"(var\(--fs-|[\d.]+(px|em|rem|pt|%))", p.split("/")[0])), None)
-            why = font_size_problem(selector, size) if size else "no font size found"
-            if why:
-                say(line, selector, prop, value, why)
-        if RADIUS_PROPS.match(prop):
-            for part in parts(value.replace("/", " ")):
-                if part not in ("0", "50%", "inherit") and not re.fullmatch(r"var\(--r-[\w-]+\)", part):
-                    say(line, selector, prop, value, f"radius {part} is not a --r- token")
-        if SPACE_PROPS.match(prop):
-            for part in parts(value):
-                if not space_ok(part):
-                    say(line, selector, prop, value, f"spacing {part} is not a --sp- token")
+        for why in declaration_problems(selector, prop, value):
+            say(line, selector, prop, value, why)
     return problems
+
+
+def declaration_problems(selector, prop, value):
+    """Rules 2, 3 and 4 and a colour name, for one declaration (rule 1's written-out colour is checked by the caller)."""
+    whys = []
+    if COLOR_PROPS.match(prop) and any(word in NAMED for word in re.findall(r"[a-z]+", re.sub(r"var\([^)]*\)", "", value.lower()))):
+        whys.append("colour name, use a token")
+    if prop == "font-size":
+        whys.append(font_size_problem(selector, value))
+    if prop == "font" and value != "inherit":
+        size = next((p.split("/")[0] for p in parts(value) if re.match(r"(var\(--fs-|[\d.]+(px|em|rem|pt|%))", p.split("/")[0])), None)
+        whys.append(font_size_problem(selector, size) if size else "no font size found")
+    if RADIUS_PROPS.match(prop):
+        whys += [f"radius {part} is not a --r- token" for part in parts(value.replace("/", " "))
+                 if part not in ("0", "50%", "inherit") and not re.fullmatch(r"var\(--r-[\w-]+\)", part)]
+    if SPACE_PROPS.match(prop):
+        whys += [f"spacing {part} is not a --sp- token" for part in parts(value) if not space_ok(part)]
+    return [w for w in whys if w]
 
 
 def check_script(name, text, css):
@@ -187,6 +188,14 @@ def check_script(name, text, css):
         for width in re.findall(r"matchMedia\(\s*['\"]\(max-width:\s*(\d+px)\)", row):
             if not re.search(rf"@media\s*\(max-width:\s*{width}\)", css):
                 problems.append(f"{name}:{n}: breakpoint {width} is not one of the stylesheet's")
+    # rule 13: a stylesheet written as text; ${v('--x')} reads a token, any other ${...} is not a scale value
+    for block in re.finditer(r"<style>(.*?)</style>", text, re.S):
+        css_text = re.sub(r"""\$\{\s*v\(\s*['"](--[\w-]+)['"]\s*\)\s*\}""", r"var(\1)", block.group(1))
+        css_text = re.sub(r"\$\{[^{}]*\}", "?", css_text)
+        before = text.count("\n", 0, block.start(1))
+        for selector, prop, value, line in declarations(css_text):
+            for why in declaration_problems(selector, prop, value):
+                problems.append(f"{name}:{before + line}: <style> {selector} {{ {prop}:{value} }}: {why}")
     return problems
 
 

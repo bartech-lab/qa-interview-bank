@@ -101,12 +101,13 @@ Rules of `check_script` (for `src/js/*.js` and `src/index.html`):
 9. No colour written out (hex, `rgb()`, `hsl()`).
 10. Every `v('--x')` (the drill reads tokens this way to colour the frozen page) names a defined token.
 11. A `matchMedia('(max-width:Npx)')` breakpoint is one the stylesheet uses in `@media (max-width:Npx)`.
+13. A stylesheet that a script writes as text, between `<style>` and `</style>` (the drill's highlight rule for the frozen page), follows rules 2, 3 and 4, and has no colour name in a colour property. A frozen page cannot read the app's tokens, so the script reads one: `${v('--r-4')}` counts as `var(--r-4)`. Any other `${…}` inside a checked value is a problem (`padding:${gap}px`). A whole stylesheet passed in as one `${…}` (the frozen page's own CSS, the drill's colour tokens) is not checked; its colours still fall under rule 9.
 
 Rules of `check_assets`:
 
 12. The manifest's `theme_color` and `background_color`, and every hex colour in the icon, equal the Light value of some token. These files cannot read tokens.
 
-Limit: a stylesheet that a script builds as a string (the drill's highlight rule for the frozen page) is checked for colours only, not for sizes or corners.
+Limit: a stylesheet that a script passes in as one `${…}` is not read (rule 13).
 
 Not checked: `src/locators/pages/` (frozen copies of e2e-casebook pages with their own stylesheet; the drill colours them from the tokens when it draws them) and `vendor/` (third-party code).
 
@@ -141,6 +142,7 @@ Each line is covered by at least one test. Numbers continue from `docs/phase8-sp
 81. `check_script`: `style="margin:0"` and `style="display:flex;gap:10px"` are reported; `style="width:${w}"` is not. `.style.color = …`, `.style.cssText = …` and `style.setProperty(…)` are reported; `.style.width = …` is not. A hex colour or `rgba()` in the text is reported. `v('--nope')` is reported; `v('--acc')` is not. `matchMedia('(max-width:861px)')` is reported; `matchMedia('(max-width:860px)')` is not.
 82. `check_assets`: the real manifest and icon pass. A manifest with `theme_color` `#123456` is reported; an icon with `fill="#123456"` is reported.
 83. `src/locators/pages/style.css` holds colours written out, and `main()` still exits 0: the folder is not checked.
+108. `check_script` on a script holding `<style>…</style>`: `font-size:15px`, `border-radius:5px`, `padding:9px`, `padding:${gap}px` and `color:red` inside it are reported, also when the `<style>` text spans several lines; `font-size:${v('--fs-14')}`, `border-radius:${v('--r-4')}`, `margin:0 auto`, `outline:3px solid ${v('--match')}` and `<style>${css}</style>` are not. The message names the script and the line of the declaration.
 
 ### Fonts (both themes)
 
