@@ -1258,7 +1258,7 @@ Verified: 2026-11-30
 
 Topic: test-manual | Core | id: q0555
 
-**Say:** In exploratory testing I design, run and evaluate tests at the same time, and what I learn from one test decides the next. It is a skilled activity with a goal, not random clicking. Ad hoc testing has no goal and no record. In exploratory testing I work in time-boxed sessions with a charter, take notes, log bugs, and report what I covered. It is most useful when specifications are thin, when time is short, and as a complement to scripted and automated tests, because it finds what nobody thought to write down. It works best with an experienced tester who knows the domain.
+**Say:** In exploratory testing I design, run and evaluate tests at the same time, and what I learn from one test decides the next. It is a skilled activity with a goal, not random clicking. Ad hoc testing is informal, with no test analysis or test design behind it. In exploratory testing I work in time-boxed sessions with a charter, take notes, log bugs, and report what I covered. It is most useful when specifications are thin, when time is short, and as a complement to scripted and automated tests, because it finds what nobody thought to write down. It works best with an experienced tester who knows the domain.
 
 **Follow-ups:**
 - *Can exploratory testing use techniques?* Yes, it can use equivalence partitioning, boundaries and the rest, whenever they help.
@@ -1612,7 +1612,7 @@ Topic: test-bugs | Standard | id: q1059
 
 **Follow-ups:**
 - *What do you agree with the partner before testing starts?* One tracker, what each severity means, fix times per severity, a regular joint triage, and who decides "bug or change request".
-- *A message arrived twice and the partner shipped twice. Whose bug?* The receiver's. A queue delivers at least once, so the consumer must skip a message it has already processed.
+- *A message arrived twice and the partner shipped twice. Whose bug?* The receiver's. Many queues, such as standard SQS queues and RabbitMQ with acknowledgements, deliver at least once, so the consumer must skip a message it has already processed.
 
 **Trap:** Assigning the defect to the side that shows the error. The symptom often appears downstream of the cause.
 
@@ -2014,7 +2014,7 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: web-testing | Standard | id: q0592
 
-**Say:** Automated scans first, then manual passes, because automation finds only part of the problems. An axe scan in CI catches missing labels, low contrast, and duplicate IDs. Then I use only the keyboard: can I reach and operate everything, is the focus visible and in a logical order. Then a screen reader pass on key flows (NVDA, VoiceOver, TalkBack): are names, roles and states announced, are errors read out. I check zoom to 200% and the reduced-motion setting. The nice effect for test automation is that accessible names are also the best locators.
+**Say:** Automated scans first, then manual passes, because automation finds only part of the problems. An axe scan in CI catches missing labels and low contrast. Then I use only the keyboard: can I reach and operate everything, is the focus visible and in a logical order. Then a screen reader pass on key flows (NVDA, VoiceOver, TalkBack): are names, roles and states announced, are errors read out. I check zoom to 200% and the reduced-motion setting. The nice effect for test automation is that accessible names are also the best locators.
 
 **Full process:** an axe scan in Playwright.
 
@@ -2297,7 +2297,7 @@ Topic: istqb | Standard | id: q0609
 **Say:** Equivalence partitioning reduces the number of tests by testing one value per group of inputs that the system treats the same, while keeping coverage of every behaviour. Black-box techniques derive tests from specifications and models. Experience-based techniques derive them from the tester's skill, intuition and knowledge of how software fails.
 
 **Follow-ups:**
-- *How does it combine with boundary values?* Partitioning picks one value per group; boundary value analysis then tests the edges of each group, where most defects are.
+- *How does it combine with boundary values?* Partitioning picks one value per group; boundary value analysis then tests the edges of each group, where developers are more likely to make mistakes.
 - *Example of an experience-based technique?* Error guessing or exploratory testing with a charter.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
