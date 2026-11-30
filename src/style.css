@@ -61,16 +61,16 @@
   #save-error[hidden] { display:none; }
 
   /* shared parts (docs/phase9-spec.md): one rule per repeated part. New markup uses the first class of each rule. */
-  .sec-title, .plan h2, .toc h2, #my-cards h2, .ready h2, .activity h2, .shared h1, .sheet h1, .setup h2, .summary h2 { font:600 var(--fs-30)/1.2 var(--serif); margin:0 0 var(--sp-14); }
-  .q-title, .article h2, .qcard h2 { font:600 var(--fs-30)/1.25 var(--serif); margin:0 0 var(--sp-20); letter-spacing:-.005em; text-wrap:pretty; }
-  .panel-title, .side-title, .loc-panel h2 { font:600 var(--fs-21)/1.25 var(--serif); }
-  .sub-title, .setup h3, .loc-panel h3 { font-size:var(--fs-16); font-weight:600; }
-  .ruled, .toc-list, .rq-list, .card-rows, .heatmap, #ready-intro, .plan > p:first-of-type { border-top:2px solid var(--fg); }
-  .panel, .card, .loc-panel, .block { background:var(--card); border:1px solid var(--line); border-radius:var(--r-4); }
-  .callout, .say, .trap, .backlog, .leech, .tx-ask, .rh-prompt-row, .mock-guide-box, .casebook, #save-error { border:0; border-left:3px solid var(--acc); border-radius:0 var(--r-4) var(--r-4) 0; padding:var(--sp-14) var(--sp-20); background:var(--acc-soft); }
-  .callout.warn, .trap, .backlog, .tx-ask { border-left-color:var(--warn); background:var(--warn-soft); }
-  .callout.bad, .leech, #save-error { border-left-color:var(--bad); background:var(--bad-soft); }
-  .callout.plain, .casebook { border-left-color:var(--muted); background:var(--soft); }
+  .sec-title { font:600 var(--fs-30)/1.2 var(--serif); margin:0 0 var(--sp-14); }
+  .q-title { font:600 var(--fs-30)/1.25 var(--serif); margin:0 0 var(--sp-20); letter-spacing:-.005em; text-wrap:pretty; }
+  .panel-title { font:600 var(--fs-21)/1.25 var(--serif); }
+  .sub-title { font-size:var(--fs-16); font-weight:600; }
+  .ruled { border-top:2px solid var(--fg); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--r-4); }
+  .callout { border:0; border-left:3px solid var(--acc); border-radius:0 var(--r-4) var(--r-4) 0; padding:var(--sp-14) var(--sp-20); background:var(--acc-soft); }
+  .callout.warn { border-left-color:var(--warn); background:var(--warn-soft); }
+  .callout.bad { border-left-color:var(--bad); background:var(--bad-soft); }
+  .callout.plain { border-left-color:var(--muted); background:var(--soft); }
   /* every text field; the code editor has its own dark look */
   input:not([type=checkbox], [type=file]), select, textarea, .field-box { border:1px solid var(--muted); background:var(--card); border-radius:var(--r-6); padding:var(--sp-8) var(--sp-12); }
   .mono, #loc-input, .share-link, .prompt-text, .predict textarea.prediction { font:var(--fs-13)/1.55 var(--mono); }
