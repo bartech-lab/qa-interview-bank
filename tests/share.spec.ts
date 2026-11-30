@@ -40,9 +40,26 @@ const sharedIds = (p: Page) => sharedRows(p).evaluateAll(els => els.map(e => e.g
 const bankIdsOfSearch = (p: Page) => p.locator('#gsearch-results .rq-row[data-id]').evaluateAll(els => els.map(e => e.getAttribute('data-id')!).filter(i => /^q\d+$/.test(i)));
 const snapshot = (p: Page) => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
 // A fresh load of the page at an address (a hop through about:blank, so the page reads the address on load and not on hashchange).
+// Under load Chromium can lose this file's storage on that hop (FM63 "storage byte-identical" saw an empty store once in a
+// full local run, 2026-11-30; seedAndReload in fixtures.ts guards the same loss on reload). A marker key the page never
+// touches tells the browser's loss apart from the page wiping its own data: only when the marker is gone too is the storage
+// put back and the link opened again. A page that wipes qa-bank keeps the marker, so FM63 still catches it.
+const LINK_MARK = 'qib-link-mark';
 async function openLink(page: Page, hash: string) {
-  await page.goto('about:blank');
-  await load(page, PAGE_URL + hash);
+  for (let i = 0; i < 3; i++) {
+    const saved = await page.evaluate(k => {
+      try { localStorage.setItem(k, '1'); return Object.fromEntries(Object.keys(localStorage).map(x => [x, localStorage.getItem(x)!])); } catch { return null; }
+    }, LINK_MARK);
+    await page.goto('about:blank');
+    await load(page, PAGE_URL + hash);
+    const kept = await page.evaluate(k => {
+      try { const ok = localStorage.getItem(k) === '1'; localStorage.removeItem(k); return ok; } catch { return true; }
+    }, LINK_MARK);
+    if (kept || !saved) return;
+    if (process.env.QIB_SEED_LOG) console.log(`openLink: storage lost on the hop through about:blank, retry ${i + 1}`);
+    await page.evaluate(([e, k]) => { localStorage.clear(); for (const [x, y] of Object.entries(e)) if (x !== k) localStorage.setItem(x, y); }, [saved, LINK_MARK] as const);
+  }
+  throw new Error('openLink: the storage did not survive 3 hops through about:blank');
 }
 // Types a search, waits for the Share button and presses it; returns the text of the link field.
 async function share(page: Page, query: string): Promise<string> {
