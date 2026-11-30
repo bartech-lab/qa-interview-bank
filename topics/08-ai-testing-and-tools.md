@@ -1115,6 +1115,20 @@ Topic: ai-tools | Standard | id: q0839
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
 
+### How do you catch it when an AI tool gives you a wrong or invented answer in your work?
+
+Topic: ai-tools | Standard | id: q1060
+
+**Say:** I treat AI output as a draft from someone who always sounds sure. I check it against something independent: the official docs, the spec, or the real API response. For code, I run it and watch the test fail for the right reason before it passes. An invented method, a config option that does not exist, or a test that passes for the wrong reason only shows up when you run it or look it up. When the same mistake comes back, I fix what I give the tool, such as the context or the rules, not only that one answer.
+
+**Follow-ups:**
+- *Give an example.* If you have a real one, name it: what the tool invented, and which check caught it.
+- *Can you ask the model whether it is sure?* That is not a check. It can confirm its own mistake; the check has to come from outside the model.
+
+**Trap:** "I read it carefully." Reading misses mistakes that look plausible. The answer interviewers want is an independent check: a source, a run, or a test.
+
+**Source:** https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+
 ## Rare tools from the ads
 
 ### What are LangGraph and Phoenix, and how would they help you test an agent?

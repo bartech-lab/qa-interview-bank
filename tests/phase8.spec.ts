@@ -914,18 +914,20 @@ test.describe('Readiness per topic (idea 27)', () => {
 
   test('FM32: a known question due today is not ready; known and due tomorrow is ready; known with no review entry is ready', async ({ open }) => {
     const api = sc('03-api');
-    const known = marks(api.slice(0, 6));
+    // extra known questions with no review entry, so the ready share floors and rounds differently whatever the topic size
+    const extra = [0, 1, 2, 3].find(e => Math.floor(100 * (3 + e) / api.length) !== Math.round(100 * (3 + e) / api.length))!;
+    const ready = 3 + extra;
+    const known = marks(api.slice(0, 6 + extra));
     const srs = { [api[0]]: entry(1, 0), [api[1]]: entry(1, 0), [api[2]]: entry(1, -1), [api[3]]: entry(1, 1), [api[4]]: entry(1, 1) };
     const page = await openWith(open, { known, srs });
     const names = await topicNames(page);
     const row = readyRow(page, names[2]);
-    await expect(row.locator('.ready-bar')).toHaveAttribute('aria-label', `3 of ${api.length} ready`);
-    await expect(row.locator('.ready-pct')).toHaveText(`${Math.floor(300 / api.length)}% ready`);
-    expect(Math.floor(300 / api.length)).not.toBe(Math.round(300 / api.length));
-    await page.clock.setSystemTime(new Date(NOW.getTime() + 24 * 3600_000));          // tomorrow: the two due tomorrow are now due, the one with no entry stays ready
+    await expect(row.locator('.ready-bar')).toHaveAttribute('aria-label', `${ready} of ${api.length} ready`);
+    await expect(row.locator('.ready-pct')).toHaveText(`${Math.floor(100 * ready / api.length)}% ready`);
+    await page.clock.setSystemTime(new Date(NOW.getTime() + 24 * 3600_000));          // tomorrow: the two due tomorrow are now due, those with no entry stay ready
     await goTo(page, 'review');
     await goTo(page, 'home');
-    await expect(readyRow(page, names[2]).locator('.ready-bar')).toHaveAttribute('aria-label', `1 of ${api.length} ready`);
+    await expect(readyRow(page, names[2]).locator('.ready-bar')).toHaveAttribute('aria-label', `${ready - 2} of ${api.length} ready`);
   });
 
   test('FM33: a topic with nothing seen reads Not started; among equal readiness fewer seen comes first, then topic order', async ({ open }) => {

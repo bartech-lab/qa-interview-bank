@@ -2543,6 +2543,20 @@ Topic: api-integration | Standard | id: q0388
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
+### How do you test a switch from one fulfilment partner to another, with a period when both run?
+
+Topic: api-integration | Standard | id: q1058
+
+**Say:** I split it into before, during and after. During the overlap the main risk is routing: each order goes to exactly one partner, or is split on purpose by a clear rule, nothing goes to both and nothing is lost. I test the routing rule with orders on each side of it, a split order, cancellations and returns for orders the old partner shipped, and stock reported by each partner. For the cutover I want a rollback path and a reconciliation: orders sent against orders confirmed, per partner. After the switch I check that nothing is still sent to the old partner and that order history from it still shows correctly.
+
+**Follow-ups:**
+- *How do you know nothing was lost?* A daily reconciliation: orders created against orders confirmed by each partner, with every difference listed and explained.
+- *What do you test first?* The routing rule and the duplicate check, because a wrong route or a double shipment reaches customers directly.
+
+**Trap:** Testing only the new partner's happy path. The defects sit in the overlap: an order sent twice, a return for an order the new partner never saw, and code that still talks to the old partner after the switch.
+
+**Source:** https://martinfowler.com/articles/patterns-legacy-displacement/
+
 ## GraphQL
 
 ### What is GraphQL and how does it differ from REST?
@@ -2694,7 +2708,7 @@ Topic: api-soap | Niche | id: q0397
 
 ### What are message queues and event streaming, and why are they used?
 
-Topic: messaging | Niche | id: q0398
+Topic: messaging | Core | id: q0398
 
 **Say:** A message queue, such as RabbitMQ or SQS, lets one service send a message that another processes later, so the two are decoupled and the sender does not wait. Kafka is an event log: producers append events to a topic, split into partitions, and consumers read them at their own pace using offsets. The main thing for a tester is that delivery is usually at-least-once, so a consumer can see the same message twice. If you have used Kafka in a project, name what you did with it; if not, say so, and explain the concepts.
 
@@ -2702,11 +2716,13 @@ Topic: messaging | Niche | id: q0398
 - *Queue or Kafka, what is the difference for a test?* A queue message is usually removed once a consumer acknowledges it. A Kafka event stays in the log for the retention time, so a consumer can re-read it from an earlier offset.
 - *What breaks most often?* Duplicates and ordering. A consumer that is not idempotent applies the same message twice.
 
+**Trap:** Saying a queue delivers each message exactly once. Most deliver at least once, so a test must cover the same message arriving twice.
+
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
 
 ### What are at-most-once, at-least-once and exactly-once delivery?
 
-Topic: messaging | Niche | id: q0399
+Topic: messaging | Core | id: q0399
 
 **Say:** At-most-once means a message may be lost but is never repeated. At-least-once means it is never lost but may be delivered more than once, and this is the usual default. Exactly-once means each message has its effect once, and it is hard: Kafka offers it inside Kafka with transactions, and for other systems the practical answer is at-least-once delivery with an idempotent consumer. In a test I send the same message twice and assert one effect.
 
@@ -2714,11 +2730,13 @@ Topic: messaging | Niche | id: q0399
 - *What is an idempotent consumer?* One that gives the same result whether a message arrives once or twice, for example by storing the message ID and skipping IDs it has already processed.
 - *Which one would you pick for payments?* At-least-once with an idempotent consumer: losing a payment is worse than a duplicate the consumer can skip.
 
+**Trap:** "We use exactly-once, so duplicates cannot happen." Kafka's exactly-once holds inside Kafka; a consumer that writes to a database or calls another system still has to be idempotent.
+
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
 
 ### How do you test an asynchronous, message-based flow?
 
-Topic: messaging | Niche | id: q0400
+Topic: messaging | Core | id: q0400
 
 **Say:** I trigger the action, such as an API call that publishes an event, and then I poll for the result with a timeout and no fixed sleep. I assert the final state or the outgoing message, and I test the failure paths: a duplicate message gives one effect, a bad message goes to a dead-letter queue and does not block the others, and a failing consumer retries and then gives up. Ordering matters only inside a partition or a queue, so I check it only where the design promises it. I would ask the team for a way to read the queue or topic in the test environment.
 
@@ -2731,18 +2749,23 @@ Topic: messaging | Niche | id: q0400
 **Follow-ups:**
 - *How long do you poll?* As long as the documented processing time plus a margin, with `expect.poll` or `toPass` and a clear timeout message. Never a fixed sleep.
 - *What if you cannot read the queue?* Assert the effect on the read side (API or database) and ask for a test hook or a consumer that records messages in the test environment.
+- *Here is a diagram: we publish an order event to a queue, a partner consumes it and sends results back as files over SFTP, and we confirm. How do you test it step by step?* Stay on the diagram. First the contract: the message and file formats both sides agreed. Then each arrow, the happy path and its failures: a duplicate, late or out-of-order message, a broken one going to the dead-letter queue, and on the file side a half-written, duplicate, missing or wrongly encoded file. Last, end to end: every order sent gets exactly one confirmation, checked by a reconciliation. The partner's internals are their tests; I test at the boundaries.
+
+**Trap:** A fixed sleep before the assertion, or only the happy path. Most defects in these flows are duplicates, late messages and a bad message that blocks the rest.
 
 **Source:** https://microservices.io/patterns/data/transactional-outbox
 
 ### What is a dead-letter queue and what is a poison message?
 
-Topic: messaging | Niche | id: q0401
+Topic: messaging | Core | id: q0401
 
 **Say:** A poison message is one the consumer can never process, such as a malformed payload. If the consumer keeps retrying it, it blocks the queue. After a set number of attempts the broker moves it to a dead-letter queue, where people can inspect it. A test sends a bad message and asserts that it ends up there, and that later messages are processed normally.
 
 **Follow-ups:**
 - *How many retries before the dead-letter queue?* It is a broker or consumer setting, such as `maxReceiveCount` in SQS. I take the value from the configuration and test one below and at the limit.
 - *What happens to messages in the dead-letter queue?* Someone must alert on it and replay or drop them. I check that an alert exists, not only the queue.
+
+**Trap:** Assuming a bad message is simply dropped. Without a dead-letter queue it is retried and holds up the rest; with one but no alert, nobody looks at it.
 
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
 
@@ -2874,12 +2897,14 @@ Topic: api-providers | Niche | id: q0411
 
 ### How do you test a file exchange over SFTP or S3?
 
-Topic: messaging | Niche | id: q0412
+Topic: messaging | Core | id: q0412
 
 **Say:** I'd treat a file drop as an asynchronous integration. I check a correct file first, then the failure cases: a partly uploaded file, an empty one, a wrong format or encoding, the same file sent twice, and a file that arrives late. The system should process a duplicate once, reject a bad file with a clear error, and keep the bad file for investigation. I'd also check the retry when the connection drops midway.
 
 **Follow-ups:**
 - *How do you stop the system picking up a half-uploaded file?* A common pattern is upload under a temporary name, then rename, or a marker file when the upload is done. I test that a file still uploading is not processed.
 - *How do you test it in CI?* A local SFTP server container or a local S3-compatible store, never the partner's real server.
+
+**Trap:** Testing only a correct file, or against the partner's real server. The common defects are the same file twice, a file picked up half-written, and a wrong encoding that breaks names with accents or umlauts.
 
 **Source:** https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html

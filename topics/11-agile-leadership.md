@@ -866,6 +866,7 @@ Topic: stakeholders | Core | id: q0995
 **Follow-ups:**
 - *How do you avoid sounding alarmist?* Use evidence, size the impact, and give a way forward with each risk.
 - *What if they ignore the risk?* Record the decision and who accepted it, then help make the release as safe as possible (flag, monitoring, rollback).
+- *A feature is not ready and a non-technical stakeholder must approve the release. What do you say, in one or two sentences?* What a customer would see if we release now, how likely and how costly that is, and what is missing and by when. Then the options (later, without that part behind a flag, or accept the risk in writing), and the decision is theirs.
 
 **Trap:** Handing over a list of bugs with no ranking. A manager cannot act on it.
 

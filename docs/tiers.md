@@ -61,7 +61,7 @@ Ad share is a rough signal of what gets asked, not a measure of it.
 | Shift left and quality culture (`shift-left`) | 10.8% | Standard |  |
 | BDD, TDD, Gherkin (`bdd`) | 10.4% | Standard |  |
 | Testing AI and LLM systems (`ai-testing`) | 9.5% | Niche |  |
-| Kafka and message queues (`messaging`) | 8.8% | Niche |  |
+| Kafka and message queues (`messaging`) | 8.8% | Core | yes |
 | Jest, Vitest, Mocha and unit tests (`unit-frameworks`) | 8.6% | Niche |  |
 | Microservices (`microservices`) | 8.6% | Niche |  |
 | SOAP, gRPC (`api-soap`) | 7.4% | Niche |  |

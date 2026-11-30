@@ -1456,6 +1456,20 @@ Topic: test-bugs | Standard | id: q0572
 
 **Source:** WebKit, Bug Life Cycle (confirming bugs): https://webkit.org/bug-life-cycle/
 
+### A defect appears between your system and a partner's. How do you decide whose it is?
+
+Topic: test-bugs | Standard | id: q1059
+
+**Say:** I follow one event through both sides by its id: what we sent, what the partner received, what they sent back, and what we did with it. I compare each step with the agreed contract. If what we sent breaks the contract, the defect is ours; if the partner's reply breaks it, it is theirs; if both sides match the contract and the result is still wrong, the contract or the requirement is the problem, and it goes to the product owner. I file it once, in the tracker both sides agreed on, with the ids and timestamps, so the triage decides on evidence.
+
+**Follow-ups:**
+- *What do you agree with the partner before testing starts?* One tracker, what each severity means, fix times per severity, a regular joint triage, and who decides "bug or change request".
+- *A message arrived twice and the partner shipped twice. Whose bug?* The receiver's. A queue delivers at least once, so the consumer must skip a message it has already processed.
+
+**Trap:** Assigning the defect to the side that shows the error. The symptom often appears downstream of the cause.
+
+**Source:** https://www.w3.org/TR/trace-context/
+
 ## Requirements analysis
 
 ### What is your process when you receive a new requirement or user story?
