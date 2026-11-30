@@ -1,0 +1,5 @@
+Made by tools/stability_fixtures.mjs from the GitHub release assets, clock at 2026-11-30 10:00 local time.
+v0.4.0  qa-interview-bank.zip sha256 975baa701a5101fc80577c0bd2e6850fcc6f06415a2f2793d6da024f7fd0aae7  questions.json sha256 2305b75742a82616198ca14180c448256b3a535e5ba18381db6fa2b8404cac26
+v0.5.0  qa-interview-bank.zip sha256 3872b0c1497de3311347e1b4b2f6033aa470d0d93d413057e3078b57dfd20d00  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682
+v0.6.0  qa-interview-bank.zip sha256 ab49ef4cc952a97f2a9bf28d2605680b68800de69979fa45bda13c3c9efd62ba  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682
+v0.7.0  qa-interview-bank.zip sha256 216be7114b165ef980323220afef30290c0acb768758beecd3817c47260cc2a6  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682

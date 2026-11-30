@@ -62,6 +62,10 @@ The page is one file built from `src/` by `tools/build.py`. Each feature has a s
 - `npm test` builds the page and runs the browser tests.
 - The page must keep working when opened by double-click (file://), with nothing loaded from the network.
 
+## What we keep stable
+
+Some names and meanings stay the same from version to version: question ids and their `#qNNNN` addresses, the export file, the saved progress keys, the fields of `questions.json`, `#set=` share links, the `#locators` address and the Anki note ids. [docs/stability.md](docs/stability.md) lists each promise with the test that guards it. Adding a question, a field or a key is fine. Removing, renaming or changing the meaning of an existing one needs a major version. A new title for an existing question adds a row to the retitle table in `docs/phase10-spec.md` and its test.
+
 ## Releases
 
 A maintainer pushes a tag `vX.Y.Z`. The Release workflow builds the page and attaches `qa-interview-bank.zip` and `questions.json`. The release text lists the questions added, removed and changed since the previous tag (`tools/release_notes.py`). Saved progress is keyed by question id, so keep ids stable.

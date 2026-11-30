@@ -1,8 +1,10 @@
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import {
   test, expect, PAGE_URL, ymd, addDays, raw, saved, store, bankData, goTo, currentId, openQuestion,
   progress, marks, ratingButton, rateOne, rateAll, quizThese, rowIds, importFile, exportFile, reload } from './fixtures';
 import type { Page } from '@playwright/test';
+import { openById, editor } from './code-helpers';
 
 // Fixed local "today" for every clocked test: 2026-01-15 12:00 (local time; January avoids DST edges).
 const NOW = new Date(2026, 0, 15, 12, 0);
@@ -250,6 +252,7 @@ test('export: file name and JSON shape, backup set to today, theme not exported'
   expect(Object.keys(file).sort()).toEqual(['app', 'exported', 'format', 'progress']);
   expect(file.app).toBe('qa-interview-bank');
   expect(file.format).toBe(1);
+  expect(file.progress.v).toBe(2);
   expect(file.exported).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d/);
   expect(Number.isNaN(Date.parse(file.exported))).toBe(false);
   expect(file.progress.known).toEqual({ q0001: 1 });
@@ -1253,3 +1256,127 @@ test('mode 25b: a question picked from the side list scrolls to the top of the s
   await expect.poll(async () => (await heading.boundingBox())!.y).toBeLessThan(200);  // 128 px on a 1280 px screen (header and breadcrumb); 516 px on a phone before the fix
   expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(0);
 });
+
+// ---------------------------------------------------------------------------------------------
+// FM112 and FM113 (docs/phase10-spec.md): files and saved keys of released versions keep their meaning
+// ---------------------------------------------------------------------------------------------
+
+const STABLE = 'tests/fixtures/stable/';
+const fixtureJson = (name: string) => JSON.parse(fs.readFileSync(STABLE + name, 'utf8'));
+const RELEASES = ['v0.4.0', 'v0.5.0', 'v0.6.0', 'v0.7.0'];
+const FIXTURE_NOW = new Date(2026, 10, 30, 10, 0);   // 2026-11-30 10:00 local, the clock of the fixture maker
+const titleOfId: Record<string, string> = Object.fromEntries(
+  JSON.parse(gunzipSync(fs.readFileSync(STABLE + 'questions-v0.7.0.json.gz')).toString('utf8')).questions.map((q: { id: string; title: string }) => [q.id, q.title]));
+const shown = (t: string) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+
+// The review rows listed under one filter button.
+async function reviewRows(page: Page, filter: string) {
+  await page.locator('#review').getByRole('button', { name: filter, exact: true }).click();
+  await expect(page.locator('#review').getByRole('button', { name: filter, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  return sorted((await rowIds(page)) as string[]);
+}
+
+// Checks, for every key of the fixture table that `p` holds, the visible sign its spec gives (the one a wrong reading would most
+// likely miss). Clock 2026-11-30. Returns the keys it checked, so the caller can assert the count.
+// `theme` is the value of qa-bank-theme, or null for an export file (the theme is not exported).
+// Keys with no visible sign: none; every key has one, so no key falls back to "unchanged in localStorage".
+async function expectMeanings(page: Page, p: Record<string, unknown>, theme: string | null): Promise<string[]> {
+  const done: string[] = [];
+  const has = (k: string) => k in p;
+  const ok = async (k: string, check: () => Promise<void>) => { if (has(k)) { await check(); done.push(k); } };
+  const label = (k: string) => `key ${k}`;
+  // Home: lines written from one value each.
+  await goTo(page, 'home');
+  if (theme) { await expect(page.locator('html'), label('qa-bank-theme')).toHaveAttribute('data-theme', theme); done.push('qa-bank-theme'); }
+  await ok('exam', async () => { await expect(page.locator('#exam-line'), label('exam')).toHaveText('Interview in 24 days'); await expect(page.locator('#exam-date')).toHaveValue(p.exam as string); });
+  await ok('backup', () => expect(page.locator('#backup-line'), label('backup')).toContainText('Last backup: today'));
+  await ok('mix', async () => {
+    const m = p.mix as { ids: string[] };
+    await expect(page.locator('#mix-progress'), label('mix')).toHaveText(`0 / ${m.ids.length} done today`);
+    await expect(page.locator('#mix-card'), label('mix: the next question is the first id of the mix')).toContainText(shown(titleOfId[m.ids[0]]));
+    await expect(page.locator('#mix-extra'), 'mix: q0005 was rated today, outside the mix').toHaveText('plus 1 more');
+  });
+  await ok('mixSize', () => expect(page.locator('select#mix-size'), label('mixSize')).toHaveValue(String(p.mixSize)));
+  await ok('cards', () => expect(page.locator('#my-cards .card-company'), label('cards')).toHaveText(['Acme · 1 card']));
+  await ok('plan', () => expect(page.locator('#plan-title'), label('plan')).toHaveText('1-month plan: Core + Standard, day 6 of 30'));
+  await ok('days', () => expect(page.locator('#activity-line'), label('days')).toHaveText('6 questions rated on 2 days in the last 26 weeks.'));
+  await ok('known', () => expect(page.locator('#ov-text'), label('known')).toHaveText(/^2 \//));
+  // Review: one filter per key.
+  await goTo(page, 'review');
+  await ok('shaky', async () => expect(await reviewRows(page, 'Shaky'), label('shaky')).toEqual(['q0002']));
+  await ok('missed', async () => expect(await reviewRows(page, "Didn't know"), label('missed')).toEqual(['q0003', 'q0004']));
+  await ok('notes', async () => expect(await reviewRows(page, 'With note'), label('notes')).toEqual(['q0006']));
+  await ok('srs', async () => expect(await reviewRows(page, 'Due'), label('srs: q0001 is due, q0005 is not')).toEqual(['q0001']));
+  await ok('sure', async () => expect(await reviewRows(page, 'Was sure'), label('sure')).toEqual(['q0003']));
+  await ok('fails', async () => expect(await reviewRows(page, 'Keeps slipping'), label('fails')).toEqual(['q0004']));
+  // Learn: marks, note, saved code, leech banner, company note.
+  await ok('known', async () => {
+    for (const id of ['q0001', 'q0005']) { await openById(page, id); await expect(page.locator('.known-btn'), `key known: ${id}`).toHaveAttribute('aria-pressed', 'true'); }
+  });
+  await ok('notes', async () => { await openById(page, 'q0006'); await expect(page.getByRole('textbox', { name: 'My note' }), label('notes')).toHaveValue(String((p.notes as Record<string, string>).q0006)); });
+  await ok('fails', async () => { await openById(page, 'q0004'); await expect(page.locator('#reader .leech'), label('fails')).toContainText('You didn\'t know this 3 times.'); });
+  await ok('code', async () => {
+    await openById(page, 'q1013');
+    await expect.poll(() => editor(page).evaluate(el => ('value' in el ? (el as HTMLTextAreaElement).value : (el as HTMLElement).innerText)), { message: label('code') }).toContain('// my saved code for q1013');
+  });
+  await ok('companies', async () => { await goTo(page, 'learn', 'my-cards'); await expect(page.locator('.company-note'), label('companies')).toHaveValue('Acme note'); });
+  // The drill: the page it opens on, then the task it shows as passed.
+  await ok('locPage', async () => { await goTo(page, 'locators'); await expect(page.locator('#loc-page'), label('locPage')).toHaveValue('billing-details'); });
+  await ok('locators', async () => {
+    await goTo(page, 'locators');
+    await page.locator('#loc-page').selectOption('signup');
+    await expect(page.locator('#loc-tasks .passed'), label('locators')).toHaveCount(1);
+    await expect(page.locator('#loc-tasks li').first(), 'locators: signup-1 is the first task of its page').toHaveClass(/\bpassed\b/);
+  });
+  return done;
+}
+
+const progressOf = (v: string) => fixtureJson(`export-${v}.json`).progress as Record<string, unknown>;
+const storageOf = (v: string) => fixtureJson(`storage-${v}.json`) as Record<string, string>;
+const MEANT = (v: string) => (v === 'v0.4.0' ? 17 : 18);   // table keys held by the file (v0.4.0 has no days); the theme counts in storage files only
+
+for (const v of RELEASES) {
+  test(`FM112: the export file of ${v} imports, and every key it holds keeps its meaning`, async ({ open }) => {
+    const page = await open({ time: FIXTURE_NOW });
+    const file = fixtureJson(`export-${v}.json`);
+    expect(file.format, 'control: the released file is format 1').toBe(1);
+    await page.locator('#import-input').setInputFiles(importFile(file));
+    await page.locator('#import-yes').click();
+    await expect(page.locator('#import-msg')).toHaveText('Progress imported: 2 known marks.');
+    await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
+    const done = await expectMeanings(page, progressOf(v), null);
+    expect(new Set(done).size, `${v}: keys checked: ${[...new Set(done)].join(', ')}`).toBe(MEANT(v));
+  });
+
+  test(`FM112: the export file of ${v} with one more top-level field and one more progress key imports, and the unknown key stays saved`, async ({ open }) => {
+    const page = await open({ time: FIXTURE_NOW });
+    const file = fixtureJson(`export-${v}.json`);
+    file.note = 'x';
+    file.progress.later = { a: 1 };
+    await page.locator('#import-input').setInputFiles(importFile(file));
+    await page.locator('#import-yes').click();
+    await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
+    await expect(page.locator('#import-msg')).toHaveText('Progress imported: 2 known marks.');
+    expect((await saved(page)).later, `${v}: the unknown key later is kept`).toEqual({ a: 1 });
+    expect((await saved(page)).known, 'the known marks came with the file').toEqual({ q0001: 1, q0005: 1 });
+  });
+
+  test(`FM113: the saved keys of ${v} keep their meaning, the theme included`, async ({ open }) => {
+    const st = storageOf(v);
+    const page = await open({ time: FIXTURE_NOW, seed: st });
+    const done = await expectMeanings(page, JSON.parse(st['qa-bank']), st['qa-bank-theme']);
+    expect(new Set(done).size, `${v}: keys checked: ${[...new Set(done)].join(', ')}`).toBe(MEANT(v) + 1);
+  });
+
+  test(`FM113: with one more top-level key in the saved progress of ${v}, a rating keeps it unchanged and v stays 2`, async ({ open }) => {
+    const st = storageOf(v);
+    const withLater = JSON.stringify({ ...JSON.parse(st['qa-bank']), later: { a: 1 } });
+    const page = await open({ time: FIXTURE_NOW, seed: { ...st, 'qa-bank': withLater } });
+    await openById(page, 'q0020');
+    await page.locator('.known-btn').click();
+    await expect.poll(async () => Object.keys((await saved(page)).known ?? {}).sort(), { message: 'the rating was saved' }).toEqual(['q0001', 'q0005', 'q0020']);
+    const s = await saved(page);
+    expect(s.later, `${v}: the unknown key later is kept`).toEqual({ a: 1 });
+    expect(s.v).toBe(2);
+  });
+}

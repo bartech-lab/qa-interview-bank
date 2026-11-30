@@ -1,6 +1,7 @@
 // Phase 8, session B, idea 73: share a set of questions by link (docs/phase8-spec.md, "73 Share by link", failure modes 55 to 63,
 // and the share parts of 71 and 72). Written from the spec, the older specs and the question files only.
 // "FMn" is failure mode n of docs/phase8-spec.md.
+import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect, load, reload, PAGE_URL, quizThese, currentId, marks } from './fixtures';
 import { card, seedWith } from './phase6-helpers';
@@ -246,6 +247,18 @@ test.describe('Opening a link', () => {
     expect(await sharedIds(page)).toEqual(ids);
     await expect(page.locator('#shared-count')).toHaveText(`${ids.length} questions`);
     for (const id of ids) expect(norm(await page.locator(`#shared .rq-row[data-id="${id}"]`).innerText()), id).toBe(inSearch[id]);
+  });
+
+  // FM115 (docs/phase10-spec.md): the link v0.6.0 made for a search keeps opening the same list, in the same order.
+  test('FM115: the #set= link made by v0.6.0 opens #shared with exactly the rows v0.6.0 listed, in order', async ({ bank: page }) => {
+    const rel: { query: string; link: string; ids: string[] } = JSON.parse(fs.readFileSync('tests/fixtures/stable/set-v0.6.0.json', 'utf8'));
+    expect(rel.ids.length, 'control: the released list is long and holds ranges').toBeGreaterThan(50);
+    expect(rel.link).toContain('#set=');
+    await openLink(page, rel.link.slice(rel.link.indexOf('#')));
+    await expect(page.locator('#shared')).toBeVisible();
+    expect(await sharedIds(page), `link of the search "${rel.query}" made by v0.6.0`).toEqual(rel.ids);
+    await expect(page.locator('#shared-count')).toHaveText(new RegExp(`^${rel.ids.length} questions$`));
+    await expect(page.locator('#shared-missing')).toHaveCount(0);
   });
 
   test('FM60: unknown, ignored and repeated parts: known ids listed, one missing id in the singular, address rewritten', async ({ bank: page }) => {

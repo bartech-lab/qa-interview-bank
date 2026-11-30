@@ -2,6 +2,7 @@
 // "FMn" is failure mode n. The file is parsed here with its own quoting rule, never with a split on tabs and newlines.
 import fs from 'node:fs';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { test, expect, bankData, progress } from './fixtures';
 import { NOW, KEY, topicRows, card, seedWith, rawStore } from './phase6-helpers';
@@ -247,3 +248,38 @@ test('FM42: with every write refused the download still works and progress is no
   expect(a.rows).toHaveLength(topicRows.length);
   expect(await rawStore(page)).toBe(before);
 });
+
+// FM117 (docs/phase10-spec.md): a note id (GUID) of a released Anki file names the same question today, so an import updates it.
+// The released files are parsed with the same parser as today's file. The reviewed retitles change only the title in Front.
+const RETITLED: Record<string, string> = {
+  q0176: 'Explain generics in TypeScript.',
+  q0263: 'What is Supertest, and how would you approach it?',
+};
+for (const version of ['v0.4.0', 'v0.7.0']) {
+  test(`FM117: every GUID of the Anki file of ${version} is in today's file with the same question title in Front`, async ({ open }) => {
+    const text = gunzipSync(fs.readFileSync(`tests/fixtures/stable/anki-${version}.txt.gz`)).toString('utf8');
+    const lines = text.split('\n');
+    expect(lines.slice(0, HEADER.length), `control: the released file of ${version} has the same header`).toEqual(HEADER);
+    const old = parseRows(lines.slice(HEADER.length).join('\n'));
+    expect(old.length, `control: ${version} holds the whole bank`).toBeGreaterThan(1000);
+    // The released file also holds the own card u001 (the fixture progress had one), so today's page gets the same saved progress.
+    const stored = JSON.parse(fs.readFileSync(`tests/fixtures/stable/storage-${version}.json`, 'utf8'))['qa-bank'] as string;
+    expect(old.map(r => r[0]), 'control: the own card is in the released file').toContain('qib-u001');
+    const page = await open({ time: NOW, seed: { [KEY]: stored } });
+    const now = await exportAnki(page);
+    const byGuid = new Map(now.rows.map(r => [r[0], r]));
+    expect(byGuid.size, 'today GUIDs are unique').toBe(now.rows.length);
+    let retitled = 0;
+    for (const r of old) {
+      const today = byGuid.get(r[0]);
+      expect(today, `${version}: GUID ${r[0]} is not in today's file`).toBeTruthy();
+      const was = plain(r[1]);
+      const want = version === 'v0.4.0' && /^qib-q\d{4}$/.test(r[0]) && RETITLED[r[0].slice(4)] ? RETITLED[r[0].slice(4)] : was;
+      if (want !== was) retitled++;
+      expect(plain(today![1]), `${version}: ${r[0]} is another question today`).toBe(want);
+    }
+    expect(retitled, version === 'v0.4.0' ? 'control: the retitle table was used' : 'no retitle after v0.5.0').toBe(version === 'v0.4.0' ? 2 : 0);
+    // today's file may hold more rows (questions added since); the released rows are a subset of it
+    expect(now.rows.length).toBeGreaterThanOrEqual(old.length);
+  });
+}

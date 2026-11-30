@@ -1,6 +1,8 @@
 // Phase 6, section 1 rule 8: the address follows the view (docs/phase6-spec.md). User, 2026-11-28: the logo left #q1030 behind.
 import { test, expect, PAGE_URL, load, goTo } from './fixtures';
 import type { Page } from '@playwright/test';
+import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 
 const hash = (p: Page) => p.evaluate(() => location.hash);
 const heading = (p: Page) => p.locator('#reader .article h2');
@@ -49,3 +51,28 @@ test('the locator drill shows #locators; Quiz, Review and Home show no #', async
     expect(await hash(page), tab).toBe('');
   }
 });
+
+// FM111 (docs/phase10-spec.md): a fresh load of #qNNNN opens that question by its id, not by its position in the page.
+// Titles come from the released v0.7.0 questions.json, whose titles already carry the reviewed retitles of q0176 and q0263.
+type Released = { id: string; title: string; file: string };
+const released: Released[] = JSON.parse(gunzipSync(fs.readFileSync('tests/fixtures/stable/questions-v0.7.0.json.gz')).toString('utf8')).questions;
+const firstOfFile = [...new Map(released.map(q => [q.file, q.id] as const).reverse()).values()];
+const addressed = [...new Set(['q0001', 'q1057', 'q0176', ...firstOfFile.sort()])];
+const asShown = (t: string) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+
+test('FM111: control: the list holds q0001, q1057, q0176 and the first id of each of the 12 topic files', () => {
+  expect(firstOfFile).toHaveLength(12);
+  expect(addressed).toHaveLength(14);
+  expect(addressed).toContain('q0173');
+  expect(addressed).toContain('q1013');
+});
+
+for (const id of addressed) {
+  test(`FM111: a fresh load at #${id} shows that question in Learn`, async ({ page }) => {
+    const q = released.find(r => r.id === id)!;
+    await load(page, PAGE_URL + '#' + id);
+    await expect(page.locator('#learn')).toBeVisible();
+    await expect(heading(page), `${id} ${q.title}`).toHaveText(asShown(q.title));
+    expect(await hash(page)).toBe('#' + id);
+  });
+}

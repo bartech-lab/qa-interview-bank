@@ -1,0 +1,4 @@
+{
+ "qa-bank": "{\"v\":2,\"known\":{\"q0001\":1,\"q0005\":1},\"shaky\":{\"q0002\":1},\"missed\":{\"q0003\":1,\"q0004\":1},\"notes\":{\"q0006\":\"My note on q0006\"},\"code\":{\"q1013\":\"// my saved code for q1013\\n\"},\"srs\":{\"q0001\":{\"box\":2,\"last\":\"2026-11-20\",\"due\":\"2026-11-29\"},\"q0005\":{\"box\":1,\"last\":\"2026-11-30\",\"due\":\"2026-12-03\"}},\"exam\":\"2026-12-24\",\"backup\":\"2026-11-30\",\"mix\":{\"day\":\"2026-11-30\",\"ids\":[\"q0010\",\"q0011\",\"q0012\",\"q0013\",\"q0014\"]},\"mixSize\":20,\"locators\":{\"signup-1\":1},\"locPage\":\"billing-details\",\"cards\":{\"u001\":{\"q\":\"My own card question\",\"a\":\"My own card answer\",\"company\":\"Acme\",\"created\":\"2026-11-25\"}},\"companies\":{\"Acme\":\"Acme note\"},\"sure\":{\"q0003\":1},\"fails\":{\"q0004\":3},\"plan\":{\"len\":30,\"start\":\"2026-11-25\",\"base\":2}}",
+ "qa-bank-theme": "light"
+}

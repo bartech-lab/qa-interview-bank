@@ -3,6 +3,7 @@
 setUpClass runs `python3 tools/build.py` once. Run from the repository root:
 python3 -m unittest discover -s tests/tools -t .
 """
+import gzip
 import json
 import re
 import subprocess
@@ -14,6 +15,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = re.compile(r"^(\d{4}\.\d{2}\.\d{2}|local)\+[0-9a-f]{12}$")
 KEYS = {"id", "title", "topic", "tier", "file", "section", "body"}
+STABLE = ROOT / "tests" / "fixtures" / "stable"
+RELEASES = ["v0.4.0", "v0.7.0"]  # v0.5.0 and v0.6.0 shipped the same questions.json as v0.7.0 (SOURCES.txt)
+# Reviewed retitles (docs/phase10-spec.md): id -> title since v0.5.0. A later retitle adds a row here and in stability.md.
+RETITLED = {
+    "q0176": "Explain generics in TypeScript.",
+    "q0263": "What is Supertest, and how would you approach it?",
+}
+RETIRED_IDS = []  # a retired id is never used again
+
+
+def released(version):
+    return json.loads(gzip.decompress((STABLE / f"questions-{version}.json.gz").read_bytes()))
+
+
+def json_type(v):
+    return type(v).__name__
 FENCE = re.compile(r"^(\s*)(```+|~~~+)\s*(.*)$")
 
 
@@ -71,12 +88,63 @@ class QuestionsJson(unittest.TestCase):
             self.skipTest("no git history here")
         self.assertIn(self.data["dataVersion"].split("+")[0], {git.stdout.strip(), utc.stdout.strip()})
 
-    def test_every_question_has_exactly_the_seven_fields(self):
+    def test_fm114_every_question_has_at_least_the_released_fields_with_released_types_and_non_empty_text(self):
+        # FM114.3: a field added later (session E) passes, so the check is "at least", not "exactly".
         for q in self.data["questions"]:
-            self.assertEqual(set(q), KEYS, q.get("id"))
+            self.assertTrue(KEYS <= set(q), (q.get("id"), KEYS - set(q)))
             for k in KEYS:
                 self.assertIsInstance(q[k], str, (q["id"], k))
                 self.assertTrue(q[k].strip(), (q["id"], k))
+
+    def test_fm114_released_top_level_keys_and_question_fields_keep_their_json_types(self):
+        today = {q["id"]: q for q in self.data["questions"]}
+        for version in RELEASES:
+            old = released(version)
+            self.assertGreater(len(old["questions"]), 1000, version)
+            for k, v in old.items():
+                self.assertIn(k, self.data, f"{version}: top-level key {k!r} is gone")
+                self.assertEqual(json_type(self.data[k]), json_type(v), f"{version}: top-level key {k!r} changed type")
+            fields = set()
+            for q in old["questions"]:
+                fields |= set(q)
+            self.assertTrue(KEYS <= fields, f"{version}: control: the released file holds the seven fields")
+            for q in old["questions"]:
+                now = today.get(q["id"])
+                if now is None:
+                    continue  # a missing id is FM110's failure, with its own message
+                for k, v in q.items():
+                    self.assertIn(k, now, f"{version} {q['id']}: field {k!r} is gone today")
+                    self.assertEqual(json_type(now[k]), json_type(v), f"{version} {q['id']}: field {k!r} changed type")
+
+    def test_fm110_every_released_id_exists_today_with_the_same_title_or_the_reviewed_new_one(self):
+        title = {q["id"]: q["title"] for q in self.data["questions"]}
+        for version in RELEASES:
+            old = released(version)["questions"]
+            self.assertGreater(len(old), 1000, version)
+            for q in old:
+                self.assertIn(q["id"], title, f"{version}: id {q['id']} is gone today")
+                want = RETITLED.get(q["id"], q["title"]) if version == "v0.4.0" else q["title"]
+                self.assertEqual(title[q["id"]], want, f"{version}: {q['id']} changed meaning")
+        # control: both reviewed retitles exist in the oldest release under the old wording, so the table is used
+        v04 = {q["id"]: q["title"] for q in released("v0.4.0")["questions"]}
+        for i, new in RETITLED.items():
+            self.assertNotEqual(v04[i], new, i)
+            self.assertEqual(title[i], new, i)
+
+    def test_fm110_no_retired_id_exists_today_and_ids_are_unique_and_well_formed(self):
+        ids = [q["id"] for q in self.data["questions"]]
+        for i in RETIRED_IDS:
+            self.assertNotIn(i, ids, f"retired id {i} is used again")
+        self.assertEqual(len(ids), len(set(ids)))
+        for i in ids:
+            self.assertRegex(i, r"^q\d{4}$")
+
+    def test_fm110_a_question_added_since_the_releases_is_allowed(self):
+        # FM110.4: ids in no release pass. Today's file holds at least every released id; extra ones are not checked.
+        released_ids = {q["id"] for v in RELEASES for q in released(v)["questions"]}
+        today = {q["id"] for q in self.data["questions"]}
+        self.assertTrue(released_ids <= today)
+        self.assertGreater(len(today), 0)
 
     def test_one_entry_per_question_of_topics_in_id_order(self):
         ids = [q["id"] for q in self.data["questions"]]
