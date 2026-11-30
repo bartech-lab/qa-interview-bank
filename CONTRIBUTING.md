@@ -64,7 +64,7 @@ The page is one file built from `src/` by `tools/build.py`. Each feature has a s
 
 ## What we keep stable
 
-Some names and meanings stay the same from version to version: question ids and their `#qNNNN` addresses, the export file, the saved progress keys, the fields of `questions.json`, `#set=` share links, the `#locators` address and the Anki note ids. [docs/stability.md](docs/stability.md) lists each promise with the test that guards it. Adding a question, a field or a key is fine. Removing, renaming or changing the meaning of an existing one needs a major version. A new title for an existing question adds a row to the retitle table in `docs/phase10-spec.md` and its test.
+Some names and meanings stay the same from version to version: question ids and their `#qNNNN` addresses, the export file, the saved progress keys, the fields of `questions.json`, `#set=` share links, the `#locators` address and the Anki note ids. [docs/stability.md](docs/stability.md) lists each promise with the test that guards it. Adding a question, a field or a key is fine. Removing, renaming or changing the meaning of an existing one needs a major version. A new title for an existing question goes into `tests/retitled.json`, with its reason in the retitle table of `docs/phase10-spec.md`.
 
 ## Releases
 

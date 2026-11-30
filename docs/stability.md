@@ -18,6 +18,6 @@ The tests read fixture files saved from the released v0.4.0 to v0.7.0 pages (`te
 ## Limits
 
 - Unknown keys survive at the top level of the saved progress. `plan` and `mix` are rebuilt field by field, so an unknown field inside them is not kept.
-- A question title may be corrected without a new id; each such change is a row in the retitle table of [phase10-spec.md](phase10-spec.md) (q0176 and q0263 so far, both in v0.5.0).
+- A question title may be corrected without a new id; each such change goes into `tests/retitled.json`, with its reason in the retitle table of [phase10-spec.md](phase10-spec.md) (q0176 and q0263 so far, both in v0.5.0).
 - A question removed with the maintainer's yes retires its id for good; retired ids are listed in the same spec.
 - An export file from a newer format than the page knows is refused with a message, never read in part.

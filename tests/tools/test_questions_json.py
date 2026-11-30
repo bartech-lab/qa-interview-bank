@@ -17,11 +17,8 @@ VERSION = re.compile(r"^(\d{4}\.\d{2}\.\d{2}|local)\+[0-9a-f]{12}$")
 KEYS = {"id", "title", "topic", "tier", "file", "section", "body"}
 STABLE = ROOT / "tests" / "fixtures" / "stable"
 RELEASES = ["v0.4.0", "v0.7.0"]  # v0.5.0 and v0.6.0 shipped the same questions.json as v0.7.0 (SOURCES.txt)
-# Reviewed retitles (docs/phase10-spec.md): id -> title since v0.5.0. A later retitle adds a row here and in stability.md.
-RETITLED = {
-    "q0176": "Explain generics in TypeScript.",
-    "q0263": "What is Supertest, and how would you approach it?",
-}
+# Reviewed retitles, id -> title now (tests/retitled.json, docs/phase10-spec.md).
+RETITLED = json.loads((ROOT / "tests" / "retitled.json").read_text(encoding="utf-8"))["titles"]
 RETIRED_IDS = []  # a retired id is never used again
 
 
@@ -123,13 +120,13 @@ class QuestionsJson(unittest.TestCase):
             self.assertGreater(len(old), 1000, version)
             for q in old:
                 self.assertIn(q["id"], title, f"{version}: id {q['id']} is gone today")
-                want = RETITLED.get(q["id"], q["title"]) if version == "v0.4.0" else q["title"]
+                want = RETITLED.get(q["id"], q["title"])
                 self.assertEqual(title[q["id"]], want, f"{version}: {q['id']} changed meaning")
-        # control: both reviewed retitles exist in the oldest release under the old wording, so the table is used
+        # control: the first two retitles (v0.5.0) exist in the oldest release under the old wording, so the table is used
         v04 = {q["id"]: q["title"] for q in released("v0.4.0")["questions"]}
-        for i, new in RETITLED.items():
-            self.assertNotEqual(v04[i], new, i)
-            self.assertEqual(title[i], new, i)
+        for i in ("q0176", "q0263"):
+            self.assertNotEqual(v04[i], RETITLED[i], i)
+            self.assertEqual(title[i], RETITLED[i], i)
 
     def test_fm110_no_retired_id_exists_today_and_ids_are_unique_and_well_formed(self):
         ids = [q["id"] for q in self.data["questions"]]

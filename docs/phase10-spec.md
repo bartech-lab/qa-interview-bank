@@ -67,7 +67,7 @@ Tests read the gzipped files with `node:zlib` (`gunzipSync`) or Python's `gzip`.
 
 Retired ids: none. A retired id is never used again.
 
-A later retitle adds a row here and to the tests' table, in the same commit, with its reason. A question removed with the user's yes adds its id to the retired list.
+A later retitle adds a row here with its reason, and the new title to `tests/retitled.json`, which every title check reads, in the same commit. A question removed with the user's yes adds its id to the retired list.
 
 ## Failure modes
 

@@ -1,0 +1,7 @@
+{
+ "about": "Reviewed retitles (docs/phase10-spec.md): id -> title now. A question whose title changes after a release gets a row here, with its reason in the spec's retitle table, in the same commit. Read by tests/tools/test_questions_json.py, tests/address.spec.ts and tests/anki.spec.ts.",
+ "titles": {
+  "q0176": "Explain generics in TypeScript.",
+  "q0263": "What is Supertest, and how would you approach it?"
+ }
+}

@@ -53,11 +53,12 @@ test('the locator drill shows #locators; Quiz, Review and Home show no #', async
 });
 
 // FM111 (docs/phase10-spec.md): a fresh load of #qNNNN opens that question by its id, not by its position in the page.
-// Titles come from the released v0.7.0 questions.json, whose titles already carry the reviewed retitles of q0176 and q0263.
+// Titles come from the released v0.7.0 questions.json; a title changed since then is read from tests/retitled.json.
 type Released = { id: string; title: string; file: string };
 const released: Released[] = JSON.parse(gunzipSync(fs.readFileSync('tests/fixtures/stable/questions-v0.7.0.json.gz')).toString('utf8')).questions;
 const firstOfFile = [...new Map(released.map(q => [q.file, q.id] as const).reverse()).values()];
 const addressed = [...new Set(['q0001', 'q1057', 'q0176', ...firstOfFile.sort()])];
+const RETITLED: Record<string, string> = JSON.parse(fs.readFileSync('tests/retitled.json', 'utf8')).titles;
 const asShown = (t: string) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
 
 test('FM111: control: the list holds q0001, q1057, q0176 and the first id of each of the 12 topic files', () => {
@@ -72,7 +73,8 @@ for (const id of addressed) {
     const q = released.find(r => r.id === id)!;
     await load(page, PAGE_URL + '#' + id);
     await expect(page.locator('#learn')).toBeVisible();
-    await expect(heading(page), `${id} ${q.title}`).toHaveText(asShown(q.title));
+    const title = RETITLED[id] ?? q.title;
+    await expect(heading(page), `${id} ${title}`).toHaveText(asShown(title));
     expect(await hash(page)).toBe('#' + id);
   });
 }
