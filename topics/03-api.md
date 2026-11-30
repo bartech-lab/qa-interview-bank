@@ -60,6 +60,8 @@ What it produces: three requests that prove the difference, and a cleanup call a
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between 201 and 202?
 
 Topic: api-rest | Core | id: q0309
@@ -68,7 +70,7 @@ Topic: api-rest | Core | id: q0309
 
 **Full process:** testing an endpoint that returns 202, for example an export or a bulk import.
 1. Send the request. Assert 202, not 200.
-2. Read the status URL from the `Location` header, or from the body (often `statusUrl` or `jobId`). A 202 does not define a body, so I check the API docs for where the link is.
+2. Read the status URL from the `Location` header, or from the body (often `statusUrl` or `jobId`). HTTP does not define a `Location` for a 202, only that the body ought to describe the status and point to a status monitor, so I check the API docs for where the link is.
 3. Poll that URL with `expect.poll`, with growing intervals and a hard timeout, until the status is `done` or `failed`.
 4. Assert the final state, then assert the real result: the file exists, the rows are in the database or the list endpoint.
 5. Test the failure path too: send invalid input and assert that the job ends as `failed` with a reason, not as `done`.
@@ -105,6 +107,8 @@ What it produces: one POST, then a series of GETs spaced 0.5 s, 1 s and then 2 s
 **Trap:** Treating 202 as "success, done". It means "accepted". The other wrong answer is "201 and 202 are both just success codes, use either". The test and the client behave differently after each.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What does a 201 response return?
 
@@ -152,6 +156,8 @@ What it produces: a create, a read-back and a delete. Header names in `res.heade
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are the HTTP methods and what does each one do?
 
 Topic: api-rest | Core | id: q0311
@@ -191,6 +197,8 @@ What it produces: proof that the server rejects methods it does not support, and
 **Trap:** Saying "POST creates, PUT updates" as the full story. PUT can also create when the client chooses the URL, and POST is used for any action that does not fit the other methods.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is a safe method and what is an idempotent method?
 
@@ -237,6 +245,8 @@ What it produces: a passing test that documents the difference. If the second PU
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between POST and PUT?
 
 Topic: api-rest | Standard | id: q0313
@@ -269,6 +279,8 @@ The first returns `201` with a `Location`. The second returns `200` or `204` and
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+Verified: 2026-11-30
+
 ### Is DELETE idempotent if the second call returns 404?
 
 Topic: api-rest | Standard | id: q0314
@@ -290,6 +302,8 @@ Topic: api-rest | Standard | id: q0314
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 
+Verified: 2026-11-30
+
 ### What makes an API RESTful?
 
 Topic: api-rest | Standard | id: q0315
@@ -310,6 +324,8 @@ Topic: api-rest | Standard | id: q0315
 **Trap:** Saying REST is "JSON over HTTP". REST is the style. JSON is only a common format.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+Verified: 2026-11-30
 
 ### What is the difference between path parameters, query parameters, headers and body?
 
@@ -348,11 +364,13 @@ What it produces: a call to `/api/bookings?status=paid&page=2`. Playwright build
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is in an HTTP request and response?
 
 Topic: api-rest | Standard | id: q0317
 
-**Say:** A request has a method, a URL (path and query), headers, and an optional body. A response has a status code, headers and an optional body. HTTP is stateless text on top of TCP (or QUIC for HTTP/3), and HTTPS adds TLS so the traffic is encrypted. For a tester, the useful habit is to read all four parts of both sides, not only the status and the JSON body.
+**Say:** A request has a method, a URL (path and query), headers, and an optional body. A response has a status code, headers and an optional body. HTTP is stateless. HTTP/1.1 is plain text over TCP, HTTP/2 uses binary frames over TCP, and HTTP/3 runs over QUIC. HTTPS adds TLS so the traffic is encrypted. For a tester, the useful habit is to read all four parts of both sides, not only the status and the JSON body.
 
 **Full process:** how I look at one in practice.
 1. `curl -i -v https://api.example.com/health` shows the request line, request headers, response status line, response headers and body.
@@ -380,6 +398,8 @@ Location: /api/bookings/91
 **Trap:** Looking only at the JSON body. Many bugs are in headers: a wrong `Content-Type`, a missing `Cache-Control`, a wrong `Location`.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+Verified: 2026-11-30
 
 ## Status codes
 
@@ -419,6 +439,8 @@ What it produces: one call and two assertions. The allowed codes depend on the A
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between 200, 201, 202 and 204?
 
 Topic: api-rest | Standard | id: q0319
@@ -446,11 +468,13 @@ A common bug is calling `await res.json()` on a 204. It throws a parse error and
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between 401 and 403?
 
 Topic: api-rest | Standard | id: q0320
 
-**Say:** 401 means the server does not know who I am: the token is missing, expired or invalid, so authentication failed. It should come with a `WWW-Authenticate` header. 403 means the server knows who I am and I am not allowed to do this. Logging in again does not fix a 403. A server may return 404 instead of 403 when it does not want to reveal that a resource exists. I test both: no token gives 401, a valid token of a user without the right role gives 403.
+**Say:** 401 means the server does not know who I am: the token is missing, expired or invalid, so authentication failed. It must come with a `WWW-Authenticate` header. 403 means the server knows who I am and I am not allowed to do this. Logging in again does not fix a 403. A server may return 404 instead of 403 when it does not want to reveal that a resource exists. I test both: no token gives 401, a valid token of a user without the right role gives 403.
 
 **Full process:**
 1. Request without an `Authorization` header: expect 401.
@@ -486,6 +510,8 @@ What it produces: two separate request contexts, one without credentials and one
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
 
+Verified: 2026-11-30
+
 ### What is the difference between 400 and 422?
 
 Topic: api-rest | Standard | id: q0321
@@ -501,12 +527,12 @@ Topic: api-rest | Standard | id: q0321
 ```ts
 const broken = await request.post('/api/bookings', {
   headers: { 'Content-Type': 'application/json' },
-  data: '{"roomId":',
+  data: Buffer.from('{"roomId":'),
 });
 expect(broken.status()).toBe(400);
 ```
 
-What it produces: a raw string body with an explicit JSON content type, so the server cannot parse it.
+What it produces: a raw `Buffer` body with an explicit JSON content type, so the server cannot parse it. A plain string with a JSON content type would be sent JSON-encoded, which the server can parse.
 
 **Follow-ups:**
 - *Should a client retry a 422?* No. The same request fails the same way. The user must fix the data.
@@ -514,6 +540,8 @@ What it produces: a raw string body with an explicit JSON content type, so the s
 **Trap:** Insisting that one is always right. The spec of the API decides, and the test should be consistent with it.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What do 409 and 412 mean, and how do you test lost updates?
 
@@ -558,6 +586,8 @@ What it produces: proof that the second writer cannot overwrite the first. It on
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What do the 3xx codes mean, and what is 304?
 
 Topic: api-rest | Standard | id: q0323
@@ -584,6 +614,8 @@ What it produces: Playwright does not follow the redirect, so I see the 301 itse
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between 500, 502, 503 and 504?
 
 Topic: api-rest | Standard | id: q0324
@@ -604,6 +636,8 @@ Topic: api-rest | Standard | id: q0324
 **Trap:** Calling every 5xx "a backend bug". 502 and 504 are often infrastructure.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/503
+
+Verified: 2026-11-30
 
 ## Headers, caching, cookies and CORS
 
@@ -640,6 +674,8 @@ What it produces: two negative checks. When `data` is an object, Playwright sets
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Which request and response headers do you check in API tests?
 
 Topic: api-rest | Standard | id: q0326
@@ -647,7 +683,7 @@ Topic: api-rest | Standard | id: q0326
 **Say:** Request side: `Authorization`, `Content-Type`, `Accept`, `If-Match` and `If-None-Match`, `Idempotency-Key`, and a correlation ID. Response side: `Content-Type`, `Location` after a create, `Cache-Control` and `ETag`, `Retry-After` on 429 and 503, `WWW-Authenticate` on 401, `Allow` on 405, the CORS headers, and `Set-Cookie`. I also check for security headers such as `Strict-Transport-Security` and `X-Content-Type-Options`, and for headers that leak too much, like a detailed `Server` version.
 
 **Full process:**
-1. Call the endpoint and print `await res.allHeaders()` the first time to see what exists.
+1. Call the endpoint and print `res.headers()` the first time to see what exists.
 2. Assert the headers that are part of the contract.
 3. Assert the absence of what should not be there.
 
@@ -668,6 +704,8 @@ What it produces: lower-case header names. `res.headers()` lower-cases every nam
 **Trap:** Checking only the body. Missing `Cache-Control` on a private response has leaked user data through shared caches.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does HTTP caching work, and what is the difference between no-cache and no-store?
 
@@ -708,6 +746,8 @@ What it produces: a 304 with an empty body, then a 200 after the change. It only
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are ETags and conditional requests used for?
 
 Topic: api-rest | Standard | id: q0328
@@ -722,6 +762,8 @@ Topic: api-rest | Standard | id: q0328
 **Trap:** Thinking ETag is only for caching. It is also the standard guard against two people overwriting each other.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag
+
+Verified: 2026-11-30
 
 ### Cookies vs tokens: how do they differ and which do you test?
 
@@ -764,11 +806,13 @@ What it produces: the `request` fixture keeps cookies between calls, like a brow
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What are the cookie attributes and what do they do?
 
 Topic: api-rest | Standard | id: q0330
 
-**Say:** `HttpOnly` hides the cookie from JavaScript. `Secure` sends it only over HTTPS. `SameSite` controls cross-site sending: `Strict`, `Lax` or `None`. `Domain` and `Path` set the scope. `Expires` or `Max-Age` set the lifetime, and without them it is a session cookie that dies when the browser closes. A session cookie without `HttpOnly` and `Secure` is a finding I report.
+**Say:** `HttpOnly` hides the cookie from JavaScript. `Secure` sends it only over HTTPS (browsers make an exception for `localhost`, so it also works on a local test server). `SameSite` controls cross-site sending: `Strict`, `Lax` or `None`. `Domain` and `Path` set the scope. `Expires` or `Max-Age` set the lifetime, and without them it is a session cookie that ends with the browser session (a browser that restores sessions can keep it). A session cookie without `HttpOnly` and `Secure` is a finding I report.
 
 **Full process:** read `Set-Cookie` from the login response, then check each attribute, as in the test above. In Playwright for a browser test, `await context.cookies()` returns each cookie with `httpOnly`, `secure`, `sameSite` and `expires`.
 
@@ -785,6 +829,8 @@ expect(session?.secure).toBe(true);
 **Trap:** Forgetting that `HttpOnly` cookies cannot be read in the browser by page scripts, so a test must read them through the context.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is CORS and how does it affect testing?
 
@@ -833,6 +879,8 @@ What it produces: two server-side checks. Real browser behaviour I confirm in a 
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## API design topics: pagination, versioning, limits, retries, async
 
 ### How do you test pagination?
@@ -880,6 +928,8 @@ What it produces: a loop of GETs that ends when `nextCursor` is missing. A bug i
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you test API versioning?
 
 Topic: api-rest | Standard | id: q0333
@@ -899,6 +949,8 @@ Topic: api-rest | Standard | id: q0333
 **Trap:** Only testing the newest version.
 
 **Source:** https://spec.openapis.org/oas/latest.html
+
+Verified: 2026-11-30
 
 ### How do you test rate limiting?
 
@@ -938,6 +990,8 @@ What it produces: eleven sequential calls and one 429. It only works when the li
 **Trap:** Running a load loop on the shared dev environment and blocking the whole team's tests.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is a safe way to retry a failed API call?
 
@@ -979,6 +1033,8 @@ What it produces: the app sees two failures and then a success, and the test cou
 **Trap:** "Retry everything three times." That duplicates payments and hides real 4xx bugs.
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is an idempotency key and how do you test it?
 
@@ -1032,6 +1088,8 @@ What it produces: proof of replay safety. The exact code for the replay and for 
 
 **Source:** https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you test an asynchronous API that uses polling?
 
 Topic: api-rest | Standard | id: q0337
@@ -1052,6 +1110,8 @@ Topic: api-rest | Standard | id: q0337
 **Trap:** `await page.waitForTimeout(5000)` then a single check.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test file upload through an API?
 
@@ -1095,6 +1155,8 @@ What it produces: one multipart request and one download. I do not set the `Cont
 **Trap:** Setting `Content-Type: multipart/form-data` manually. Without the boundary the server cannot parse the body.
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
+
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ## Testing an endpoint, and UI versus API
 
@@ -1145,6 +1207,8 @@ What it produces: one test per invalid body, so a failure names the exact case. 
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you assert a response that has dynamic values like IDs and timestamps?
 
 Topic: api-rest | Standard | id: q0340
@@ -1183,6 +1247,8 @@ What it produces: an exact match on the full set of fields. If the API adds a fi
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ### How do you test an API when there is no UI yet?
 
 Topic: api-rest | Standard | id: q0341
@@ -1203,6 +1269,8 @@ Topic: api-rest | Standard | id: q0341
 **Trap:** Waiting for the UI. By then the cheapest moment to find the defect has passed.
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
+
+Verified: 2026-11-30
 
 ### When do you test through the UI and when through the API?
 
@@ -1245,6 +1313,8 @@ What it produces: one UI action, and three API calls around it. The `request` fi
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you troubleshoot a 4xx or 5xx response?
 
 Topic: api-rest | Standard | id: q0343
@@ -1274,6 +1344,8 @@ What it produces: the status line, all response headers and the body, in one pas
 **Trap:** "I reported that the API returns 500" with no request, response, or time.
 
 **Source:** https://curl.se/docs/manpage.html
+
+Verified: 2026-11-30
 
 ### The API returns 200 but the UI shows old data. What do you check?
 
@@ -1318,6 +1390,8 @@ What it produces: the test waits until the backend has the order, so the page lo
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### The POST returned 201, but the GET does not show the new item. Why?
 
 Topic: api-rest | Standard | id: q0345
@@ -1335,7 +1409,9 @@ Topic: api-rest | Standard | id: q0345
 
 **Trap:** Assuming the 201 proves the item is visible everywhere.
 
-**Source:** https://microservices.io/patterns/data/saga
+**Source:** https://www.rfc-editor.org/rfc/rfc9110#name-201-created
+
+Verified: 2026-11-30
 
 ### A user clicks "Submit" twice and gets two records. How do you test and prevent it?
 
@@ -1375,6 +1451,8 @@ What it produces: a race test on the server. It needs a clean state for `sku: 'A
 
 **Source:** https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### An API test passes locally and fails in CI. What do you check?
 
 Topic: api-rest | Standard | id: q0347
@@ -1399,6 +1477,8 @@ npx playwright test api/bookings.spec.ts --repeat-each=200 --workers=4
 **Trap:** Rerunning the pipeline until it is green.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### The access token expires during a long test run and you get 401. What do you do?
 
@@ -1447,6 +1527,8 @@ What it produces: a fresh logged-in client per test that is disposed afterwards.
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Playwright `request` in practice
 
 ### How do you do API testing in Playwright?
@@ -1484,7 +1566,7 @@ test('GET /health', async ({ request }) => {
 });
 ```
 
-What it produces: a test report with the request and response failure details. By default `request` does not throw on 4xx or 5xx, so my assertions decide. Setting `failOnStatusCode: true` makes it throw on non-2xx and 3xx.
+What it produces: a test report with the request and response failure details. By default `request` does not throw on 4xx or 5xx, so my assertions decide. Setting `failOnStatusCode: true` makes it throw on any status other than 2xx and 3xx.
 
 **Follow-ups:**
 - *What can you send?* `data` for JSON or raw, `form` for URL-encoded, `multipart` for files, `params` for the query string, and `headers`.
@@ -1493,6 +1575,8 @@ What it produces: a test report with the request and response failure details. B
 **Trap:** Forgetting `await` on `request.post(...)` or on `res.json()`. The test then asserts on a promise.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between the `request` fixture, `page.request` and `request.newContext()`?
 
@@ -1528,11 +1612,13 @@ test('admin sees what member cannot', async ({ baseURL }) => {
 What it produces: a role comparison in one test, with two independent cookie jars.
 
 **Follow-ups:**
-- *Can you save and reuse a login?* Yes, `await ctx.storageState()` saves cookies and local storage, and `storageState` in `newContext` or the config loads it.
+- *Can you save and reuse a login?* Yes, `await ctx.storageState()` saves the cookies (local storage only if it was passed in when the context was created), and `storageState` in `newContext` or the config loads it.
 
 **Trap:** Expecting the `request` fixture to be logged in because the page is.
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mock an API response in a UI test?
 
@@ -1566,7 +1652,9 @@ What it produces: the page loads and receives the 500 for that URL only. Other r
 
 **Trap:** Mocking everything and then claiming the feature is tested end to end.
 
-**Source:** https://playwright.dev/docs/api-testing
+**Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you validate a response with a JSON Schema in Playwright?
 
@@ -1622,6 +1710,8 @@ What it produces: a failure message like `data/nights must be integer`. Ajv over
 
 **Source:** https://ajv.js.org/guide/getting-started.html
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## API tools: Postman, Bruno, Swagger and OpenAPI, Charles, curl
 
 ### How do you organise Postman collections and environments?
@@ -1641,11 +1731,13 @@ Topic: api-tools | Core | id: q0353
 
 **Follow-ups:**
 - *Which scope wins?* The narrowest: local, then data (from a file), then environment, then collection, then global.
-- *How do you keep secrets safe?* Use the secret type or the current value, and never commit exported environments that contain tokens.
+- *How do you keep secrets safe?* Make the variable secure, or keep the token in a Postman Vault secret, and never commit exported environments that contain tokens.
 
 **Trap:** Hard-coding the URL and the token in every request.
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
+
+Verified: 2026-11-30
 
 ### How do you write tests and chain requests in Postman?
 
@@ -1689,6 +1781,8 @@ What it produces: a green or red line per `pm.test`, and an environment variable
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
+Verified: 2026-11-30
+
 ### How do you run Postman tests from the command line and in CI?
 
 Topic: api-tools | Core | id: q0355
@@ -1718,6 +1812,8 @@ What it produces: a console summary table, a JUnit XML file, and a non-zero exit
 **Trap:** Never checking that a failing test really turns the pipeline red. Prove it once with a deliberate failure.
 
 **Source:** https://learning.postman.com/docs/collections/using-newman-cli/newman-options/
+
+Verified: 2026-11-30
 
 ### How do you run a data-driven test in Postman?
 
@@ -1756,6 +1852,8 @@ What it produces: one result per row. A data variable shadows an environment var
 
 **Source:** https://learning.postman.com/docs/collections/using-newman-cli/newman-options/
 
+Verified: 2026-11-30
+
 ### Postman or Playwright for API tests? When would you use each?
 
 Topic: api-tools | Core | id: q0357
@@ -1776,11 +1874,13 @@ Topic: api-tools | Core | id: q0357
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30
+
 ### What is Bruno and how does it compare with Postman?
 
 Topic: api-tools | Standard | id: q0358
 
-**Say:** Bruno is an open-source API client. It stores each request as a plain text `.bru` file in a normal folder, so a collection is a directory that lives in git, with readable diffs and merge requests, and no account is required. Postman keeps collections in its own workspace and cloud, though it has added Git features. The Bruno CLI, `bru run`, runs a collection or a folder from the terminal, with environments, CSV or JSON data files and JUnit, JSON or HTML reports. Tests use a Chai style: `expect(res.getStatus()).to.equal(200)`.
+**Say:** Bruno is an open-source API client. It stores each request as a plain text file in a normal folder (`.bru`, or `.yml` in the OpenCollection format that new collections use by default since Bruno 3.1), so a collection is a directory that lives in git, with readable diffs and merge requests, and no account is required. Postman keeps collections in its own workspace and cloud, though it has added Git features. The Bruno CLI, `bru run`, runs a collection or a folder from the terminal, with environments, CSV or JSON data files and JUnit, JSON or HTML reports. Tests use a Chai style: `expect(res.getStatus()).to.equal(200)`.
 
 **Full process:** running a Bruno collection in CI.
 1. Keep the collection folder in the repository.
@@ -1806,11 +1906,13 @@ What it produces: a pass or fail per `test`, in the app or in the CLI output. Fr
 
 **Source:** https://docs.usebruno.com/bru-cli/overview
 
+Verified: 2026-11-30
+
 ### What is the difference between Swagger and OpenAPI?
 
 Topic: api-tools | Standard | id: q0359
 
-**Say:** OpenAPI is the specification: a standard format, in YAML or JSON, that describes an HTTP API with its paths, methods, parameters, request and response schemas and auth. Swagger is the name of the earlier version of the spec (2.0) and of the tools around it: Swagger UI shows the spec as interactive documentation with a "Try it out" button, Swagger Editor edits it, and Codegen generates code. The current OpenAPI version is 3.2.0, published in September 2025. As a tester I use the spec as the source of truth for what the API should do.
+**Say:** OpenAPI is the specification: a standard format, in YAML or JSON, that describes an HTTP API with its paths, methods, parameters, request and response schemas and auth. Swagger is the name of the earlier version of the spec (2.0) and of the tools around it: Swagger UI shows the spec as interactive documentation with a "Try it out" button, Swagger Editor edits it, and Codegen generates code. The current OpenAPI version is 3.2.1, published in September 2026, an editorial update of 3.2.0. As a tester I use the spec as the source of truth for what the API should do.
 
 **Full process:** using an OpenAPI spec.
 1. Open Swagger UI for the service, and read the endpoints, schemas and examples.
@@ -1845,6 +1947,8 @@ paths:
 
 **Source:** https://spec.openapis.org/oas/latest.html
 
+Verified: 2026-11-30
+
 ### How do you use an OpenAPI spec for testing?
 
 Topic: api-tools | Standard | id: q0360
@@ -1863,6 +1967,8 @@ Topic: api-tools | Standard | id: q0360
 **Trap:** Trusting the spec without testing it. A wrong spec misleads every client.
 
 **Source:** https://spec.openapis.org/oas/latest.html
+
+Verified: 2026-11-30
 
 ### What is Charles Proxy and how do you use it?
 
@@ -1886,6 +1992,8 @@ Topic: api-tools | Standard | id: q0361
 **Trap:** Forgetting to add the host to SSL Proxying, then saying "Charles cannot see the body".
 
 **Source:** https://www.charlesproxy.com/documentation/proxying/ssl-proxying/
+
+Verified: 2026-11-30
 
 ### How do you use curl for API testing?
 
@@ -1918,6 +2026,8 @@ What it produces: the first command prints a token into a variable, and the seco
 
 **Source:** https://curl.se/docs/manpage.html
 
+Verified: 2026-11-30
+
 ## Authentication and authorization
 
 ### What is the difference between authentication and authorization?
@@ -1930,6 +2040,8 @@ Topic: api-auth | Niche | id: q0363
 - *Where do mistakes happen most?* In authorization: missing checks on a single endpoint, or checking the role but not the owner of the resource.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
+
+Verified: 2026-11-30
 
 ### What is the difference between a session and a JWT?
 
@@ -1949,6 +2061,8 @@ Topic: api-auth | Niche | id: q0364
 **Trap:** Saying a JWT is encrypted. The payload is only base64url encoded, and anyone can read it.
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc8725
+
+Verified: 2026-11-30
 
 ### What is the structure of a JWT and what do you validate?
 
@@ -1970,7 +2084,7 @@ test('access token has the expected claims', async ({ request }) => {
     data: { email: process.env.USER_EMAIL, password: process.env.USER_PASSWORD },
   });
   const { accessToken } = await login.json();
-  const [header, payload] = accessToken.split('.').map(decodePart);
+  const [header, payload] = accessToken.split('.').slice(0, 2).map(decodePart);
 
   expect(header.alg).toBe('RS256');
   expect(payload.iss).toBe('https://auth.example.com');
@@ -1989,6 +2103,8 @@ What it produces: a decoded header and payload. I do not check the signature in 
 **Trap:** Putting private data in a JWT because "it is a token".
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc8725
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you test JWT handling on the server?
 
@@ -2037,6 +2153,8 @@ What it produces: four negative checks with the case name in the failure message
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc8725
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### What are the OAuth 2.0 flows and when is each used?
 
 Topic: api-auth | Niche | id: q0367
@@ -2047,6 +2165,8 @@ Topic: api-auth | Niche | id: q0367
 - *What do you test?* Wrong or reused authorization code, a missing or wrong `state`, a redirect URI that does not match exactly, an expired or revoked refresh token, and scopes: the token must only allow what was granted.
 
 **Source:** https://oauth.net/2/grant-types/
+
+Verified: 2026-11-30
 
 ### How does the Authorization Code flow with PKCE work?
 
@@ -2069,6 +2189,8 @@ Topic: api-auth | Niche | id: q0368
 
 **Source:** https://oauth.net/2.1/
 
+Verified: 2026-11-30
+
 ### What is OpenID Connect and how is it different from OAuth 2.0?
 
 Topic: api-auth | Niche | id: q0369
@@ -2079,6 +2201,8 @@ Topic: api-auth | Niche | id: q0369
 - *Where does the app find the endpoints?* In the discovery document at `/.well-known/openid-configuration`.
 
 **Source:** https://openid.net/specs/openid-connect-core-1_0.html
+
+Verified: 2026-11-30
 
 ### What is the difference between an access token and a refresh token?
 
@@ -2091,6 +2215,8 @@ Topic: api-auth | Niche | id: q0370
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
+Verified: 2026-11-30
+
 ### How do API keys work and how do you test them?
 
 Topic: api-auth | Niche | id: q0371
@@ -2101,6 +2227,8 @@ Topic: api-auth | Niche | id: q0371
 - *How should keys be handled?* Stored as secrets, rotated regularly, scoped to the least access, and never committed to git.
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
+
+Verified: 2026-11-30
 
 ### How do you test authorization and role permissions?
 
@@ -2146,6 +2274,8 @@ What it produces: one named test per cell, so a failure shows which role and end
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you test a login flow that uses OAuth or a JWT in an E2E test?
 
 Topic: api-auth | Niche | id: q0373
@@ -2186,6 +2316,8 @@ What it produces: a page that starts logged in. This works for cookie sessions. 
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Contract testing
 
 ### What is contract testing and why do it?
@@ -2205,6 +2337,8 @@ Topic: api-contract | Niche | id: q0374
 
 **Source:** https://docs.pact.io/
 
+Verified: 2026-11-30
+
 ### What are consumer-driven contracts and Pact?
 
 Topic: api-contract | Niche | id: q0375
@@ -2218,6 +2352,8 @@ Topic: api-contract | Niche | id: q0375
 
 **Source:** https://docs.pact.io/
 
+Verified: 2026-11-30
+
 ### What OpenAPI contract tests have you written?
 
 Topic: api-contract | Niche | id: q0376
@@ -2228,6 +2364,8 @@ Topic: api-contract | Niche | id: q0376
 - *What would you check first for a new endpoint?* The success response schema, then the error response schema, since clients often rely on the error shape.
 
 **Source:** https://spec.openapis.org/oas/latest.html
+
+Verified: 2026-11-30
 
 ### What is the difference between contract, integration and end-to-end tests?
 
@@ -2240,6 +2378,8 @@ Topic: api-contract | Niche | id: q0377
 
 **Source:** https://docs.pact.io/
 
+Verified: 2026-11-30
+
 ### What is a breaking change in an API and how do you catch it?
 
 Topic: api-contract | Niche | id: q0378
@@ -2251,6 +2391,8 @@ Topic: api-contract | Niche | id: q0378
 
 **Source:** https://json-schema.org/understanding-json-schema/about
 
+Verified: 2026-11-30
+
 ### What are common JSON Schema mistakes in API tests?
 
 Topic: api-contract | Niche | id: q0379
@@ -2261,6 +2403,8 @@ Topic: api-contract | Niche | id: q0379
 - *Which tool do you use?* Ajv in a TypeScript test, as in the Playwright answer above. The Bruno `jsonSchema` assertion also uses Ajv.
 
 **Source:** https://json-schema.org/understanding-json-schema/about
+
+Verified: 2026-11-30
 
 ## Integrations and webhooks
 
@@ -2321,6 +2465,8 @@ What it produces: one valid delivery, a replay with the same event ID, and a for
 
 **Source:** https://docs.stripe.com/webhooks
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### How do you verify a webhook signature, and how do you test it?
 
 Topic: api-integration | Core | id: q0381
@@ -2342,6 +2488,8 @@ Topic: api-integration | Core | id: q0381
 
 **Source:** https://docs.stripe.com/webhooks
 
+Verified: 2026-11-30, Node 26.13.1
+
 ### How do you handle duplicate and out-of-order webhooks in tests?
 
 Topic: api-integration | Core | id: q0382
@@ -2359,6 +2507,8 @@ Topic: api-integration | Core | id: q0382
 **Trap:** Deduping on arrival time or on payload content. Two real events can have identical payloads, and a retried delivery carries the same event ID. Use the provider's event ID for the check.
 
 **Source:** https://docs.stripe.com/webhooks
+
+Verified: 2026-11-30
 
 ### How do you test that your own system sends webhooks correctly?
 
@@ -2427,6 +2577,8 @@ What it produces: a local receiver on a free port, one delivery recorded and ass
 
 **Source:** https://docs.stripe.com/webhooks
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+
 ### How do you test an integration with a third party such as Shopify?
 
 Topic: api-integration | Core | id: q0384
@@ -2448,6 +2600,8 @@ Topic: api-integration | Core | id: q0384
 **Trap:** Running the whole regression suite against the real third party.
 
 **Source:** https://docs.stripe.com/webhooks
+
+Verified: 2026-11-30
 
 ### What are test doubles and which do you use for APIs?
 
@@ -2482,7 +2636,9 @@ What it produces: the UI works against my stub, and the test verifies both the U
 
 **Trap:** Calling every double a "mock". The words differ: a stub gives answers, a mock verifies calls.
 
-**Source:** https://playwright.dev/docs/api/class-apirequestcontext
+**Source:** https://playwright.dev/docs/mock
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are sandboxes and test modes in third-party APIs, and what are their limits?
 
@@ -2496,6 +2652,8 @@ Topic: api-integration | Standard | id: q0386
 **Trap:** Treating a green sandbox run as proof for production. Configuration that exists only in production, such as live keys and a webhook endpoint registered for live mode, is never exercised there.
 
 **Source:** https://docs.stripe.com/webhooks
+
+Verified: 2026-11-30
 
 ### How do you test what happens when a third party is slow or down?
 
@@ -2522,7 +2680,9 @@ What it produces: the page sees a network failure for that call only.
 
 **Trap:** Testing only the happy path of an integration. Third parties fail more often than your own code.
 
-**Source:** https://playwright.dev/docs/api/class-apirequestcontext
+**Source:** https://playwright.dev/docs/api/class-route
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle expiring credentials and signed requests in integration tests?
 
@@ -2543,6 +2703,8 @@ Topic: api-integration | Standard | id: q0388
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
+Verified: 2026-11-30
+
 ### How do you test a switch from one fulfilment partner to another, with a period when both run?
 
 Topic: api-integration | Standard | id: q1058
@@ -2557,6 +2719,8 @@ Topic: api-integration | Standard | id: q1058
 
 **Source:** https://martinfowler.com/articles/patterns-legacy-displacement/
 
+Verified: 2026-11-30
+
 ## GraphQL
 
 ### What is GraphQL and how does it differ from REST?
@@ -2569,6 +2733,8 @@ Topic: api-graphql | Niche | id: q0389
 - *What is the downside?* Caching is harder because requests are usually a POST to one URL, and a client can send an expensive query, so servers limit depth and cost.
 
 **Source:** https://www.graphql.org/learn/serving-over-http/
+
+Verified: 2026-11-30
 
 ### How do you test a GraphQL API, and why is a 200 not enough?
 
@@ -2618,6 +2784,8 @@ What it produces: a success check and an error check. The error status code depe
 
 **Source:** https://graphql.github.io/graphql-over-http/draft/
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is `operationName`, and why does it matter in tests?
 
 Topic: api-graphql | Niche | id: q0391
@@ -2630,6 +2798,8 @@ Topic: api-graphql | Niche | id: q0391
 **Trap:** Mocking by URL only. On a single `/graphql` endpoint that catches every operation, so the page gets the wrong response for the others.
 
 **Source:** https://spec.graphql.org/October2021/#GetOperation
+
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### The response has both `data` and `errors`. What does that mean, and how do you test it?
 
@@ -2649,6 +2819,8 @@ Topic: api-graphql | Niche | id: q0392
 
 **Source:** https://graphql.org/learn/schema-design/
 
+Verified: 2026-11-30
+
 ### The backend removes a field. How do you catch that before it breaks the frontend?
 
 Topic: api-graphql | Niche | id: q0393
@@ -2661,6 +2833,8 @@ Topic: api-graphql | Niche | id: q0393
 **Trap:** Trusting mocks here. A mock keeps returning the removed field, so the UI tests stay green while production breaks.
 
 **Source:** https://graphql.org/learn/schema-design/
+
+Verified: 2026-11-30
 
 ### Why can the UI show old data after a GraphQL mutation?
 
@@ -2675,6 +2849,8 @@ Topic: api-graphql | Niche | id: q0394
 
 **Source:** https://www.apollographql.com/docs/react/caching/overview
 
+Verified: 2026-11-30
+
 ### How do you do performance testing on a GraphQL API?
 
 Topic: api-graphql | Niche | id: q0395
@@ -2686,6 +2862,8 @@ Topic: api-graphql | Niche | id: q0395
 
 **Source:** https://www.graphql.org/learn/serving-over-http/
 
+Verified: 2026-11-30
+
 ## SOAP and gRPC
 
 ### What is SOAP and how would you test it?
@@ -2696,6 +2874,8 @@ Topic: api-soap | Niche | id: q0396
 
 **Source:** https://www.w3.org/TR/soap12-part1/
 
+Verified: 2026-11-30
+
 ### What is gRPC and how is it different from REST?
 
 Topic: api-soap | Niche | id: q0397
@@ -2703,6 +2883,8 @@ Topic: api-soap | Niche | id: q0397
 **Say:** gRPC is a remote procedure call framework from Google. The API is defined in a `.proto` file, messages are binary Protocol Buffers, and it runs on HTTP/2, which gives it streaming. It is fast and strictly typed, but a browser cannot call it directly without a proxy, and it uses its own status codes, such as `NOT_FOUND` and `INVALID_ARGUMENT`, and not HTTP ones. You would test it with a tool like grpcurl or Postman, which supports gRPC, and assert on the status code and the message. If you have used it in a project, name what you built; if not, say so.
 
 **Source:** https://grpc.io/docs/guides/status-codes/
+
+Verified: 2026-11-30
 
 ## Messaging
 
@@ -2720,6 +2902,8 @@ Topic: messaging | Core | id: q0398
 
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
 
+Verified: 2026-11-30
+
 ### What are at-most-once, at-least-once and exactly-once delivery?
 
 Topic: messaging | Core | id: q0399
@@ -2733,6 +2917,8 @@ Topic: messaging | Core | id: q0399
 **Trap:** "We use exactly-once, so duplicates cannot happen." Kafka's exactly-once holds inside Kafka; a consumer that writes to a database or calls another system still has to be idempotent.
 
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
+
+Verified: 2026-11-30
 
 ### How do you test an asynchronous, message-based flow?
 
@@ -2755,6 +2941,8 @@ Topic: messaging | Core | id: q0400
 
 **Source:** https://microservices.io/patterns/data/transactional-outbox
 
+Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+
 ### What is a dead-letter queue and what is a poison message?
 
 Topic: messaging | Core | id: q0401
@@ -2767,7 +2955,9 @@ Topic: messaging | Core | id: q0401
 
 **Trap:** Assuming a bad message is simply dropped. Without a dead-letter queue it is retried and holds up the rest; with one but no alert, nobody looks at it.
 
-**Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
+**Source:** https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+
+Verified: 2026-11-30
 
 ## Microservices
 
@@ -2782,6 +2972,8 @@ Topic: microservices | Niche | id: q0402
 
 **Source:** https://martinfowler.com/articles/microservices.html
 
+Verified: 2026-11-30
+
 ### What is eventual consistency and how does it affect tests?
 
 Topic: microservices | Niche | id: q0403
@@ -2792,6 +2984,8 @@ Topic: microservices | Niche | id: q0403
 - *How do you assert on it without a sleep?* Poll for the final state with a timeout, for example `expect.poll` in Playwright, so the test waits only as long as needed and fails with a clear message.
 
 **Source:** https://microservices.io/patterns/data/saga
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test across microservices without running them all?
 
@@ -2804,6 +2998,8 @@ Topic: microservices | Niche | id: q0404
 
 **Source:** https://docs.pact.io/
 
+Verified: 2026-11-30
+
 ### What are the saga and the transactional outbox patterns?
 
 Topic: microservices | Niche | id: q0405
@@ -2814,6 +3010,8 @@ Topic: microservices | Niche | id: q0405
 - *What would you test for a saga?* That a failure in a later step runs the compensating steps, so no half-finished state stays, and that a repeated message does not apply twice.
 
 **Source:** https://microservices.io/patterns/data/transactional-outbox
+
+Verified: 2026-11-30
 
 ## More scenarios
 
@@ -2837,6 +3035,8 @@ Topic: api-rest | Standard | id: q0406
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
 
+Verified: 2026-11-30
+
 ### An API test fails with 500 only sometimes. How do you investigate?
 
 Topic: api-rest | Standard | id: q0407
@@ -2856,6 +3056,8 @@ Topic: api-rest | Standard | id: q0407
 
 **Source:** https://playwright.dev/docs/api-testing
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What happens when you open an HTTPS URL, and what does HTTPS protect?
 
 Topic: api-rest | Standard | id: q0408
@@ -2869,6 +3071,8 @@ Topic: api-rest | Standard | id: q0408
 
 **Source:** https://www.charlesproxy.com/documentation/proxying/ssl-proxying/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ## Rare tools from the ads
 
 ### What is OData, and how would you test an OData API?
@@ -2879,6 +3083,8 @@ Topic: api-providers | Niche | id: q0409
 
 **Source:** https://www.odata.org/documentation/
 
+Verified: 2026-11-30
+
 ### What are Auth0 and Keycloak, and how do they change API testing?
 
 Topic: api-providers | Niche | id: q0410
@@ -2887,6 +3093,8 @@ Topic: api-providers | Niche | id: q0410
 
 **Source:** https://www.keycloak.org/documentation and https://auth0.com/docs/get-started/authentication-and-authorization-flow
 
+Verified: 2026-11-30
+
 ### What is NestJS, and what does it mean for testing?
 
 Topic: api-providers | Niche | id: q0411
@@ -2894,6 +3102,8 @@ Topic: api-providers | Niche | id: q0411
 **Say:** NestJS is a TypeScript framework for Node backends, built from modules, controllers and providers, and it runs on Express or Fastify. Because of dependency injection, a test can replace one provider with a mock. Its docs use a testing module for that, and Supertest to call the HTTP layer. So I'd expect fast tests below the API and my end-to-end checks on top. If you have tested a NestJS service, name what you did; if not, say so.
 
 **Source:** https://docs.nestjs.com/fundamentals/testing
+
+Verified: 2026-11-30
 
 ### How do you test a file exchange over SFTP or S3?
 
@@ -2908,3 +3118,5 @@ Topic: messaging | Core | id: q0412
 **Trap:** Testing only a correct file, or against the partner's real server. The common defects are the same file twice, a file picked up half-written, and a wrong encoding that breaks names with accents or umlauts.
 
 **Source:** https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html
+
+Verified: 2026-11-30
