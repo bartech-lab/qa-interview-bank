@@ -150,6 +150,7 @@ class CssCases(unittest.TestCase):
             ("adds --fs-15", lambda c: edited(c, r"(--fs-14\s*:\s*14px\s*;)", r"\1--fs-15:15px;"), ["--fs-15"]),
             ("colour token in Light only", add_light, ["--zz"]),
             ("colour token in Dark only", lambda c: add_dark(c, "#123456"), ["--zz"]),
+            ("ordinary declaration inside the token block", lambda c: edited(c, root, lambda m: m.group(0) + "color:#123456;font-size:15px;"), ["#123456", "15px"]),
         ]
         for label, edit, needles in cases:
             with self.subTest("reported: " + label):

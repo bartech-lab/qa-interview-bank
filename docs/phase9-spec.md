@@ -68,6 +68,8 @@ Each part has one shared rule. "Members" lists what takes it today; new markup u
 
 Callout tones: accent (`.say`, `.rh-prompt-row`, `.mock-guide-box`): left border `--acc`, background `--acc-soft`. Warning (`.trap`, `.backlog`, `.tx-ask`): `--warn`, `--warn-soft`. Bad (`.leech`, `#save-error`): `--bad`, `--bad-soft`. Plain (`.casebook`): `--muted`, `--soft`.
 
+On a screen up to 560 px wide, two looks differ on purpose: a rating button is 14 px, so three fit side by side, and the cells of `#tx-topics` have 4 px side padding, so five columns fit.
+
 One-offs that stay, each a single rule: the index card (`.icard`, `.stack`), the header tabs (`.seg`), the theme button (`.iconbtn`), the keycap (`.kbd`), the switch, the code editor, the output box (`.out`), a verdict (`.verdict`, `.predict-verdict`), the question map button (`.map-btn`), the heatmap cell, list rows that are buttons (`.topic`, `.card-company`, `.rq-row`, `.qlink`, `.loc-task`, `.back`). Their sizes, gaps and corners still come from the scales.
 
 Also fixed here, found on the before pictures: in the job-ad result each topic's tick box sits beside the topic name again. The rule that put the matched words under the name pointed at a class that was renamed in phase 8, so the tick box drifted into a wide first column.
@@ -81,7 +83,7 @@ Functions (each returns a list of problem strings, empty when clean):
 - `check_script(name, text, css)`: `text` is a script or the HTML shell; `name` is used in the messages.
 - `check_assets(manifest, icon, css)`: the texts of `src/manifest.webmanifest` and `src/icon.svg`.
 
-Rules of `check_css`. Each applies to every rule outside the two token blocks, also inside `@media` and with `!important`:
+Rules of `check_css`. Each applies to every declaration except a token's own definition, also inside `@media`, with `!important`, and to an ordinary declaration written inside a token block (`:root { color:#123 }` is a problem):
 
 1. No colour written out: no hex colour, no `rgb()`, `rgba()`, `hsl()`, `hsla()`, and no colour name (`white`, `red`) in a colour property. Allowed: `var(--token)`, `color-mix()` of tokens, `currentColor`, `transparent`, `inherit`, `none`.
 2. `font-size`, and the size inside a `font:` shorthand, is a `var(--fs-…)` token or `inherit`. An `em` size is allowed only when every selector of the rule ends in `code`.
@@ -101,6 +103,8 @@ Rules of `check_script` (for `src/js/*.js` and `src/index.html`):
 Rules of `check_assets`:
 
 12. The manifest's `theme_color` and `background_color`, and every hex colour in the icon, equal the Light value of some token. These files cannot read tokens.
+
+Limit: a stylesheet that a script builds as a string (the drill's highlight rule for the frozen page) is checked for colours only, not for sizes or corners.
 
 Not checked: `src/locators/pages/` (frozen copies of e2e-casebook pages with their own stylesheet; the drill colours them from the tokens when it draws them) and `vendor/` (third-party code).
 
@@ -141,7 +145,7 @@ Each line is covered by at least one test. Numbers continue from `docs/phase8-sp
 84. In a quiz answer with a follow-up chain, `.fu-next` (`Show follow-up answer`) and `.prompt-btn` (`Copy prompt for a chat`) show the sans font, and so does `.prompt-status` after the prompt was copied.
 85. In every view of "Views to walk", every `button` except `.logo`, and every `input`, `select` and `textarea` outside the monospace list, shows the sans font.
 86. In every view of "Views to walk", every visible element with text of its own has a computed font size of 12, 13, 14, 16, 18, 21, 24, 30, 36 or 46 px, or 27 px on `.icard-q`. Skipped: `code` elements inside text, everything inside `.cm-editor`, and the frozen page inside `#loc-frame`.
-87. The monospace fields of "Fonts" rule 3 show a monospace font at 13 px.
+87. The monospace fields of "Fonts" rule 3 show a monospace font at 13 px. Not tested: `.editor textarea`, which shows only until the editor loads.
 
 ### Parts (both themes)
 
@@ -166,7 +170,7 @@ Each line is covered by at least one test. Numbers continue from `docs/phase8-sp
 103. Job-ad result: in each `.job-topic-row`, the tick box's right edge is at most 16 px left of the topic name's left edge, and the matched words (`.small`) start under the name, not under the tick box.
 104. On a 390 px screen (tag `@narrow`), no view of "Views to walk" scrolls sideways.
 105. Contrast, both themes, at least 4.5:1: the text of a plain `.btn`, a `.btn.primary`, a `.chip`, a `.chip.on`, each `.tag` kind in Review, each `.tier`, and each callout tone's text (`.say`, `.trap`, `.leech`, `.casebook`).
-106. No element's inline `style` holds anything but `width`, in every view of "Views to walk".
+106. No element's inline `style` holds anything but `width`, in every view of "Views to walk". Skipped: inside `.cm-editor`, where the editor library sets its own.
 
 ## Views to walk
 
@@ -175,6 +179,7 @@ A test that says "every view" visits these, each from seeded progress:
 | View | How to reach it |
 |---|---|
 | Home | `go('home')`; progress with known, shaky and missed questions, an overdue backlog, a study plan and rated days, so `#backlog`, `#plan`, `#ready`, `#activity` and `#my-cards` show |
+| Home tooltip | hover or focus the `?` in `.toc-note` |
 | Home search | type `topic:sql tier:core` in `#gsearch`, press `#gsearch-share` |
 | Learn | `go('learn', '01-playwright')`, open a question, open its `details.block` parts |
 | Setup | the Quiz tab; each mode chip `#mode-quiz`, `#mode-timed`, `#mode-mock`, `#mode-code`; `#src-job` with an ad matched |

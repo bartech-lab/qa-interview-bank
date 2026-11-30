@@ -139,8 +139,8 @@ def check_css(css):
         for name in VAR.findall(value):
             if name not in light:
                 say(line, selector, prop, value, f"{name} is not defined in the token block")
-        if selector in TOKEN_BLOCKS:
-            continue
+        if selector in TOKEN_BLOCKS and prop.startswith("--"):
+            continue  # a token's own value; any other declaration in the block is checked like the rest
         if has_color(value):
             say(line, selector, prop, value, "colour written out, use a token")
         elif COLOR_PROPS.match(prop) and any(word in NAMED for word in re.findall(r"[a-z]+", re.sub(r"var\([^)]*\)", "", value.lower()))):
