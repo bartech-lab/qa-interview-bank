@@ -260,7 +260,7 @@ export { expect };
 
 **Trap:** typing the fixture value with `any` to make an error go away. Then the editor stops helping in every test that uses it.
 
-**Source:** https://playwright.dev/docs/test-fixtures#typescript-with-fixtures
+**Source:** https://playwright.dev/docs/test-fixtures#creating-a-fixture
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
