@@ -12,7 +12,7 @@ function sheetItem(q) {
 function renderSheet() {
   const own = sheet.topic === CARDS, list = sheetList();
   $('sheet').innerHTML = `<div class="wrap sheet">
-    <h1>Cheat sheet: ${esc(fileMeta(sheet.topic))}</h1>
+    <h1 class="sec-title">Cheat sheet: ${esc(fileMeta(sheet.topic))}</h1>
     <div class="sheet-ctl">${own ? '' : `<div class="chips" role="group" aria-label="Questions">${[['Core', 'Core'], ['Standard', 'Core + Standard'], ['All', 'Everything']]
       .map(([v, l]) => pressed(sheet.tier === v, '', l, `sheet.tier='${v}';renderSheet()`)).join('')}</div>`}
       <label class="switch"><input type="checkbox" id="sheet-traps" ${sheet.traps ? 'checked' : ''} onchange="sheet.traps=this.checked;renderSheet()"> Include common traps</label>

@@ -23,7 +23,7 @@ function renderSetup() {
     timed: 'A set of questions against one clock. Move freely with the question map, rate each answer, and see a score per topic at the end.',
     mock: 'Like a real interview: a clock runs while you answer out loud or type. Then check the structure of your answer and the model answer.',
     code: 'Up to five coding tasks against one clock, with prompts to think out loud as you would in a live-coding round.' }[qs.mode];
-  if (qs.mode === 'code') { $('quiz').innerHTML = `<div class="wrap"><div class="card setup"><h2>Practise</h2>${modes}<p class="muted flush">${intro}</p>${rhSetup()}</div></div>`; return; }
+  if (qs.mode === 'code') { $('quiz').innerHTML = `<div class="wrap"><div class="card panel setup"><h2 class="sec-title">Practise</h2>${modes}<p class="muted flush">${intro}</p>${rhSetup()}</div></div>`; return; }
   const n = pool().length, ready = qs.src !== 'role' || qs.role;
   const chips = [...files.map(f => [f, fileMeta(f)]), ...(cardList().length ? [[CARDS, 'My cards']] : [])];
   const source = {
@@ -32,17 +32,17 @@ function renderSetup() {
       ${qs.role ? `<p id="role-count" class="small">${esc(qs.role)}: ${plural(n, 'question')}</p>` : '<p class="muted small">Pick the role you are interviewing for.</p>'}`,
     job: adPanel(),
   }[qs.src];
-  $('quiz').innerHTML = `<div class="wrap"><div class="card setup">
-    <h2>Practise</h2>${modes}<p class="muted flush">${intro}</p>
-    <h3>Topics</h3>
+  $('quiz').innerHTML = `<div class="wrap"><div class="card panel setup">
+    <h2 class="sec-title">Practise</h2>${modes}<p class="muted flush">${intro}</p>
+    <h3 class="sub-title">Topics</h3>
     <div class="chips srcs" role="group" aria-label="Pick topics by">${[['list', 'Topic list'], ['role', 'Role'], ['job', 'Job ad']].map(([v, l]) => pressed(qs.src === v, `src-${v}`, l, `qs.src='${v}';renderSetup()`, 'chip src')).join('')}</div>
     ${source}
-    <h3>Which questions ${infoTiers()}</h3>
+    <h3 class="sub-title">Which questions ${infoTiers()}</h3>
     <div class="chips">${[['Core', 'Core only (most asked)'], ['Standard', 'Core + Standard'], ['All', 'Everything']].map(([v, l]) => `<button class="chip ${qs.tier === v ? 'on' : ''}" onclick="qs.tier='${v}';renderSetup()">${l}</button>`).join('')}</div>
-    ${qs.mode === 'timed' ? `<h3>Time limit</h3><div class="chips">${[15, 30, 60].map(m => pressed(tx.min === m, `tx-min-${m}`, `${m} min`, `tx.min=${m};renderSetup()`)).join('')}</div>` : ''}
-    <h3>How many</h3>
+    ${qs.mode === 'timed' ? `<h3 class="sub-title">Time limit</h3><div class="chips">${[15, 30, 60].map(m => pressed(tx.min === m, `tx-min-${m}`, `${m} min`, `tx.min=${m};renderSetup()`)).join('')}</div>` : ''}
+    <h3 class="sub-title">How many</h3>
     <div class="chips">${[10, 20, 50, 0].map(v => `<button class="chip ${qs.size === v ? 'on' : ''}" onclick="qs.size=${v};renderSetup()">${v || 'All'}</button>`).join('')}</div>
-    <h3>Options</h3>
+    <h3 class="sub-title">Options</h3>
     <label class="switch"><input type="checkbox" ${qs.onlyNew ? 'checked' : ''} onchange="qs.onlyNew=this.checked;renderSetup()"> Skip questions I already know</label>
     <div class="startrow"><button class="btn primary" id="start-btn" ${n && ready ? '' : 'disabled'} onclick="startQuiz()">${qs.mode === 'mock' ? `Start mock interview (${Math.min(n, qs.size || n)} questions)` : qs.mode === 'timed' ? `Start timed exam (${Math.min(n, qs.size || n)} questions, ${tx.min} min)` : `Start ${Math.min(n, qs.size || n)} questions`}</button>
       <span class="muted small">${n} match these settings</span></div></div></div>`;
@@ -73,7 +73,7 @@ function renderQuiz() {
   const q = deck[pos];
   $('quiz').innerHTML = `<div class="qstage">
     <div class="qtop"><span>${round === 'more' ? `${pos} answered` : `${pos + 1} / ${deck.length}`}</span>${roundBar()}<button class="btn small" onclick="endRound()">End</button></div>
-    <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}
+    <div class="card panel qcard">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}
       ${shown ? `${conf ? `<p id="conf-said" class="conf-said">You said: ${CONF[conf]}</p>` : ''}${leechNote(q, true)}${answer(q, true)}` : `<div class="reveal"><p class="muted">Answer out loud first. Then check yourself.</p>
         <div class="reveal-row"><button class="btn primary" onclick="reveal()">Show answer <span class="kbd">Space</span></button>
         <div class="conf" role="group" aria-label="How sure are you?"><span class="conf-lbl" aria-hidden="true">How sure are you?</span>${Object.entries(CONF).map(([c, l]) => `<button class="btn" onclick="conf='${c}';reveal()">${l}</button>`).join('')}</div></div></div>`}</div></div>
@@ -93,7 +93,7 @@ const CONF = { sure: 'Sure', unsure: 'Unsure', guess: 'Guess' };
 function leechNote(q, box) {
   const n = store.fails[q.k] || 0;
   if (n < LEECH) return '';
-  return `<div class="leech" role="note"><p>You didn't know this ${n} times. Read the whole answer slowly, follow-ups included, and write a note in your own words.</p>
+  return `<div class="leech callout bad" role="note"><p>You didn't know this ${n} times. Read the whole answer slowly, follow-ups included, and write a note in your own words.</p>
     ${box ? `<textarea class="note" aria-label="My note" rows="2" placeholder="My note" oninput="noteSave(${q.i}, this.value)">${esc(store.notes[q.k] || '')}</textarea>` : ''}</div>`;
 }
 function reveal() { if (round === 'timed') return txReveal(); if (round === 'mock') return mockShow(); fuShown = 0; shown = true; renderQuiz(); }
@@ -111,8 +111,8 @@ function rate(g) {
 function renderSummary() {
   const more = round !== 'quiz' && !todayMix().some(q => !doneToday(q)) && nextExtra();
   const h = result.hit.length, again = [...result.sure, ...result.shaky, ...result.miss.filter(q => !result.sure.includes(q))], m = again.length, pct = h + m ? Math.round(100 * h / (h + m)) : 0;
-  $('quiz').innerHTML = `<div class="qstage"><div class="card summary">
-    <h2>Round finished</h2>
+  $('quiz').innerHTML = `<div class="qstage"><div class="card panel summary">
+    <h2 class="sec-title">Round finished</h2>
     <div class="stats3"><div><b>${h}</b><span class="muted">knew it</span></div><div><b>${m}</b><span class="muted">to review</span></div><div><b>${pct}%</b><span class="muted">score</span></div></div>
     ${m ? `<ul class="missed">${again.map(q => `<li>${result.shaky.includes(q) ? '<span class="tag Shaky">Shaky</span>' : `<span class="tag Missed">Didn't know</span>`}${result.sure.includes(q) ? '<span class="tag Was-sure">Was sure</span>' : ''}<span>${inline(q.q)}</span></li>`).join('')}</ul>` : ''}
     <div class="btn-row">

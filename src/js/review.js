@@ -146,7 +146,7 @@ function todayCard() {
         <input type="date" id="exam-date" value="${store.exam || ''}" onchange="setExam(this.value)">
         <button class="btn" id="exam-clear" ${store.exam ? '' : 'disabled'} onclick="setExam('')">Clear</button>
         <span class="exam-txt"><span id="exam-line">${line}</span><span id="exam-pace" ${pace ? '' : 'hidden'}>${pace}</span></span></div>
-      ${backlog ? `<div id="backlog" class="backlog">${backlog}</div>` : ''}</div>
+      ${backlog ? `<div id="backlog" class="backlog callout warn">${backlog}</div>` : ''}</div>
   </section>`;
 }
 
@@ -163,12 +163,12 @@ function queue() {
 function renderReview() {
   const list = queue(), t = today();
   const tags = q => Object.keys(WHY).filter(w => WHY[w](store, q, t)).map(w => `<span class="tag ${w.replace(/ /g, '-')}">${label(w)}</span>`).join('');
-  $('review').innerHTML = `<div class="wrap"><div class="card setup review">
-    <h2>Review</h2><p class="muted flush">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note. Was sure: you were sure, then didn't know. Keeps slipping: you didn't know it ${LEECH} times or more.</p>
+  $('review').innerHTML = `<div class="wrap"><div class="card panel setup review">
+    <h2 class="sec-title">Review</h2><p class="muted flush">Questions that are due again, that you rated Shaky or Didn't know, or that carry your note. Was sure: you were sure, then didn't know. Keeps slipping: you didn't know it ${LEECH} times or more.</p>
     <div class="chips rq-filters">${['All', ...Object.keys(WHY)].map(w => `<button class="chip ${rf.by === w ? 'on' : ''}" aria-pressed="${rf.by === w}" onclick="rf.by='${w}';renderReview()">${label(w)}</button>`).join('')}</div>
     <select id="rq-topic" aria-label="Topic" onchange="rf.topic=this.value;renderReview()"><option value="">All topics</option>${files.map(f => `<option value="${f}" ${rf.topic === f ? 'selected' : ''}>${esc(fileMeta(f))}</option>`).join('')}</select>
     ${list.length ? `<div class="startrow"><button class="btn primary" onclick="startQuiz(queue())">Quiz these ${list.length}</button></div>
-      <div class="rq-list">${list.map(q => `<button class="rq-row" data-id="${q.k}" onclick="openQuestion(${q.i})"><span class="rq-q">${inline(q.q)}</span><span class="rq-meta">${tags(q)}<span class="muted small">${esc(fileMeta(q.file))}</span></span></button>`).join('')}</div>`
+      <div class="rq-list ruled">${list.map(q => `<button class="rq-row" data-id="${q.k}" onclick="openQuestion(${q.i})"><span class="rq-q">${inline(q.q)}</span><span class="rq-meta">${tags(q)}<span class="muted small">${esc(fileMeta(q.file))}</span></span></button>`).join('')}</div>`
     : `<p class="empty">Nothing to review here yet. Questions you rate Shaky or Didn't know, or write a note on, show up here, and so do questions due again.</p>
        <button class="btn" onclick="go('setup')">Start a quiz</button>`}</div></div>`;
 }

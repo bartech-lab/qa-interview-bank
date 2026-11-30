@@ -20,11 +20,11 @@ function renderTimed() {
   pos = tx.i; shown = open;
   $('quiz').innerHTML = `<div class="qstage timed">
     <div class="qtop"><span>${tx.i + 1} / ${deck.length}</span><span class="grow"></span><span id="tx-clock" class="mock-timer" role="timer" aria-label="Time left"></span><button class="btn small" id="tx-finish" onclick="txFinish()">Finish</button></div>
-    ${tx.ask ? `<div id="tx-ask" class="tx-ask"><span>${left === 1 ? '1 question has' : `${left} questions have`} no rating. Finish anyway?</span>
+    ${tx.ask ? `<div id="tx-ask" class="tx-ask callout warn"><span>${left === 1 ? '1 question has' : `${left} questions have`} no rating. Finish anyway?</span>
       <button class="btn miss" id="tx-yes" onclick="txEnd(true)">Yes, finish</button><button class="btn" id="tx-no" onclick="tx.ask=false;renderTimed()">Cancel</button></div>` : ''}
     <nav id="tx-map" class="tx-map" aria-label="Question map">${deck.map((x, k) => { const g = tx.rates[x.k];
       return `<button class="map-btn ${g ? 'r-' + g : ''}" aria-label="Question ${k + 1}, ${g ? RATED[g] : 'not rated'}"${k === tx.i ? ' aria-current="true"' : ''} onclick="txGo(${k})">${k + 1}</button>`; }).join('')}</nav>
-    <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}
+    <div class="card panel qcard">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}
       ${open ? answer(q) : `<div class="reveal"><button class="btn primary" onclick="reveal()">Show answer <span class="kbd">Space</span></button></div>`}</div>
     ${open ? `<div class="rate">${[['missed', 'miss', 1], ['shaky', 'shaky', 2], ['known', 'hit', 3]].map(([g, c, n]) =>
       `<button class="btn ${c}" aria-pressed="${r === g}" onclick="rate('${g}')">${RATED[g]} <span class="kbd">${n}</span></button>`).join('')}</div>` : ''}
@@ -62,8 +62,8 @@ function txSummary() {
     return { f, n: qs.length, k: c('known'), s: c('shaky'), m: c('missed'), u: qs.filter(q => !g(q)).length, p: Math.round(100 * c('known') / qs.length) };
   }).sort((a, b) => a.p - b.p || order(a.f) - order(b.f));
   const w = tx.work.length;
-  $('quiz').innerHTML = `<div class="qstage"><div class="card summary" id="tx-summary">
-    <h2>Exam finished</h2>
+  $('quiz').innerHTML = `<div class="qstage"><div class="card panel summary" id="tx-summary">
+    <h2 class="sec-title">Exam finished</h2>
     <p id="tx-score" class="tx-score">Score: ${k} of ${n} (${Math.round(100 * k / n)}%)</p>
     <p id="tx-time" class="muted">Time used: ${clockText(tx.ended - tx.start)} of ${tx.min} min</p>
     <table id="tx-topics" class="tx-topics"><thead><tr><th>Topic</th><th>Knew it</th><th>Shaky</th><th>Didn't know</th><th>Not rated</th><th>Score</th></tr></thead>

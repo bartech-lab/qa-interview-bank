@@ -20,10 +20,10 @@ function renderMock() {
   const mine = mock.texts[q.k] || '';
   $('quiz').innerHTML = `<div class="qstage mock">
     <div class="qtop"><span>${pos + 1} / ${deck.length}</span>${roundBar()}<span id="mock-timer" class="mock-timer" role="timer" aria-label="Time on this question"></span><button class="btn small" onclick="endRound()">End</button></div>
-    <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}
-      ${shown ? `${mine.trim() ? `<div class="say" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${answer(q, true)}`
+    <div class="card panel qcard">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}
+      ${shown ? `${mine.trim() ? `<div class="say callout" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${answer(q, true)}`
       : `<label class="field mock-field">Your answer (optional, not saved)<textarea id="mock-text" rows="5" oninput="mock.texts[deck[pos].k]=this.value">${esc(mine)}</textarea></label>`}
-      <div class="mock-guide-row">${mock.guide ? `<div class="mock-guide-box"><div class="lbl">A good answer has four parts</div><ol id="mock-guide">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol></div>`
+      <div class="mock-guide-row">${mock.guide ? `<div class="mock-guide-box callout"><div class="lbl">A good answer has four parts</div><ol id="mock-guide">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol></div>`
         : `<button class="btn" id="mock-guide-btn" onclick="mock.guide=true;renderMock()">Show structure guide</button>`}</div>
       ${shown ? '' : `<div class="reveal"><button class="btn primary" id="mock-show" onclick="mockShow()">Show answer <span class="kbd">Space</span></button></div>`}</div></div>
     ${shown ? `<div class="rate"><button class="btn miss" onclick="rate('missed')">Didn't know <span class="kbd">1</span></button>

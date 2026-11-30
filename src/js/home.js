@@ -2,8 +2,8 @@
 function renderHome() {
   if (!store.mix || store.mix.day !== today()) update(() => {});  // save today's daily mix, so every tab and reload sees the same set
   $('home').innerHTML = `${todayCard()}${planSection()}${readySection()}
-    <section class="toc ${gq.trim() ? 'searching' : ''}" aria-labelledby="toc-title"><h2 id="toc-title">Topics</h2>${gsearchBox()}
-      <div class="toc-list">${files.map(topicRow).join('')}</div>
+    <section class="toc ${gq.trim() ? 'searching' : ''}" aria-labelledby="toc-title"><h2 id="toc-title" class="sec-title">Topics</h2>${gsearchBox()}
+      <div class="toc-list ruled">${files.map(topicRow).join('')}</div>
       <div class="toc-note">Each bar shows the questions you know, find shaky or didn't know, out of all questions in the topic. ${tierBadge('Core')} questions are the most asked in QA job ads. ${infoTiers()}</div></section>
     ${activitySection()}${myCardsSection()}
     <footer class="homefoot"><div id="backuprow">${backupRow()}</div><div class="resetrow" id="resetrow">${resetRow(false)}</div>
@@ -62,15 +62,15 @@ function stopPlan() { update(s => { s.plan = null; }); renderHome(); }
 function planSection() {
   const p = store.plan, t = today(), num = n => n.toLocaleString('en');
   const starts = () => `<div class="plan-starts">${PLAN_LENS.map(len => `<button class="btn" id="plan-${len}" onclick="startPlan(${len})">${PLANS[len][0]}: ${PLANS[len][3]}, ${num(planScope(len).length)} questions</button>`).join('')}</div>`;
-  const wrap = body => `<section id="plan" class="plan" aria-label="Study plan"><h2>Study plan</h2>${body}</section>`;
-  if (!p) return wrap(`<p class="muted">Pick a length. The plan counts the questions you have seen and the ones you know, and tells you the pace to finish.</p>${starts()}`);
+  const wrap = body => `<section id="plan" class="plan" aria-label="Study plan"><h2 class="sec-title">Study plan</h2>${body}</section>`;
+  if (!p) return wrap(`<p class="muted ruled">Pick a length. The plan counts the questions you have seen and the ones you know, and tells you the pace to finish.</p>${starts()}`);
   const scope = planScope(p.len), n = scope.length, s = scope.filter(q => seenQ(store, q)).length, k = scope.filter(known).length, u = n - s;
   const end = addDays(p.start, p.len - 1);
-  if (t > end) return wrap(`<p id="plan-title">The plan ended on ${longDay(end)}: ${num(s)} of ${num(n)} seen, ${num(k)} known.</p>${starts()}`);
+  if (t > end) return wrap(`<p id="plan-title" class="ruled">The plan ended on ${longDay(end)}: ${num(s)} of ${num(n)} seen, ${num(k)} known.</p>${starts()}`);
   const d = Math.max(1, daysBetween(p.start, t) + 1), want = Math.min(n, p.base + Math.ceil((n - p.base) * d / p.len));
   const status = s > want ? `${num(s - want)} ahead of plan` : s === want ? 'On track' : `${num(want - s)} to go today to stay on track`;
   const w = x => (100 * x / n).toFixed(1) + '%';
-  return wrap(`<p id="plan-title" class="plan-title">${PLANS[p.len][1]}: ${PLANS[p.len][3]}, day ${d} of ${p.len}</p>
+  return wrap(`<p id="plan-title" class="plan-title ruled">${PLANS[p.len][1]}: ${PLANS[p.len][3]}, day ${d} of ${p.len}</p>
     <span id="plan-bar" class="bar" role="img" aria-label="${k} known, ${s - k} seen but not known, ${u} unseen"><i class="k" style="width:${w(k)}"></i><i class="seen" style="width:${w(s - k)}"></i></span>
     <p class="plan-txt"><span id="plan-line">${num(s)} of ${num(n)} seen, ${num(k)} known</span> <span id="plan-status">${status}</span></p>
     <p id="plan-pace" class="plan-txt" ${u ? '' : 'hidden'}>To finish by ${longDay(end)}: ${num(Math.ceil(u / (p.len - d + 1)))} new questions a day</p>
@@ -93,8 +93,8 @@ function practiseTopic(f) {
   startQuiz([...list.filter(q => isDue(store, q.k, t)).sort(byDue(store)), ...list.filter(q => !isDue(store, q.k, t))].slice(0, 20));
 }
 function readySection() {
-  return `<section id="ready" class="ready" aria-label="Readiness"><h2>Readiness</h2>
-    <p id="ready-intro" class="muted">Ready means known and not yet due again, counted over each topic's Core and Standard questions.</p>
+  return `<section id="ready" class="ready" aria-label="Readiness"><h2 class="sec-title">Readiness</h2>
+    <p id="ready-intro" class="muted ruled">Ready means known and not yet due again, counted over each topic's Core and Standard questions.</p>
     <div class="ready-list">${readyRows().map(r => `<div class="ready-row"><span class="ready-name">${esc(fileMeta(r.f))}</span>
       <span class="bar ready-bar" role="img" aria-label="${r.r} of ${r.n} ready"><i class="k" style="width:${(100 * r.r / r.n).toFixed(1)}%"></i></span>
       <span class="ready-pct">${r.v ? `${r.p}% ready` : 'Not started'}</span>
@@ -115,7 +115,7 @@ function activitySection() {
     cells.push(`<i class="hm-cell" data-day="${day}" data-n="${n}" data-level="${hmLevel(n)}" title="${n ? `${plural(n, 'question')} rated on ${longDay(day)}` : `No ratings on ${longDay(day)}`}"></i>`);
   }
   const line = total ? `${plural(total, 'question')} rated on ${plural(active, 'day')} in the last ${HM_WEEKS} weeks.` : `No ratings yet in the last ${HM_WEEKS} weeks.`;
-  return `<section id="activity" class="activity" aria-label="Activity"><h2>Activity</h2>
-    <div id="heatmap" class="heatmap" role="img" aria-label="${line}">${cells.join('')}</div>
+  return `<section id="activity" class="activity" aria-label="Activity"><h2 class="sec-title">Activity</h2>
+    <div id="heatmap" class="heatmap ruled" role="img" aria-label="${line}">${cells.join('')}</div>
     <p id="activity-line">${line}</p></section>`;
 }

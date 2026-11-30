@@ -10,13 +10,13 @@ const SENTENCE = /(?:`[^`]*`|`|[^.!?`]|[.!?](?![.!?]*["')]*(?:\s+[^a-z]|\s*$)))+
 // Short answer: first sentence as a bold lead, the rest as short paragraphs of two sentences each.
 function sayHtml(say) {
   if (!say) return '';
-  if (/```|^\s*([-*]|\d+\.) /m.test(say)) return `<div class="say"><div class="lbl">Short answer</div>${md(say)}</div>`;
+  if (/```|^\s*([-*]|\d+\.) /m.test(say)) return `<div class="say callout"><div class="lbl">Short answer</div>${md(say)}</div>`;
   const at = say.search(/^\|/m), tail = at < 0 ? '' : md(say.slice(at));  // a table in the short answer (q0639): the text before it keeps its lead sentence
   if (at >= 0) say = say.slice(0, at);
   const s = say.replace(/\s+/g, ' ').match(SENTENCE) || [say];
   const lead = s.shift(), paras = [];
   for (let i = 0; i < s.length; i += 2) paras.push(s.slice(i, i + 2).join(''));
-  return `<div class="say"><div class="lbl">Short answer</div><div class="lead">${inline(lead.trim())}</div>${paras.filter(p => p.trim()).map(p => `<p>${inline(p.trim())}</p>`).join('')}${tail}</div>`;
+  return `<div class="say callout"><div class="lbl">Short answer</div><div class="lead">${inline(lead.trim())}</div>${paras.filter(p => p.trim()).map(p => `<p>${inline(p.trim())}</p>`).join('')}${tail}</div>`;
 }
 // A follow-up's answer is one run of text; a table or code block after a blank line is drawn as such (q0005: a table closes the list).
 const fuAnswer = a => { const [head, ...rest] = a.split(/\n\s*\n/); return inline(head) + (rest.length ? md(rest.join('\n\n')) : ''); };
@@ -50,9 +50,9 @@ function given(q) {
   const f = q.f, g = f.Starter || f['What you receive'];
   if (!g) return '';
   const code = starterCode(q);
-  if (code === null) return `<div class="body"><div class="say"><div class="lbl">${f.Starter ? 'Starter code' : 'What you receive'}</div>${md(g)}</div></div>`;
+  if (code === null) return `<div class="body"><div class="say callout"><div class="lbl">${f.Starter ? 'Starter code' : 'What you receive'}</div>${md(g)}</div></div>`;
   const intro = g.slice(0, g.indexOf('```')).trim(), min = taskMinutes(q), lang = starterLang(q), run = runnableTask(q);
-  return `<div class="body"><div class="say"><div class="lbl">Your editor</div>${md(intro)}
+  return `<div class="body"><div class="say callout"><div class="lbl">Your editor</div>${md(intro)}
     <div class="editor" data-i="${q.i}" data-lang="${lang}"><textarea class="ed" aria-label="Code editor" spellcheck="false" autocapitalize="off" autocomplete="off" oninput="edSave(${q.i}, this.value)" onkeydown="edKey(event, ${q.i})">${esc(store.code[q.k] ?? code)}</textarea>
     <div class="edbar">${run ? `<button class="btn primary run-btn" onclick="runTask(this, ${q.i})">Run</button>${lang === 'sql' ? `<button class="btn check-btn" onclick="checkTask(this, ${q.i})">Check my answer</button>` : ''}` : ''}
       ${min ? `<button class="btn tb" data-i="${q.i}" onclick="timerToggle(${q.i})">${timers[q.i] ? '■ Stop' : `▶ Start ${min} min timer`}</button><span class="clock" data-i="${q.i}"></span>` : ''}
@@ -65,7 +65,7 @@ const runnableTask = q => ['ts', 'sql'].includes(starterLang(q)) && !/@playwrigh
 const isPredict = q => /What does this print\?/.test(q.q) && predictCode(q) !== null;
 function predictCode(q) { const m = (q.f['Full process'] || '').match(/^\s*```ts\b[^\n]*\n([\s\S]*?)^\s*```/m); return m ? m[1].replace(/\n$/, '') : null; }
 function predictBox(q) {
-  return `<div class="body"><div class="say predict"><div class="lbl">Predict the output</div><p>Write what this prints, one line per line of output. Then run it.</p>
+  return `<div class="body"><div class="say callout predict"><div class="lbl">Predict the output</div><p>Write what this prints, one line per line of output. Then run it.</p>
     <pre><code>${esc(predictCode(q))}</code></pre>
     <textarea class="prediction" aria-label="Your prediction" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Your prediction"></textarea>
     <div class="edbar"><button class="btn primary" onclick="predictRun(this, ${q.i})">Run and compare</button></div>

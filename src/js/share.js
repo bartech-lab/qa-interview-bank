@@ -29,12 +29,12 @@ function openShared(text) { shared = readSet(text); go('shared'); }
 function renderShared() {
   const list = sharedList(), miss = shared.length - list.length;
   setAddress('set=' + setParts(shared));
-  $('shared').innerHTML = `<div class="wrap shared"><h1>Shared questions</h1>
+  $('shared').innerHTML = `<div class="wrap shared"><h1 class="sec-title">Shared questions</h1>
     ${list.length ? `<div class="gs-head"><p id="shared-count">${plural(list.length, 'question')}</p>
       <button class="btn primary" id="shared-quiz" onclick="startQuiz(sharedList())">Quiz these ${list.length}</button></div>`
       : '<p id="shared-empty">This link holds no questions this page knows.</p>'}
     ${miss ? `<p id="shared-missing" class="muted">${miss === 1 ? '1 question in the link is' : `${miss} questions in the link are`} not in this version of the bank.</p>` : ''}
-    ${list.length ? `<div class="rq-list">${list.map(rqRow).join('')}</div>` : ''}
+    ${list.length ? `<div class="rq-list ruled">${list.map(rqRow).join('')}</div>` : ''}
     <p class="shared-foot"><button class="btn" id="shared-home" onclick="go('home')">All topics</button></p></div>`;
 }
 function shareSearch() {

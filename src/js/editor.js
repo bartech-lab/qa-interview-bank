@@ -55,17 +55,17 @@ const CASEBOOK = 'https://github.com/bartech-lab/e2e-casebook', DEMO = 'https://
 function casebook(q) {
   if (!q.cases || !q.cases.length) return '';
   const a = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-  return `<section class="casebook" aria-label="Practise on e2e-casebook"><div class="lbl">Practise on e2e-casebook</div><ul>${q.cases.map(c => `<li>${a(`${CASEBOOK}/blob/main/${c.doc}`, `Case ${c.n}: ${c.title}`)}
+  return `<section class="casebook callout plain" aria-label="Practise on e2e-casebook"><div class="lbl">Practise on e2e-casebook</div><ul>${q.cases.map(c => `<li>${a(`${CASEBOOK}/blob/main/${c.doc}`, `Case ${c.n}: ${c.title}`)}
     · ${a(`${DEMO}/?try=${encodeURIComponent(c.page)}`, `Try case ${c.n} live`)}${c.solution ? ` · ${a(`${CASEBOOK}/tree/main/solutions/cases/${c.solution}#readme`, `Worked solution for case ${c.n}`)}` : ''}</li>`).join('')}</ul>
     <p class="small">${a('https://codespaces.new/bartech-lab/e2e-casebook?quickstart=1', 'Run real Playwright in GitHub Codespaces')}. <span class="muted">The live demo sleeps when idle and can take about a minute to wake.</span></p></section>`;
 }
 function answer(q, chain = false) {
   const f = q.f, fu = f['Follow-ups'] ? (f['Follow-ups'].match(/^\s*- /gm) || []).length : 0;
   return `<div class="body">${f.extra ? md(f.extra) : ''}${sayHtml(f.Say)}
-    ${f['In the slot'] ? `<div class="say"><div class="lbl">Enough for the time limit</div>${md(f['In the slot'])}</div>` : ''}
-    ${f.Trap ? `<div class="trap"><div class="lbl">Common trap</div>${md(f.Trap)}</div>` : ''}
-    ${f['Full process'] ? `<details class="block"><summary>Full explanation <span class="hint">steps and code</span></summary><div class="inner">${md(f['Full process'])}</div></details>` : ''}
-    ${fu && chain ? fuChain(q) : fu ? `<details class="block"><summary>Follow-up questions <span class="hint">${fu} the interviewer may ask next</span></summary><div class="inner">${followUps(f['Follow-ups'])}</div></details>` : ''}
+    ${f['In the slot'] ? `<div class="say callout"><div class="lbl">Enough for the time limit</div>${md(f['In the slot'])}</div>` : ''}
+    ${f.Trap ? `<div class="trap callout warn"><div class="lbl">Common trap</div>${md(f.Trap)}</div>` : ''}
+    ${f['Full process'] ? `<details class="block panel"><summary>Full explanation <span class="hint">steps and code</span></summary><div class="inner">${md(f['Full process'])}</div></details>` : ''}
+    ${fu && chain ? fuChain(q) : fu ? `<details class="block panel"><summary>Follow-up questions <span class="hint">${fu} the interviewer may ask next</span></summary><div class="inner">${followUps(f['Follow-ups'])}</div></details>` : ''}
     ${q.own ? '' : casebook(q)}${f.Source ? sources(f.Source) : ''}${promptBtn(q)}${q.own ? '' : report(q)}</div>`;  // card text never goes into a public issue
 }
 const tierBadge = t => `<span class="tier ${t}" title="${esc(TIERS[t])}">${t}</span>`;

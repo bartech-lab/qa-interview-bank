@@ -42,7 +42,7 @@ function gsearchResults() {
     ${bank ? `<button class="btn" id="gsearch-share" onclick="shareSearch()">Share these ${bank}</button>` : ''}</div>
     ${cards ? `<p id="gsearch-share-note" class="muted small">Your own cards stay in this browser: ${cards} left out of the link.</p>` : ''}
     <div id="share-box" class="share-box"></div>
-    ${n ? `<div class="rq-list">${r.list.slice(0, GS_MAX).map(rqRow).join('')}</div>` : ''}
+    ${n ? `<div class="rq-list ruled">${r.list.slice(0, GS_MAX).map(rqRow).join('')}</div>` : ''}
     ${n > GS_MAX ? `<p id="gsearch-more" class="muted small">Showing the first ${GS_MAX}.</p>` : ''}`;
 }
 const rqRow = q => `<button class="rq-row" data-id="${q.k}" onclick="openQuestion(${q.i})"><span class="rq-q">${inline(q.q)}</span>

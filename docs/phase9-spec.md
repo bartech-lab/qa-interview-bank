@@ -42,7 +42,9 @@ Sizes that no scale covers, on purpose: line heights, border and outline widths,
 
 ## The nine parts
 
-Each part has one shared rule. "Members" lists what takes it today; new markup uses the class in the first column.
+Each part has one shared rule. "Members" lists what the rule's selector list names; new markup uses the class in the first column.
+
+Every member of a section heading, question title, panel title, sub-heading, ruled top, panel or callout also carries that part's class in the markup (a `.trap` is written `class="trap callout warn"`), so code copied from any member shows the pattern. A callout carries its tone class: `warn`, `bad` or `plain`; the accent tone has none. The old class names stay because tests and other rules select them. Not carried: the button, chip, bar, tag, field, table and tooltip members. There the part's class already has rules of its own beyond the shared look (`.tag` colours, `.bar` width, `.chip.on`), or the member is reached by element (`input`, `table`).
 
 | Part | Class | Members | Look (computed) |
 |---|---|---|---|
@@ -171,6 +173,7 @@ Each line is covered by at least one test. Numbers continue from `docs/phase8-sp
 104. On a 390 px screen (tag `@narrow`), no view of "Views to walk" scrolls sideways.
 105. Contrast, both themes, at least 4.5:1: the text of a plain `.btn`, a `.btn.primary`, a `.chip`, a `.chip.on`, each `.tag` kind in Review, each `.tier`, and each callout tone's text (`.say`, `.trap`, `.leech`, `.casebook`).
 106. No element's inline `style` holds anything but `width`, in every view of "Views to walk". Skipped: inside `.cm-editor`, where the editor library sets its own.
+107. In every view of "Views to walk", every element that a member selector of a section heading, question title, panel title, sub-heading, ruled top, panel or callout matches carries that part's class, and a callout member carries its tone class. Hidden members count (`#save-error`).
 
 ## Views to walk
 

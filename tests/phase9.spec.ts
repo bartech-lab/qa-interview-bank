@@ -237,14 +237,14 @@ async function walkWith(p: Page, handler: Visit, views = VIEWS) {
 }
 
 // ---- one scan of the page for FM85, FM86, FM100 and FM106 ----
-type Scan = { fonts: string[]; sizes: string[]; corners: string[]; inline: string[]; n: { fonts: number; sizes: number; corners: number } };
+type Scan = { fonts: string[]; sizes: string[]; corners: string[]; inline: string[]; parts: string[]; n: { fonts: number; sizes: number; corners: number; parts: number } };
 const scan = (p: Page): Promise<Scan> => p.evaluate(() => {
   const sig = (e: Element) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${[...e.classList].map(c => '.' + c).join('')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
   const shown = (e: Element) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const all = [...document.querySelectorAll('body *')].filter(e => !e.closest('script, style, noscript'));
   const sizes = new Set(['12px', '13px', '14px', '16px', '18px', '21px', '24px', '30px', '36px', '46px']);
   const radii = new Set(['0px', '2px', '4px', '6px', '99px', '50%']);
-  const out: Scan = { fonts: [], sizes: [], corners: [], inline: [], n: { fonts: 0, sizes: 0, corners: 0 } };
+  const out: Scan = { fonts: [], sizes: [], corners: [], inline: [], parts: [], n: { fonts: 0, sizes: 0, corners: 0, parts: 0 } };
   const seen = new Set<string>();
   const add = (list: string[], s: string) => { if (!seen.has(list === out.fonts ? 'f' + s : list === out.sizes ? 's' + s : list === out.corners ? 'c' + s : 'i' + s)) { seen.add(list === out.fonts ? 'f' + s : list === out.sizes ? 's' + s : list === out.corners ? 'c' + s : 'i' + s); list.push(s); } };
   const mono = '#loc-input, .share-link, .prompt-text, textarea.prediction, .editor textarea, .cm-editor, .cm-editor *, .out, .out *';
@@ -267,6 +267,23 @@ const scan = (p: Page): Promise<Scan> => p.evaluate(() => {
       }
     }
   }
+  // FM107: the member selectors of the spec's parts table; each member carries the part's class (hidden ones too)
+  const PARTS: [string, string][] = [
+    ['sec-title', '.plan h2, .toc h2, #my-cards h2, .ready h2, .activity h2, .shared h1, .sheet h1, .setup h2, .summary h2'],
+    ['q-title', '.article h2, .qcard h2'],
+    ['panel-title', '.side-title, .loc-panel h2'],
+    ['sub-title', '.setup h3, .loc-panel h3'],
+    ['ruled', '.toc-list, .rq-list, .card-rows, .heatmap, #ready-intro, .plan > p:first-of-type'],
+    ['panel', '.card, .loc-panel, .block'],
+    ['callout', '.say, .trap, .backlog, .leech, .tx-ask, .rh-prompt-row, .mock-guide-box, .casebook, #save-error'],
+    ['warn', '.trap, .backlog, .tx-ask'],
+    ['bad', '.leech, #save-error'],
+    ['plain', '.casebook'],
+  ];
+  for (const [cls, members] of PARTS) for (const e of document.querySelectorAll(members)) {
+    out.n.parts++;
+    if (!e.classList.contains(cls)) add(out.parts, `${sig(e)} lacks .${cls}`);
+  }
   for (const e of document.querySelectorAll('[style]')) {
     if (e.closest('.cm-editor, script, style')) continue;
     const props = [...(e as HTMLElement).style];
@@ -277,21 +294,23 @@ const scan = (p: Page): Promise<Scan> => p.evaluate(() => {
 const cap = (l: string[]) => l.slice(0, 8).join(' | ') + (l.length > 8 ? ` ... (+${l.length - 8})` : '');
 
 for (const theme of THEMES) {
-  test(`FM85, FM86, FM100, FM106: every view in the ${theme} theme: sans controls, sizes on the scale, corners on the scale, no inline style but width`, async ({ open }) => {
+  test(`FM85, FM86, FM100, FM106, FM107: every view in the ${theme} theme: sans controls, sizes on the scale, corners on the scale, no inline style but width, members carry their part's class`, async ({ open }) => {
     test.setTimeout(120_000);
     const page = await themed(open, theme);
-    const total = { fonts: 0, sizes: 0, corners: 0 };
+    const total = { fonts: 0, sizes: 0, corners: 0, parts: 0 };
     await walkWith(page, async name => {
       const s = await scan(page);
-      total.fonts += s.n.fonts; total.sizes += s.n.sizes; total.corners += s.n.corners;
+      total.fonts += s.n.fonts; total.sizes += s.n.sizes; total.corners += s.n.corners; total.parts += s.n.parts;
       expect.soft(s.fonts.length, `FM85 ${name}: controls not in the sans font: ${cap(s.fonts)}`).toBe(0);
       expect.soft(s.sizes.length, `FM86 ${name}: font size off the scale: ${cap(s.sizes)}`).toBe(0);
       expect.soft(s.corners.length, `FM100 ${name}: corner off the scale: ${cap(s.corners)}`).toBe(0);
       expect.soft(s.inline.length, `FM106 ${name}: inline style beyond width: ${cap(s.inline)}`).toBe(0);
+      expect.soft(s.parts.length, `FM107 ${name}: a member without its part's class: ${cap(s.parts)}`).toBe(0);
     });
     expect(total.fonts, 'FM85 looked at controls').toBeGreaterThan(50);
     expect(total.sizes, 'FM86 looked at text').toBeGreaterThan(500);
     expect(total.corners, 'FM100 looked at elements').toBeGreaterThan(1000);
+    expect(total.parts, 'FM107 looked at part members').toBeGreaterThan(50);
   });
 }
 

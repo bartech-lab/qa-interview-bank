@@ -7,10 +7,10 @@ let rh = null;  // the running rehearsal: { tasks, idx, end, stage, since, spent
 const rhTasks = () => Q.filter(q => q.file === '13-live-coding' && q.f.Starter);
 function rhSetup() {
   const full = rhs.picked.length >= RH_MAX;
-  return `<h3>Tasks <span class="muted">(up to ${RH_MAX})</span></h3>
+  return `<h3 class="sub-title">Tasks <span class="muted">(up to ${RH_MAX})</span></h3>
     <div class="rh-list">${rhTasks().map(q => { const on = rhs.picked.includes(q.k);
       return `<label class="rh-row"><input type="checkbox" class="rh-task" aria-label="${esc(q.q)}" ${on ? 'checked' : ''} ${!on && full ? 'disabled' : ''} onchange="rhPick('${q.k}', this.checked)"> <span>${inline(q.q)}</span></label>`; }).join('')}</div>
-    <h3>Time for the whole set</h3>
+    <h3 class="sub-title">Time for the whole set</h3>
     <div class="chips">${RH_MINUTES.map(m => pressed(rhs.min === m, '', `${m} min`, `rhs.min=${m};renderSetup()`, 'chip rh-min')).join('')}</div>
     <div class="startrow"><button class="btn primary" id="rh-start" ${rhs.picked.length ? '' : 'disabled'} onclick="rhStart()">Start rehearsal</button>
       <span class="muted small">${plural(rhs.picked.length, 'task')}, ${rhs.min} min</span></div>`;
@@ -47,9 +47,9 @@ function renderRh() {
   const q = rh.tasks[rh.idx], last = rh.idx === rh.tasks.length - 1;
   $('quiz').innerHTML = `<div class="qstage rh" id="rh">
     <div class="qtop"><span id="rh-step">Task ${rh.idx + 1} of ${rh.tasks.length}</span><span class="grow"></span><span id="rh-clock" class="mock-timer" role="timer" aria-label="Time left"></span><button class="btn small" id="rh-end" onclick="rhFinish(false)">End rehearsal</button></div>
-    <div class="rh-prompt-row"><div class="lbl">Think out loud</div><p id="rh-prompt" aria-live="polite">${RH_PROMPTS[rh.stage]}</p>
+    <div class="rh-prompt-row callout"><div class="lbl">Think out loud</div><p id="rh-prompt" aria-live="polite">${RH_PROMPTS[rh.stage]}</p>
       <button class="btn small" id="rh-next-prompt" ${rh.stage >= RH_PROMPTS.length - 1 ? 'disabled' : ''} onclick="rh.stage++;renderRh()">Next prompt</button></div>
-    <div class="card qcard">${crumbs(q)}<h2>${inline(q.q)}</h2>${given(q)}</div>
+    <div class="card panel qcard">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}</div>
     <div class="startrow"><button class="btn primary" id="rh-next" onclick="rhNext()">${last ? 'Finish' : 'Next task'}</button></div></div>`;
   rhPaint();
   if (!rh.tick) rh.tick = setInterval(rhPaint, 250);
@@ -67,8 +67,8 @@ function rhFinish(timeup) {
   rhSummary();
 }
 function rhSummary() {
-  $('quiz').innerHTML = `<div class="qstage"><div class="card summary" id="rh-summary">
-    <h2>Rehearsal finished</h2>${rh.timeup ? '<p id="rh-timeup" role="status">Time is up.</p>' : ''}
+  $('quiz').innerHTML = `<div class="qstage"><div class="card panel summary" id="rh-summary">
+    <h2 class="sec-title">Rehearsal finished</h2>${rh.timeup ? '<p id="rh-timeup" role="status">Time is up.</p>' : ''}
     <table class="mock-times"><thead><tr><th>Task</th><th>Time</th><th>Result</th></tr></thead><tbody>${rh.tasks.map(q =>
       `<tr><td>${inline(q.q)}</td><td>${clockText(rh.spent[q.k] || 0)}</td><td>${rh.result[q.k] || 'Not run'}</td></tr>`).join('')}</tbody></table>
     <div class="btn-row"><button class="btn primary" onclick="rhStart()">Same tasks again</button><button class="btn" onclick="go('setup')">New rehearsal</button></div></div></div>`;
