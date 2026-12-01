@@ -60,6 +60,13 @@ What it produces: three requests that prove the difference, and a cleanup call a
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH
 
+**Key points:**
+- PUT replaces the whole resource, so the full object is sent {replace | whole resource | full object | full resource | entire | overwrite}
+- With PUT a field that is left out is cleared, reset or rejected {omit | left out | leave out | missing field | cleared | reset | reject}
+- PATCH changes only the fields sent and the rest stays as it was {only the fields | only fields | unchanged | keep their values | stays as | partial}
+- PUT is idempotent: sending it twice leaves the same state {idempotent | idempotency | idempotence | same state}
+- PATCH is not guaranteed to be idempotent, for example increment or append {not idempoten | non idempoten | isn t idempoten | not guaranteed | append | increment}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between 201 and 202?
@@ -1875,6 +1882,14 @@ What it produces: one result per row. A data variable shadows an environment var
 
 **Source:** https://learning.postman.com/docs/collections/using-newman-cli/newman-options/
 
+**Key points:**
+- Test data in a CSV or JSON file, one row per case {csv | json file | data file | spreadsheet | one row}
+- Run it in the Collection Runner or Newman {collection runner | newman | runner}
+- The runner repeats the whole collection once per row {iterat | repeat | once per | each row}
+- Each column becomes a data variable {column | data variable}
+- One request covers many invalid inputs, which suits validation rules {invalid | validation | many inputs | one request}
+- The expected status is in the file, so the test is generic {expected status | expectedstatus | expected result | expected response}
+
 Verified: 2026-11-30
 
 ### Postman or Playwright for API tests? When would you use each?
@@ -2488,6 +2503,14 @@ What it produces: one valid delivery, a replay with the same event ID, and a for
 
 **Source:** https://docs.stripe.com/webhooks
 
+**Key points:**
+- A webhook is a reverse API call: the service sends an HTTP POST to a URL I registered instead of me polling {reverse api | poll | register | push}
+- Testing has two sides: receiver and sender, using sample events {receiver | sender | two sides | sample event | sample payload | payload}
+- Check signatures {signature | hmac | signed}
+- Check retries {retry | retries | retried | backoff | back off}
+- Check duplicates {duplicat | idempoten | dedup | same event | replay}
+- Check events that arrive in the wrong order {out of order | wrong order | reorder | updated before | sequenc}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you verify a webhook signature, and how do you test it?
@@ -2606,6 +2629,12 @@ What it produces: a local receiver on a free port, one delivery recorded and ass
 **Trap:** Asserting only that the webhook is configured, not that a delivery happened.
 
 **Source:** https://docs.stripe.com/webhooks
+
+**Key points:**
+- Assert what the receiver got: URL, headers, signature, body {receiver | header | signatur | payload}
+- Check retries: receiver returns 500 then 200, sender retries then stops {retr | 500 | exponential backoff}
+- Check the delivery log or status the product shows {delivery log | delivery status | delivered}
+- Permanently failing endpoint gets disabled after too many failures {disabl | permanently | too many failures | failing endpoint}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -2960,6 +2989,12 @@ Topic: messaging | Core | id: q0399
 
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
 
+**Key points:**
+- At-most-once: a message may be lost but is never repeated {lost | loss | losing | lose}
+- At-least-once: never lost but may arrive more than once {duplicate | more than once | twice | redeliver}
+- Exactly-once is hard; Kafka offers it with transactions {kafka | transaction}
+- Practical answer is an idempotent consumer, tested by sending the same message twice {idempoten | dedup | same result | message id}
+
 Verified: 2026-11-30
 
 ### How do you test an asynchronous, message-based flow?
@@ -2998,6 +3033,12 @@ Topic: messaging | Core | id: q0401
 **Trap:** Assuming a bad message is simply dropped. Without a dead-letter queue it is retried and holds up the rest; with one but no alert, nobody looks at it.
 
 **Source:** https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+
+**Key points:**
+- A poison message can never be processed, e.g. malformed payload {malformed | never process | unprocessable | corrupt}
+- Retrying it forever blocks the queue {retr | block | holds up | stuck}
+- After a set number of attempts the broker moves it to the dead-letter queue {attempt | max receive | dlq | redrive}
+- People inspect it, and an alert or replay is needed {inspect | alert | replay | investigat}
 
 Verified: 2026-11-30
 
@@ -3160,5 +3201,12 @@ Topic: messaging | Core | id: q0412
 **Trap:** Testing only a correct file, or against the partner's real server. The common defects are the same file twice, a file picked up half-written, and a wrong encoding that breaks names with accents or umlauts.
 
 **Source:** https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html
+
+**Key points:**
+- Partly uploaded or half-written file is not processed {partly | partial | half | incomplete}
+- Wrong format or encoding {encod | wrong format | umlaut | accent | charset}
+- Same file sent twice is processed once {duplicate | twice | same file | idempoten}
+- Retry when the connection drops midway {retr | connection drop | midway | reconnect}
+- Reject a bad file with a clear error and keep it {reject | clear error | investigation | quarantine}
 
 Verified: 2026-11-30
