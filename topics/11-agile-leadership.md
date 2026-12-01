@@ -304,6 +304,13 @@ Topic: agile | Standard | id: q0953
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- It is an emergent, ordered list {emergent | ordered | prioriti}
+- It is the single source of work for the team {single source | source of work | one source}
+- Refinement means breaking items down and adding detail {break | split | slice}
+- The Developers who do the work size the items {estimat | size | sizing | story point}
+- Items small enough for a Sprint are ready for selection {ready for | definition of ready | ready item}
+
 Verified: 2026-12-01
 
 ### How do you deal with bugs in an agile team?
@@ -483,14 +490,6 @@ Topic: agile | Standard | id: q0961
 **Trap:** Saying Kanban has no rules. It has three practices, a mandatory WIP control, policies and four flow metrics. It simply has no roles or timeboxed events. Another trap is saying "burndown" or "velocity" are Scrum requirements: the Scrum Guide does not mention velocity.
 
 **Source:** https://www.atlassian.com/agile/kanban/kanban-vs-scrum
-
-**Key points:**
-- Fixed-length iterations versus continuous flow {fixed length | timebox | iteration | continuous}
-- Defined accountabilities versus no required roles {role | product owner | scrum master | accountabilit}
-- Kanban controls WIP {wip | work in progress}
-- Kanban uses flow metrics such as cycle time and throughput {cycle time | throughput | flow metric}
-- Changes are judged against the Sprint Goal in Scrum {sprint goal | commit}
-- Kanban priorities can change when an item is pulled {pull | priorit | replenish}
 
 Verified: 2026-12-01
 
@@ -1070,11 +1069,6 @@ Topic: lead-mentor | Core | id: q0987
 
 **Source:** None official: this is practice, not a documented standard.
 
-**Key points:**
-- State your real years and the real form of the role; do not round up {real year | honest | round up | rounded}
-- Name the lead duties you really did, such as mentoring juniors, merge request review, risk analysis {mentor | junior | merge request | risk analysis | test plan}
-- Lead by example and by standards {standard | by example | line manag}
-
 Verified: 2026-12-01
 
 ### How do you mentor junior and mid-level QA engineers?
@@ -1201,13 +1195,6 @@ Topic: lead-mentor | Standard | id: q0993
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
-**Key points:**
-- Run it blameless: focus on systems and process, not people {blame | not people}
-- Prepare a timeline from logs and chat {timeline | from logs | chat logs}
-- In the meeting cover what happened, how we found it, root causes {root cause | what happened | how we found | contributing factor | five whys | 5 whys}
-- Actions with owners and dates {action item | owner | due date | assignee}
-- Follow the actions up in the next retro {retro | track the action | follow the action}
-
 Verified: 2026-12-01
 
 ### What do you do when a team member disagrees with your technical decision?
@@ -1292,12 +1279,6 @@ Topic: stakeholders | Core | id: q0997
 **Trap:** Presenting a made-up conflict. Interviewers ask follow-up questions that expose it.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
-
-**Key points:**
-- Turn an opinion into a test and show the result as evidence {opinion | evidence | show the result | proof}
-- Repeat the test many times to settle flaky versus product bug {repeat | rerun | many times}
-- Example: the failures turned out to be a product race that was then fixed {race | product bug}
-- For judgement disagreements, write down both options and the owner decides {owner | write down | pros and cons}
 
 Verified: 2026-12-01
 
@@ -1435,12 +1416,6 @@ Topic: soft-skills | Core | id: q1004
 **Trap:** Working alone for weeks without review.
 
 **Source:** None official: this is practice, not a documented standard.
-
-**Key points:**
-- Turn a vague goal into a short plan with a first deliverable {plan | deliverable | roadmap | milestone}
-- Share the plan and ask for review early so people can correct you {review | feedback | correct}
-- Pick work by value, priority and the riskiest flows {priorit | riskiest | value | highest risk}
-- Keep a visible list and report outcomes with numbers {visible | metric | number | outcome}
 
 Verified: 2026-12-01
 
@@ -1598,13 +1573,5 @@ Topic: docs | Standard | id: q1012
 **Trap:** A 40-page template filled out once and never opened.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Short, one to two pages {one to two page | two page | 2 page | brief | concise}
-- Scope, including what is out of scope {scope}
-- Risks ranked {risk}
-- Which layer tests what {layer | pyramid | e2e | end to end}
-- Entry and exit criteria {exit criteria | entry and exit | entry criteria}
-- A living document that changes with the situation {living | evolv | changes when | updated when | revisit}
 
 Verified: 2026-12-01
