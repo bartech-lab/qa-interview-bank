@@ -970,6 +970,13 @@ Topic: lead-mentor | Core | id: q0991
 
 **Source:** None official: this is practice, not a documented standard.
 
+**Key points:**
+- Day one: they run the suite locally and see a test pass {day one | day 1 | first day | locally}
+- First week: fix a small known problem and get a first review {first week | week one | week 1 | small task | small fix}
+- A short written guide to the project layout, rules and debugging {guide | readme | written doc | documentation}
+- The goal is a first merged change in the first week {merge | pull request}
+- Teach debugging with the trace viewer {trace viewer | debug}
+
 Verified: 2026-12-01
 
 ### Tell me about leading a cross-functional effort to improve product quality. What changed?
@@ -1077,6 +1084,12 @@ Topic: stakeholders | Core | id: q0997
 **Trap:** Presenting a made-up conflict. Interviewers ask follow-up questions that expose it.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
+
+**Key points:**
+- Turn an opinion into a test and show the result as evidence {opinion | evidence | show the result | proof}
+- Repeat the test many times to settle flaky versus product bug {repeat | rerun | many times}
+- Example: the failures turned out to be a product race that was then fixed {race | product bug}
+- For judgement disagreements, write down both options and the owner decides {owner | write down | pros and cons}
 
 Verified: 2026-12-01
 
