@@ -871,6 +871,13 @@ await expect(page.getByRole('status')).toHaveText('1 item in cart');
 
 **Source:** https://playwright.dev/docs/locators
 
+**Key points:**
+- Chaining and filtering narrow the search to inside a parent element {narrow | scope | within | nested}
+- Filter a set by its text or by a descendant locator {hastext | has text | descendant | child}
+- Exclude matches with the not variants {exclude | hasnot | has not text}
+- Chain a role locator inside the matched row or card {get by role | by role | role locator}
+- The inner locator is relative to the outer match, not the page {relative | outer | parent}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is `locator.within()`, and what else is new in locators in recent versions?
@@ -1768,6 +1775,13 @@ export default defineConfig({
 **Trap:** `retries: 3` for the whole suite to "make CI green".
 
 **Source:** https://playwright.dev/docs/test-configuration
+
+**Key points:**
+- forbidOnly makes a stray test.only fail the CI run {forbid only | test only | stray}
+- A small number of retries, on CI only {retr}
+- Run in parallel with a limited worker count {worker | fully parallel | parallel}
+- Trace recorded on the first retry {trace}
+- baseURL and a webServer that starts the app {base url | web server}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
