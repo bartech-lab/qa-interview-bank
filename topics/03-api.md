@@ -169,6 +169,13 @@ What it produces: a create, a read-back and a delete. Header names in `res.heade
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201
 
+**Key points:**
+- 201 means the request created a new resource {creat | new resource | new record | new item}
+- The Location header holds the URL of the new resource {location | point to the new | points to the new | url of the new}
+- The body often has the created resource with server generated fields, but a body is not required {server generated | generated field | in the body | no body | not require a body | optional body}
+- Assert the status is exactly 201, not just ok {assert 201 | assert status | assert the status | not just ok | exactly 201}
+- Fetch the new resource again and check it is the same resource {same resource | read back | read it back | fetch the url | get the url | fetch it}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What are the HTTP methods and what does each one do?
@@ -257,6 +264,13 @@ What it produces: a passing test that documents the difference. If the second PU
 **Trap:** Mixing the two words up, or saying "idempotent means safe". PUT is idempotent and not safe.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
+
+**Key points:**
+- Safe means the request is not meant to change anything on the server {change anything | not change | doesn t change | read only | readonly | not meant to change | never change | without chang}
+- Sending the same request several times has the same effect as sending it once {same effect | same result | same state | same final state | sending it once | several times | multiple times | many times | repeat | twice}
+- Every safe method qualifies, but not the other way around: PUT and DELETE are fine to repeat but not safe {other way around | not the other way | vice versa | opposite | converse | not safe | but not safe}
+- A client can retry such a request when it does not know if the first one arrived {retry | retries | retried | retrying}
+- POST and PATCH are not guaranteed, a repeated POST makes two resources {not guaranteed | two resources | creates two | second resource}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1912,6 +1926,12 @@ Topic: api-tools | Core | id: q0357
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Postman fits quick checks, sharing requests with the team and people who do not write code {quick check | share with | sharing with | sharing request | share request | team shar | do not write code | don t write code | non coder | no code}
+- A regression suite lives in the repository as code, with code review and version history {regression | repository | code review | version history | version control | lives in the repo}
+- It runs with the same runner and one report as the UI tests, with fixtures and parallel runs {same runner | one report | parallel | fixture | same framework | alongside the ui | with the ui tests}
+- Explore first, then automate the stable checks {explore first | explore then | explore in | then automate | automate the stable | after exploring | explore before}
+
 Verified: 2026-11-30
 
 ### What is Bruno and how does it compare with Postman?
@@ -2560,6 +2580,14 @@ Topic: api-integration | Core | id: q0382
 **Trap:** Deduping on arrival time or on payload content. Two real events can have identical payloads, and a retried delivery carries the same event ID. Use the provider's event ID for the check.
 
 **Source:** https://docs.stripe.com/webhooks
+
+**Key points:**
+- Providers deliver at least once, so the same event can arrive twice {at least once | arrive twice | arrives twice | delivered twice | same event twice | redeliver | retried delivery}
+- The receiver is idempotent: it stores processed event IDs and skips a repeat {idempoten | event id | processed event | unique constraint | dedup}
+- Do not rely on arrival time; use the event timestamp or fetch the current state from the provider {arrival time | arrival order | event timestamp | event s own timestamp | event s timestamp | current state | sequence number | version number}
+- Send the same event twice and assert one effect {one effect | single effect | one payment | one row | exactly once | only once | assert one}
+- Send updated before created and assert the system ends in the right state {reverse | updated before created | final state | right state | newest event | latest event}
+- Send two copies at the same moment with Promise.all to test the race {promise all | race | concurrent | same moment | simultaneous | at the same time}
 
 Verified: 2026-11-30
 
