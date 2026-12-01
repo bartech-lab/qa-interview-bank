@@ -64,6 +64,13 @@ The memory file loads at every session start; Claude treats it as context, not a
 
 **Source:** https://code.claude.com/docs/en/memory
 
+**Key points:**
+- Claude Code is a terminal coding agent that reads, edits and runs commands {terminal | agent | coding agent}
+- Each session starts fresh, so persistent rules go in a memory file {claude md | memory file | rules file | fresh context | persistent}
+- Memory-file rules are instructions, not enforcement {not enforce | instructions not | context not | can ignore}
+- Hard guarantees need a PreToolUse hook that denies the call {hook | pretooluse | pre tool use | deny | hard block}
+- Project MCP servers are shared through .mcp.json {mcp json | mcp server | share}
+
 Verified: 2026-11-30
 
 ### How do you check that a test written by AI is a good test?
@@ -107,6 +114,13 @@ Topic: ai-tools | Core | id: q0780
 **Trap:** "AI makes syntax mistakes". Syntax errors are the cheap ones, the compiler catches them. The costly ones compile, pass, and test nothing.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- The agent asserts what the code does, not what it should do, so the test is green by construction {green by construction | asserts the current | what the code does | what it should do}
+- Weak or missing assertions, such as only checking the page loaded {weak assert | missing assert | page loaded}
+- Sleeps and brittle locators added because they pass fast {sleep | brittle | waitfortimeout | wait for timeout}
+- A failing test gets fixed by loosening the assertion instead of finding the bug {loosen | weaken | finding the bug}
+- Invented API names, options or data that do not exist {invents | invented | inventing | hallucinat | made up | do not exist | does not exist}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -321,6 +335,13 @@ Topic: test-strategy | Core | id: q0792
 **Trap:** proposing tools in week one. Measure first, or the "improvement" cannot be shown.
 
 **Source:** none
+
+**Key points:**
+- Measure bug sources, flaky rate and pipeline time before changing anything {measure before | flak | incident | support ticket | pipeline time}
+- Map findings against the booking funnel and the six brands {funnel | six brand | 6 brand}
+- Start AI where work is repetitive and cheap to check {repetitive | scenario | triage | maintenance | acceptance criteria}
+- Keep AI out of risk calls {risk call | risk decision | not into risk}
+- Bring a short list: problem, cost, proposed change, and how we will know it worked {short list | shortlist | proposal | proposed change | how we will know}
 
 Verified: 2026-11-30
 
