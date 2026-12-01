@@ -140,7 +140,7 @@ Home opens with today's daily mix. The count of due questions shows only on the 
 
 - `input[type=date]#exam-date` on home sets `exam`; `#exam-clear` sets it back to null.
 - Changing the date never redraws `#exam-date` while it has focus. Chromium reports an empty value part-way through retyping one part of a filled date; retyping the month or day with the keyboard must end with the new date set, not cleared.
-- `#exam-line` text: no date: `No interview date set`; E in 2 or more days: `Interview in N days`; tomorrow: `Interview tomorrow`; today: `Interview today`; past: `The interview date has passed`.
+- `#exam-line` text: no date: `No interview date set`; E in 2 or more days: `Interview in N days`; tomorrow: `Interview tomorrow`; today: `Interview today`; past: `The interview date has passed`. Since phase 20 the line also names the date: see `docs/phase20-spec.md`.
 - Pulling reviews forward. A review due after the interview would come back too late. Every time `exam` is set or cleared:
   1. Undo the previous pull: every `srs` entry with a `was` day gets `due` = `was`, and `was` is removed. A `was` that is not a valid day is removed without changing `due`.
   2. When the new E is 2 or more days away, pull: every `srs` entry whose `due` is after E minus 1 gets `was` = its `due`. The i-th such entry in bank order (counting from 0) gets `due` = tomorrow + (i mod N), N = days left minus 1 (the days from tomorrow to E minus 1). An entry due on E minus 1 or earlier stays.

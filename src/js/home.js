@@ -56,7 +56,6 @@ const PLANS = { 7: ['1 week', '1-week plan', ['Core'], 'Core'], 30: ['1 month', 
   90: ['3 months', '3-month plan', ['Core', 'Standard', 'Niche'], 'everything'] };
 const planScope = len => bankQ().filter(q => PLANS[len][2].includes(q.tier));
 const seenQ = (s, q) => !!(markOf(s, q.k) || s.srs[q.k]);
-const longDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
 function startPlan(len) { update(s => { s.plan = { len, start: today(), base: planScope(len).filter(q => seenQ(s, q)).length }; }); renderHome(); }
 function stopPlan() { update(s => { s.plan = null; }); renderHome(); }
 function planSection() {

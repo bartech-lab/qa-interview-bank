@@ -1,5 +1,5 @@
 import {
-  test, expect, ymd, addDays, saved, bankData, goTo, openQuestion, progress, marks, quizThese, rateOne, reload, seedAndReload } from './fixtures';
+  test, expect, ymd, examLine, addDays, saved, bankData, goTo, openQuestion, progress, marks, quizThese, rateOne, reload, seedAndReload } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Written from docs/phase2-spec.md ("Interview date": pulling reviews forward) only.
@@ -11,9 +11,7 @@ type Entry = { box: number; last: string; due: string; was?: unknown };
 type Srs = Record<string, Entry>;
 
 const ids = async (page: Page) => (await bankData(page)).map(q => q.id);
-const lineFor = (n: number | null) =>
-  n === null ? 'No interview date set' : n < 0 ? 'The interview date has passed'
-    : n === 0 ? 'Interview today' : n === 1 ? 'Interview tomorrow' : `Interview in ${n} days`;
+const lineFor = (n: number | null) => examLine(n === null ? null : D(n), n);
 
 // A person types the date, then we wait for the visible line and for storage to hold the date.
 async function setExam(page: Page, n: number) {
@@ -224,7 +222,7 @@ test('two tabs: stale tab B sets the date after tab A rated; the pull uses stora
   const afterA = (await saved(a)).srs[all[0]] as Entry;
   // B is stale: it still holds all[0] as due in 40 days. It sets the date through the field.
   await b.locator('#exam-date').fill(T(10));
-  await expect(b.locator('#exam-line')).toHaveText('Interview in 10 days');
+  await expect(b.locator('#exam-line')).toHaveText(examLine(T(10), 10));   // this test runs on the real clock, not NOW
   await expect.poll(async () => (await saved(a)).exam).toBe(T(10));
   const s = (await saved(a)).srs as Srs;
   expect(s[all[0]], 'A\'s change to all[0] survives').toEqual(afterA);

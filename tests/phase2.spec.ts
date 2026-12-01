@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import {
   test, expect, PAGE_URL, ymd, addDays, raw, saved, store, bankData, goTo, currentId, openQuestion,
-  progress, marks, ratingButton, rateOne, rateAll, quizThese, rowIds, importFile, exportFile, reload } from './fixtures';
+  progress, marks, examLine, longDate, ratingButton, rateOne, rateAll, quizThese, rowIds, importFile, exportFile, reload } from './fixtures';
 import type { Page } from '@playwright/test';
 import { openById, editor } from './code-helpers';
 
@@ -561,7 +561,7 @@ const longNote = 'This is a deliberately long note about a flaky locator that ke
 test('mode 25: Home with the Today card, exam line and pace, backup warning and import confirm fits', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ known: marks(['q0001', 'q0002']), shaky: marks(['q0003']), exam: D(10), backup: D(-20) }) } });
   await expect(page.locator('#today')).toBeVisible();
-  await expect(page.locator('#exam-line')).toHaveText('Interview in 10 days');
+  await expect(page.locator('#exam-line')).toHaveText(examLine(D(10), 10));
   await expect(page.locator('#backup-line')).toHaveClass(/warn/);
   await fitsScreen();
   await page.locator('#import-input').setInputFiles(importFile(exportFile({ v: 2, known: marks(['q0003', 'q0004']) })));
@@ -604,15 +604,16 @@ test('mode 25: the quiz rating row with three buttons fits', { tag: '@narrow' },
 // Failure mode 26 and interview-date rules
 // ---------------------------------------------------------------------------------------------
 
-const examLines: [string, number, string][] = [
-  ['in the past', -5, 'The interview date has passed'],
-  ['yesterday', -1, 'The interview date has passed'],
-  ['today', 0, 'Interview today'],
-  ['tomorrow', 1, 'Interview tomorrow'],
-  ['in 2 days', 2, 'Interview in 2 days'],
-  ['in 10 days', 10, 'Interview in 10 days'],
+const examLines: [string, number][] = [
+  ['in the past', -5],
+  ['yesterday', -1],
+  ['today', 0],
+  ['tomorrow', 1],
+  ['in 2 days', 2],
+  ['in 10 days', 10],
 ];
-for (const [name, n, line] of examLines) {
+for (const [name, n] of examLines) {
+  const line = examLine(D(n), n);
   test(`mode 26: interview date ${name} (typed in the date field)`, async ({ open }) => {
     const page = await open({ time: NOW });
     await expect(page.locator('#exam-line')).toHaveText('No interview date set');
@@ -633,12 +634,12 @@ test('mode 26: retyping the first part of a filled date with the keyboard ends w
   const page = await open({ time: NOW });
   const field = page.locator('#exam-date');
   await field.fill(D(10));                                     // 2026-01-25
-  await expect(page.locator('#exam-line')).toHaveText('Interview in 10 days');
+  await expect(page.locator('#exam-line')).toHaveText(examLine(D(10), 10));
   await page.locator('#exam-line').click();                    // leave the field, so focus starts at its first part
   await field.focus();
   await page.keyboard.type('02');                              // the first part is the month or the day, by browser layout
   await page.locator('#exam-line').click();
-  const byLayout: Record<string, string> = { '2026-02-25': 'Interview in 41 days', '2026-01-02': 'The interview date has passed' };
+  const byLayout: Record<string, string> = { '2026-02-25': examLine('2026-02-25', 41), '2026-01-02': examLine('2026-01-02', -13) };
   await expect(field).toHaveValue(new RegExp(`^(${Object.keys(byLayout).join('|')})$`));
   const value = await field.inputValue();
   await expect(page.locator('#exam-line')).toHaveText(byLayout[value]);
@@ -647,7 +648,7 @@ test('mode 26: retyping the first part of a filled date with the keyboard ends w
 
 test('mode 26: clearing the interview date resets the line, the pace and the saved value', async ({ open }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ exam: D(10) }) } });
-  await expect(page.locator('#exam-line')).toHaveText('Interview in 10 days');
+  await expect(page.locator('#exam-line')).toHaveText(examLine(D(10), 10));
   await page.locator('#exam-clear').click();
   await expect(page.locator('#exam-line')).toHaveText('No interview date set');
   await expect(page.locator('#exam-pace')).toBeHidden();
@@ -676,8 +677,91 @@ test('interview pace is hidden when every Core question has been seen', async ({
   const core = (await bankData(probe)).filter(q => q.tier === 'Core').map(q => q.id);
   await probe.evaluate(([k, v]) => localStorage.setItem(k, v), [BOX_KEY, progress({ known: marks(core), exam: D(10) })]);
   await reload(probe);
-  await expect(probe.locator('#exam-line')).toHaveText('Interview in 10 days');
+  await expect(probe.locator('#exam-line')).toHaveText(examLine(D(10), 10));
   await expect(probe.locator('#exam-pace')).toBeHidden();
+});
+
+// docs/phase20-spec.md: the interview line carries the long date in the reader's language (FM125 to FM130).
+// Clock: 2026-12-01 12:00 local; the interview 2027-01-14 is 44 days away.
+const NOW20 = new Date(2026, 11, 1, 12, 0);
+const E20 = '2027-01-14';
+
+test.describe('FM125: reader language en-US', () => {
+  test.use({ locale: 'en-US' });
+  test('FM125: #exam-line writes the month first, "Interview on January 14, 2027, in 44 days", and keeps it after a reload', async ({ open }) => {
+    const page = await open({ time: NOW20 });
+    await page.locator('#exam-date').fill(E20);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await reload(page);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await expect(page.locator('#exam-date')).toHaveValue(E20);
+    expect((await saved(page)).exam).toBe(E20);
+  });
+});
+
+test.describe('FM126: reader language en-GB', () => {
+  test.use({ locale: 'en-GB' });
+  test('FM126: #exam-line writes the day first, "Interview on 14 January 2027, in 44 days"', async ({ open }) => {
+    const page = await open({ time: NOW20 });
+    await page.locator('#exam-date').fill(E20);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
+    await reload(page);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
+  });
+});
+
+test.describe('FM127: west of Greenwich', () => {
+  // 20:00 UTC is 12:00 in Los Angeles on 2026-12-01 (UTC-8), so "today" is the same day there.
+  test.use({ locale: 'en-US', timezoneId: 'America/Los_Angeles' });
+  test('FM127: the interview line names January 14 (never the 13th) when the timezone is behind UTC', async ({ open }) => {
+    const page = await open({ time: new Date('2026-12-01T20:00:00Z') });
+    await page.locator('#exam-date').fill(E20);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await reload(page);
+    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await expect(page.locator('#exam-line')).not.toContainText('January 13');
+  });
+});
+
+test.describe('FM128: every state of the interview line', () => {
+  test.use({ locale: 'en-GB' });
+  const states: [string, number | null, string][] = [
+    ['past', -5, 'The interview on 26 November 2026 has passed'],
+    ['yesterday', -1, 'The interview on 30 November 2026 has passed'],
+    ['today', 0, 'Interview today, 1 December 2026'],
+    ['tomorrow', 1, 'Interview tomorrow, 2 December 2026'],
+    ['in 2 days', 2, 'Interview on 3 December 2026, in 2 days'],
+    ['in 44 days, across the new year', 44, 'Interview on 14 January 2027, in 44 days'],
+    ['none', null, 'No interview date set'],
+  ];
+  for (const [name, n, text] of states) {
+    test(`FM128: ${name} reads "${text}"`, async ({ open }) => {
+      const page = await open({ time: NOW20, seed: n === null ? undefined : { [BOX_KEY]: progress({ exam: ymd(addDays(NOW20, n)) }) } });
+      await expect(page.locator('#exam-line')).toHaveText(text);
+      if (n !== null) {
+        // The helper the other tests use builds the same text from the table.
+        expect(examLine(ymd(addDays(NOW20, n)), n)).toBe(text);
+        await page.locator('#exam-clear').click();
+        await expect(page.locator('#exam-line')).toHaveText('No interview date set');
+      }
+    });
+  }
+});
+
+test.describe('FM130: the longest month on a phone', () => {
+  test.use({ locale: 'en-GB' });
+  test('FM130: a September date 100 or more days away fits the 390 px screen @narrow', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
+    const today = new Date(2026, 3, 15, 12, 0);                  // 2026-04-15; 2026-09-30 is 168 days away
+    const e = '2026-09-30';
+    const page = await open({ time: today, seed: { [BOX_KEY]: progress({ exam: e }) } });
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 30 September 2026, in 168 days');
+    expect(longDate(e)).toBe('30 September 2026');
+    await expect(page.locator('#exam-pace')).toBeVisible();
+    await fitsScreen();
+    const box = await page.locator('#exam-line').boundingBox();
+    const width = await page.evaluate(() => window.innerWidth);
+    expect(box!.x + box!.width, 'the line ends inside the screen').toBeLessThanOrEqual(width);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1288,7 +1372,7 @@ async function expectMeanings(page: Page, p: Record<string, unknown>, theme: str
   // Home: lines written from one value each.
   await goTo(page, 'home');
   if (theme) { await expect(page.locator('html'), label('qa-bank-theme')).toHaveAttribute('data-theme', theme); done.push('qa-bank-theme'); }
-  await ok('exam', async () => { await expect(page.locator('#exam-line'), label('exam')).toHaveText('Interview in 24 days'); await expect(page.locator('#exam-date')).toHaveValue(p.exam as string); });
+  await ok('exam', async () => { await expect(page.locator('#exam-line'), label('exam')).toHaveText(examLine(p.exam as string, 24)); await expect(page.locator('#exam-date')).toHaveValue(p.exam as string); });
   await ok('backup', () => expect(page.locator('#backup-line'), label('backup')).toContainText('Last backup: today'));
   await ok('mix', async () => {
     const m = p.mix as { ids: string[] };

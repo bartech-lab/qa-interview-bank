@@ -113,10 +113,10 @@ function examLines() {
   const e = store.exam, t = today();
   if (!e) return ['No interview date set', ''];
   const left = daysBetween(t, e);
-  if (left < 0) return ['The interview date has passed', ''];
-  if (left === 0) return ['Interview today', ''];
+  if (left < 0) return [`The interview on ${longDay(e)} has passed`, ''];
+  if (left === 0) return [`Interview today, ${longDay(e)}`, ''];
   const unseenCore = Q.filter(q => q.tier === 'Core' && !markOf(store, q.k) && !store.srs[q.k]).length;
-  return [left === 1 ? 'Interview tomorrow' : `Interview in ${left} days`,
+  return [left === 1 ? `Interview tomorrow, ${longDay(e)}` : `Interview on ${longDay(e)}, in ${left} days`,
     unseenCore ? `To see every unseen Core question: ${Math.ceil(unseenCore / left)} a day` : ''];
 }
 
