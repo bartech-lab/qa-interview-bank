@@ -42,6 +42,12 @@ Other web-first matchers: `toHaveText`, `toContainText`, `toHaveURL`, `toHaveTit
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+**Key points:**
+- Assertion re-reads the element and retries until true or timeout {retry | retries | re-reads | re-fetches}
+- Pages update asynchronously, so one-time checks can run too early {async | flaky | too early | one-time}
+- Matcher is awaited on a locator, not a pre-read boolean {await | locator | isVisible | boolean}
+- Expect timeout defaults to five seconds and is configurable {expect timeout | default timeout | 5 seconds | configurable}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is auto-waiting, and what exactly does Playwright check before a click?
@@ -72,6 +78,13 @@ await page.getByRole('button', { name: 'Save', exact: true }).click();
 **Trap:** Believing auto-wait means "Playwright waits for the page to finish loading". It waits for one element and one action, not for network or rendering of the rest of the page. Also, `click()` on a disabled button waits for it to become enabled, so a test can pass even when the button was wrongly disabled for too long.
 
 **Source:** https://playwright.dev/docs/actionability
+
+**Key points:**
+- Playwright waits for actionability checks before acting, up to timeout {actionability | timeout}
+- Click checks: one matching element, visible, stable, receives events, enabled {visible | stable | receives events | enabled | strict}
+- Blocked clicks fail with TimeoutError; the call log names the blocking element {timeouterror | timeout error | intercepts | overlay | call log}
+- Waits are per element and action, not for the whole page to load {one element}
+- Actions check different subsets; force true skips the checks {force | fill | hover | subset}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -163,6 +176,13 @@ Run on Playwright 1.65.1 as written: the first test fails, the other two pass.
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+**Key points:**
+- Retrying matchers such as toHaveText and toBeVisible re-check the locator until they pass {auto-retrying | retries | retrying matcher}
+- Generic matchers such as toEqual and toContain check a value only once {non-retrying | generic matcher}
+- Retrying matchers must be awaited, or the test passes before the assertion runs {await | missing await | floating promise}
+- Values outside the page need expect.poll to be retried {expect.poll | not in the page | api result}
+- A method returning a string is read once, so return the locator instead {returns a string | return the locator | textContent}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why should you not use `waitForTimeout`, and what do you use instead?
@@ -201,6 +221,13 @@ expect((await saved).ok()).toBeTruthy();
 **Trap:** "I use `waitForTimeout` with a short value, only 500 ms." Any value is a guess about the machine. CI is slower than a laptop, so the guess fails exactly where it matters.
 
 **Source:** https://playwright.dev/docs/actionability
+
+**Key points:**
+- Fixed sleep is wrong both ways: too short when slow, wasted time when fast {sleep | fixed}
+- Wait for the state the test needs instead, like a visible effect or a response {web-first | assertion | expect | waitForResponse | waitForURL}
+- Start the response wait before the click so the request is not missed {before the click | start it before | waitForResponse}
+- Avoid networkidle, since pages with polling never go idle {networkidle | idle}
+- Repeat the test many times with repeat-each to prove the fix is stable {repeat-each | repeat | stable | many times}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -290,6 +317,13 @@ Run on Playwright 1.65.1 with a local page in place of `/booking/summary`: all f
 **Trap:** Saying "the default timeout is 30 seconds" for everything. Assertions are 5 seconds, and actions and navigations have none.
 
 **Source:** https://playwright.dev/docs/test-timeouts
+
+**Key points:**
+- Test timeout defaults to 30 seconds and covers the test body and setup {30 seconds | 30_000 | 30s | test timeout}
+- Expect timeout defaults to 5 seconds per assertion {5 seconds | 5_000 | expect timeout | assertion}
+- Action and navigation timeouts have no default limit, so the test timeout bounds them {actionTimeout | navigationTimeout | no limit | unlimited}
+- Global timeout for the whole run has no default and is optional {globalTimeout | whole run | no default | optional}
+- Raise timeouts narrowly per test, group, or action rather than globally {test.slow() | test.setTimeout | describe.configure | per action}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -755,6 +789,13 @@ await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveAcce
 
 **Source:** https://playwright.dev/docs/locators
 
+**Key points:**
+- getByRole matches elements by their ARIA role, explicit or implicit {role | implicit | aria}
+- The accessible name comes from content, aria-label, or aria-labelledby {content | aria-label | aria-labelledby}
+- Use exact: true, since the default name match is a case-insensitive substring {exact | substring | case-insensitive}
+- Find the name via codegen, the Inspector, or an ariaSnapshot {codegen | inspector | ariaSnapshot | snapshot}
+- Anchored regex handles dynamic names; assert with toHaveAccessibleName {regex | dynamic | toHaveAccessibleName}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is strictness in Playwright locators? What do you do on a "strict mode violation"?
@@ -839,6 +880,13 @@ Topic: pw-locators | Core | id: q0022
 **Trap:** Quoting an API from a release note without checking the repo's pinned version.
 
 **Source:** https://playwright.dev/docs/release-notes
+
+**Key points:**
+- Combines two existing locators into one scoped query {combine | combines | two locators | scoped}
+- Relative locators like nth() resolve inside each parent separately {nth | each parent | resolved inside | inside each}
+- Version 1.64 added within(); 1.63 added visible() and frameLocator() {1.64 | 1.63 | visible() | frameLocator}
+- 1.64 made elements in hidden iframes count as hidden {hidden iframes | iframes | hidden}
+- Use within when both locators are held, otherwise keep chaining {when both | keep chaining | chaining | chain}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1007,6 +1055,12 @@ Topic: pw-general | Core | id: q0028
 
 **Source:** https://playwright.dev/docs/intro
 
+**Key points:**
+- Playwright is an end-to-end testing library and runner from Microsoft {end-to-end | end to end | microsoft | testing library}
+- One API drives Chromium, Firefox and WebKit on major operating systems {chromium | firefox | webkit}
+- Reliability is built in: auto-waiting, web-first assertions, isolated browser contexts {auto-waiting | auto wait | web-first}
+- Trace viewer records every action with DOM snapshots and network traffic {trace viewer | dom snapshot | trace}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How is Playwright built? Explain the architecture, the browsers and the protocols.
@@ -1030,6 +1084,13 @@ Topic: pw-general | Core | id: q0029
 **Trap:** Saying Playwright uses WebDriver like Selenium. It does not: it uses each browser's own automation protocol.
 
 **Source:** https://playwright.dev/docs/api/class-browsertype
+
+**Key points:**
+- A test script talks to a Playwright driver through a JSON channel {json | driver}
+- Chromium is controlled via the Chrome DevTools Protocol over a pipe {chrome devtools | cdp | devtools protocol}
+- Firefox and WebKit are Playwright-patched builds, not branded browsers {patched | firefox and webkit}
+- Out-of-process control lets tests handle several tabs and contexts {out of process | out-of-process | several tabs}
+- Each Playwright release pins its own browser builds {pinned | pins | playwright install | browser builds}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1075,6 +1136,12 @@ test('admin and visitor chat', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/browser-contexts
 
+**Key points:**
+- Isolated profile inside one browser with own cookies and storage {isolated | incognito | cookies | local storage | session storage}
+- Test runner gives each test a fresh context so data cannot leak {fresh | new context | leak | each test | per test}
+- Creating a context is fast and cheap compared with launching a browser {fast | cheap | launch | faster}
+- Two contexts in one test can model two separate users {two users | two contexts | admin | visitor}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between the Playwright library and Playwright Test?
@@ -1109,6 +1176,13 @@ await browser.close();
 
 **Source:** https://playwright.dev/docs/library
 
+**Key points:**
+- The library is the automation API you drive yourself, with no built-in assertions {automation api | launch | you manage | no assertions}
+- Playwright Test is a full test runner built on top of the library {test runner | runner | built on | on top}
+- The runner gives an isolated context and page per test, plus parallel workers {isolated | per test | parallel | workers}
+- The runner adds fixtures, retries, reporters, projects and web-first assertions {fixtures | retr | reporters | assertions}
+- Use Playwright Test for E2E, the library for scraping, scripts or a custom runner {e2e | scraping | scripts | own runner}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### Compare Playwright and Cypress.
@@ -1132,6 +1206,13 @@ Topic: tools-other-e2e | Core | id: q0032
 **Trap:** Claiming deep Cypress experience. The honest answer is basics, plus the concept.
 
 **Source:** https://docs.cypress.io/app/references/trade-offs
+
+**Key points:**
+- Cypress runs test code inside the browser, JavaScript only {inside the browser | runs in the browser | javascript only}
+- Playwright drives the browser from outside through a protocol {from outside | protocol}
+- Multi-tab and multi-origin tests are normal in Playwright, restricted in Cypress {multi-origin | multiple tabs | cy.origin | multi-tab | cross-origin}
+- Playwright parallelizes with workers and shards across machines {worker | shard | parallelizes | across machines}
+- Playwright supports Node.js, Python, Java and .NET; Cypress uses JavaScript or TypeScript {node.js | python | .net | typescript}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1157,6 +1238,13 @@ Topic: tools-other-e2e | Core | id: q0033
 
 **Source:** https://www.selenium.dev/documentation/webdriver/
 
+**Key points:**
+- Selenium implements the W3C WebDriver standard; Playwright uses each engine's own protocol {w3c | webdriver standard | cdp}
+- Playwright ships a built-in test runner, reporter and tracing {playwright test | tracing}
+- Selenium waits are often manual (explicit or implicit); Playwright actions auto-wait {explicit wait | expected condition | auto-wait}
+- Selenium drives real branded browsers, including Safari; Playwright's WebKit is a build {real browser | safari | branded}
+- Selenium has wider language support and a bigger ecosystem with grids {selenium grid | .net | many languages}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is new in recent Playwright versions that you would care about?
@@ -1181,6 +1269,13 @@ Topic: pw-general | Core | id: q0034
 **Trap:** Quoting features from memory without a version. I check the release notes and the repo's pinned version.
 
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
+
+**Key points:**
+- Latest release is 1.65, with test locks and shuffle for suite stability {1.65 | test lock | shuffle | lock}
+- Test locks stop tests sharing a resource from running concurrently {lock | shared resource | concurrent | same time}
+- Shuffle randomizes test order to expose hidden dependencies between tests {shuffle | random | order | dependenc}
+- Class-field change in 1.65 breaks page objects using constructor parameter properties {class field | useDefineForClassFields | page object | constructor}
+- Read release notes and upgrade in a branch, comparing suite runs before merging {release notes | breaking | upgrade | branch}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1265,6 +1360,12 @@ test('adds an item', async ({ todoPage, page }) => {
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- Fixtures are named setups a test requests by listing them as arguments {named setup | argument | destructure | listing}
+- Playwright builds only the fixtures a test uses, then tears them down {only the fixtures | on demand | tears them down | teardown}
+- Setup and teardown live together in one place, split by await use {one place | in one place | await use | setup and teardown}
+- Fixtures are reusable across files and compose by depending on each other {reusable | across files | compose | depend on}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between test-scoped and worker-scoped fixtures?
@@ -1306,6 +1407,12 @@ export { expect };
 **Trap:** Putting mutable data in a worker fixture. The second test that edits it fails, and a worker restart hides it as flakiness.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+**Key points:**
+- Test scope is set up and torn down fresh for every test, the default {per test | every test | each test | torn down}
+- Worker scope is set up once per worker and shared by its tests {once per worker | per worker process | shared across tests | worker process}
+- Use worker scope for expensive read-only setup, test scope for mutable state {expensive | read-only | read only | mutable state}
+- A worker fixture cannot depend on a test fixture because it outlives it {outlives | outlive | cannot depend | lifetime}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1349,6 +1456,12 @@ export const test = base.extend<{ project: Project }>({
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- Teardown is everything after await use, run when the test ends {after use | await use | runs when the test ends}
+- Teardown runs in reverse setup order, pass or fail {reverse | reverse order | pass or fail | failed}
+- Keeps creation and cleanup together, better than beforeEach and afterEach {beforeEach | afterEach | together | next to each other}
+- Cleanup inside the test body is a trap, since failing assertions skip it {test body | skip | assertion | inside the test}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is an automatic fixture?
@@ -1388,6 +1501,11 @@ export const test = base.extend<{ saveLogs: void }>({
 **Trap:** Using an automatic fixture for setup that only some tests need. It slows all tests.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+**Key points:**
+- An automatic fixture runs for every test without being listed {auto: true | runs for every}
+- It suits cross-cutting work like attaching logs on failure {cross-cutting | attach | logs on failure}
+- Keep automatic fixtures cheap, since they run for every test {cheap}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1434,6 +1552,11 @@ export default defineConfig<TestOptions>({
 **Trap:** Forgetting `defineConfig<TestOptions>`. Without it TypeScript rejects the unknown option in `use`.
 
 **Source:** https://playwright.dev/docs/test-parameterize
+
+**Key points:**
+- Its value can be set per project in the config or via test.use {per project | projects | test.use}
+- The same tests run with different option values, typed by TypeScript {same tests | parameterize | typescript | typed}
+- Built-in options like baseURL, locale and storageState work this way {baseURL | locale | storageState}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1674,6 +1797,12 @@ npx playwright test --project="*"   # all three
 
 **Source:** https://playwright.dev/docs/test-projects
 
+**Key points:**
+- A project is a named group of tests sharing one configuration {named group | group of tests}
+- Usual use: one project per browser or device, so tests run in each engine {browser | device | chromium | firefox | webkit}
+- Each project has its own use options, retries, testMatch and dependencies {retries | testmatch | depend}
+- Run one project with --project, or all with --project="*" {project=firefox | run all}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Project dependencies versus `globalSetup`: which and why?
@@ -1710,6 +1839,13 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-global-setup-teardown
 
+**Key points:**
+- Setup project is a normal test, so it shows in the report and can record a trace {setup project | normal test | html report | trace}
+- globalSetup is a plain function with no fixtures and no browser fixture {plain function | no fixtures | browser fixture}
+- A failed setup project prevents its dependent projects from running {setup fails | dependent projects | not run}
+- The docs recommend project dependencies over globalSetup {recommend | docs recommend}
+- Use globalSetup only for tiny non-browser work such as env vars {environment variable | non-browser | process.env}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle environments and secrets in the config?
@@ -1745,6 +1881,13 @@ export default defineConfig({ use: { baseURL } });
 **Trap:** Putting a real password in the repo "temporarily".
 
 **Source:** https://playwright.dev/docs/test-parameterize
+
+**Key points:**
+- Read environment-specific values from environment variables, never hard-coded {environment variables | process.env | env var}
+- Keep secrets out of git: a gitignored .env file locally, masked CI variables {gitignore | CI variables}
+- One config file, values change per environment rather than per-environment config files {one config | per environment}
+- Fail early with a clear message if a required variable is missing {fail early | required | throw}
+- Limit third-party credentials to only the tests that need them {credentials | global setup}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1968,6 +2111,12 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/auth
 
+**Key points:**
+- Log in once in a setup project and save the browser state to a file {storageState | setup project | login once | saved state}
+- Browser projects list the setup project as a dependency and load the saved file {dependencies | dependency | depends on | storageState}
+- Wait for the final URL so redirect cookies are stored before saving {waitForURL | redirect | cookies | final URL}
+- Keep the state file out of git because it holds session cookies {gitignore | .gitignore | ignore | session cookies}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does storage state contain, and what does it not?
@@ -2004,6 +2153,12 @@ await context.addInitScript((data) => {
 **Trap:** Saying "storage state saves the whole session". It saves cookies, local storage, and optionally IndexedDB.
 
 **Source:** https://playwright.dev/docs/api/class-browsercontext
+
+**Key points:**
+- Contains cookies and localStorage per origin {cookie | localstorage | local storage | origin}
+- IndexedDB only included when requested with indexeddb option {indexeddb | indexed db | indexedDB: true}
+- Never contains sessionStorage, so those tokens are lost {session storage | sessionstorage | sessionStorage}
+- Holds nothing server-side; expired server session makes it useless {server | 401 | expired | server session}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2048,6 +2203,12 @@ test('admin sees what the user submitted', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/auth
 
+**Key points:**
+- Save a storage state file per role during setup {storage state | storageState | state file | json}
+- Pick the role per test file with test.use {test.use | per file | per test file | describe}
+- Two roles in one test need two browser contexts {two contexts | browser.newcontext | two browser contexts}
+- Wrap roles into fixtures that create and close contexts {fixture | adminpage | userpage | close}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### When do tests need one account per worker?
@@ -2074,6 +2235,12 @@ Topic: pw-auth | Core | id: q0057
 
 **Source:** https://playwright.dev/docs/auth
 
+**Key points:**
+- Parallel workers that change shared state need separate accounts {parallel | race | shared account | collide}
+- Read-only tests can safely share one account {read-only | read only}
+- Give each worker one login via a worker-scoped fixture {worker-scoped | worker fixture | fixture | logs in once}
+- Key account selection to the worker index, from a unique pool {parallelindex | pool}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you deal with expiring tokens or sessions in long runs?
@@ -2096,6 +2263,12 @@ Topic: pw-auth | Core | id: q0058
 **Trap:** Letting a stale state file in a CI cache cause "random" login failures.
 
 **Source:** https://playwright.dev/docs/auth
+
+**Key points:**
+- Refresh or re-login when a token could expire mid-run {refresh | re-login | sign in again | 401}
+- Regenerate the state file each run so it is never stale {state file | regenerate | outputDir | cache}
+- Compare token lifetime against the longest run time {lifetime | p95 | run time | expires}
+- Warn early with a clear message for scheduled credential expiry {rotation | expires in | clear message | fail early}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2210,6 +2383,13 @@ test('checkout flow', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Serial mode runs dependent tests in order, skipping the rest after a failure {dependent | in order | skipped}
+- Retries rerun the whole serial group together, including beforeAll {retry | retries | beforeAll}
+- Avoided: dependent tests are slow, hard to debug, and not parallelizable {hard to debug | parallelized | sharded | cannot be parallel}
+- Make tests independent; share state via fixtures or per-test API calls {independent | fixtures}
+- For long flows, use one test with test.step rather than dependent tests {test.step | named steps}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you make tests isolated for parallel runs?
@@ -2243,6 +2423,13 @@ test('creates an order', async ({ page }, testInfo) => {
 **Trap:** Module-level variables shared between tests. They work in order and break in parallel.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- Each test creates its own unique data so none depend on another {unique | testid | random | suffix}
+- Browser contexts are already isolated; shared backend records and accounts cause collisions {backend | account | server state}
+- Write per-test files to a unique output path to avoid collisions {outputpath | export}
+- One account per worker, or a named lock, for resources that cannot be split {worker | lock | mutate}
+- Clean up in fixture teardown and verify with shuffled, repeated runs {teardown | shuffle}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2335,6 +2522,13 @@ Topic: pw-parallel | Core | id: q0064
 **Trap:** Quoting locks as an old feature. They are 1.63 and later.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- A lock stops tests sharing its name from running together, others run in parallel {named lock | share | parallel}
+- Use it when a few tests touch a shared resource that cannot handle concurrency {shared resource | concurrency | global setting | external service}
+- Added in version 1.63; the built-in exclusive lock arrives in 1.65 {1.63 | 1.65 | exclusive}
+- Apply the lock to a single test or a describe group, or several locks at once {describe | configure | several locks}
+- A lock only prevents overlap, unlike serial mode which forces order and skip-on-failure {overlap | forces order | skip-on-failure}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2648,6 +2842,12 @@ test('shows Rome pharmacies', async ({ page, context }) => {
 
 **Source:** https://playwright.dev/docs/emulation
 
+**Key points:**
+- Emulation is configured via context options, set in project config or test.use {timezoneId | test.use}
+- Geolocation also needs the geolocation permission granted, or the page cannot read it {permissions | permission}
+- Location can change at runtime with context.setGeolocation {setGeolocation}
+- timezoneId and locale affect only the browser; Node needs the TZ variable {TZ variable | Node process}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test with a mobile device emulation?
@@ -2670,6 +2870,13 @@ Topic: pw-browsers | Core | id: q0073
 **Trap:** Claiming mobile coverage from a viewport resize alone.
 
 **Source:** https://playwright.dev/docs/emulation
+
+**Key points:**
+- Use a device descriptor like devices['iPhone 13'] for the emulated setup {descriptor | devices[ | device descriptor | spread}
+- Descriptors set user agent, viewport, isMobile, hasTouch, scale {user agent | viewport | hastouch | ismobile}
+- Emulation runs in a desktop engine, not on a real phone {desktop engine | not a real | real phone | real hardware}
+- Use a device cloud like BrowserStack for real device behavior {browserstack | device cloud | real behavior | cloud}
+- Run a separate mobile project and check touch with tap() {project | tap() | touch action | --project}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3326,6 +3533,13 @@ test('wrong password shows an error', async ({ page }) => {
 
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
+**Key points:**
+- Stored handle from page.$ goes stale on re-render {stale | re-render}
+- Assertions inside the page object hide the test's contract {expect | contract | hides}
+- One method per click instead of user-level actions {per click | user action | one method | signIn | actions}
+- Field initializer reads constructor param, throws TypeError in 1.65 {TypeError | initializer | useDefineForClassFields | parameter property}
+- Fix: hold Locators, initialize in constructor, keep assertions in test {Locator | constructor | initialize | keep assertions}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this time-zone and date test?
@@ -3372,6 +3586,12 @@ test.describe('around the spring DST change in Warsaw', () => {
 
 **Source:** https://playwright.dev/docs/clock
 
+**Key points:**
+- Global timezone pin hides the DST bug {pinned | timezoneId | global | hides}
+- Leave suite unpinned; set zone on the one test {unpinned | leave | one test | per test}
+- Test the DST transition date in a DST zone {transition | dst zone | warsaw | spring}
+- Expected value built from the same zone {expected | same zone | local wall-clock | wall-clock}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ## Network (`pw-network`)
@@ -3396,6 +3616,13 @@ Topic: pw-network | Core | id: q0090
 **Trap:** Saying "the HAR is inside the trace and you replay the trace". It is not, and a trace cannot be used as a mock.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+**Key points:**
+- HAR is HTTP Archive, a JSON file of recorded network traffic {http archive | json | network traffic}
+- A Playwright trace is a separate trace.zip archive, not a HAR {trace.zip | archive | zip}
+- The trace Network tab shows similar info, which causes confusion {network tab | network tab | show-trace}
+- A HAR can be replayed with routeFromHAR to mock responses {routefromhar | replay | mock}
+- A trace is for diagnosis after a run; a HAR is test input {diagnos | after the run | test input}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3445,6 +3672,13 @@ Verified by running it on Playwright 1.65.0 (2026-11-06, local test server, Chro
 **Trap:** "I record the HAR once and it works forever". The data goes stale when the API changes, and a stale HAR keeps a broken contract green.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Record once against a real backend, saving responses to a HAR file {record | update | real api | routefromhar}
+- Filter the URL so only the API is captured and replayed {url filter | url | filter | api}
+- Review and sanitise the HAR, then commit it with the body files {review | sanitis | secret | commit}
+- Replay with update off so the backend is not called {replay | update off | serve | not called}
+- Unmatched requests abort by default; re-record when the API changes {abort | notfound | re-record | api changes}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3539,6 +3773,13 @@ test('HAR for the list, a handler for the volatile endpoint', async ({ page }) =
 
 **Source:** https://playwright.dev/docs/mock
 
+**Key points:**
+- Matching requires same URL, method, and POST data {url | method | post data}
+- If several entries match, the one with most matching headers wins {several | headers | most matching}
+- The routeFromHAR url option only filters which requests use the HAR {url option | filter | routeFromHAR}
+- Unmatched requests inside the filter are aborted unless notFound is fallback {aborted | abort | notFound | fallback}
+- Volatile data like timestamps breaks matching; fix with deterministic data or a page.route handler {timestamp | random | page.route | fulfill}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### routeFromHAR: `notFound: 'abort'` versus `'fallback'`. When do you use each?
@@ -3571,6 +3812,13 @@ test('freeze only the pricing call, the rest hits the real backend', async ({ pa
 **Trap:** Setting `fallback` to make a red test green. That hides the missing recording and removes the isolation you wanted.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-route-from-har
+
+**Key points:**
+- abort is the default and fails when a request has no HAR entry {default | fail}
+- Abort surfaces an unrecorded call, so the test proves the app made it {unrecorded | aborted | loudly | isolation}
+- fallback passes missing requests to the real network or next handler {real network | live}
+- Use fallback for partial mocks with a narrow url filter {partial | narrow | url filter | mostly real}
+- fallback can silently hide missing entries and break isolation {silent | isolation | live api | hides}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4420,6 +4668,13 @@ test('creates an issue', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Playwright's request fixture is an HTTP client that runs without a browser page {APIRequestContext | request.get | HTTP client | without a browser}
+- Config sets baseURL and extraHTTPHeaders once, including the auth token {baseURL | extraHTTPHeaders | base URL}
+- Call get, post, put, delete, then check status and the parsed json response {response.json | json()}
+- Use it to test the API directly, prepare data, and verify server state after UI actions {prepare data | server state | directly}
+- Watch out: checking only ok() lets a 200 with a wrong body pass {wrong body | 200 with | only ok}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mix API setup with UI checks in one test?
@@ -4501,6 +4756,13 @@ setup('api login', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Log in once via API and save session state to a file {storageState | storage state | save the state | user.json}
+- Browser context starts pre-authenticated by loading that saved state file {create the browser context | context | pre-logged | starts already logged in}
+- API request context shares cookies with the browser, so Set-Cookie reaches the page {context.request | page.request | shares cookies | Set-Cookie}
+- Standalone newContext is isolated with its own cookies, so keep it separate {newContext | isolated | own cookies | separate}
+- Never commit the saved auth file, since it holds live session cookies {gitignore | .gitignore | live session | committing}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you validate an API response schema in Playwright?
@@ -4539,6 +4801,13 @@ test('GET /users/1 matches the contract', async ({ request }) => {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Playwright ships no schema validator, so use Zod or Ajv {zod | ajv | library}
+- Parse the response JSON with safeParse and fail on mismatch {safeparse | parse | mismatch | fail on}
+- Simple case: toMatchObject with expect.any matchers {tomatchobject | expect.any | matchers | toMatchObject}
+- Typed request.get helps the editor but does not check at runtime {runtime | editor | typed}
+- A schema test catches API changes and stale recorded HAR files {stale | recorded har | api changed | contract}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you create and dispose a custom `APIRequestContext`? Why would you?
@@ -4576,6 +4845,12 @@ test('admin can list users', async ({ adminApi }) => {
 **Trap:** Forgetting `dispose()` in a `beforeAll` context. It leaks until the worker ends.
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
+
+**Key points:**
+- Creates a separate request context via playwright.request.newContext {newcontext | newcontext( | request.newcontext | playwright.request}
+- Use it for different base URL or different user identity {base url | baseurl | different user | admin}
+- Isolated context with its own cookies, unlike page.request {isolated | own cookies | cookie | page.request}
+- Dispose it at the end to release memory and connections {release | memory | connections}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -4684,6 +4959,12 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+**Key points:**
+- A trace is a trace.zip timeline of each action with snapshots and logs {trace.zip | timeline | snapshot | zip}
+- It holds screenshots, console output, network requests and source lines {screenshot | console | network | source}
+- You enable it with the trace option, such as retain-on-failure {retain-on-failure | trace option | config | on-first-retry}
+- Open it in the Trace Viewer to step through the test {viewer | step through | show-trace | time-travel}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Which trace modes exist, and which do you use in CI and why?
@@ -4739,6 +5020,13 @@ Topic: pw-debug | Core | id: q0128
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+**Key points:**
+- Download the CI artifact and open the trace in the viewer {artifact | show-report | show-trace | trace.zip}
+- Read the failing action's error and call log for retries and reasons {error | call log | retry | intercepts}
+- Compare the Before and After DOM snapshots to see what the page showed {snapshot | before | after | dom}
+- Check Network for failed or slow requests and Console for app errors {network | console | 4xx | 5xx}
+- Classify the cause before editing the test, never hiding product bugs {classify | race | product bug | locator}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is UI mode and how is it different from the trace viewer and the inspector?
@@ -4760,6 +5048,12 @@ Topic: pw-debug | Core | id: q0129
 **Trap:** Describing UI mode as "the headed browser". It is a separate test runner interface.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+**Key points:**
+- UI mode is a local test-runner app for authoring tests {local app | test list | watch mode}
+- Trace viewer opens a recorded trace after the fact, useful for CI failures {show-trace | trace.zip | after the fact}
+- Inspector is a debugger opened with --debug that pauses and steps through a test {--debug | pauses | step through}
+- UI mode is for a person at a screen, not CI; CI uses traces and reports {at a screen | report}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4791,6 +5085,13 @@ test('debug the checkout step', async ({ page }) => {
 **Trap:** Leaving a `page.pause()` in a committed test. Headless CI ignores it, but any headed run stops there and waits for a person.
 
 **Source:** https://playwright.dev/docs/debug
+
+**Key points:**
+- --debug runs one test headed with no timeout and opens the Inspector {headed | no timeout}
+- page.pause() sets a breakpoint; the test runs normally until that line {breakpoint | runs normally | until that line}
+- Use the locator picker or live locator edit to fix a bad locator fast {locator picker | picker | live locator | edit box}
+- Step through actions, resume, and see the actionability log in the Inspector {step | resume | actionability | log}
+- Remove page.pause() before committing, since headed runs would stop and wait {remove | before the commit | commit}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4942,6 +5243,12 @@ test('pricing page looks right', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-snapshots
 
+**Key points:**
+- Takes a screenshot and compares it to a saved baseline image {baseline | compares | saved | screenshot}
+- First run has no baseline, so it is written and the run fails; commit the file {first run | no baseline | writes | commit}
+- Captures until two consecutive screenshots match, then compares, using a threshold and max diff pixels {stable | consecutive | threshold | maxdiffpixels | pixelmatch}
+- Update baselines on purpose with --update-snapshots after reviewing the diff {update-snapshots | update | intended | diff}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why do screenshot baselines differ per platform, and how do you handle it?
@@ -4967,6 +5274,13 @@ docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwr
 **Trap:** Developers update baselines on their laptops and CI goes red.
 
 **Source:** https://playwright.dev/docs/docker
+
+**Key points:**
+- Baselines differ by platform and browser, so file names include the platform {linux | chromium | file name}
+- Rendering depends on OS, fonts, hardware and headless mode {rendering | fonts | headless}
+- Generate and run baselines in the same environment {same environment | same container | environment}
+- Use the official Playwright Docker image locally and in CI {docker | mcr.microsoft.com | container}
+- Commit only baselines created inside the container, with pinned version {commit | pin | version | container}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5142,6 +5456,13 @@ test('click should expand', async ({ mount }) => {
 
 **Source:** https://playwright.dev/docs/test-components
 
+**Key points:**
+- Runs the component in a real browser via Playwright, not jsdom {real browser | jsdom | in a real browser}
+- Old experimental packages exist but are no longer updated {experimental | no longer updated}
+- New model uses stories rendered on a gallery page {stories | gallery page}
+- The built-in mount fixture opens the gallery and returns a locator {mount fixture | locator | mount(}
+- Gallery is served by your own dev server, using your build pipeline {dev server | own pipeline | webServer}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### When would you use component tests, and when not?
@@ -5163,6 +5484,13 @@ Topic: pw-component | Core | id: q0143
 
 **Source:** https://playwright.dev/docs/test-components
 
+**Key points:**
+- Use them for rich-state, shared components that need a real browser {rich state | many states | real browser | shared}
+- Not for pure logic, which belongs in unit tests {unit test | pure logic | logic}
+- Not a replacement for E2E flows, routing or backend tests {e2e | flow | routing | backend}
+- Check for existing Storybook or similar tooling before adding more {storybook | existing | similar tool}
+- Pilot on one shared component, measure time and bugs, then decide {pilot | measure | bugs found}
+
 Verified: 2026-11-30
 
 ### How are component tests different from E2E tests in Playwright?
@@ -5183,6 +5511,12 @@ Topic: pw-component | Core | id: q0144
 **Trap:** Believing component tests run in Node. The test runs in Node, the component runs in the browser.
 
 **Source:** https://playwright.dev/docs/test-components
+
+**Key points:**
+- Both are normal Playwright tests sharing runner and tooling {same runner | locators | assertions | traces}
+- E2E visits the real app while component tests render a gallery story {real app | gallery | story | page.goto}
+- Component tests use fixed props, mock data and providers inside the story {fixed props | mock data | providers | props}
+- Component tests are faster and isolated, so they cannot catch integration bugs {faster | isolated | integration | cannot catch}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -5241,6 +5575,12 @@ Topic: pw-reporting | Core | id: q0146
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+**Key points:**
+- Each shard runs the blob reporter and uploads its blob zip {blob | upload | artifact}
+- A final merge job downloads all blobs and runs merge-reports {merge job | merge step}
+- The merge job should run even if shards fail, so failures show {if: !cancelled() | cancelled() | even if}
+- The merge produces one combined HTML report for the whole run {one html | html report}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you make flaky tests visible in a JUnit report?
@@ -5272,6 +5612,13 @@ export default defineConfig({
 **Trap:** Saying JUnit cannot show flaky tests. That is only the default.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+**Key points:**
+- A flaky test shows as a plain pass by default {default | plain pass | hides | passed on retry}
+- includeRetries writes each failed attempt as flakyFailure {includeRetries | flakyFailure | each attempt | attempt}
+- onlyFailures keeps only failed and flaky tests in the report {onlyFailures | drops stable | only failures | problems}
+- The failures reporter prints failures and retries in the terminal {failures reporter | terminal | console | as they happen}
+- A flaky test still counts as passed, so tools must read flakyFailure {still passed | counts as passed | read the element | flakyfailure}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5317,6 +5664,13 @@ export default SummaryReporter;
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+**Key points:**
+- A reporter is a class implementing lifecycle hooks like onBegin and onEnd {implements | onbegin | onend}
+- Write one when you need custom output, such as a Slack summary or flaky list {custom output | slack summary}
+- onTestEnd receives the test case and its result with status, errors and attachments {ontestend | result with status | attachments}
+- Export it as default and point the config reporter list at its file {export default | reporter list | register it}
+- A reporter runs in the runner process and receives events from all workers {runner process | all workers | in the runner}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do Allure and ReportPortal work with Playwright?
@@ -5338,6 +5692,13 @@ Topic: pw-reporting | Core | id: q0149
 **Trap:** Putting the API key in the config file.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+**Key points:**
+- Both are third-party reporters that plug into the Playwright reporter API {third-party | reporter api | plug into}
+- Allure writes result files with steps and attachments; a separate step builds the report {result files | attachments | build}
+- ReportPortal sends results to a server for dashboards, flaky analysis and triage {server | dashboard | triage}
+- Keep the ReportPortal API key in an environment variable, never in the repo {environment variable | env var | api key}
+- History and trends need a persistent store between runs {history | trend | persistent}
 
 Verified: 2026-11-30
 
@@ -5477,6 +5838,12 @@ test('drag and drop', async ({ page, browserName }) => {
 **Trap:** Skipping a test in one browser to make CI green, with no note.
 
 **Source:** https://playwright.dev/docs/test-projects
+
+**Key points:**
+- Tag tests and select a subset with grep or testMatch {tag | grep | testMatch | @cross-browser}
+- Give a browser project its own grep so only some tests run there {cross-browser subset}
+- Use test.fixme with a browser-name condition for a known engine failure {fixme | browserName}
+- Known-failure skips keep a reason and owner, so the gap stays visible {reason | owner}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5627,6 +5994,12 @@ test('a message from the agent reaches the visitor', async ({ browser }) => {
 
 **Source:** https://playwright.dev/docs/api/class-websocket
 
+**Key points:**
+- Use two separate browser contexts, one per user, for real isolated sessions {browser context | newcontext | two contexts | separate context}
+- Assert the message appears on the other page with a web-first assertion, no sleeps {web-first | expect | toBeVisible | no sleep}
+- Wait on the visible DOM message, not socket frames, to cover realtime delay {visible | dom | realtime | socket frame}
+- Close the contexts you create yourself, unlike fixture contexts {close | closes | contextclose | cleanup}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you wait for or assert on WebSocket messages?
@@ -5663,6 +6036,12 @@ test('the server sends a typing event', async ({ page }) => {
 **Trap:** Registering the `websocket` listener after `goto` and missing the connection.
 
 **Source:** https://playwright.dev/docs/network
+
+**Key points:**
+- Register the websocket listener before the page opens the socket {create the promise | before goto | missing the connection | waitforevent('websocket')}
+- Frames arrive as framesent and framereceived events on the socket {framereceived | framesent | frame events | payload}
+- Wait for a specific frame by passing a predicate on its payload {predicate | payload | substring | includes}
+- Still assert the visible UI, since a frame arriving does not mean the screen is right {dom | getbytext | tobevisible | visible}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5710,6 +6089,13 @@ test('rewrite one message to the server', async ({ page }) => {
 **Trap:** Calling `routeWebSocket` after `goto`.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Intercepts WebSocket connections the page makes after the call {intercepts | intercept | intercepting | mock | connections}
+- Handler without connectToServer fully mocks the socket, replying via send {fully mocked | mocked | no server | ws.send | answer}
+- connectToServer gives a real server socket to forward, change or block messages {connecttoserver | forward | real server | server socket | block}
+- Use for deterministic realtime tests and simulating server messages, closes or reconnects {deterministic | simulate | reconnect | realtime | close}
+- Must register before navigation; onMessage requires manual forwarding with send {before navigation | before goto | manually | forward | onmessage}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5807,6 +6193,13 @@ test('fixed: web-first assertion on the receiver', async ({ browser }) => {
 **Trap:** Replacing the sleep with a longer sleep.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+**Key points:**
+- The test uses a fixed sleep, which is only a guess about timing {waitForTimeout | sleep | fixed wait | guess}
+- A fixed sleep is too short on slow machines and wasteful on fast ones {slow ci | fast machine | too short | wasteful}
+- A one-time count read does not retry, so it can miss the message {count() | does not retry | read once | one-time}
+- Use a web-first assertion that retries until the message shows {web-first | toHaveCount | retries | assertion}
+- Match text exactly, since a loose locator can match other text containing "hi" {exact | loose | matches any | containing}
 
 Verified: 2026-11-30, Playwright 1.65.1
 

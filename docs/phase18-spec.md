@@ -6,7 +6,7 @@ The contract for session J1, built on the branch `j1-grading`. Tests are written
 
 - **Idea 78, key points.** A question can carry a short list of key points. In the Mock interview, after the learner typed an answer and pressed Show answer, the page lists the question's key points and marks each as **found in your answer** or **not found**. It matches words; it does not judge whether the answer is right, and the page says so.
 - **Idea 103, a structure checklist for "How would you test X" questions.** The same mechanism, with one fixed list of five angles for every question whose title starts with "How would you test". The five angles are the five testing frameworks James Whittaker saw in Google interviews ("Interviewing Insights and Test Frameworks", Google Testing Blog, 2010-01-05, https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html). The post describes them and does not rank them, so the page shows which angles the answer touched, not a score.
-- **Content in this phase:** key points for the 76 Core questions of `01-playwright`. The other Core questions (194) get theirs in later runs, one topic file at a time: 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13.
+- **Content in this phase:** key points for the Core questions of `01-playwright` (60 of 76 after the second check; the other 16 are listed in the review log and wait). The other Core questions (194) get theirs in later runs, one topic file at a time: 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13.
 
 Not in this phase: a saved grade, a key-point view outside the Mock interview, key points in the Anki file.
 
@@ -121,3 +121,12 @@ Checklist check, 2026-12-01 (archpc, the angles' terms run over each answer's Sa
 The final terms trade recall for precision: a weak answer of everyday words touches nothing (FM135b), and the bank's own answers, which group tests by quality area (function, safety, usability) rather than by Whittaker's frameworks, touch fewer angles. The box is a prompt to think from another angle, not a grade.
 
 Found on the way: `who use` added to Stories after q0534's "who uses it (a child, an artist, an office)" showed as not touched. q0874 and q0491 are tool questions (test levels, document shape), where the five angles fit loosely; they keep the box, since the title rule is the spec's and J1 changes no answer. No answer text was changed.
+
+Key points for 01-playwright, 2026-12-01 (archpc). Drafted from each question's answer text only by `tools-local/j1-keypoints.py` through the delegation wrapper (Claude Haiku 5.5 on API credits answered every call); each draft checked by the content rules, with terms found in the title, under 3 characters or missing from the answer dropped, then retried up to 3 times. Second check by a fresh `sonnet` reviewer per batch, AGREE or DISAGREE per question with one reason:
+
+- Round 1, 76 questions: 42 agreed, 34 disagreed (mostly generic terms: `first`, `use`, `java` also starting "JavaScript", `log` starting "login", one term shared by two points).
+- Round 2, the 34 redrafted with the reviewer's reason and stricter drafting rules: 18 agreed, 16 disagreed.
+- Applied: the 60 agreed. Not applied (no key-points block): q0018, q0020, q0021, q0045, q0049, q0060, q0063, q0092, q0120, q0127, q0137, q0138, q0139, q0145, q0152, q0161; the reasons are in the night digest.
+
+Proof that J1 changes no answer: main (d30ed3c) and the branch built side by side give the same `id`, `title`, `topic`, `tier`, `file`, `section`, `body` and `verified` for all 1,060 questions; the only added field is `keyPoints` (60 non-empty); the Download for Anki files are byte-identical (13,812 lines); `git diff` on `topics/` holds additions only, in 01 only.
+
