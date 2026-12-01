@@ -306,6 +306,12 @@ The first returns `201` with a `Location`. The second returns `200` or `204` and
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+**Key points:**
+- PUT is idempotent so a retry is harmless, POST is not and a retry may create a duplicate {idempot | duplicate | retr}
+- With POST the server picks the ID and answers 201 with the new URL {201 | location | server pick | server choose | server generat | server decide}
+- PUT targets one exact URL and replaces the full resource {replac | full state | whole resource | exact url | known url | overwrit}
+- PUT can create only when the client is allowed to choose the ID {allowed to choose | client choose | client pick | client decide}
+
 Verified: 2026-11-30
 
 ### Is DELETE idempotent if the second call returns 404?
@@ -390,6 +396,13 @@ What it produces: a call to `/api/bookings?status=paid&page=2`. Playwright build
 **Trap:** Testing only the body. Many bugs sit in query handling and in path IDs.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
+
+**Key points:**
+- The path identifies the resource, for example an ID {identif | resource}
+- Query parameters filter, sort or page a list {filter | sort | pagina | page}
+- Headers carry metadata such as Authorization and Content-Type {metadata | authorization | content type}
+- The body carries the data for POST, PUT and PATCH {patch | payload | missing field | wrong type | extra field}
+- Test each with its own bad cases: missing ID 404, malformed ID 400, wrong Content-Type 415 {404 | 400 | malformed | nonexistent | 415}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -537,6 +550,12 @@ What it produces: two separate request contexts, one without credentials and one
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
 
+**Key points:**
+- 401 means the server does not know who I am: the token is missing, expired or invalid {authenticat | unauthenticat | who i am | expired | www authenticate | missing token}
+- 403 means the server knows who I am but I am not allowed {authoriz | authoris | not allowed | forbidden | permission | role}
+- A server may answer 404 instead of 403 to avoid revealing a resource exists {reveal | hide | hiding}
+- Test both: no token gives 401, a low-privilege user gives 403 {low privilege | admin endpoint | no token | without a token}
+
 Verified: 2026-11-30
 
 ### What is the difference between 400 and 422?
@@ -641,6 +660,13 @@ What it produces: Playwright does not follow the redirect, so I see the 301 itse
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307
 
+**Key points:**
+- 301 and 308 are permanent redirects {permanent | 301 | 308}
+- 302 and 307 are temporary redirects {temporary | 302 | 307}
+- 307 and 308 keep the method and body, 303 See Other switches to GET {keep the method | same method | see other | 303}
+- 304 Not Modified answers a conditional GET: the cached copy is valid, no body {not modified | conditional | cach | if none match | if modified since}
+- Test with redirects off and assert the Location header {location | max redirects | redirect chain}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between 500, 502, 503 and 504?
@@ -731,6 +757,12 @@ What it produces: lower-case header names. `res.headers()` lower-cases every nam
 **Trap:** Checking only the body. Missing `Cache-Control` on a private response has leaked user data through shared caches.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+**Key points:**
+- Request headers I check: Authorization, Idempotency-Key, If-Match, correlation ID {authorization | idempotency | if match | if none match | correlation}
+- Response headers that are part of the contract: Location, ETag, Retry-After, WWW-Authenticate, Allow {location | etag | retry after | www authenticate | cache control | set cookie}
+- Security headers and CORS {strict transport | x content type | security | cors}
+- Headers that must be absent because they leak information {leak | server version | x powered | absent | absence}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -832,6 +864,13 @@ What it produces: the `request` fixture keeps cookies between calls, like a brow
 **Trap:** Saying tokens are "more secure" than cookies. Each has a different weak point.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+
+**Key points:**
+- A session cookie is sent automatically with an ID the server maps to a session {automatic | session id | session}
+- A token such as a JWT is sent by the client in the Authorization Bearer header {bearer | authorization | jwt | local storage | localstorage}
+- Automatic sending needs CSRF protection and SameSite {csrf | samesite | same site | cross site}
+- HttpOnly hides it from JavaScript, but XSS can steal a stored token {httponly | http only | xss}
+- I test logout invalidation, expiry and tampered credentials {logout | log out | expir | tamper | invalidat}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1183,6 +1222,12 @@ What it produces: one multipart request and one download. I do not set the `Cont
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
 
+**Key points:**
+- Use multipart/form-data with the right field name; the client sets the boundary, so do not set the content type by hand {multipart | form data | boundary}
+- Assert the status and returned metadata, then download the file and compare the same bytes {metadata | download | same bytes | same content}
+- Negative cases: wrong type, file over the size limit, empty file, missing field {oversize | too large | size limit | empty | 413 | 415 | wrong type | missing field}
+- Security: a dangerous file name such as ../x {dangerous | traversal | malicious}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ## Testing an endpoint, and UI versus API
@@ -1234,6 +1279,14 @@ What it produces: one test per invalid body, so a failure names the exact case. 
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Contract: status code, response schema, headers, error format {schema | status code | header | error format | contract}
+- Behaviour: business rules and the real side effect, such as the database row or a sent message {business rule | side effect | database | behaviour | behavior}
+- Access: no token, wrong role, another user's data {token | role | permission | authori | authentic | 401 | 403}
+- Input: missing, wrong type, empty, too long, boundary values, special characters {boundar | special character | too long | invalid input}
+- Reliability: repeat the call (idempotency), concurrent calls, dependency failure {idempoten | concurren | race | parallel | dependency}
+- Start from the spec and the risks, not the list of fields {openapi | open api | specification | risk | acceptance criteria}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you assert a response that has dynamic values like IDs and timestamps?
@@ -1273,6 +1326,12 @@ What it produces: an exact match on the full set of fields. If the API adds a fi
 **Trap:** Hard-coding a created ID or a timestamp from an earlier run.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+**Key points:**
+- Assert stable fields exactly by value {stable | exact | toequal | to equal | strict}
+- Use matchers for dynamic fields, such as expect.any and stringMatching {expect any | string matching | matcher | regex | pattern}
+- Use toMatchObject so extra fields do not break the test {to match object | extra field}
+- Do not compare to a saved JSON file or hard-coded values; remove dynamic fields before comparing two responses {saved json | snapshot | delete | remove | strip | hard cod}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -2051,6 +2110,13 @@ Topic: api-tools | Standard | id: q0361
 
 **Source:** https://www.charlesproxy.com/documentation/proxying/ssl-proxying/
 
+**Key points:**
+- It is a debugging proxy between app and server that shows all traffic {man in the middle | mitm | traffic | debugging | sniff | inspect}
+- To read HTTPS you enable SSL Proxying and trust Charles's root certificate {ssl | certificate | decrypt}
+- Change traffic on the way with Map Local, Breakpoints and Rewrite rules {map local | breakpoint | rewrite | local file | modify}
+- Throttle simulates a slow network {throttl | slow network | bandwidth | network condition | latency}
+- For a phone: same Wi-Fi, proxy set to the computer's IP and port 8888, install the certificate {phone | wi fi | 8888 | mobile device | ios | android}
+
 Verified: 2026-11-30
 
 ### How do you use curl for API testing?
@@ -2731,6 +2797,13 @@ What it produces: the UI works against my stub, and the test verifies both the U
 
 **Source:** https://playwright.dev/docs/mock
 
+**Key points:**
+- A stub returns canned answers {stub | canned}
+- A mock verifies how it was called, and a spy records calls {mock | spy | how it was called | records call}
+- A fake is a simplified working version, a dummy only fills a parameter {fake | in memory | dummy | simplified}
+- In browser tests, use Playwright page.route or HAR replay for stubs {page route | har replay | har file | routefromhar | playwright}
+- A small local HTTP server or WireMock can act as the service {wiremock | http server | local server}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are sandboxes and test modes in third-party APIs, and what are their limits?
@@ -2745,6 +2818,13 @@ Topic: api-integration | Standard | id: q0386
 **Trap:** Treating a green sandbox run as proof for production. Configuration that exists only in production, such as live keys and a webhook endpoint registered for live mode, is never exercised there.
 
 **Source:** https://docs.stripe.com/webhooks
+
+**Key points:**
+- It is a copy of the provider's API with fake data and no real money {fake data | real money | provider | stripe | shopify | safely}
+- It may differ from production in behaviour and speed {differ | behaviour | behavior | speed}
+- It may reset or be unavailable without warning {reset | without warning | unavailable | outage}
+- A green run is evidence, not proof, so keep a few checks of production configuration {evidence | proof | live key | webhook | production config}
+- Shared state needs unique names and clean up {unique | clean up | cleanup | shared state}
 
 Verified: 2026-11-30
 
@@ -3166,6 +3246,12 @@ Topic: api-rest | Standard | id: q0407
 **Trap:** Calling it flaky and re-running until it passes. A 500 is a server response, so the test did its job, and a passing re-run is not a fix.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+**Key points:**
+- Repeat the exact request many times and measure the failure rate {repeat | failure rate | many times | 200 times}
+- Capture the request ID and find the stack trace in the logs {request id | stack trace | logs | sentry | kibana}
+- Find what differs between a failing and a passing call: race, parallel request, instance behind the load balancer {race | parallel | load balancer | instance}
+- Do not add a retry, because it hides a real defect {retr | re run | rerun | hid}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
