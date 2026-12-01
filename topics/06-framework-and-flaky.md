@@ -54,6 +54,13 @@ Over time: the suite starts at a few smoke tests, grows by feature, and the nigh
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+**Key points:**
+- Start from product risks and environments, asking questions before building anything {risk | environment}
+- Build layers: config, fixtures, API-seeded data, thin page objects, action-only specs {layer | fixture | seed}
+- Each test creates its own data through APIs so tests run in parallel {own data | parallel}
+- CI runs sharded with blob reports merged, traces kept only on failure {shard | blob | retain-on-failure | retain on failure}
+- Guardrails: lint rules, flake measurement, and forbidOnly keep the suite trustworthy {eslint | lint | flak | forbidonly | forbid only}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Walk me through your `playwright.config.ts`. Why each option?
@@ -503,6 +510,13 @@ Topic: fw-pom | Core | id: q0630
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- Fixtures handle setup, teardown, and giving tests what they need {setup | set up | teardown | tear down | cleanup | clean up}
+- Page objects hold UI locators and actions in one place, removing duplication {locator | duplicat | ui knowledge}
+- Screenplay models tests as actors with abilities performing tasks {actor | abilit}
+- Preferred approach: fixtures for setup, thin page objects for shared UI, plain functions otherwise {plain function | thin page | thin component}
+- Screenplay only suits large teams needing strict vocabulary; it adds overhead for small teams {overhead | large team | big team | strict vocab}
+
 Verified: 2026-11-30
 
 ### What are the anti-patterns of the Page Object Model?
@@ -885,6 +899,13 @@ Topic: fw-test-data | Core | id: q0640
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Each test creates its own uniquely named data to avoid collisions {unique | uuid | randomuuid | random uuid}
+- Assert only on your own rows, never on global counts or totals {global count | row | 3 items | three items}
+- Per-worker accounts via worker-scoped fixture and parallelIndex {parallelindex | parallel index | per worker | worker scoped}
+- Shared global resources serialised behind a named lock, kept minimal {lock | serial | mutex}
+- Run with shuffle to surface hidden order dependencies {shuffl | order depend | random order}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you clean up test data?
@@ -1057,6 +1078,13 @@ Topic: fw-flaky | Core | id: q0647
 
 **Source:** https://playwright.dev/docs/test-retries
 
+**Key points:**
+- Define a flaky test and measure it at volume before changing anything {measure | many times | reproduc | repeat each}
+- Classify the root cause (race, locator, overlay, shared state, environment, product bug) {classif | race | overlay | shared state}
+- Fix the cause; retries and waits only hide the failure {retr | wait | invisible}
+- Prove the fix by repeating the same run and comparing numbers {prove | proof | compar | before and after}
+- Report a real product bug with the trace; never weaken the test {product bug | trace | weaken}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you detect flaky tests in the first place?
@@ -1108,6 +1136,13 @@ export default FlakeReporter;
 
 **Source:** https://playwright.dev/docs/test-cli
 
+**Key points:**
+- Repeat the same test many times on one commit to surface intermittent failures {repeat-each | repeat each | many times | same commit}
+- Burn in new and changed tests nightly or per merge request {burn-in | burn in | only-changed | changed specs}
+- Shuffle test order to expose order-dependent tests {shuffle | random order | shuffled | seed}
+- Record every result automatically in a history so forgotten failures are caught {reporter | history | tally | flake-report}
+- A test is flaky only when it both passes and fails on one commit {failures < runs | both pass and fail | passes and fails}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you measure a flake rate and report it?
@@ -1132,6 +1167,13 @@ Topic: fw-flaky | Core | id: q0649
 **Trap:** Reporting "we have 12 flaky tests" without runs, dates or which fail most.
 
 **Source:** https://playwright.dev/docs/api/class-testcase
+
+**Key points:**
+- Flake rate is failures divided by runs for one test {divid | fraction | percent}
+- Report per test and per area, showing the trend, not one number {per test | per area | trend | by area}
+- Always state the denominator, the number of runs behind the rate {denominator | number of runs | sample size}
+- Leadership gets one line: count of flaky tests, worst area, and fixes {leadership | management | one line | worst area}
+- Keep raw logs and state the environment, since CI numbers differ from local ones {raw log | environment | local number}
 
 Verified: 2026-11-30
 
@@ -1528,6 +1570,13 @@ Topic: fw-automation | Core | id: q0662
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Automate repeated, stable, costly-if-broken journeys and bug regressions {repeat | repetitive | stable | regression}
+- Skip what changes often or humans judge better, like exploratory and usability work {exploratory | usability | unstable}
+- Pick the cheapest layer that catches the failure, often unit or API {cheapest | unit | api}
+- Avoid duplicate end-to-end tests when a unit test covers the same flow {duplicate | duplicat}
+- Re-check periodically and delete tests that no longer earn their place {quarter | delete | earn}
+
 Verified: 2026-11-30
 
 ### Coverage versus value: how do you judge a test suite?
@@ -1627,6 +1676,13 @@ Topic: fw-automation | Core | id: q0665
 **Trap:** Reviewing only for naming and formatting.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Test should prove the behaviour users care about, failing if it breaks {assert | contract | care about}
+- Reliable locators by role and name; avoid sleeps and forced waits {locator | getbyrole | sleep | waitfortimeout}
+- Keep scope to one behaviour per test; avoid duplicating unit tests {one behaviour | one behavior | duplicat | scope}
+- Maintainability: no copy-paste, no hidden assertions in helpers {copy paste | helper | maintain}
+- Give each finding a severity, a blocking flag, and a paste-ready fix {severity | blocking | paste ready}
 
 Verified: 2026-11-30
 
@@ -1887,6 +1943,13 @@ Topic: tools-other-e2e | Core | id: q0675
 **Trap:** Claiming experience you do not have, or bashing Selenium. Be honest about the boundary and show you understand the concepts.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+**Key points:**
+- Playwright has built-in waits and retrying assertions, Selenium leaves waiting to you {auto-wait | auto-retry | actionab | implicit wait | explicit wait}
+- Selenium drives browsers via WebDriver and has the broadest language support {webdriver | broadest | bindings}
+- Playwright bundles its own runner, tracing, and network mocking {test runner | tracing | mock}
+- Playwright gives each test a fresh isolated browser context, cheaply {isolat | browser context | cheap}
+- Pick Playwright for new TypeScript projects; stay with Selenium when already invested {new project | already invested | grid}
 
 Verified: 2026-11-30
 
