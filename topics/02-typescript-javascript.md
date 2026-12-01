@@ -287,6 +287,12 @@ export { expect };
 
 **Source:** https://playwright.dev/docs/test-fixtures#creating-a-fixture
 
+**Key points:**
+- Pass the fixture types to test.extend as a type argument {extend | base extend}
+- Export the extended test and import it in the specs instead of the one from the Playwright package {export | import}
+- Worker-scoped fixtures take a second type argument {worker | second type}
+- Run tsc: a typo fails at compile time and the editor gives autocomplete {tsc | autocomplet | compile}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are utility types? Name the ones you use.
@@ -393,6 +399,12 @@ const p: MyPick<User, 'id'> = { id: 1 };
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/mapped-types.html
 
+**Key points:**
+- Makes every property optional {optional | question mark}
+- It is a mapped type {mapped}
+- It loops over the keys of T with keyof and puts a ? on each {keyof | key of | each key | loop}
+- Shallow: only top-level properties, nested objects stay required {shallow | top level | nested}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### Explain conditional types and `infer` at a reading level.
@@ -492,6 +504,12 @@ type Defined = NonNullable<string | null | undefined>; // string
 **Trap:** Using `Exclude` to drop object properties. It filters the members of a union, so for keys of an object use `Omit`. Also, `NonNullable` removes only `null` and `undefined`, not `0` or `''`, and it checks nothing at run time.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#excludeuniontype-excludedmembers
+
+**Key points:**
+- They filter union types {union | filter}
+- One removes the members assignable to B, the other keeps only those {remov | keep | assignable}
+- Removes null and undefined {null | undefined}
+- Not for object properties: use Omit or Pick for keys {omit | pick}
 
 Verified: 2026-11-30
 
@@ -700,6 +718,12 @@ function assertUser(value: unknown): asserts value is User {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates
 
+**Key points:**
+- A function whose return type is a type predicate, value is User {predicate | value is}
+- When it returns true, TypeScript narrows the argument {narrow}
+- Used to check an unknown response at runtime {unknown | runtime | run time | response}
+- The compiler believes the predicate and does not check the body {believ | lie | trust}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is a discriminated union and why is it useful?
@@ -868,6 +892,12 @@ Run on Playwright 1.65.1 against a local backend with that rule: four pass, and 
 **Trap:** Answering "yes, types should say exactly what is allowed". That is right for product code. In test code it removes the negative tests.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types
+
+**Key points:**
+- A type describes only the shape (a number); the business rule belongs to the product and the tests {shape | wide | broad}
+- A narrow type makes the negative and boundary values impossible to write, so those tests disappear {negative | boundar | invalid | edge}
+- Someone forces the value through with as any, and the type protects nothing {as any | force | bypass}
+- The rule lives in the test data: one row per equivalence class and boundary, each with the expected result {equivalence | row | table | parameteri | data driven}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1195,6 +1225,12 @@ export async function isAppReady(page: Page): Promise<boolean> {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
 
+**Key points:**
+- A .d.ts file holds only types and no code, describing JavaScript that has no types of its own {no code | javascript | shape}
+- The @types packages come from DefinitelyTyped {definitelytyped | definitely typed | lodash}
+- Many libraries ship their own types, so Playwright needs no @types {ship | bundled | built in}
+- Write a small .d.ts to declare a global, such as a field added to window {global | window | declare}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you type API responses in tests, and how do you keep the types honest?
@@ -1359,6 +1395,12 @@ void ok; void err; void m;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks
 
+**Key points:**
+- TypeScript compares shapes, not names {shape | duck typ | nominal}
+- A fresh object literal assigned directly to a typed target gets the excess property check {fresh | excess | literal}
+- Unknown keys are flagged because that is usually a typo {typo | misspell | unknown key}
+- The same object passed through a variable is accepted {variable | intermediate}
+
 Verified: 2026-11-30
 
 ### What is the difference between a type assertion (`as`) and a type annotation?
@@ -1482,6 +1524,12 @@ void num; void text; void priceOfB; void firstTitle;
 **Trap:** Assuming `rows[0]` is typed `T | undefined` already. Without `noUncheckedIndexedAccess` it is typed `T`, so a read of an empty array compiles and fails at run time.
 
 **Source:** https://www.typescriptlang.org/tsconfig/#noUncheckedIndexedAccess
+
+**Key points:**
+- A tuple has a fixed length and a type for each position {fixed | position}
+- An index signature allows any string key on an object {any string key | string key | dictionary}
+- By default reading an item of an empty array is typed as the item, not undefined {empty | out of bounds | out of range}
+- The option adds undefined to such reads, forcing a check {undefined}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -1640,6 +1688,13 @@ void setRole;
 **Trap:** Treating it as a run-time lookup. It exists only in the type world and reads no value. An optional property gives a type with `undefined`, so `T['email']` for `email?: string` is `string | undefined`.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html
+
+**Key points:**
+- It reads the type of one property of another type {propert | field}
+- It exists only in the type world, not as a runtime lookup {run time | type world | compile time}
+- With a union of keys it gives a union of types {union}
+- T[number] gives the item type of an array type {array | item | element}
+- A helper's parameter follows the model, so it changes with the field {helper | in sync | single source}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -2054,6 +2109,12 @@ In Playwright, `await locator.allTextContents()` returns `string[]`, then compar
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
 
+**Key points:**
+- filter, flatMap, reduce, includes and find shape data {filter | flatmap | reduce | includes}
+- slice and concat return new arrays {slice | concat | new array}
+- push, pop, shift, unshift, splice, sort and reverse change the array in place {splice | unshift | in place | push}
+- toSorted, toReversed and toSpliced are the non-mutating versions {tosorted | toreversed | tospliced}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What are destructuring, spread and rest?
@@ -2267,6 +2328,12 @@ A safe pattern for test data is a function that returns a new object on each cal
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone
 
+**Key points:**
+- Objects are assigned by reference, so b = a gives two names for one object {reference | same object}
+- Spread and Object.assign copy only the top level; nested objects are shared {spread | object assign | nested}
+- structuredClone makes a deep copy but cannot copy functions {structuredclone | structured clone}
+- A test that mutates shared fixture data breaks the next test, which looks like flakiness {fixture | mutat | flak | new object each}
+
 Verified: 2026-11-30
 
 ### What are common number, string and date traps in JavaScript tests?
@@ -2298,6 +2365,12 @@ console.log(next.toISOString());            // fine in UTC; local-day logic can 
 **Trap:** pinning `timezoneId` or the clock in the suite config to make a failing date test pass. It hides the real product bug.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat
+
+**Key points:**
+- Floating point: 0.1 + 0.2 is not 0.3 {floating point | float | binary}
+- parseInt('08abc') gives 8, while Number('08abc') gives NaN {parseint | nan}
+- Time zone, UTC parsing and daylight saving shifts make days 23 or 25 hours {time zone | utc | dst | daylight}
+- Number formatting depends on the locale, so build the expected text with Intl.NumberFormat {locale | intl}
 
 Verified: 2026-11-30, Node 26.13.1
 
@@ -2418,6 +2491,12 @@ test('login page shows the email field', async ({ page }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor
 
+**Key points:**
+- A constructor runs when you create an object with new and sets its initial state {initial | set up | instantiat}
+- In page objects it takes the page and defines the locators {page object | locator | pom}
+- A subclass must call super before it uses this {super | subclass | derived class | extends}
+- TypeScript shorthand declares and assigns the field at once {shorthand | parameter propert | private readonly | readonly}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### How do `Map`, `Set`, `for...of`, `for...in` and `JSON` work in everyday code?
@@ -2452,6 +2531,12 @@ console.log(JSON.stringify({ a: 1, b: undefined, d: new Date(0) }));
 **Trap:** Using `for...in` on an array. It gives string keys (`'0'`, `'1'`) and can include inherited enumerable properties, so use `for...of`. Also, `JSON.stringify(new Map(...))` gives `'{}'` and a `Set` of objects compares references.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
+
+**Key points:**
+- Map holds key-value pairs of any key type and keeps insertion order {key value | any key | key type | insertion order}
+- Set holds unique values, used to remove duplicates and check uniqueness {unique | duplicat | dedup | distinct}
+- for...of iterates values of an iterable; for...in gives enumerable string keys, avoided on arrays {iterable | iterat | enumerable | string key | inherit}
+- stringify and parse convert to and from text; stringify drops undefined and functions {stringify | parse | parsing | undefined}
 
 Verified: 2026-11-30
 
@@ -2840,6 +2925,12 @@ run().catch((e: unknown) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#error_handling
 
+**Key points:**
+- Use try/catch in async functions and end a promise chain with catch {try catch | catch}
+- An unhandled rejection can crash the Node process, often from a forgotten await {crash | terminat | forgotten await | forgot | missing await}
+- Use finally for cleanup {finally | cleanup | clean up}
+- Do not swallow errors with an empty catch or hide a flaky test with retries {swallow | rethrow | silenc}
+
 Verified: 2026-11-30, Node 26.13.1
 
 ### What happens when you forget `await` in a Playwright test?
@@ -3126,6 +3217,11 @@ console.log(await retry(async () => 'ok', 3, 10));
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 
+**Key points:**
+- A concurrency limit is a small pool of workers that each take the next item {pool | worker | p limit}
+- A retry loop tries again after a failure, up to a maximum, with a growing delay {backoff | back off | exponential | retries | retrying | attempt}
+- Do not use retries to hide flaky bugs; only for transient network errors like 429 or 5xx {hide | transient | 429 | 5xx | flak}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Callbacks, `promisify` and `fetch` with a timeout: how do you bridge old and new styles?
@@ -3164,6 +3260,11 @@ main().catch((e: unknown) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static
 
+**Key points:**
+- util.promisify turns an old callback API into a function that returns a promise {util | promise | wrap}
+- AbortSignal.timeout cuts a hanging fetch request {abort | signal | hang | cancel}
+- A timeout is a safety net and does not replace waiting for the right UI state {safety net | waiting for | wait for | web first}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ## OOP, SOLID and patterns in test code (oop-patterns)
@@ -3178,6 +3279,12 @@ Topic: oop-patterns | Standard | id: q0249
 - *Which pillar do tests break most often?* Encapsulation: tests that reach into a page object's locators and repeat the steps. The page object should hold the steps.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
+
+**Key points:**
+- Encapsulation hides internals behind a small public surface {encapsulat | private | hide | hiding}
+- Abstraction means callers use the simple idea, not the details {abstract | simplif}
+- Inheritance lets a class reuse another, used sparingly {inherit | extend | reuse | parent class}
+- Polymorphism means different classes answer the same call through the same interface {polymorph | same interface | many forms}
 
 Verified: 2026-11-30
 
@@ -3295,6 +3402,13 @@ console.log(await seedUsers(new FakeApi(), ['Ann', 'Bob'])); // [3, 3]
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html#implements-clauses
 
+**Key points:**
+- Single responsibility: one reason to change {single responsib | one reason | srp}
+- Open/closed: add behaviour by adding code, not editing working code {open closed | open for extension | ocp}
+- Liskov: a subclass works wherever its parent works {liskov | substitut | subclass}
+- Interface segregation: small interfaces, not one big one {segregat | small interface | isp}
+- Dependency inversion: depend on an interface and pass the real thing in, as fixtures do {inversion | inject | dependency inversion}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the Factory pattern, and where would you use it in tests?
@@ -3396,6 +3510,14 @@ Topic: oop-patterns | Standard | id: q0256
 
 **Source:** https://refactoring.guru/design-patterns
 
+**Key points:**
+- Page Object and component objects model the UI {page object | component object | page model}
+- Factory and Builder create test data {factory | builder}
+- Fixture or dependency injection handles setup and teardown {fixture | dependency injection | inject | teardown}
+- Singleton for shared config or logger, with care because shared state breaks parallel runs {singleton | shared state | global state}
+- Strategy swaps behaviour, such as different login methods {strategy | swap}
+- Facade gives a simple front to a complicated flow {facade}
+
 Verified: 2026-11-30
 
 ### What makes test code clean? Describe your rules.
@@ -3408,6 +3530,14 @@ Topic: oop-patterns | Standard | id: q0257
 - *How do you enforce it?* Lint rules in CI, so a rule is not just a review comment.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- One test checks one behaviour {one behaviour | one behavior | single behaviour | single behavior}
+- Arrange, act, assert, with no loops or ifs in the body {arrange | loop | conditional}
+- No fixed sleeps {sleep | hard wait | fixed wait | arbitrary wait}
+- Data is created for the test and cleaned up {cleaned up | clean up | cleanup | teardown}
+- Selectors follow what the user sees {selector | locator | user sees}
+- Keep it small and obvious (KISS), with a minimal change {kiss | minimal | obvious}
 
 Verified: 2026-11-30
 
@@ -3940,6 +4070,12 @@ export function UserName({ id }: { id: number }) {
 
 **Source:** https://react.dev/reference/react/useEffect
 
+**Key points:**
+- It runs after rendering for side effects such as fetching or subscribing {side effect | fetch | subscri | after render}
+- The array lists values the effect uses; empty means once, missing means every render {empty | once | every render}
+- A cleanup function runs before the next effect and on unmount {cleanup | clean up | unmount | abort}
+- A wrong array causes stale data or endless requests, seen as a spinner that never ends {stale | endless | infinite | spinner}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What are `useMemo`, `useCallback` and `useContext`?
@@ -3955,6 +4091,12 @@ Topic: react-frontend | Standard | id: q0272
 **Trap:** Saying `useMemo` keeps data like state. It is a cache of a calculation, and React may throw it away.
 
 **Source:** https://react.dev/reference/react/useMemo
+
+**Key points:**
+- useMemo remembers a calculated value and recalculates it only when its dependencies change {memoi | cache | remember | recalculat | calculat}
+- useCallback keeps the same function so a child does not get a new one each render {child | same function | new function}
+- useContext shares data such as the user or theme without passing props through every level {props | prop drilling | theme | provider | share}
+- The first two avoid needless work and should not change what the user sees {needless | unnecessary | performance | optimi}
 
 Verified: 2026-11-30, React 19.3.1
 
@@ -3991,6 +4133,12 @@ Experiment: with `key={index}` and uncontrolled inputs, type into row 1, delete 
 **Trap:** Using the index as the key "because it removes the warning". The warning goes away and the bug stays. A key only has to be unique among siblings, and it must follow the data, not the position.
 
 **Source:** https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key
+
+**Key points:**
+- The key lets React match each item between renders {match | identify | track | identity}
+- A good key is stable and unique, such as an id {stable | unique | persistent | identifier}
+- The array index as key goes wrong {index | indices}
+- After a reorder or delete React reuses the wrong component, so inputs keep old text {reorder | sort | reus | delet}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
@@ -4078,6 +4226,11 @@ The query style (`getByRole`) is the same idea as in Playwright, so locator habi
 
 **Source:** https://testing-library.com/docs/react-testing-library/intro/
 
+**Key points:**
+- It renders a component in a simulated DOM (jsdom) inside a unit-test runner {jsdom | simulated | vitest | jest | unit test}
+- It queries by role, label and text the way a user would {by role | getbyrole | like a user | user would}
+- Playwright drives a real browser, so it sees layout, network and navigation {real browser | layout | network | navigation}
+
 Verified: 2026-11-30, Vitest 5.1.2, React 19.3.1
 
 ### What is semantic HTML, and why does it matter for tests?
@@ -4111,6 +4264,12 @@ export function Good({ onSave }: { onSave: () => void }) {
 
 **Source:** https://playwright.dev/docs/locators#locate-by-role
 
+**Key points:**
+- Semantic elements say what they are: button, headings, native elements {button | heading | native element}
+- Browsers and screen readers turn them into roles and names in the accessibility tree {accessib | screen reader | ariasnapshot | aria snapshot}
+- getByRole and getByLabel use that tree, giving stable locators {getbyrole | getbylabel | locator | stable}
+- A div with a click handler has no role, no keyboard support and no name {div with | div element | div tag | keyboard | focusable}
+
 Verified: 2026-11-30, Playwright 1.65.1, React 19.3.1
 
 ### CSS for testers: selectors, specificity, the box model and what "visible" means.
@@ -4127,6 +4286,13 @@ Topic: react-frontend | Standard | id: q0278
 **Trap:** Calling a long chain such as `div > div:nth-child(3) > span` precise. It breaks on any layout change. Scope with a role or label locator, then add short CSS only if needed.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity
+
+**Key points:**
+- Selector kinds: attribute, combinators, pseudo-classes {attribute | combinator | pseudo | descendant | nth child}
+- Specificity decides which rule wins: inline beats id beats class {inline | beats | rule wins}
+- The box model is content, padding, border and margin {padding | margin | border}
+- Visible means a non-empty bounding box; display none and visibility hidden differ {bounding box | display none | opacity | hidden}
+- Prefer role locators and use CSS only to scope {role locator | getbyrole | by role | scope}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4159,6 +4325,12 @@ Playwright with an iframe: `page.frameLocator('iframe[title="Payment"]').getByRo
 **Trap:** Assuming every event bubbles. `focus`, `blur` and `mouseenter` do not, so a delegated listener on a parent misses them (`focusin` and `focusout` do bubble). Also, `page.locator` does not enter an iframe, so use `frameLocator`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
+
+**Key points:**
+- An event travels down to the target and back up; stopPropagation stops it {stop propagation | stoppropagation | target | propagat | top down | bottom up}
+- One listener on a parent handles its children's events {listener | closest | currenttarget}
+- Playwright locators pierce open shadow roots of encapsulated components {pierce | encapsulat | shadow root | open shadow}
+- An iframe is a separate document, entered with frameLocator {frame locator | separate document | stable parent}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4233,6 +4405,13 @@ if __name__ == "__main__":
 
 **Source:** https://docs.python.org/3/library/argparse.html
 
+**Key points:**
+- Use the standard library: pathlib, urllib or the requests package {pathlib | urllib | requests | standard library}
+- Exit with a non-zero code on failure because CI checks it {non zero | nonzero | sys exit}
+- Do the work in a function so main is testable {testable | name main | main guard}
+- Parse the arguments with argparse {argparse | parse arg | command line argument}
+- Handle failures such as HTTPError, URLError, timeout and print to stderr {httperror | urlerror | timeout | stderr}
+
 Verified: 2026-11-30
 
 ### What are the Python basics an interviewer asks? Types, comprehensions, mutable defaults.
@@ -4272,6 +4451,13 @@ print(doubled, by_name, unique)
 - *Type hints?* They are checked by tools such as mypy or pyright, not at runtime.
 
 **Source:** https://docs.python.org/3/faq/programming.html
+
+**Key points:**
+- Comprehensions build lists and dicts in one line {list comp | dict comp | one line}
+- Types: tuple is immutable, plus dict, float, bool {tuple | float | bool}
+- Indentation defines blocks {indent}
+- Everything is an object, passed by object reference {reference | everything is an object}
+- Mutable default argument trap: created once when the function is defined, so the same list is reused {created once | defined once | evaluated once | reused | same list | shared}
 
 Verified: 2026-11-30
 
@@ -4319,6 +4505,13 @@ Install with `pip install pytest-playwright` and `playwright install`, then run 
 - *Is there an async version?* Yes, `playwright.async_api` with `asyncio`, mostly for bigger frameworks.
 
 **Source:** https://playwright.dev/python/docs/intro
+
+**Key points:**
+- Same engine and ideas: locators, auto-waiting, web-first assertions {same engine | auto wait | locator | web first | assertion}
+- snake_case names such as get_by_role {snake | get by role | to be visible}
+- Sync API by default, no await {sync | no await | without await}
+- pytest instead of the Playwright test runner {pytest}
+- Fixtures and sharding come from pytest and plugins {fixture | plugin | shard}
 
 Verified: 2026-11-30
 
@@ -4773,6 +4966,12 @@ Output: `{ id: 1, name: 'Ann' }`. `pick(user, ['nmae'])` does not compile.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys
 
+**Key points:**
+- Two type parameters: the object and the keys {generic | type parameter | two parameter}
+- `K extends keyof T` makes a wrong key a compile error {keyof | key of | extends | compile | typo | misspell}
+- The return type is the built-in utility `Pick<T, K>` {utility | built in | builtin}
+- The empty-object cast tells the compiler what the loop fills {cast | assertion}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### Task 14: Write `chunk(items, size)` that splits an array into groups.
@@ -4805,6 +5004,11 @@ Output: `[ [ 1, 2 ], [ 3, 4 ], [ 5 ] ]`, then `[]`.
 **Trap:** Using `splice` inside the loop. It changes the caller's array, so the data is gone after the call. `slice` leaves the input alone.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
+
+**Key points:**
+- Loop in steps of `size` and take a `slice` {slice | step | increment | loop}
+- Guard against a size below 1 or a non-integer, or it loops forever {infinite | forever | guard | positive | integer | validat}
+- An empty array gives an empty result {empty | no group}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4841,6 +5045,12 @@ Output: `[ 1, 2, 3, 4, 5 ]` for both.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat
 
+**Key points:**
+- Recurse when an item is an array {recurs | call itself | calls itself}
+- Test each item with `Array.isArray` {isarray | is array}
+- The built-in is `flat(Infinity)`, because the default depth is 1 {infinity | depth}
+- Very deep input is limited by the stack {stack | overflow}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 16: Write `reverse` without `Array.reverse`, and a palindrome check.
@@ -4873,6 +5083,12 @@ Output: `cba true false`.
 **Trap:** Writing `text.split('').reverse().join('')`. `split('')` cuts by UTF-16 units, so an emoji breaks into two broken halves. Also forgetting to lowercase and strip punctuation in the palindrome check.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of
+
+**Key points:**
+- Walk with `for...of`, which iterates code points {for of | code point | codepoint | iterat | character by character}
+- Prepend each character to the output {prepend | accumulat | concatenat | front of}
+- For the palindrome, lowercase and strip non-alphanumerics {lowercase | lower case | alphanumeric | punctuation}
+- Mention emoji and combining marks as an edge case {emoji | combining | grapheme | surrogate | unicode | utf 16}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4935,6 +5151,12 @@ Output: `3` for `[1, 2, 4, 5]` with n = 5.
 **Trap:** Using `numbers.length` as `n`. The array has `n - 1` items, so `n` must be passed in, or use `length + 1`. This off-by-one is the usual wrong answer.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
+
+**Key points:**
+- The sum of 1 to n is `n * (n + 1) / 2` {sum | formula | gauss | arithmetic}
+- Subtract the actual sum from it {subtract | minus | difference | deduct}
+- Linear time and constant memory {linear | constant | extra memory | memory}
+- Assumes exactly one missing and no duplicates {duplicate | assum | repeated}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
