@@ -4835,7 +4835,7 @@ export default defineConfig({
 });
 ```
 1. Videos land in the test output folder under `test-results/<test>/`.
-2. A custom size and frame rate (1.64): `video: { mode: 'on', size: { width: 1280, height: 720 }, fps: 25 }`. Firefox and WebKit capture up to 25 fps.
+2. A custom size and frame rate (1.64): `video: { mode: 'on', size: { width: 1280, height: 720 }, fps: 25 }`. The 1.64 release notes say Firefox and WebKit capture up to 25 fps.
 3. Cost: recording and encoding CPU time, and disk per test. Measure the suite time with and without.
 4. Choose by audience: developers read the trace, product people watch the video.
 
@@ -5717,7 +5717,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-websockets | Core | id: q0161
 
-**Say:** I make the connection drop on purpose and check what the user sees and what survives. With `routeWebSocket` I can close the mocked socket from the server side with `ws.close()`, and then check that the UI shows a "reconnecting" state, the client opens a new socket, and the messages are not lost or doubled. `context.setOffline(true)` is not a shortcut: in Chromium it blocks new connections but does not close an open socket, so the client sees no close event. I assert on the UI, and I count connections inside the route handler. Reconnect races were a main source of flaky tests for me, so I test the exact order: drop, reconnect, then continue.
+**Say:** I make the connection drop on purpose and check what the user sees and what survives. With `routeWebSocket` I can close the mocked socket from the server side with `ws.close()`, and then check that the UI shows a "reconnecting" state, the client opens a new socket, and the messages are not lost or doubled. `context.setOffline(true)` is not a shortcut: in Chromium it blocks new connections but does not close an open socket, so the client sees no close event. In Firefox and WebKit some socket traffic even gets through. I assert on the UI, and I count connections inside the route handler. Reconnect races were a main source of flaky tests for me, so I test the exact order: drop, reconnect, then continue.
 
 **Full process:**
 ```ts
