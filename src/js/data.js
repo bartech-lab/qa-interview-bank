@@ -47,9 +47,12 @@ const today = () => dayOf(new Date());
 const addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return dayOf(new Date(y, m - 1, d + n)); };
 const daysBetween = (a, b) => { const u = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((u(b) - u(a)) / 864e5); };
 const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
-// A day written out in the reader's language (docs/phase20-spec.md): 14 January 2027 in en-GB, January 14, 2027 in en-US.
+// A day written out with English month names in the reader's day order (docs/phase20-spec.md): month first (en-US,
+// "January 14, 2027") when the reader's numeric date puts the month before the day, else day first (en-GB, "14 January 2027").
 // Built from the parts in local time; new Date('2027-01-14') is midnight UTC and shows the day before west of Greenwich.
-const longDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
+const LONG_DAY_LOCALE = (t => t.indexOf('month') < t.indexOf('day') ? 'en-US' : 'en-GB')(
+  new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date(2027, 0, 14)).map(p => p.type));
+const longDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(LONG_DAY_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }); };
 
 // Checks a saved or imported progress object part by part. Returns the good parts and a list of the bad ones.
 function cleanProgress(raw) {

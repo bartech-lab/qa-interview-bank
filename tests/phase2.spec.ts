@@ -710,6 +710,23 @@ test.describe('FM126: reader language en-GB', () => {
   });
 });
 
+// FM140: English month names in the reader's day order (maintainer, 2026-12-01): a non-English language keeps its order,
+// never its month names. One row per class: day first, year first (month before day), and another day-first language.
+for (const [locale, text] of [
+  ['pl-PL', 'Interview on 14 January 2027, in 44 days'],
+  ['ja-JP', 'Interview on January 14, 2027, in 44 days'],
+  ['de-DE', 'Interview on 14 January 2027, in 44 days'],
+] as const) {
+  test.describe(`FM140: reader language ${locale}`, () => {
+    test.use({ locale });
+    test(`FM140: ${locale} reads "${text}"`, async ({ open }) => {
+      const page = await open({ time: NOW20 });
+      await page.locator('#exam-date').fill(E20);
+      await expect(page.locator('#exam-line')).toHaveText(text);
+    });
+  });
+}
+
 test.describe('FM127: west of Greenwich', () => {
   // 20:00 UTC is 12:00 in Los Angeles on 2026-12-01 (UTC-8), so "today" is the same day there.
   test.use({ locale: 'en-US', timezoneId: 'America/Los_Angeles' });
