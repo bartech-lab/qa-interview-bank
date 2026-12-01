@@ -759,6 +759,12 @@ await expect(page.getByText('Order placed', { exact: true })).toBeVisible();
 
 **Source:** https://playwright.dev/docs/locators
 
+**Key points:**
+- Prefer getByRole first, since it matches what users and assistive tech perceive {getbyrole | role | user-facing | accessibility}
+- Role and text locators survive markup changes, unlike DOM-tied selectors {survive | markup | role and text | surviv}
+- CSS and XPath are tied to DOM structure and break on refactors {css | xpath | dom structure | refactor}
+- Test ids are stable but not user-facing, so they are a fallback {test id | testid | not user-facing}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How does `getByRole` work, and how do you find the accessible name?
@@ -828,6 +834,12 @@ await row.getByRole('button', { name: 'Delete', exact: true }).click();
 
 **Source:** https://playwright.dev/docs/locators
 
+**Key points:**
+- A locator that matches more than one element throws a strict mode violation {more than one | throws}
+- Fix by narrowing: scope to a parent, add exact name, or filter {scope | narrow | filter | chaining | exact}
+- Do not hide the error with first() or nth(); it breaks when DOM order changes {nth() | index | reorder}
+- Count and text-list methods such as count() work without a single match {count() | allTextContents | toHaveCount}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you filter and chain locators?
@@ -858,6 +870,13 @@ await expect(page.getByRole('status')).toHaveText('1 item in cart');
 **Trap:** Chaining many CSS hops instead of a semantic relationship. A parent hop is as brittle as XPath.
 
 **Source:** https://playwright.dev/docs/locators
+
+**Key points:**
+- Chaining searches only inside the previous locator's match {chaining | inside | narrows}
+- filter narrows a set by text or by a descendant {hasText | descendant}
+- Find the repeating item with a role, then chain the target inside {listitem | repeating item | row}
+- The inner locator in has is relative to the outer match {relative | outer match | inner locator}
+- and() needs both conditions on one element; or() accepts either {same element}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1757,6 +1776,13 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+**Key points:**
+- Config sets where tests live, how they run, and browser options {testDir | browser options | directory}
+- Fail CI runs if a focused test.only is left behind {forbidOnly | test.only | focused test}
+- Retries only on CI, with trace recorded on first retry {retries | retry count | on-first-retry}
+- Limit CI workers and pick a CI-suited reporter {workers | worker count | reporter}
+- Set baseURL and start the app with webServer {baseURL | base url | webServer}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are projects in Playwright, and what do you use them for?
@@ -1927,6 +1953,13 @@ export default defineConfig({
 **Trap:** Starting the server in the CI script and in `webServer`. Two servers fight for the port.
 
 **Source:** https://playwright.dev/docs/test-webserver
+
+**Key points:**
+- Starts a server command before tests and stops it afterwards {before the tests | stops}
+- The url option defines readiness; a 2xx, 3xx or some 4xx status counts {2xx | 401 | ready}
+- reuseExistingServer reuses a running server locally, starts fresh in CI {reuseExistingServer | running server}
+- Startup timeout defaults to 60 seconds, raised for slow builds {startup timeout | 60 seconds | slow build}
+- Pass an array to start several servers at once {several servers}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2343,6 +2376,13 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Runner starts worker processes, each with its own browser {worker processes | own browser}
+- By default files run in parallel, tests inside one file run in order {run in order | same worker}
+- fullyParallel true lets tests in one file run on different workers {same file | different workers}
+- Default worker count is half the CPU cores, capped on CI with workers {cpu cores | half}
+- Workers cannot communicate, so tests must not share state {shared state | cannot talk | communicat}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is serial mode and why do you avoid it?
@@ -2498,6 +2538,13 @@ jobs:
 **Trap:** Sharding without merging reports, so no one can see the whole result. Or a merge job that skips when a shard fails.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+**Key points:**
+- Sharding splits the suite into slices so each machine runs one part {split | quarter}
+- CI runs each shard as a separate parallel matrix job {matrix}
+- Each shard uploads a blob report that a later job collects {blob | upload-artifact | blob report}
+- The merge job should still run when a shard fails, not be skipped {cancelled | if shards fail | canceled}
+- fullyParallel balances individual tests across shards rather than whole files {fullyparallel | balance | individual tests}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3739,6 +3786,12 @@ Topic: pw-network | Core | id: q0092
 
 **Source:** https://playwright.dev/docs/mock
 
+**Key points:**
+- One JSON file with an entries array, one entry per request and response pair {entries array | entries | json file}
+- Each entry holds a request with method and URL, and a response with status {request and response | response status | method}
+- POST entries carry postData; the body is inline text or kept in an attached file {postdata | inline text | attach mode | separate file}
+- Replay is a lookup by URL, method and payload, not playback in recorded order {lookup table | by url | payload}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How does Playwright match a request to a HAR entry?
@@ -4723,6 +4776,12 @@ test('closing an issue in the UI is saved on the server', async ({ page, request
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Create test state through the API because it is fast and skips unrelated UI steps {through the api | via the api | with the api}
+- Check only the one UI behaviour under test in the browser {ui behaviour | one ui | focused | ui behavior}
+- Read server state back through the API to verify the UI write {server state | saved on the server}
+- Clean up created data in a fixture so each run starts clean {fixture | teardown | clean up | cleanup}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you share authentication between the API client and the browser?
@@ -4995,6 +5054,14 @@ Topic: pw-debug | Core | id: q0127
 **Trap:** `trace: 'on'` in CI for thousands of tests. It slows the suite and fills the artifact storage.
 
 **Source:** https://playwright.dev/docs/test-use-options
+
+**Key points:**
+- The modes include off, on, and several retain and retry variants {retain-on-failure | on-first-retry | retain-on-first-failure}
+- Mode on is heavy because every test records and saves its trace {heavy | records and saves}
+- On-first-retry costs nothing on passing tests but needs retries enabled {needs retries | costs nothing | first retry}
+- On-first-retry records only the retry, so the first failing run leaves no trace {only the retry | retry only}
+- Retain-on-failure records every run but keeps traces only of failed runs {failed runs | runs that failed}
+- Retain-on-failure gives a trace from the first failure, fitting a strict no-retries rule {no global retries | strict rule | without retries}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5340,6 +5407,12 @@ Topic: pw-visual | Core | id: q0138
 
 **Source:** https://playwright.dev/docs/test-snapshots
 
+**Key points:**
+- Native screenshots are free, run in your own CI {toHaveScreenshot | free | own ci}
+- Native baselines live in git, and you manage review yourself {baseline}
+- Hosted tools like Percy render snapshots in the cloud across browsers {hosted}
+- Hosted tools add a dashboard for approval and cost money {approve | dashboard | costs money}
+
 Verified: 2026-11-30
 
 ### What is an aria snapshot test and when is it better than a screenshot?
@@ -5370,6 +5443,13 @@ test('todo page structure', async ({ page }) => {
 **Trap:** Treating an aria snapshot as visual testing. It cannot see a broken layout.
 
 **Source:** https://playwright.dev/docs/api/class-pageassertions
+
+**Key points:**
+- An aria snapshot is a YAML description of the accessibility tree, with no pixels {yaml | accessibility tree | pixels}
+- toMatchAriaSnapshot compares a page or locator with no font or platform noise {tomatchariasnapshot | toMatchAriaSnapshot | platform noise}
+- It checks what a screen reader user gets, built from roles and accessible names {screen reader | accessible name | roles}
+- Better than screenshots for structure and text, such as menus, forms or tables {structure and text | structure}
+- Screenshots are still needed for colors and layout, which snapshots cannot see {colour | layout | color}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -5550,6 +5630,12 @@ export default defineConfig({
 **Trap:** `reporter: 'html'` with `--shard`. You get one report per machine and no total.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+**Key points:**
+- Built-in reporters include list, dot, html, blob, json, junit and github {list | dot | html | blob | github}
+- HTML suits people, showing traces, screenshots and step durations {show-report | trace | screenshot}
+- Blob is for sharded runs, merged later into one report {shard | merge}
+- JSON or JUnIt give machine-readable results for other tools, and github adds PR annotations {annotation | junit | json}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5790,6 +5876,12 @@ export default defineConfig({
 **Trap:** Running all browsers on every merge request. It multiplies the run time for little extra signal.
 
 **Source:** https://playwright.dev/docs/browsers
+
+**Key points:**
+- Define one Playwright project per browser or device in config {projects | project: | playwright.config}
+- Device descriptors like devices['Pixel 7'] set user agent and viewport {descriptor | device descriptor}
+- Choose coverage by risk: Chromium always, others on schedule or tagged {by risk | schedule | tagged}
+- Keep secondary projects out of plain runs with default: false {default: false | opt out}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -6142,6 +6234,13 @@ test('client reconnects after the server closes the socket', async ({ page }) =>
 **Trap:** Asserting right after sending, while the client is still reconnecting.
 
 **Source:** https://playwright.dev/docs/api/class-websocketroute
+
+**Key points:**
+- Force the socket to close server-side with ws.close() {routeWebSocket | ws.close | server side}
+- Offline mode does not close an open socket, so it is no shortcut {setOffline | blocks new connections | offline}
+- Assert the UI shows reconnecting, then recovers to connected {connected state | reconnecting}
+- Check messages are neither lost nor doubled after reconnect {doubled | lost | replay}
+- Count connections in the route handler to prove one reconnect {connections | route handler}
 
 Verified: 2026-12-01, Playwright 1.65.1
 
