@@ -230,12 +230,6 @@ Topic: performance | Standard | id: q0891
 
 **Source:** https://developer.chrome.com/docs/lighthouse/overview
 
-**Key points:**
-- Audits performance, accessibility, SEO and best practices {seo | best practice | audit | open source}
-- Run in DevTools, from the command line or as a Node module {devtools | dev tools | command line | node module}
-- Lab run on one page, so scores vary and differ from real users {lab data | lab run | in a lab | field data | between run}
-- Accessibility score covers only automatic checks, not compliance {automatic check | automated | compliance | accessibility score}
-
 Verified: 2026-12-01
 
 ### How do you handle dynamic values such as tokens and test data in a load test?
@@ -259,13 +253,6 @@ Topic: performance | Standard | id: q0892
 **Trap:** Replaying a recorded request with a hard-coded token. It works once and then fails with 401.
 
 **Source:** https://jmeter.apache.org/usermanual/component_reference.html
-
-**Key points:**
-- Extract values such as the token from the response {extract | json path | correlat | regular expression}
-- Each virtual user gets its own account and records from a CSV file {own account | own record | csv | data file | data set config}
-- Dynamic values like session id, csrf and record id must not be hard-coded {session id | csrf | record id | order id | hard coded | hardcoded}
-- Send the extracted value in the next requests {bearer | authorization | header manager | next request}
-- Separate accounts avoid conflicts and a cache that flatters results {conflict | cache | rate limit | 401}
 
 Verified: 2026-12-01
 
@@ -320,13 +307,6 @@ Topic: performance | Standard | id: q0894
 **Trap:** Putting precise timing assertions on a shared CI runner.
 
 **Source:** https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md
-
-**Key points:**
-- Separate from load testing: what a single user feels {load test | single user | 1 user | one user}
-- Fail on budgets with margins, not on exact numbers {budget | margin | tolerant}
-- Run Lighthouse on key pages {lighthouse | web vitals}
-- Read navigation timing in Playwright {navigation timing | page timing | playwright | domcontentloaded}
-- CI timing is noisy, so compare trends on a stable runner {nois | trend | variab | stable runner}
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -561,13 +541,6 @@ Topic: security | Standard | id: q0902
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
 
-**Key points:**
-- Defence: anti-CSRF tokens {anti csrf | csrf token | synchroniser | synchronizer}
-- SameSite cookie attribute {samesite | same site | cookie}
-- Forged request from a logged-in user's browser {forgery | forged | trick | logged in}
-- Targets state-changing requests such as changing an email or transferring money {state changing | money | change email | changing email}
-- Test by replaying the request without a valid token and expecting rejection {without token | without a token | no token | missing token | invalid token | 403 | reject | replay}
-
 Verified: 2026-12-01
 
 ### What is IDOR / broken access control, and how do you test it?
@@ -592,13 +565,6 @@ Topic: security | Standard | id: q0903
 **Trap:** Testing permissions only through the UI.
 
 **Source:** https://wstg.owasp.org/latest/09-Authorization/04-Insecure_Direct_Object_References/
-
-**Key points:**
-- Change the id in the request to read someone else's object {someone else | another user | other user | object id | direct object}
-- Test with two accounts, using one account's session on the other's objects {second account | two account | 2 account | two user | 2 user}
-- The server must check access, hiding a button is not enough {server side | server check | server must | hiding | through the ui}
-- Expect 403 or 404 and no data, not 200 {403 | 404 | forbidden | not found | unauthoris | unauthoriz}
-- Vertical check: normal user calling admin-only endpoints directly {vertical | privilege escalation | admin only | admin endpoint | role matrix}
 
 Verified: 2026-12-01
 
@@ -807,6 +773,13 @@ Topic: security | Standard | id: q0910
 
 **Source:** https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
 
+**Key points:**
+- Unsafe settings such as default accounts, debug mode and directory listing {default account | default credential | debug | directory listing}
+- Verbose error pages that show stack traces {stack trace | error page | verbose | file path}
+- Open admin pages {admin}
+- Missing security headers and version leaks {header | version leak}
+- Compare the environments {compare environment | between environment | environment differ | compare staging}
+
 Verified: 2026-12-01
 
 ### How do you check vulnerable and outdated dependencies?
@@ -860,6 +833,14 @@ Topic: security | Standard | id: q0912
 **Trap:** Leaving security to the end of the project.
 
 **Source:** https://wstg.owasp.org/latest/03-The_OWASP_Testing_Framework/0-The_Web_Security_Testing_Framework/
+
+**Key points:**
+- Start early, from the design {early | from the start | shift left | beginning}
+- Refinement: ask security questions and add acceptance criteria {refinement | acceptance criteria | who can see | grooming}
+- Run dependency and static checks in the pipeline {pipeline | dependenc | static | audit}
+- Run a scanner against staging before release {scanner | scan | baseline}
+- After a security bug add a regression test {regression | cannot return | after a fix}
+- Specialists do the deep penetration testing {penetration | pentest | specialist | pen test}
 
 Verified: 2026-12-01
 
