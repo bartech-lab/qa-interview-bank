@@ -4835,7 +4835,7 @@ export default defineConfig({
 });
 ```
 1. Videos land in the test output folder under `test-results/<test>/`.
-2. A custom size and frame rate (1.64): `video: { mode: 'on', size: { width: 1280, height: 720 }, fps: 25 }`. The 1.64 release notes say Firefox and WebKit capture up to 25 fps.
+2. A custom size and frame rate (1.64): `video: { mode: 'on', size: { width: 1280, height: 720 }, fps: 25 }`.
 3. Cost: recording and encoding CPU time, and disk per test. Measure the suite time with and without.
 4. Choose by audience: developers read the trace, product people watch the video.
 
