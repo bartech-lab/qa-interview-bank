@@ -53,6 +53,29 @@ npm test                        # builds the page and runs the browser tests
 - **Verified** is the last line: the day you checked the answer against the tool, and the versions you ran or read (`Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2`), or only the date when the answer's point does not depend on a tool (a test design technique stays true even if its example runs on Node). Tool names and versions come from `src/tool-versions.json`: check against the version it names. An entry moves only together with a re-review of every answer that names the tool ([docs/phase11-spec.md](docs/phase11-spec.md), section 2). The page marks an answer that names a tool as possibly out of date 12 months after that day, or when a version is behind the table; a line without a tool is never marked by date. Every question needs the line; `tools/content_check.py` fails without it. How a review checks an answer: [docs/phase11-spec.md](docs/phase11-spec.md), section 7.
 - **Topic** is a slug from [docs/tiers.md](docs/tiers.md). A new topic also needs keyword patterns in `src/topic-keywords.json`, so the job-ad paste can find it; the build fails without them.
 
+### Key points (optional)
+
+A question may list the main ideas a good answer contains. In the Mock interview, after the learner types an answer, the page marks each point "found in your answer" or "not found" by matching words. Put the block right before the Verified line:
+
+```
+**Key points:**
+- Retries the check until it passes or the timeout ends {retr | until | re-read}
+- The default expect timeout is 5 seconds {5 second | five second | expect timeout}
+
+Verified: 2026-11-30, Playwright 1.65.1
+```
+
+- One line per point: `- `, the text the learner sees, then its terms in `{ }`, separated by ` | `. No `{` or `}` inside the text.
+- A point is found when one of its terms starts a word of the typed answer, ignoring case and punctuation. `retr` matches "retries"; `wait` does not match "await"; a term of several words must match word for word (`auto wait` matches "auto-waiting").
+- `tools/content_check.py` fails when:
+  - the block is malformed or not right before the Verified line;
+  - there are fewer than 2 or more than 6 points;
+  - a term has fewer than 3 letters or digits;
+  - no term of a point is found in the question's own answer;
+  - any term of a point is found in the question's title. Title words are no evidence: the learner has just read them.
+- Good terms are the words a learner who knows the idea would say: the API name and a plain word for it. Add both forms where they differ (`5 second | five second`, `behaviour | behavior`). Avoid words any answer contains (`default`, `use`, `list`) and prefixes that hit other words (`log` matches "login", `repo` matches "report"). Two points never share a term.
+- The full rules are in [docs/phase18-spec.md](docs/phase18-spec.md).
+
 ### Write for anyone
 
 The answers are a script any candidate can read aloud. Never state one person's career ("I used X at my last job"). Write advice instead: "If you have used X, say where and what it caught." `tools/leak_check.py` flags such lines; the pre-commit hook runs it (`ln -s ../../tools/pre-commit .git/hooks/pre-commit`).
