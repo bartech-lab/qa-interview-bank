@@ -27,6 +27,12 @@ Topic: performance | Core | id: q0885
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
+**Key points:**
+- Load testing applies normal expected traffic and checks it against targets {target | normal traffic | expected traffic}
+- Stress testing goes above the expected load to find where it breaks {above | beyond | over the expected | break}
+- Soak testing runs normal load for hours to reveal slow degradation, such as a memory leak {endurance | hour | leak | degrad}
+- Spike testing adds a sudden jump and checks the system survives and recovers {sudden | recover | surviv | jump}
+
 Verified: 2026-12-01
 
 ### Which performance metrics do you look at, and what are p95 and throughput?
@@ -77,6 +83,13 @@ Topic: performance | Core | id: q0887
 
 **Source:** https://jmeter.apache.org/usermanual/get-started.html
 
+**Key points:**
+- JMeter is an open-source Java load testing tool {open source | jvm | java based | java tool}
+- It is not a browser: it sends protocol-level requests and does not render pages or run JavaScript {protocol | render | javascript | not a browser}
+- A test plan holds thread groups for virtual users, samplers for requests, and timers {thread group | sampler | timer | virtual user}
+- Run the real load test in command line mode, not the GUI, which skews results {command line | non gui | gui mode | graphical}
+- Generate the HTML report from the JTL results file {html report | jtl | results file}
+
 Verified: 2026-12-01
 
 ### How would you find a performance bottleneck?
@@ -101,6 +114,13 @@ Topic: performance | Core | id: q0888
 **Trap:** Claiming you found bottlenecks when you built baselines. The honest bounded answer plus a clear method is stronger.
 
 **Source:** https://sre.google/sre-book/effective-troubleshooting/
+
+**Key points:**
+- Reproduce the slow request under load and find where response time rises {reproduc | load test | knee}
+- Split response time per transaction to find which request is slow {per transaction | which request | slow request}
+- Check server metrics and logs during the run, plus database queries {cpu | garbage collection | pool | slow query | query plan | explain plan}
+- Compare client side with server side timing to locate the network or load generator {client side | server side | load generator | network}
+- Change one thing, rerun the same test, and compare percentiles before and after {one thing | percentile | before and after}
 
 Verified: 2026-12-01
 
@@ -144,6 +164,12 @@ export default function () {
 **Trap:** Overstating tool experience, such as claiming k6 use you do not have. Use the honest line for your situation, for example: "not in production, here is how it works".
 
 **Source:** k6 thresholds: https://grafana.com/docs/k6/latest/using-k6/thresholds/ ; k6 automated performance testing: https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/ ; Apache JMeter: https://jmeter.apache.org/
+
+**Key points:**
+- k6 is an open-source load testing tool where tests are code in JavaScript {javascript | typescript | tests are code | open source}
+- JMeter is Java based and configured through a GUI and XML test plans {java based | xml | jvm | gui mode}
+- k6 defines pass or fail rules in the script with thresholds and scenarios {threshold | scenario | pass fail | exit code}
+- Choose k6 for tests in the repository and the pipeline; JMeter has plugins and a GUI for people who do not code {repository | pipeline | plugin | do not code}
 
 Verified: 2026-12-01
 
