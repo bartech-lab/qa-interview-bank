@@ -398,7 +398,7 @@ export class LoginPage {
 
 **Trap:** Sharing locators by XPath that contains class names. The class names differ per platform.
 
-**Source:** https://webdriver.io/docs/selectors
+**Source:** WebdriverIO selectors: https://webdriver.io/docs/selectors ; WebdriverIO page object pattern: https://webdriver.io/docs/pageobjects
 
 Verified: 2026-12-01
 
