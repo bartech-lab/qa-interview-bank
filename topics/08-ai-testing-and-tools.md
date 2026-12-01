@@ -1271,13 +1271,6 @@ Topic: ai-tools | Standard | id: q0835
 
 **Source:** https://docs.coderabbit.ai/
 
-**Key points:**
-- Read the tests and the intent first, not top to bottom {intent | tests first | top to bottom | read the tests}
-- Focus on risky places: boundaries, error paths, permissions {risky | boundar | error path | permission}
-- Run the tests and a deliberate break {deliberate | run the tests | mutation | sabotage}
-- Ask for smaller changes, because big diffs get skimmed {smaller | too big | skim | wall of}
-- If I cannot explain a piece, it does not merge {cannot explain | can t explain | does not merge | not merge | do not merge}
-
 Verified: 2026-11-30
 
 ### How do you use AI to generate test data, and what do you check?
