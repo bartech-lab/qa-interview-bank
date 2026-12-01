@@ -1249,7 +1249,7 @@ Topic: docker-k8s | Standard | id: q0745
 **Follow-ups:**
 - *What breaks it?* Leaked environments from failed cleanups. A scheduled job that removes old namespaces helps.
 
-**Source:** https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+**Source:** Kubernetes namespaces: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/ ; Docker Compose project name: https://docs.docker.com/compose/how-tos/project-name/
 
 Verified: 2026-12-01
 
@@ -1263,7 +1263,7 @@ Topic: docker-k8s | Standard | id: q0746
 - *What do you watch during the run?* Response time percentiles (p95, p99), the error rate, CPU and memory per pod, and whether the autoscaler adds pods in time.
 - *Why not the shared test environment?* The load disturbs other teams' tests, and their traffic disturbs your numbers.
 
-**Source:** https://kubernetes.io/docs/concepts/workloads/pods/
+**Source:** https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test
 
 Verified: 2026-12-01
 
