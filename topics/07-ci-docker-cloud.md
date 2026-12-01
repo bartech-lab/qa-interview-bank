@@ -26,6 +26,8 @@ Topic: ci-cd | Core | id: q0690
 
 **Source:** https://martinfowler.com/articles/continuousIntegration.html
 
+Verified: 2026-11-30
+
 ### What is the difference between continuous integration, continuous delivery and continuous deployment?
 
 Topic: ci-cd | Core | id: q0691
@@ -40,6 +42,8 @@ Topic: ci-cd | Core | id: q0691
 
 **Source:** https://martinfowler.com/bliki/ContinuousDelivery.html
 
+Verified: 2026-11-30
+
 ### Where do the tests sit in a pipeline?
 
 Topic: ci-cd | Core | id: q0692
@@ -53,6 +57,8 @@ Topic: ci-cd | Core | id: q0692
 **Trap:** Putting every E2E test on every commit "for safety". The feedback gets slow, people retry instead of reading failures, and flakiness grows.
 
 **Source:** https://martinfowler.com/articles/practical-test-pyramid.html
+
+Verified: 2026-11-30
 
 ### What are quality gates and how do you enforce them in a pipeline?
 
@@ -74,6 +80,8 @@ Topic: ci-cd | Core | id: q0693
 **Trap:** Setting a gate job to `allow_failure` so it stops blocking. A check that cannot fail does not guard anything.
 
 **Source:** https://docs.gitlab.com/ci/yaml/
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Design a CI/CD pipeline for testing. How do you fit unit, API and UI tests into the release cycle?
 
@@ -98,6 +106,8 @@ Topic: ci-cd | Core | id: q0694
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Walk me through your CI/CD strategy from commit to deployment.
 
 Topic: ci-cd | Standard | id: q0695
@@ -112,6 +122,8 @@ Topic: ci-cd | Standard | id: q0695
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
+Verified: 2026-11-30
+
 ### Which CI/CD tools have you used, and how did you integrate the automation framework with them?
 
 Topic: ci-cd | Standard | id: q0696
@@ -125,6 +137,8 @@ Topic: ci-cd | Standard | id: q0696
 **Trap:** Listing every tool you saw once. Name the ones you can actually explain.
 
 **Source:** https://playwright.dev/docs/ci
+
+Verified: 2026-11-30
 
 ### How do you run Playwright tests in CI?
 
@@ -164,6 +178,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/ci
 
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you shard a large suite across CI machines?
 
 Topic: ci-cd | Standard | id: q0698
@@ -197,6 +213,8 @@ Topic: ci-cd | Standard | id: q0698
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you design parallel execution for a large Playwright suite in CI?
 
 Topic: ci-cd | Standard | id: q0699
@@ -211,6 +229,8 @@ Topic: ci-cd | Standard | id: q0699
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### A test fails in CI but passes locally. How do you debug it?
 
 Topic: ci-cd | Standard | id: q0700
@@ -220,7 +240,7 @@ Topic: ci-cd | Standard | id: q0700
 **Full process:**
 1. Download the trace artifact and open it with `npx playwright show-trace trace.zip`. Check the failing action, the call log, network and console.
 2. Compare environments: Playwright version, browser version, viewport, locale, time zone, base URL, data, feature flags and the deployed commit.
-3. Reproduce locally with the CI image: `docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.0-noble bash`, then `CI=1 npx playwright test path/to/spec.ts --trace on --workers=1`.
+3. Reproduce locally with the CI image: `docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble bash`, then `CI=1 npx playwright test path/to/spec.ts --trace on --workers=1`.
 4. Repeat the run many times to see the failure rate: `npx playwright test spec.ts --repeat-each=50`.
 5. Fix the cause. Prove it by running the same repeat count after the fix.
 
@@ -231,6 +251,8 @@ Topic: ci-cd | Standard | id: q0700
 **Trap:** "Add a retry". That hides product bugs and races.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why are retries commonly enabled in CI, and why might you disable them?
 
@@ -246,6 +268,8 @@ Topic: ci-cd | Standard | id: q0701
 
 **Source:** https://playwright.dev/docs/test-retries
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What reporters do you use in CI?
 
 Topic: ci-cd | Standard | id: q0702
@@ -259,6 +283,8 @@ Topic: ci-cd | Standard | id: q0702
 **Trap:** Relying on default JUnit output to count flakiness.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you enable traces for CI failures?
 
@@ -274,6 +300,8 @@ Topic: ci-cd | Standard | id: q0703
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### How do you stop flaky tests from blocking CI?
 
 Topic: ci-cd | Standard | id: q0704
@@ -287,6 +315,8 @@ Topic: ci-cd | Standard | id: q0704
 **Trap:** Raising the retry count until the build is green.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### Your pipeline is the slowest step in the release. How do you find where the time goes and cut it?
 
@@ -302,6 +332,8 @@ Topic: ci-cd | Standard | id: q0705
 
 **Source:** https://playwright.dev/docs/ci
 
+Verified: 2026-11-30
+
 ### Pipeline tests pass on every build, but production rollouts still fail. Where do you look?
 
 Topic: ci-cd | Standard | id: q0706
@@ -315,6 +347,8 @@ Topic: ci-cd | Standard | id: q0706
 **Trap:** Blaming the tests. The question is what the tests could not see.
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
+
+Verified: 2026-11-30
 
 ### How do you integrate security testing into CI/CD?
 
@@ -330,6 +364,8 @@ Topic: ci-cd | Standard | id: q0707
 
 **Source:** https://docs.gitlab.com/ci/yaml/
 
+Verified: 2026-11-30
+
 ### How do you control CI versus local execution?
 
 Topic: ci-cd | Standard | id: q0708
@@ -344,6 +380,8 @@ Topic: ci-cd | Standard | id: q0708
 
 **Source:** https://playwright.dev/docs/ci
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What should a CI pipeline do with test data?
 
 Topic: ci-cd | Standard | id: q0709
@@ -357,6 +395,8 @@ Topic: ci-cd | Standard | id: q0709
 **Trap:** A shared "test user" used by every shard.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+Verified: 2026-11-30
 
 ### How do you manage secrets in CI?
 
@@ -379,6 +419,8 @@ Topic: ci-cd | Standard | id: q0710
 
 **Source:** https://docs.gitlab.com/ci/variables/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is pipeline as code and why does it matter?
 
 Topic: ci-cd | Standard | id: q0711
@@ -391,6 +433,8 @@ Topic: ci-cd | Standard | id: q0711
 **Trap:** Thinking it only means "YAML".
 
 **Source:** https://docs.gitlab.com/ci/yaml/
+
+Verified: 2026-11-30
 
 ### Smoke tests versus regression tests in a pipeline: how do you split them?
 
@@ -412,6 +456,8 @@ Topic: ci-cd | Standard | id: q0712
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### Describe an improvement you made to continuous testing in a pipeline. What was the result?
 
 Topic: ci-cd | Standard | id: q0713
@@ -426,6 +472,8 @@ Topic: ci-cd | Standard | id: q0713
 
 **Source:** https://docs.gitlab.com/ci/yaml/
 
+Verified: 2026-11-30
+
 ### How would you run a large parallel UI suite fast and cheap?
 
 Topic: ci-cd | Standard | id: q0714
@@ -439,6 +487,8 @@ Topic: ci-cd | Standard | id: q0714
 **Trap:** Buying bigger machines before measuring.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ## GitLab CI
 
@@ -485,7 +535,7 @@ variables:
 
 e2e:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.65.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   interruptible: true
   parallel: 4
   cache:
@@ -509,7 +559,7 @@ e2e:
 
 report:
   stage: report
-  image: mcr.microsoft.com/playwright:v1.65.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   when: always
   script:
     - npm ci
@@ -538,6 +588,8 @@ What each part does:
 
 **Source:** https://playwright.dev/docs/ci#gitlab-ci
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between cache and artifacts in GitLab CI?
 
 Topic: ci-gitlab | Standard | id: q0716
@@ -552,6 +604,8 @@ Topic: ci-gitlab | Standard | id: q0716
 
 **Source:** https://docs.gitlab.com/ci/caching/
 
+Verified: 2026-11-30
+
 ### What are runners and executors in GitLab?
 
 Topic: ci-gitlab | Standard | id: q0717
@@ -565,6 +619,8 @@ Topic: ci-gitlab | Standard | id: q0717
 **Trap:** Thinking `image:` works with any executor. The shell executor ignores it.
 
 **Source:** https://docs.gitlab.com/ci/runners/
+
+Verified: 2026-11-30
 
 ### How do `rules`, `needs` and `stages` control the order and conditions of jobs?
 
@@ -601,6 +657,8 @@ lint:
 
 **Source:** https://docs.gitlab.com/ci/yaml/#needs
 
+Verified: 2026-11-30
+
 ### How do you store and protect variables in GitLab CI?
 
 Topic: ci-gitlab | Standard | id: q0719
@@ -615,11 +673,13 @@ Topic: ci-gitlab | Standard | id: q0719
 
 **Source:** https://docs.gitlab.com/ci/variables/
 
+Verified: 2026-11-30
+
 ### What is the difference between branch pipelines and merge request pipelines?
 
 Topic: ci-gitlab | Standard | id: q0720
 
-**Say:** A branch pipeline runs on a push to a branch. A merge request pipeline runs for the merge request and can use merge-request-specific variables. If a job has no rules limiting it, both can run for the same commit, which gives duplicate pipelines. I avoid that with `workflow:rules` that pick one source.
+**Say:** A branch pipeline runs on a push to a branch. A merge request pipeline runs for the merge request and can use merge-request-specific variables. If a job's `rules` match both a push and a merge request event, both pipelines can run for the same commit, which gives duplicate pipelines. I avoid that with `workflow:rules` that pick one source.
 
 **Follow-ups:**
 - *Why does it matter for QA?* A duplicate pipeline doubles the load on test environments and shows two results for the same change.
@@ -627,6 +687,8 @@ Topic: ci-gitlab | Standard | id: q0720
 **Trap:** Not noticing two pipelines on one commit.
 
 **Source:** https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/
+
+Verified: 2026-11-30
 
 ### How do you reuse pipeline configuration in GitLab CI?
 
@@ -637,7 +699,7 @@ Topic: ci-gitlab | Standard | id: q0721
 **Full process:**
 ```yaml
 .e2e-base:
-  image: mcr.microsoft.com/playwright:v1.65.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   before_script:
     - npm ci
 
@@ -651,6 +713,8 @@ e2e-chromium:
 
 **Source:** https://docs.gitlab.com/ci/yaml/includes/
 
+Verified: 2026-11-30
+
 ### How do you publish a test report and see results inside a merge request in GitLab?
 
 Topic: ci-gitlab | Standard | id: q0722
@@ -662,6 +726,8 @@ Topic: ci-gitlab | Standard | id: q0722
 
 **Source:** https://docs.gitlab.com/ci/testing/unit_test_reports/
 
+Verified: 2026-11-30
+
 ### How do you handle a manual approval, scheduled run or environment in GitLab CI?
 
 Topic: ci-gitlab | Standard | id: q0723
@@ -672,6 +738,8 @@ Topic: ci-gitlab | Standard | id: q0723
 - *Why does environment tracking help QA?* It answers "which commit is deployed there", which is the first question when a test fails on an environment.
 
 **Source:** https://docs.gitlab.com/ci/environments/
+
+Verified: 2026-11-30
 
 ## GitHub Actions
 
@@ -702,7 +770,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
     strategy:
       fail-fast: false
@@ -770,6 +838,8 @@ What each part does:
 
 **Source:** https://playwright.dev/docs/test-sharding#github-actions-example
 
+Verified: 2026-11-30
+
 ### What are workflows, jobs, steps and runners in GitHub Actions?
 
 Topic: ci-github | Standard | id: q0725
@@ -780,6 +850,8 @@ Topic: ci-github | Standard | id: q0725
 - *How do jobs share files?* Not by disk. They pass them as artifacts, or small values as job outputs.
 
 **Source:** https://docs.github.com/en/actions/get-started/understanding-github-actions
+
+Verified: 2026-11-30
 
 ### How do secrets and OIDC work in GitHub Actions?
 
@@ -794,6 +866,8 @@ Topic: ci-github | Standard | id: q0726
 **Trap:** Giving the workflow write access to everything by default.
 
 **Source:** https://docs.github.com/en/actions/concepts/security/openid-connect
+
+Verified: 2026-11-30
 
 ### How do you cache dependencies in GitHub Actions?
 
@@ -815,6 +889,8 @@ Use this only without the Playwright container. The official docs say caching br
 
 **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
 
+Verified: 2026-11-30
+
 ### How do you reuse workflows or limit parallel runs in GitHub Actions?
 
 Topic: ci-github | Standard | id: q0728
@@ -825,6 +901,8 @@ Topic: ci-github | Standard | id: q0728
 - *Matrix size limit?* A matrix can run many jobs at once, so I watch runner minutes and the environment capacity.
 
 **Source:** https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
+
+Verified: 2026-11-30
 
 ## Jenkins
 
@@ -837,7 +915,7 @@ Topic: ci-jenkins | Standard | id: q0729
 **Full process:** A declarative `Jenkinsfile` I would write:
 ```groovy
 pipeline {
-  agent { docker { image 'mcr.microsoft.com/playwright:v1.65.0-noble' } }
+  agent { docker { image 'mcr.microsoft.com/playwright:v1.65.1-noble' } }
   environment {
     CI = 'true'
     API_TOKEN = credentials('e2e-api-token')
@@ -867,6 +945,8 @@ pipeline {
 
 **Source:** https://www.jenkins.io/doc/book/pipeline/syntax/
 
+Verified: 2026-11-30, Playwright 1.65.1
+
 ### What is the difference between a controller and an agent, and between freestyle jobs and pipelines in Jenkins?
 
 Topic: ci-jenkins | Standard | id: q0730
@@ -880,6 +960,8 @@ Topic: ci-jenkins | Standard | id: q0730
 
 **Source:** https://www.jenkins.io/doc/book/managing/nodes/
 
+Verified: 2026-11-30
+
 ### How do you manage credentials in Jenkins and reuse pipeline code?
 
 Topic: ci-jenkins | Standard | id: q0731
@@ -891,6 +973,8 @@ Topic: ci-jenkins | Standard | id: q0731
 - *How does a pipeline use a shared library?* `@Library('qa-steps') _` at the top of the Jenkinsfile. Custom steps live in the library's `vars/` folder, for example `runPlaywright()`.
 
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
+
+Verified: 2026-11-30
 
 ## Azure DevOps
 
@@ -905,6 +989,8 @@ Topic: ci-azure | Standard | id: q0732
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines
 
+Verified: 2026-11-30
+
 ### How would you integrate automated tests with cloud platforms such as AWS or Azure?
 
 Topic: ci-azure | Standard | id: q0733
@@ -916,6 +1002,8 @@ Topic: ci-azure | Standard | id: q0733
 - *What are the Azure equivalents of a registry, a secret store and object storage?* Azure Container Registry, Key Vault and Blob Storage. If you have used them, say what for; if not, say so.
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines
+
+Verified: 2026-11-30
 
 ## Docker and Kubernetes
 
@@ -933,6 +1021,8 @@ Topic: docker-k8s | Standard | id: q0734
 
 **Source:** https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
 
+Verified: 2026-11-30
+
 ### What happens when `docker run` starts a test container?
 
 Topic: docker-k8s | Standard | id: q0735
@@ -945,6 +1035,8 @@ Topic: docker-k8s | Standard | id: q0735
 
 **Source:** https://docs.docker.com/reference/cli/docker/container/run/
 
+Verified: 2026-11-30
+
 ### Write a Dockerfile to run a Playwright suite.
 
 Topic: docker-k8s | Standard | id: q0736
@@ -953,7 +1045,7 @@ Topic: docker-k8s | Standard | id: q0736
 
 **Full process:**
 ```dockerfile
-FROM mcr.microsoft.com/playwright:v1.65.0-noble
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 WORKDIR /work
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -973,6 +1065,8 @@ CMD ["npx", "playwright", "test"]
 **Trap:** Copying the whole repository before `npm ci`, which invalidates the install cache on every change.
 
 **Source:** https://playwright.dev/docs/docker
+
+Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you use Docker Compose for a test environment?
 
@@ -1018,6 +1112,8 @@ Run: `docker compose up --abort-on-container-exit --exit-code-from e2e`, then `d
 
 **Source:** https://docs.docker.com/reference/compose-file/services/
 
+Verified: 2026-11-30
+
 ### Explain Docker networking and volumes for test setups.
 
 Topic: docker-k8s | Standard | id: q0738
@@ -1028,6 +1124,8 @@ Topic: docker-k8s | Standard | id: q0738
 - *Container needs the host's service?* Use `host.docker.internal`, or add `--add-host` with `host-gateway` on Linux.
 
 **Source:** https://docs.docker.com/engine/storage/volumes/
+
+Verified: 2026-11-30
 
 ### How do you get logs from a crashed container?
 
@@ -1040,6 +1138,8 @@ Topic: docker-k8s | Standard | id: q0739
 
 **Source:** https://docs.docker.com/reference/cli/docker/container/logs/
 
+Verified: 2026-11-30
+
 ### What is the difference between Docker and Kubernetes?
 
 Topic: docker-k8s | Standard | id: q0740
@@ -1050,6 +1150,8 @@ Topic: docker-k8s | Standard | id: q0740
 - *When to graduate from Compose to Kubernetes?* When you need per-branch isolated environments, resource limits, or the product itself runs on Kubernetes so test environments should match it.
 
 **Source:** https://kubernetes.io/docs/concepts/overview/
+
+Verified: 2026-11-30
 
 ### What is a Pod, a Deployment and a Service in Kubernetes?
 
@@ -1062,6 +1164,8 @@ Topic: docker-k8s | Standard | id: q0741
 - *Pod pending or crash-looping?* `kubectl describe pod` shows events, such as unschedulable resources or an image pull error; `kubectl logs --previous` shows why it crashed.
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/pods/
+
+Verified: 2026-11-30
 
 ### How did you use Kubernetes as a QA engineer?
 
@@ -1084,6 +1188,8 @@ Topic: docker-k8s | Standard | id: q0742
 **Trap:** Claiming Helm or cluster operations you did not do.
 
 **Source:** https://kubernetes.io/docs/reference/kubectl/quick-reference/
+
+Verified: 2026-11-30
 
 ### Show a minimal Kubernetes Job that runs a containerised test suite.
 
@@ -1119,6 +1225,8 @@ spec:
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/controllers/job/
 
+Verified: 2026-11-30
+
 ### Why are containers useful for parallel and repeatable test execution?
 
 Topic: docker-k8s | Standard | id: q0744
@@ -1129,6 +1237,8 @@ Topic: docker-k8s | Standard | id: q0744
 - *Limits?* Memory and shared memory per container; too many browsers in one container crash it.
 
 **Source:** https://playwright.dev/docs/docker
+
+Verified: 2026-11-30
 
 ### How do you create an isolated test environment per pull request?
 
@@ -1141,6 +1251,8 @@ Topic: docker-k8s | Standard | id: q0745
 
 **Source:** https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
 
+Verified: 2026-12-01
+
 ### How do you run load tests against a Kubernetes application?
 
 Topic: docker-k8s | Standard | id: q0746
@@ -1152,6 +1264,8 @@ Topic: docker-k8s | Standard | id: q0746
 - *Why not the shared test environment?* The load disturbs other teams' tests, and their traffic disturbs your numbers.
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/pods/
+
+Verified: 2026-12-01
 
 ## AWS and cloud
 
@@ -1168,6 +1282,8 @@ Topic: cloud-aws | Standard | id: q0747
 **Trap:** Claiming a cloud because a CV mentioned it. If that happened, say plainly that it was an error and state the cloud you have actually used.
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+
+Verified: 2026-12-01
 
 ### How do you build and publish a Docker image to ECR for CI?
 
@@ -1188,6 +1304,8 @@ Topic: cloud-aws | Standard | id: q0748
 **Trap:** Pushing to a repository that does not exist. By default ECR does not create it on push (only a matching repository creation template with create-on-push does), so create it first (`aws ecr create-repository` or infrastructure code). Also, a tag is overwritable unless the repository has tag immutability turned on, so "immutable by convention" is not enforced.
 
 **Source:** https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html
+
+Verified: 2026-12-01
 
 ### How do you read a secret from AWS Secrets Manager in a test run?
 
@@ -1210,6 +1328,8 @@ Then run `npx playwright test`. If the secret holds JSON, parse a field with `jq
 
 **Source:** https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/get-secret-value.html
 
+Verified: 2026-12-01
+
 ### What roles does S3 play in a tester's work?
 
 Topic: cloud-aws | Standard | id: q0750
@@ -1219,9 +1339,11 @@ Topic: cloud-aws | Standard | id: q0750
 **Follow-ups:**
 - *Command to upload a report?* `aws s3 cp playwright-report s3://<bucket>/<run-id>/ --recursive`.
 
-**Trap:** Making the report bucket public so the team can open it. Traces and HAR files can hold tokens, cookies and customer data. Keep the bucket private and share a time-limited presigned URL.
+**Trap:** Making the report bucket public so the team can open it. Traces and HAR files can hold tokens, cookies and customer data. Keep the bucket private and share a time-limited presigned URL to one file, such as a zipped report, because a presigned URL opens a single object.
 
 **Source:** https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+
+Verified: 2026-12-01
 
 ### How do you reach an EKS cluster to check a test environment?
 
@@ -1242,6 +1364,8 @@ Topic: cloud-aws | Standard | id: q0751
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html
 
+Verified: 2026-12-01
+
 ### How do you keep cloud test infrastructure cost under control?
 
 Topic: cloud-aws | Standard | id: q0752
@@ -1255,6 +1379,8 @@ Topic: cloud-aws | Standard | id: q0752
 **Trap:** Cutting cost by removing test coverage or parallel workers without measuring. The pipeline gets slower and the cost may not change. Find the spend first, per tag or per environment, and fix the largest part.
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+
+Verified: 2026-12-01
 
 ### Have you used Google Cloud?
 
@@ -1270,19 +1396,23 @@ Topic: cloud-aws | Standard | id: q0753
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
 
+Verified: 2026-12-01
+
 ### How do you use cloud device farms or cloud browsers?
 
 Topic: cloud-aws | Standard | id: q0754
 
-**Say:** BrowserStack provides browser and device coverage that cannot be run locally. Use it for specific gaps, not as the main run, because cloud sessions are slower and cost money per minute. If you have used it, say what coverage it gave you; if not, say so plainly.
+**Say:** BrowserStack provides browser and device coverage that cannot be run locally. Use it for specific gaps, not as the main run, because cloud sessions are slower than local runs and the plans cost money, priced by parallel sessions or users. If you have used it, say what coverage it gave you; if not, say so plainly.
 
 **Follow-ups:**
 - *How does a cloud browser reach an app that is not public?* Through a tunnel from the provider, such as BrowserStack Local, or by testing a deployed preview environment.
-- *Why is it not the main run?* Sessions are slower and cost money per minute, so local and CI runs stay the fast feedback loop.
+- *Why is it not the main run?* Sessions are slower and the plans cost money, so local and CI runs stay the fast feedback loop.
 
 **Trap:** Running the whole suite on every browser and device on every commit. It is slow and costly. Choose the matrix by traffic and risk, run a small set per merge, and the full set nightly.
 
 **Source:** https://playwright.dev/docs/browsers
+
+Verified: 2026-12-01
 
 ## Git
 
@@ -1308,6 +1438,8 @@ Topic: git | Standard | id: q0755
 
 **Source:** https://git-scm.com/docs/git-rebase
 
+Verified: 2026-12-01
+
 ### How do you resolve a merge conflict?
 
 Topic: git | Standard | id: q0756
@@ -1329,6 +1461,8 @@ Topic: git | Standard | id: q0756
 
 **Source:** https://git-scm.com/docs/git-merge
 
+Verified: 2026-11-30
+
 ### What does cherry-pick do and when do you use it?
 
 Topic: git | Standard | id: q0757
@@ -1347,6 +1481,8 @@ Topic: git | Standard | id: q0757
 **Trap:** Using cherry-pick as the normal way to move work between branches. It loses the link between commits.
 
 **Source:** https://git-scm.com/docs/git-cherry-pick
+
+Verified: 2026-11-30
 
 ### How do you use git bisect to find the commit that introduced a regression?
 
@@ -1370,6 +1506,8 @@ Topic: git | Standard | id: q0758
 
 **Source:** https://git-scm.com/docs/git-bisect
 
+Verified: 2026-11-30
+
 ### What branching strategies do you know?
 
 Topic: git | Standard | id: q0759
@@ -1384,19 +1522,23 @@ Topic: git | Standard | id: q0759
 
 **Source:** https://trunkbaseddevelopment.com/
 
+Verified: 2026-11-30
+
 ### What is the difference between `git fetch` and `git pull`?
 
 Topic: git | Standard | id: q0760
 
-**Say:** `git fetch` downloads new commits and updates remote-tracking branches like `origin/main`, without touching the working copy. `git pull` is fetch plus an integration step, merge by default, or rebase with `--rebase`. Fetch first and look, then rebase or merge on purpose.
+**Say:** `git fetch` downloads new commits and updates remote-tracking branches like `origin/main`, without touching the working copy. `git pull` is fetch plus an integration step: a fast-forward when possible, and when my branch and the remote have diverged it stops until I choose merge (`--no-rebase`) or rebase (`--rebase`), or set `pull.rebase`. Fetch first and look, then rebase or merge on purpose.
 
 **Follow-ups:**
 - *How do you see what a fetch brought?* `git log HEAD..origin/main` lists the new commits, and `git diff HEAD...origin/main` shows their changes.
 - *What does `git pull --rebase` do?* It fetches, then replays my local commits on top of the upstream ones instead of merging.
 
-**Trap:** Thinking `git pull` only downloads. It also merges, and that can create a merge commit or stop on a conflict. `git pull --ff-only` refuses anything that is not a fast-forward.
+**Trap:** Thinking `git pull` only downloads. It also updates my branch, and with merge or rebase chosen it can create a merge commit or stop on a conflict. `git pull --ff-only` refuses anything that is not a fast-forward.
 
 **Source:** https://git-scm.com/docs/git-fetch
+
+Verified: 2026-11-30
 
 ### What is the difference between `git reset` and `git revert`?
 
@@ -1412,6 +1554,8 @@ Topic: git | Standard | id: q0761
 
 **Source:** https://git-scm.com/docs/git-revert
 
+Verified: 2026-11-30
+
 ### How do you inspect history and find who changed something?
 
 Topic: git | Standard | id: q0762
@@ -1425,6 +1569,8 @@ Topic: git | Standard | id: q0762
 **Trap:** Reading `git blame` as "who introduced this". It shows who touched the line last, which may be a reformat or a move. Use `git log -S` or `git log -L` for the origin, or ignore the formatting commit with `--ignore-revs-file`.
 
 **Source:** https://git-scm.com/docs/git-log
+
+Verified: 2026-11-30
 
 ### How do you save unfinished work, or work on two branches at once?
 
@@ -1440,6 +1586,8 @@ Topic: git | Standard | id: q0763
 
 **Source:** https://git-scm.com/docs/git-stash
 
+Verified: 2026-11-30
+
 ### What are the basic Git commands you use every day?
 
 Topic: git | Standard | id: q0764
@@ -1454,6 +1602,8 @@ Topic: git | Standard | id: q0764
 
 **Source:** https://git-scm.com/docs/git-diff
 
+Verified: 2026-11-30
+
 ### How do you review a merge request as QA?
 
 Topic: git | Standard | id: q0765
@@ -1467,6 +1617,8 @@ Topic: git | Standard | id: q0765
 **Trap:** Approving because CI is green. A green pipeline shows that the tests that exist passed, not that the change is covered. Another miss is spending the review on style that a linter already checks.
 
 **Source:** https://git-scm.com/docs/gitworkflows
+
+Verified: 2026-11-30
 
 ## Linux, logs and observability
 
@@ -1492,6 +1644,8 @@ Topic: linux-observability | Core | id: q0766
 
 **Source:** https://www.gnu.org/software/grep/manual/grep.html
 
+Verified: 2026-11-30
+
 ### A test failed. How do you use logs to find the cause?
 
 Topic: linux-observability | Core | id: q0767
@@ -1506,6 +1660,8 @@ Topic: linux-observability | Core | id: q0767
 
 **Source:** https://www.elastic.co/docs/explore-analyze/discover
 
+Verified: 2026-11-30
+
 ### How do you use Sentry as a QA engineer?
 
 Topic: linux-observability | Core | id: q0768
@@ -1519,6 +1675,8 @@ Topic: linux-observability | Core | id: q0768
 
 **Source:** https://docs.sentry.io/product/issues/
 
+Verified: 2026-11-30
+
 ### How do you use Kibana?
 
 Topic: linux-observability | Core | id: q0769
@@ -1529,9 +1687,11 @@ Topic: linux-observability | Core | id: q0769
 - *Narrow the time range first?* Yes, a wide range is slow and noisy.
 - *What is the ELK stack?* Elasticsearch to store and search, Logstash or shippers to collect and parse, Kibana to look.
 
-**Trap:** Reading "no results" as "no error" with the wrong time range or index pattern. Check the range, the time zone and the index before concluding anything.
+**Trap:** Reading "no results" as "no error" with the wrong time range or data view (called an index pattern in older Kibana). Check the range, the time zone and the data view before concluding anything.
 
 **Source:** https://www.elastic.co/docs/explore-analyze/discover
+
+Verified: 2026-11-30
 
 ### Have you used Grafana or monitoring dashboards?
 
@@ -1545,6 +1705,8 @@ Topic: linux-observability | Core | id: q0770
 **Trap:** Reading a dashboard without checking the aggregation and time range. An averaged graph hides short spikes, so look at a high percentile such as p95, and compare with the deploy time.
 
 **Source:** https://grafana.com/docs/grafana/latest/fundamentals/
+
+Verified: 2026-11-30
 
 ### Do you use OpenTelemetry?
 
@@ -1560,6 +1722,8 @@ Topic: linux-observability | Standard | id: q0771
 
 **Source:** https://opentelemetry.io/docs/what-is-opentelemetry/
 
+Verified: 2026-11-30
+
 ### What is observability, and how does it help testing?
 
 Topic: linux-observability | Standard | id: q0772
@@ -1572,6 +1736,8 @@ Topic: linux-observability | Standard | id: q0772
 **Trap:** Saying observability is just monitoring or dashboards. Monitoring watches for failures you predicted. Observability is being able to ask new questions of the data when something unexpected happens.
 
 **Source:** https://opentelemetry.io/docs/what-is-opentelemetry/
+
+Verified: 2026-11-30
 
 ### What basic Linux skills does a QA engineer need?
 
@@ -1592,6 +1758,8 @@ Topic: linux-observability | Standard | id: q0773
 
 **Source:** https://man7.org/linux/man-pages/man1/tail.1.html
 
+Verified: 2026-11-30
+
 ## Rare tools from the ads
 
 ### How would you use AWS CloudWatch or New Relic as a tester?
@@ -1602,6 +1770,8 @@ Topic: ops-monitoring | Niche | id: q0774
 
 **Source:** https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html and https://docs.newrelic.com/docs/new-relic-solutions/get-started/intro-new-relic/
 
+Verified: 2026-11-30
+
 ### What is AWS AppConfig, and how do you test a feature behind it?
 
 Topic: ops-monitoring | Niche | id: q0775
@@ -1609,3 +1779,5 @@ Topic: ops-monitoring | Niche | id: q0775
 **Say:** AppConfig has not been used. It is an AWS service for feature flags and configuration, so behaviour can change in production without a new deployment, including a gradual rollout. Both flag states would be tested, plus the moment the flag changes while a user is mid-flow. What happens if the configuration can't be fetched would also be checked. The tests must set the flag themselves and not depend on what the environment happens to hold.
 
 **Source:** https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html
+
+Verified: 2026-11-30
