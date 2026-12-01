@@ -19,9 +19,9 @@ function mockPaint() {
 // tools/build.py term_found() is the same rule for the content check.
 const kpWords = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
 function termFound(term, w) {
-  const t = kpWords(term), n = t.length;
+  const t = kpWords(term), n = t.length, joined = t.join('');
   for (let i = 0; n && i + n <= w.length; i++) if (t.every((x, j) => j === n - 1 ? w[i + j].startsWith(x) : w[i + j] === x)) return true;
-  return false;
+  return n > 1 && w.some(x => x.startsWith(joined));  // a term of several words, written together: `set up` in "setup"
 }
 const WHITTAKER = 'https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html';
 const ANGLES = [

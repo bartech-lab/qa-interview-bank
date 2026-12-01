@@ -2552,9 +2552,9 @@ Output: `start`, `a1`, `b1`, `executor`, `end`, `a2`, `then`, `timeout`. The pro
 
 **Key points:**
 - Synchronous code runs first, top to bottom, including the async body up to its first await {synchronous | sync | top to bottom}
-- Microtasks run next, in queue order; promise and then callbacks and queueMicrotask {promise | then callback | queuemicrotask | queue microtask | micro task}
+- Microtasks run next, in queue order; promise and then callbacks and queueMicrotask {promise | then callback | queuemicrotask | queue microtask}
 - The await continuation is queued as a microtask and runs before timers {await | continuation}
-- Timers such as setTimeout are macrotasks and run last, even with zero delay {timeout | settimeout | set timeout | timer | macro task}
+- Timers such as setTimeout are macrotasks and run last, even with zero delay {timeout | settimeout | set timeout | timer}
 
 Verified: 2026-11-30, Node 26.13.1
 

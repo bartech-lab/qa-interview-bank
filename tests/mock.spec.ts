@@ -353,6 +353,17 @@ for (const [how, o, typed] of [
   });
 }
 
+test('FM131 page: a term of several words is found written together at a word start, as in the build', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: [
+    { text: 'Prepares the state', terms: ['set up'] },
+    { text: 'Points at the app', terms: ['base url'] },
+    { text: 'Not inside a word', terms: ['auto wait'] },
+  ] });
+  await showWith(page, 'The setup step reads baseURL; it never uses an otoautowait helper.');
+  await expect(page.locator('#mock-keys')).toContainText('Key points: 2 of 3 found in your answer');
+  await expect(page.locator('#mock-keys li.missing')).toContainText('Not inside a word');
+});
+
 for (const [how, typed] of [['nothing typed', undefined], ['only spaces typed', '   ']] as const) {
   test(`FM133 ${how}: "Key points" heading, 3 items, no marks, no count`, async ({ open }) => {
     const page = await mockWith(open, { keyPoints: POINTS });

@@ -98,12 +98,14 @@ def words(text: str) -> list[str]:
 
 
 def term_found(term: str, text: str | list[str]) -> bool:
-    """A term starts a word of the text and its words follow in order; its last word is a prefix (docs/phase18-spec.md)."""
+    """A term starts a word of the text and its words follow in order; its last word is a prefix. A term of several words is
+    also found written together at a word start: `set up` in "setup" (docs/phase18-spec.md)."""
     t, w = words(term), words(text) if isinstance(text, str) else text
     if not t:
         return False
-    n = len(t)
-    return any(w[i:i + n - 1] == t[:-1] and w[i + n - 1].startswith(t[-1]) for i in range(len(w) - n + 1))
+    n, joined = len(t), "".join(t)
+    return any(w[i:i + n - 1] == t[:-1] and w[i + n - 1].startswith(t[-1]) for i in range(len(w) - n + 1)) \
+        or (n > 1 and any(x.startswith(joined) for x in w))
 
 
 def answer_text(md: str) -> str:

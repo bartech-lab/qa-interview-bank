@@ -14,7 +14,7 @@ Not in this phase: a saved grade, a key-point view outside the Mock interview, k
 
 - **Answer text**: the question's Markdown below its `Topic:` line, without the key-points block and the Verified line.
 - **Normalised text**: the text in lower case, with every character that is not a letter or a digit replaced by a space, and runs of spaces collapsed to one. `Web-first` and `` `web first` `` both become `web first`; `re-reads` becomes `re reads`.
-- **A term is found in a text** when the normalised term starts a word of the normalised text and the following words match in order. A term is a word prefix: `retr` is found in "it retries"; `wait` is not found in "await" (it does not start a word there). A term of several words must match word for word, with the last word as a prefix: `auto wait` is found in "auto-waiting".
+- **A term is found in a text** when the normalised term starts a word of the normalised text and the following words match in order. A term is a word prefix: `retr` is found in "it retries"; `wait` is not found in "await" (it does not start a word there). A term of several words must match word for word, with the last word as a prefix: `auto wait` is found in "auto-waiting". A term of several words is also found when its words written together start a word of the text: `set up` is found in "setup", `base url` in "baseURL", but not in "reset" (added 2026-12-01: learners write compounds both ways; across all 1,060 answers the new matches were almost all the same word written together, such as setup, backend, baseURL, teardown). A one-word term is not split: `setup` is not found in "set up", so write the spaced form.
 - **A key point is found** when at least one of its terms is found.
 - In code: `build.words(text)` gives the normalised words, `build.term_found(term, text)` says whether a term is found (`tools/build.py`); the page has the same rule in `src/js/mock.js`. FM131's rows test the matcher itself, so a row may use a term the content check would refuse (`5 s` is under 3 characters).
 
@@ -78,6 +78,7 @@ The terms are checked against the bank's own "How would you test" answers (secti
 | FM | Case | Expected |
 |---|---|---|
 | FM131 | Matching table: `retr` in "it retries"; `wait` in "await"; `auto wait` in "auto-waiting"; `web first` in "`web-first`"; `5 s` in "5 seconds"; `5 s` in "15 s"; `toBeVisible` in "tobevisible()"; `Ü` terms (`überprüf` in "Überprüfung") | found, not found, found, found, found, not found, found, found |
+| FM131 joined | `set up` in "the setup step", `base url` in "baseURL", `auto wait` in "autowaiting"; not `set up` in "a reset upload" or "it sets up"; not `setup` in "set up"; on the page, the same three terms against one typed answer | found, found, found; not found ×3; page: 2 of 3 |
 | FM132 | Mock, a question given 3 key points, typed text matching 2 | `Key points: 2 of 3 found in your answer`; 2 items `found`, 1 `missing`, each with its words |
 | FM132 gap | Key points typed, key points with nothing typed, and both boxes on a "How would you test" question | each box ends at least 8 px above the block under it, so it does not read as one block with the short answer (added 2026-12-01 after the live screenshot) |
 | FM133 | Mock, the same question, nothing typed (and only spaces) | `Key points` heading, 3 items, no marks, no count |

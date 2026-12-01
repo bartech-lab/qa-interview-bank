@@ -294,6 +294,13 @@ class KeyPointMatching(unittest.TestCase):
         ("Retr", "IT RETRIES", True),
         ("re read", "it re-reads", True),
         ("retries", "retr", False),
+        # A term of several words is also found written together at a word start (2026-12-01 follow-up).
+        ("set up", "the setup step", True),
+        ("base url", "set baseURL in the config", True),
+        ("auto wait", "autowaiting", True),
+        ("set up", "a reset upload", False),
+        ("set up", "it sets up", False),
+        ("setup", "set up", False),
     ]
 
     def test_fm131_term_found_table(self):

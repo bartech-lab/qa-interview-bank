@@ -66,7 +66,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 ```
 
 - One line per point: `- `, the text the learner sees, then its terms in `{ }`, separated by ` | `. No `{` or `}` inside the text.
-- A point is found when one of its terms starts a word of the typed answer, ignoring case and punctuation. `retr` matches "retries"; `wait` does not match "await"; a term of several words must match word for word (`auto wait` matches "auto-waiting").
+- A point is found when one of its terms starts a word of the typed answer, ignoring case and punctuation. `retr` matches "retries"; `wait` does not match "await"; a term of several words must match word for word (`auto wait` matches "auto-waiting"), or written together (`set up` matches "setup"). A one-word term is not split (`setup` does not match "set up"), so write the spaced form.
 - `tools/content_check.py` fails when:
   - the block is malformed or not right before the Verified line;
   - there are fewer than 2 or more than 6 points;
