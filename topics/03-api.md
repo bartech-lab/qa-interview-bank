@@ -108,6 +108,12 @@ What it produces: one POST, then a series of GETs spaced 0.5 s, 1 s and then 2 s
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202
 
+**Key points:**
+- The 201 response means the resource already exists, so it can be read right away {created | exist | right away}
+- The 202 response means the request was accepted but processing may still fail later {accepted | process later | processed later | may fail | may still fail}
+- After a 202, the test must poll a status URL until the job reaches a final state {poll | status url | final state}
+- Asserting the final result straight after a 202 causes a race condition {race | straight after}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What does a 201 response return?
@@ -1737,6 +1743,11 @@ Topic: api-tools | Core | id: q0353
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
+**Key points:**
+- Collection groups requests in folders by feature, with shared auth and scripts set once {folder | by feature | set once}
+- Environments hold per-target variables such as staging and local, with a baseUrl {variable | staging | baseurl | base url | per target}
+- Secrets belong in secure variables or Postman Vault, never in the shared collection {secure | vault | secret}
+
 Verified: 2026-11-30
 
 ### How do you write tests and chain requests in Postman?
@@ -1781,6 +1792,12 @@ What it produces: a green or red line per `pm.test`, and an environment variable
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
+**Key points:**
+- Tests are JavaScript in the post-response script, using pm.test and assertions {pm test | pm expect | post response}
+- Chain requests by saving a value to an environment variable and reusing it {pm environment set | environment variable | saves a value | save a value}
+- Pre-request scripts prepare data before the request is sent {pre request | prerequest | prepare data}
+- Keep one idea per test, since the first failure hides the others {one idea per test | one assertion per test | first failure}
+
 Verified: 2026-11-30
 
 ### How do you run Postman tests from the command line and in CI?
@@ -1812,6 +1829,12 @@ What it produces: a console summary table, a JUnit XML file, and a non-zero exit
 **Trap:** Never checking that a failing test really turns the pipeline red. Prove it once with a deliberate failure.
 
 **Source:** https://learning.postman.com/docs/collections/using-newman-cli/newman-options/
+
+**Key points:**
+- Newman is the command-line runner for Postman collections {newman}
+- Export the collection and environment as files to run them {export}
+- A failed assertion makes Newman exit with code 1 and fail CI {exit code | non zero | nonzero}
+- Add a JUnit reporter so CI shows results; verify with a deliberate failure {junit | reporter | deliberate}
 
 Verified: 2026-11-30
 
@@ -2488,6 +2511,13 @@ Topic: api-integration | Core | id: q0381
 
 **Source:** https://docs.stripe.com/webhooks
 
+**Key points:**
+- The sender signs the raw body with a shared secret via HMAC {hmac | sha 256 | sha256}
+- Receiver recomputes the signature and compares in constant time {constant time | timingsafeequal | timing safe}
+- Timestamp lets the receiver reject old requests and stop replay {timestamp | replay | tolerance}
+- Common bug: parsing then re-serialising the body breaks verification {raw body | re serialis | re serializ | reserialis | reserializ}
+- Test with a tampered body, a missing header and a wrong secret {tamper | missing header | wrong secret | changed character}
+
 Verified: 2026-11-30, Node 26.13.1
 
 ### How do you handle duplicate and out-of-order webhooks in tests?
@@ -2600,6 +2630,12 @@ Topic: api-integration | Core | id: q0384
 **Trap:** Running the whole regression suite against the real third party.
 
 **Source:** https://docs.stripe.com/webhooks
+
+**Key points:**
+- Test your own logic against a fake of the third party, fast and deterministic {double | fake | mock}
+- Check real behaviour in the provider's sandbox or dev store {sandbox | dev store | development store}
+- Validate the contract against the provider's published schema {schema | contract}
+- Test failure cases: 429, 5xx, timeouts, expired credentials {429 | 5xx | timeout | expir}
 
 Verified: 2026-11-30
 
@@ -2901,6 +2937,12 @@ Topic: messaging | Core | id: q0398
 **Trap:** Saying a queue delivers each message exactly once. Most deliver at least once, so a test must cover the same message arriving twice.
 
 **Source:** https://docs.confluent.io/kafka/design/delivery-semantics.html
+
+**Key points:**
+- Message queue lets a sender hand work to a receiver that processes it later, decoupled {async | asynchronous | does not wait | decoupl}
+- Kafka is an event log: producers append to topics, consumers read at own pace {kafka | event log | offset}
+- Delivery is usually at-least-once, so consumers can see the same message twice {at least once | twice | same message}
+- Queue messages are removed after acknowledgement; Kafka events persist for retention time {acknowledg | retention | re read}
 
 Verified: 2026-11-30
 
