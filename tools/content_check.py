@@ -23,7 +23,7 @@ import build  # noqa: E402  (the Verified line's parser and the tool table are t
 
 ROOT = Path(__file__).resolve().parent.parent
 # Topic files whose content review is done (gate 4): every question in them needs its Verified line. All twelve = gate 4 met.
-VERIFIED_FILES = {"01-playwright.md", "02-typescript-javascript.md", "03-api.md", "04-sql-databases.md", "05-testing-fundamentals.md", "06-framework-and-flaky.md", "07-ci-docker-cloud.md", "08-ai-testing-and-tools.md", "09-mobile.md", "11-agile-leadership.md", "13-live-coding.md"}
+VERIFIED_FILES = {"01-playwright.md", "02-typescript-javascript.md", "03-api.md", "04-sql-databases.md", "05-testing-fundamentals.md", "06-framework-and-flaky.md", "07-ci-docker-cloud.md", "08-ai-testing-and-tools.md", "09-mobile.md", "10-performance-security-a11y.md", "11-agile-leadership.md", "13-live-coding.md"}
 TOPIC = re.compile(r"^Topic: (\S+) \| (Core|Standard|Niche) \| id: (q\d{4})$", re.M)
 OPTIONAL = ("Trap", "Full process", "Follow-ups", "Source")
 # A link in a Source part: a Markdown link target, a bare URL, or a bare domain-like word such as www.example.com.

@@ -27,6 +27,8 @@ Topic: performance | Core | id: q0885
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
+Verified: 2026-12-01
+
 ### Which performance metrics do you look at, and what are p95 and throughput?
 
 Topic: performance | Core | id: q0886
@@ -49,6 +51,8 @@ Topic: performance | Core | id: q0886
 
 **Source:** https://jmeter.apache.org/usermanual/generating-dashboard.html
 
+Verified: 2026-12-01
+
 ### What is JMeter, and how do you run a load test with it?
 
 Topic: performance | Core | id: q0887
@@ -66,12 +70,14 @@ Topic: performance | Core | id: q0887
 8. For large load, size the machine and the Java heap (the default is 1 GB), or run several command-line instances in distributed mode.
 
 **Follow-ups:**
-- *Why not run in the GUI?* The docs say not to run load tests in GUI mode, because it consumes resources and distorts the measurement.
+- *Why not run in the GUI?* The docs say to use the GUI only to build and debug the plan, and to run load tests in command-line mode. The GUI itself uses CPU and memory, which skews the numbers.
 - *What if JMeter itself is the bottleneck?* Then the numbers are wrong. Watch the load generator's CPU and network, and add machines.
 
 **Trap:** Saying JMeter tests the browser or front-end rendering. It tests the server's response to requests.
 
 **Source:** https://jmeter.apache.org/usermanual/get-started.html
+
+Verified: 2026-12-01
 
 ### How would you find a performance bottleneck?
 
@@ -95,6 +101,8 @@ Topic: performance | Core | id: q0888
 **Trap:** Claiming you found bottlenecks when you built baselines. The honest bounded answer plus a clear method is stronger.
 
 **Source:** https://jmeter.apache.org/usermanual/best-practices.html
+
+Verified: 2026-12-01
 
 ### What is k6, and how is it different from JMeter?
 
@@ -137,6 +145,8 @@ export default function () {
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
+Verified: 2026-12-01
+
 ### What are Core Web Vitals, and what are the good thresholds?
 
 Topic: performance | Standard | id: q0890
@@ -158,6 +168,8 @@ Topic: performance | Standard | id: q0890
 
 **Source:** https://web.dev/articles/vitals
 
+Verified: 2026-12-01
+
 ### What is Lighthouse, and what are its limits?
 
 Topic: performance | Standard | id: q0891
@@ -178,6 +190,8 @@ Topic: performance | Standard | id: q0891
 **Trap:** Treating the Lighthouse accessibility score as a compliance statement.
 
 **Source:** https://developer.chrome.com/docs/lighthouse/overview
+
+Verified: 2026-12-01
 
 ### How do you handle dynamic values such as tokens and test data in a load test?
 
@@ -201,6 +215,8 @@ Topic: performance | Standard | id: q0892
 
 **Source:** https://jmeter.apache.org/usermanual/get-started.html
 
+Verified: 2026-12-01
+
 ### How do you set up performance testing in a team that has none?
 
 Topic: performance | Standard | id: q0893
@@ -223,6 +239,8 @@ Topic: performance | Standard | id: q0893
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
+Verified: 2026-12-01
+
 ### How do you test the performance of the front end in an E2E suite?
 
 Topic: performance | Standard | id: q0894
@@ -244,6 +262,8 @@ Topic: performance | Standard | id: q0894
 
 **Source:** https://developer.chrome.com/docs/lighthouse/overview
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### Why do tests that pass in headed mode fail in headless mode, and what does it say about performance?
 
 Topic: performance | Standard | id: q0895
@@ -263,6 +283,8 @@ Topic: performance | Standard | id: q0895
 **Trap:** Increasing timeouts globally.
 
 **Source:** https://playwright.dev/docs/emulation
+
+Verified: 2026-12-01
 
 ### What are the stages of a performance test, from planning to report?
 
@@ -287,6 +309,8 @@ Topic: performance | Standard | id: q0896
 
 **Source:** https://jmeter.apache.org/usermanual/get-started.html
 
+Verified: 2026-12-01
+
 ### What are virtual users, ramp-up and think time, and why do they matter?
 
 Topic: performance | Standard | id: q0897
@@ -299,7 +323,7 @@ Topic: performance | Standard | id: q0897
 3. Add a timer (for example a Uniform Random Timer) between requests to model think time.
 4. Derive numbers from production: peak concurrent users and requests per second from the analytics or logs.
 5. Check the achieved throughput in the report matches the target, and adjust users or timers.
-6. Watch for coordinated omission: if the load generator is too slow, it sends fewer requests than planned and hides the slow responses. The JMeter best practices describe sizing threads correctly for this.
+6. Watch for coordinated omission: with a fixed number of users, each user waits for its reply, so when the system slows down the test sends fewer requests than planned and hides the slow period. The JMeter best practices describe sizing threads correctly for this.
 
 **Follow-ups:**
 - *Users or requests per second as the target?* Both views matter. Closed models fix the number of users, open models fix the arrival rate. k6 documents both.
@@ -307,6 +331,8 @@ Topic: performance | Standard | id: q0897
 **Trap:** Removing think time to "push harder" and then reporting the result as normal-load behaviour.
 
 **Source:** https://jmeter.apache.org/usermanual/best-practices.html
+
+Verified: 2026-12-01
 
 ## Security testing for a QA
 
@@ -331,6 +357,8 @@ Topic: security | Standard | id: q0898
 
 **Source:** https://owasp.org/Top10/2025/
 
+Verified: 2026-12-01
+
 ### What is the difference between QA security testing and penetration testing?
 
 Topic: security | Standard | id: q0899
@@ -348,7 +376,9 @@ Topic: security | Standard | id: q0899
 
 **Trap:** Saying "QA replaces the pentest".
 
-**Source:** https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References
+**Source:** https://www.zaproxy.org/docs/desktop/start/features/ascan/
+
+Verified: 2026-12-01
 
 ### What is SQL injection and how do you test for it?
 
@@ -371,6 +401,8 @@ Topic: security | Standard | id: q0900
 **Trap:** Proposing escaping as the main fix. Parameterised queries are.
 
 **Source:** https://owasp.org/www-community/attacks/SQL_Injection
+
+Verified: 2026-12-01
 
 ### What is XSS, and how do you test for it?
 
@@ -404,6 +436,8 @@ test('comment text is shown literally', async ({ page }) => {
 
 **Source:** https://owasp.org/www-community/attacks/xss/
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What is CSRF, and how do you test for it?
 
 Topic: security | Standard | id: q0902
@@ -424,6 +458,8 @@ Topic: security | Standard | id: q0902
 **Trap:** Mixing up CSRF and XSS.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
+
+Verified: 2026-12-01
 
 ### What is IDOR / broken access control, and how do you test it?
 
@@ -446,7 +482,9 @@ Topic: security | Standard | id: q0903
 
 **Trap:** Testing permissions only through the UI.
 
-**Source:** https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References
+**Source:** https://wstg.owasp.org/latest/09-Authorization/04-Insecure_Direct_Object_References/
+
+Verified: 2026-12-01
 
 ### How do you test authentication and sessions?
 
@@ -469,6 +507,8 @@ Topic: security | Standard | id: q0904
 **Trap:** Verifying only that a valid login works.
 
 **Source:** https://owasp.org/Top10/2021/
+
+Verified: 2026-12-01
 
 ### What are security headers and what does QA check?
 
@@ -500,6 +540,8 @@ test('main page sends a CSP header', async ({ page }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you handle personal data and GDPR in test data?
 
 Topic: security | Standard | id: q0906
@@ -522,6 +564,8 @@ Topic: security | Standard | id: q0906
 **Trap:** Saying "we replaced the names, so it is anonymous". Free text, ids and combinations can still identify a person.
 
 **Source:** https://gdpr-info.eu/art-5-gdpr/
+
+Verified: 2026-12-01
 
 ### How do you handle secrets and credentials in test code?
 
@@ -554,6 +598,8 @@ export function requireEnv(name: string): string {
 
 **Source:** https://owasp.org/Top10/2021/
 
+Verified: 2026-12-01
+
 ### How do you test API security as a QA?
 
 Topic: security | Standard | id: q0908
@@ -576,6 +622,8 @@ Topic: security | Standard | id: q0908
 
 **Source:** https://owasp.org/Top10/2021/
 
+Verified: 2026-12-01
+
 ### Which security tools have you used or would you use?
 
 Topic: security | Standard | id: q0909
@@ -595,6 +643,8 @@ Topic: security | Standard | id: q0909
 **Trap:** Claiming Burp or ZAP expertise.
 
 **Source:** https://owasp.org/Top10/2021/
+
+Verified: 2026-12-01
 
 ### What is security misconfiguration, and how do you find it?
 
@@ -617,6 +667,8 @@ Topic: security | Standard | id: q0910
 
 **Source:** https://owasp.org/Top10/2021/
 
+Verified: 2026-12-01
+
 ### How do you check vulnerable and outdated dependencies?
 
 Topic: security | Standard | id: q0911
@@ -638,6 +690,8 @@ Topic: security | Standard | id: q0911
 
 **Source:** https://owasp.org/Top10/2025/
 
+Verified: 2026-12-01
+
 ### Where in the process should QA do security testing?
 
 Topic: security | Standard | id: q0912
@@ -657,7 +711,9 @@ Topic: security | Standard | id: q0912
 
 **Trap:** Leaving security to the end of the project.
 
-**Source:** https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References
+**Source:** https://wstg.owasp.org/latest/03-The_OWASP_Testing_Framework/0-The_Web_Security_Testing_Framework/
+
+Verified: 2026-12-01
 
 ## Accessibility
 
@@ -683,6 +739,8 @@ Topic: a11y | Niche | id: q0913
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/
 
+Verified: 2026-12-01
+
 ### What are the four WCAG principles, with an example of each?
 
 Topic: a11y | Niche | id: q0914
@@ -702,6 +760,8 @@ Topic: a11y | Niche | id: q0914
 **Trap:** Listing the principles without examples.
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/
+
+Verified: 2026-12-01
 
 ### What is the accessibility tree, and what are accessible role and name?
 
@@ -723,6 +783,8 @@ Topic: a11y | Niche | id: q0915
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### What is the first rule of ARIA, and when do you use ARIA at all?
 
 Topic: a11y | Niche | id: q0916
@@ -739,11 +801,13 @@ Topic: a11y | Niche | id: q0916
 
 **Follow-ups:**
 - *Is more ARIA better?* No. Wrong ARIA misleads assistive technology and is worse than none.
-- *Example of a misuse?* `<ul role="navigation">` removes the list semantics from the items.
+- *Example of a misuse?* `<ul role="navigation">` replaces the list role of the `ul`, so it is no longer a list. Put a `<nav>` around the list instead.
 
 **Trap:** Adding `aria-label` everywhere to silence a scanner.
 
 **Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+
+Verified: 2026-12-01, Playwright 1.65.1
 
 ### How do you test keyboard accessibility? Walk me through your process.
 
@@ -784,6 +848,8 @@ test('modal returns focus to its trigger on Escape', async ({ page }) => {
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you test with a screen reader? What do you check?
 
 Topic: a11y | Niche | id: q0918
@@ -806,6 +872,8 @@ Topic: a11y | Niche | id: q0918
 **Trap:** Using a screen reader only to confirm what the scanner already said.
 
 **Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+
+Verified: 2026-12-01
 
 ### How do you use axe in Playwright, and what does the CI setup look like?
 
@@ -850,6 +918,8 @@ test('settings page has no detectable WCAG A/AA violations', async ({ page }, te
 
 **Source:** https://playwright.dev/docs/accessibility-testing
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What do automated accessibility tools miss?
 
 Topic: a11y | Niche | id: q0920
@@ -871,6 +941,8 @@ Topic: a11y | Niche | id: q0920
 
 **Source:** https://playwright.dev/docs/accessibility-testing
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### A scan reports zero violations but a screen reader user cannot complete a form. What could be wrong?
 
 Topic: a11y | Niche | id: q0921
@@ -891,6 +963,8 @@ Topic: a11y | Niche | id: q0921
 **Trap:** Replying "the scan is wrong". The scan is right about what it checks. The test needs more checks.
 
 **Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+
+Verified: 2026-12-01
 
 ### Why do accessible locators help tests?
 
@@ -915,6 +989,8 @@ Topic: a11y | Niche | id: q0922
 
 **Source:** https://playwright.dev/docs/accessibility-testing
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### How do you evaluate colour contrast, and what are the ratios?
 
 Topic: a11y | Niche | id: q0923
@@ -935,6 +1011,8 @@ Topic: a11y | Niche | id: q0923
 **Trap:** Judging contrast by eye on a bright monitor.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast
+
+Verified: 2026-12-01
 
 ### What is new in WCAG 2.2 that a tester should check?
 
@@ -957,6 +1035,8 @@ Topic: a11y | Niche | id: q0924
 **Trap:** Quoting the 2.1 list and calling it current.
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
+
+Verified: 2026-12-01
 
 ### How do you integrate accessibility testing into a CI/CD pipeline and a team's process?
 
@@ -981,6 +1061,8 @@ Topic: a11y | Niche | id: q0925
 
 **Source:** https://playwright.dev/docs/accessibility-testing
 
+Verified: 2026-12-01
+
 ### How do you handle a stakeholder who does not want to invest in accessibility?
 
 Topic: a11y | Niche | id: q0926
@@ -1002,6 +1084,8 @@ Topic: a11y | Niche | id: q0926
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/
 
+Verified: 2026-12-01
+
 ### Who benefits from accessibility, and how does responsive design affect it?
 
 Topic: a11y | Niche | id: q0927
@@ -1022,6 +1106,8 @@ Topic: a11y | Niche | id: q0927
 **Trap:** Treating accessibility as only about blind users.
 
 **Source:** https://playwright.dev/docs/emulation
+
+Verified: 2026-12-01, Playwright 1.65.1
 
 ### How do you test forms for accessibility?
 
@@ -1056,6 +1142,8 @@ test('empty email shows a linked error', async ({ page }) => {
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### How do you make announcements for dynamic content (toasts, live regions) testable and accessible?
 
 Topic: a11y | Niche | id: q0929
@@ -1086,6 +1174,8 @@ test('saving shows a status message', async ({ page }) => {
 
 **Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### What are good accessible names for icon buttons and images?
 
 Topic: a11y | Niche | id: q0930
@@ -1106,6 +1196,8 @@ Topic: a11y | Niche | id: q0930
 **Trap:** `alt="image"` or file names as alt text.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree
+
+Verified: 2026-12-01, Playwright 1.65.1
 
 ## Compatibility and localisation
 
@@ -1130,6 +1222,8 @@ Topic: cross-compat | Niche | id: q0931
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### What is the difference between internationalisation and localisation, and what do you test?
 
 Topic: cross-compat | Niche | id: q0932
@@ -1152,6 +1246,8 @@ Topic: cross-compat | Niche | id: q0932
 
 **Source:** https://www.w3.org/International/questions/qa-i18n
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### How do you test time zones and daylight saving time?
 
 Topic: cross-compat | Niche | id: q0933
@@ -1173,6 +1269,8 @@ Topic: cross-compat | Niche | id: q0933
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### How do you test a responsive layout and visual differences across screen sizes?
 
 Topic: cross-compat | Niche | id: q0934
@@ -1192,6 +1290,8 @@ Topic: cross-compat | Niche | id: q0934
 **Trap:** Generating baselines on a laptop and comparing in CI.
 
 **Source:** https://playwright.dev/docs/emulation
+
+Verified: 2026-12-01, Playwright 1.65.1
 
 ## SaaS and multi-tenant
 
@@ -1218,6 +1318,8 @@ Topic: multitenant-saas | Niche | id: q0935
 
 **Source:** https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
 
+Verified: 2026-12-01
+
 ### How would you test tenant isolation?
 
 Topic: multitenant-saas | Niche | id: q0936
@@ -1242,6 +1344,8 @@ Topic: multitenant-saas | Niche | id: q0936
 
 **Source:** https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
 
+Verified: 2026-12-01
+
 ### What are the testing challenges of a multi-tenant SaaS product?
 
 Topic: multitenant-saas | Niche | id: q0937
@@ -1263,6 +1367,8 @@ Topic: multitenant-saas | Niche | id: q0937
 
 **Source:** https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
 
+Verified: 2026-12-01
+
 ### What is the difference between roles inside a tenant and isolation between tenants?
 
 Topic: multitenant-saas | Niche | id: q0938
@@ -1283,6 +1389,8 @@ Topic: multitenant-saas | Niche | id: q0938
 
 **Source:** https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
 
+Verified: 2026-12-01
+
 ## Rare tools from the ads
 
 ### What is Artillery, and how does it compare with k6?
@@ -1292,3 +1400,5 @@ Topic: performance-artillery | Niche | id: q0939
 **Say:** Artillery is a load testing tool where you define scenarios in YAML or TypeScript, and it has a built-in Playwright engine that runs real browsers. That's useful for reusing Playwright flows, but browsers cost far more than plain requests, so run most of the load at the API level. The planning stays the same as with k6: define the target, ramp up, and watch response times and error rates. If you have used Artillery in production, name what you ran; if not, say so, then explain the concept.
 
 **Source:** https://www.artillery.io/docs/reference/engines/playwright
+
+Verified: 2026-12-01
