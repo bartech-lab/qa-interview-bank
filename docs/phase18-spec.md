@@ -155,3 +155,11 @@ Second follow-up, 2026-12-01 (maintainer's go on four more ideas):
 - Counts after it: 214 questions with key points (Core 176 of 270, Standard 38 of 635). Side-by-side build against the pushed main: only `keyPoints` differ (79 questions).
 - Not done in this run, to stay under the weekly usage limit: Standard questions of the other topic files (539).
 
+Third follow-up, 2026-12-01 (maintainer's go):
+
+- Pipeline: `apply` collects a question a judge skipped into `rejudge.txt` for one more judge, and the judge brief makes each judge count its lines against the batch (two skips in the second follow-up).
+- The 116 waiting lists (58 Core, 58 Playwright Standard; the 2 skipped lists of the second follow-up were in deleted working files, so they were written again with the rest): written again by `sonnet` from each last reason, 51 agreed by fresh judges and applied, 65 wait.
+- Standard tier, 02-typescript-javascript: 36 of 107 agreed and applied, 71 wait.
+- Counts: 301 questions with key points (Core 199 of 270, Standard 102 of 635). Side-by-side build against the pushed main: only `keyPoints` differ (87 questions).
+- Next: the queue in the plan's "Unattended runs" (Standard tier of 03 to 11, then the waiting lists), stopped here at 87% of the weekly usage.
+
