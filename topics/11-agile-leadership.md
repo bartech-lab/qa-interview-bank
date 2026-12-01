@@ -18,6 +18,13 @@ Topic: agile | Core | id: q0940
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- Scrum is a lightweight framework for complex work {lightweight | complex work}
+- Product Owner orders work in a Product Backlog {product owner | backlog | orders}
+- Team builds a usable Increment during a fixed-length Sprint {sprint | increment | fixed}
+- Team and stakeholders inspect results and adjust at the end {inspect | adjust | stakeholder}
+- Scrum rests on empiricism: transparency, inspection, adaptation {empiric | transparen | adaptation}
+
 Verified: 2026-12-01
 
 ### What are the Scrum events, and how long is each one?
@@ -42,6 +49,13 @@ Topic: agile | Core | id: q0941
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- There are five Scrum events, and the Sprint contains the other four {five events | 5 events | contains the other four}
+- A Sprint is one month or less {one month | 1 month | month or less}
+- Sprint Planning is at most 8 hours; Daily Scrum is 15 minutes each working day {8 hours | eight hours | 15 minutes | fifteen minutes}
+- Sprint Review is at most 4 hours; Sprint Retrospective at most 3 hours {4 hours | four hours | 3 hours | three hours}
+- Backlog refinement is an ongoing activity, not a formal event {refinement | refining | refine}
+
 Verified: 2026-12-01
 
 ### Who is in a Scrum Team, and what is each person accountable for?
@@ -58,6 +72,12 @@ Topic: agile | Core | id: q0942
 **Trap:** Saying "a QA is a member who is not a developer", or that the Scrum Master is the project manager. Both break the Guide.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+**Key points:**
+- The team is one Scrum Master, one Product Owner and Developers, with no sub-teams or hierarchy {one scrum master | one product owner | sub team | hierarchy}
+- Developers create the Sprint Backlog, uphold the Definition of Done and adapt the plan daily {sprint backlog | definition of done | dod | adapt the plan | instil quality}
+- The Product Owner is one person, accountable for maximising the value of the product {one person | single person | maximis | maximiz | value of the product}
+- The Scrum Master is accountable for establishing Scrum and team effectiveness {establish | effective | true leader | remove impediments}
 
 Verified: 2026-12-01
 
@@ -871,6 +891,12 @@ Topic: lead-mentor | Core | id: q0988
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
 
+**Key points:**
+- Start from where the person is and what they want to learn, with a clear goal {where the person is | their level | goal | want to learn}
+- Pair on the first task, then review the next ones with explanations {pair | review the next | review comments}
+- Explain the why and point to documentation, not only opinion {explain the why | explain why | docs | documentation}
+- Let people make small safe mistakes and own a task {mistake | ownership | owns the task | own a task}
+
 Verified: 2026-12-01
 
 ### How do you review other people's tests?
@@ -887,6 +913,12 @@ Topic: lead-mentor | Core | id: q0989
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
 
+**Key points:**
+- Check what the test proves and whether it can fail {proves | fail | seen it fail}
+- Assertions must state the real contract, not a weakened one {assert | contract | weakened}
+- Locators user-facing, no sleeps, no forced actions, no XPath {locator | sleep | xpath}
+- Data isolated and cleaned up, right layer, no duplicates {isolat | clean up | duplicate}
+
 Verified: 2026-12-01
 
 ### How do you interview and hire QA engineers?
@@ -902,6 +934,13 @@ Topic: lead-mentor | Core | id: q0990
 **Trap:** Asking trivia from memory and rating confidence.
 
 **Source:** None official: this is practice, not a documented standard.
+
+**Key points:**
+- Check how they think about testing: test design and a bug they found {how they think | test design | bug they found}
+- Check hands-on work: a small exercise, a bug report, an API call {exercise | bug report | api call | hands on}
+- Check how they communicate {communicat | soft skills}
+- Prefer a realistic task over trivia and ask for reasoning {realistic | trivia | reasoning}
+- Write down evidence for each point, not a gut feeling {evidence | feeling | gut feel}
 
 Verified: 2026-12-01
 
@@ -982,6 +1021,12 @@ Topic: stakeholders | Core | id: q0995
 
 **Source:** https://sre.google/sre-book/embracing-risk/
 
+**Key points:**
+- Speak in the manager's language, quantifying impact and likelihood {impact | likelihood | language}
+- Give a clear recommendation with options, costs, and unknowns {recommend | option | cost | unknown}
+- Raise risks directly, early, and in writing so they are on record {writing | written | on record | early}
+- State the decision deadline so the choice is timely {deadline | date | decision}
+
 Verified: 2026-12-01
 
 ### Tell me about a time you pushed back on a decision. How did you do it?
@@ -997,6 +1042,13 @@ Topic: stakeholders | Core | id: q0996
 **Trap:** "I always win". Or "I never push back". Both sound false.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+**Key points:**
+- Push back with evidence, not on the person {evidence | not on the person | not the person}
+- State the concern, the consequence and an alternative that meets their goal {concern | consequence | alternative}
+- Raise it privately first, and in writing {private | in writing}
+- Accept their call when the risk is theirs, and write the risk down {accept | risk is theirs | written down | document the risk}
+- Escalate only for serious harm such as security or data loss {escalat | security | data loss}
 
 Verified: 2026-12-01
 
@@ -1043,6 +1095,13 @@ Topic: stakeholders | Core | id: q0999
 **Trap:** Waiting for finished requirements. By then change is expensive.
 
 **Source:** https://www.atlassian.com/work-management/project-management/acceptance-criteria
+
+**Key points:**
+- Work with them early, before work starts {early | before work starts | before work}
+- Read requirements as a tester: edge cases, permissions, what done means {as a tester | edge case | permission | what done means}
+- Make acceptance criteria testable and turn business rules into examples {acceptance criteria | testable | business rules}
+- Report test results as product impact and keep one source of truth {product impact | source of truth | shared source}
+- Raise requirement gaps the moment they are found, not after finished requirements {gap | finished requirement | immediately | the moment they}
 
 Verified: 2026-12-01
 
@@ -1114,6 +1173,13 @@ Topic: soft-skills | Core | id: q1003
 
 **Source:** https://sre.google/sre-book/effective-troubleshooting/
 
+**Key points:**
+- Define the problem and what fixed means {define the problem | fixed means | what fixed}
+- Reproduce the failure and record the exact conditions {reproduc | exact condition}
+- Change one variable at a time and form hypotheses {one variable | one thing at a time | hypothes}
+- Measure with counts before and after, not by guessing {measur | counts | before and after}
+- Ask for help after a time-boxed attempt, with a summary of what was tried {time box | timebox | ask for help}
+
 Verified: 2026-12-01
 
 ### How do you work independently, and how do you manage automation work with no one directing it?
@@ -1144,6 +1210,13 @@ Topic: soft-skills | Core | id: q1005
 
 **Source:** None official: this is practice, not a documented standard.
 
+**Key points:**
+- Owned the Playwright and TypeScript suite as code owner {playwright | typescript | code owner}
+- Fixed flaky tests at the root and proved it with repeat runs {flak | at the root | repeat run | proved}
+- Made accessibility the locator contract {accessib | locator contract | a11y}
+- Built a feature flag drift guard and reviewed 321 merge requests {feature flag | drift | merge request | pull request | 321}
+- Fixed causes in product code, across React, a PHP API and CI {react | php | product code}
+
 Verified: 2026-12-01
 
 ### How do you decide what to do first when everything seems urgent?
@@ -1172,6 +1245,13 @@ Topic: soft-skills | Core | id: q1007
 **Trap:** Saying "I never make mistakes", or a fake weakness.
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
+
+**Key points:**
+- Say it early and own up {say it early | admit | own up | speak up}
+- State what happened and the impact {what happened | impact}
+- Fix it and say what you changed so it cannot repeat {fix it | what i change | cannot repeat | happen again | prevent}
+- Do not hide it and do not over-apologise {hide | hiding | apolog}
+- Treat a test that never fails as your own error and fix it {never fail | test i wrote}
 
 Verified: 2026-12-01
 
