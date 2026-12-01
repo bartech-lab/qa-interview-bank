@@ -395,6 +395,12 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+**Key points:**
+- It turns an assertion into a retrying one {retry | retries | retrying | repeat | polling}
+- Use it for state that is not a locator, such as an API or back end that becomes consistent after a write {api | back end | endpoint | consisten | queue}
+- You give it an async function that returns a value and chain a normal matcher {function | matcher | callback}
+- Tune the timeout and intervals for a slow backend {timeout | interval}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is `expect().toPass()` and why would you avoid it?
@@ -444,6 +450,14 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 **Trap:** Presenting `toPass` as the normal way to make a flaky test stable. It makes a flaky test green, which is not the same as stable.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+**Key points:**
+- It retries a whole block of assertions until all pass {retry | retries | retrying | block}
+- Right tool for a slow back end write checked with several assertions {back end | backend | queue | slow | external system}
+- Default timeout is 0, so it retries until the test timeout {timeout | no limit}
+- Do not use it to make a flaky test green, it can hide a race or a bug {flak | hide | race | green | mask}
+- The block re-runs, so no side effects that cannot repeat {side effect | duplicate | toggle}
+- For one value use poll, for the UI a web-first matcher {web first | poll | one value}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -681,6 +695,11 @@ await expect(page.getByRole('row')).toHaveCount(11);
 **Trap:** Using `networkidle` because "it is the safe wait". It is the slowest and least precise wait.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-load-state
+
+**Key points:**
+- The app polls, streams, or holds a WebSocket, so the state arrives late or never {web socket | poll | analytic | tracker | stream | 500 ms}
+- Even if it arrives, it says nothing about the element you need {element | readiness | ready}
+- Wait for the narrowest fact: the URL, a heading, a response {url | locator | assertion | heading | response}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1085,6 +1104,11 @@ await expect(status).toHaveText('Saved');    // query 2, fresh node
 **Trap:** Saying "locators cache the element". They do the opposite.
 
 **Source:** https://playwright.dev/docs/locators
+
+**Key points:**
+- A locator is a recipe that queries the page fresh each time {recipe | quer | fresh | look up}
+- A handle is a pointer or reference to one node at one moment {pointer | reference | snapshot | one node}
+- After a re-render the handle goes stale or detached {stale | detach | re render | replaced}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1682,6 +1706,12 @@ export const expect = mergeExpects(pagesExpect, apiExpect);
 **Trap:** Importing `test` from `@playwright/test` in one spec and from the fixtures file in another, so some tests miss the custom fixtures.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+**Key points:**
+- Each file exports a test extended with its own fixtures {extend | export | own fixtures}
+- They combine into a single test that has all the fixtures {single test | one test | top level}
+- Custom matchers use the matching expect function {matcher | merge expect}
+- If two fixtures share a name, the later wins, so keep names unique {clash | later wins | unique name | same name | collision}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2910,6 +2940,12 @@ test('uploads an avatar', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/input
 
+**Key points:**
+- Call setInputFiles on the input with a path, array or in-memory object {set input file | file input}
+- For an input created by a button click, wait for the filechooser event before the click {chooser | file chooser | dynamic}
+- An in-memory file has a name, MIME type and buffer {buffer | in memory | mime}
+- Assert what the user sees, such as the file name appearing {file name | appear | shown | display}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you do drag and drop?
@@ -3099,6 +3135,14 @@ Topic: pw-general | Standard | id: q0074
 **Trap:** "I would rerun it" or "I would add a retry".
 
 **Source:** https://playwright.dev/docs/test-retries
+
+**Key points:**
+- Read the failure and the CI artifacts first: error, screenshot, trace {trace | screenshot | artifact | call log}
+- Classify the cause: race, ambiguity, overlay, environment or product {race | ambigu | overlay | classif | strict mode}
+- Check the environment difference between local and CI (versions, data, time zone, viewport, fonts) {environment | env | timezone | time zone | locale | viewport | fonts}
+- Reproduce under CI-like conditions: same container image, fewer CPUs, one worker {reproduc | docker | container | cpu | throttl | one worker}
+- Compare with the base branch in the same period {base branch | main branch | develop branch | same period}
+- Fix the cause and prove it with many repeated runs {repeat | repeat each | 200 run | 200 time}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4337,6 +4381,14 @@ Run: `npx tsx scripts/sanitise-har.ts tests/hars/offers.har`.
 
 **Source:** https://playwright.dev/docs/mock
 
+**Key points:**
+- A HAR can hold Authorization headers, cookies, CSRF tokens and API keys {authorization | authorisation | cookie | header | csrf | api key}
+- Bodies and data can hold tokens, emails and personal data {token | email | personal | pii | bodies | query string}
+- Record with a test user on a test environment {test user | test account | test environment | non production | staging}
+- Run a script that blanks sensitive headers and cookie values {redact | script | blank | scrub | mask}
+- Grep for leftovers and review the diff in the merge request {grep | scan | pre commit | merge request | search for}
+- If a real secret was committed, rotate it because history keeps it {rotate | revoke | history}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Do you store HAR files in git? What are the downsides?
@@ -4807,6 +4859,11 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/network
 
+**Key points:**
+- A service worker sits between page and network and intercepts requests itself {intercept | sits between | proxy | in between}
+- Fix it by blocking service workers in the context options {block | service workers | serviceworkers | not registered | disable}
+- Symptom: no request events and the route handler never runs {request event | handler | never runs}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between `page.route` and `context.route`?
@@ -4922,6 +4979,13 @@ Topic: pw-network | Standard | id: q0116
 **Trap:** A suite that is fully mocked and is called end-to-end.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Keep your own backend real on the critical paths, so the pieces are tested together {backend | back end | integrat | critical path | work together}
+- Mock third parties and side-effect services (payments, email, SMS, analytics) at the network edge {third part | payment | email | sms | analytics | page route | side effect}
+- Mock to reach hard states: server errors, slow responses, rate limits, empty account {server error | slow respons | error state | rate limit | empty account | fulfill}
+- Keep a few unmocked smoke tests so a wrong mock cannot hide a broken integration {smoke | unmocked | wrong mock | drift}
+- Protect the contract with an API test that checks the response against a schema {contract | schema | request fixture | api test}
 
 Verified: 2026-11-30
 
@@ -5592,6 +5656,12 @@ test('checkout with a saved card', async ({ page, request }, testInfo) => {
 
 **Source:** https://playwright.dev/docs/release-notes
 
+**Key points:**
+- Wrap logical phases in test.step so the report and trace show them {test step | phase | subtitle | params | logical}
+- Attach evidence such as an API response body with testInfo.attach {testinfo | evidence | response body | api response}
+- Name steps by intent, not by locator {intent | meaningful | descriptive | readable | business}
+- Steps show in the HTML report and the trace viewer {html report | trace}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you debug a test that fails only when run in parallel or in CI? (scenario)
@@ -5834,6 +5904,12 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/emulation
 
+**Key points:**
+- Use projects with different devices so the same test runs at each size {project | device | emulat | pixel}
+- Each project has its own baseline, because the project name is in the snapshot file name {baseline | snapshot | file name | golden}
+- Keep it small: only risky pages, at the design's breakpoints {breakpoint | risk | small number | few screen}
+- Screenshot a single locator or component to keep diffs small {locator | component | element screenshot}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Scenario: visual tests pass locally and fail in CI after a font change. What do you do?
@@ -5990,6 +6066,13 @@ export default defineConfig({
 **Trap:** `reporter: 'html'` with `--shard`. You get one report per machine and no total.
 
 **Source:** https://playwright.dev/docs/test-reporters
+
+**Key points:**
+- Use html for people reading results {html | show report | trace viewer}
+- Use blob for sharded runs so the reports can be merged later {blob | shard | merge | merging}
+- Use junit or json for tools that read the results {junit | json | xml | tools that read | tools read}
+- Use github for annotations in pull requests {github | annotation}
+- Several reporters can run at once, and add-reporter adds one {at once | several | multiple | more than one | add reporter}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -6720,6 +6803,13 @@ test('seed', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-agents
 
+**Key points:**
+- The planner explores the app and writes a Markdown plan {markdown | explor | seed | crawl}
+- The generator turns the plan into test files and checks them in a browser {test file | specs | write test | create test}
+- The healer runs failing tests, patches (locator or wait change) and re-runs {patch | locator update | re run | replay | repair}
+- Treat the output as a draft and review it, because a healer can weaken a test {draft | weaken | review}
+- Generate the agent definitions into the repo for your AI tool with init-agents {init agents | ai tool | claude code | vscode | definitions}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is Playwright MCP, and how is it different from the test agents?
@@ -6869,6 +6959,11 @@ test('restart the server', { lock: '-exclusive-' }, async () => {});
 **Trap:** Quoting features from memory. The release notes change every few weeks.
 
 **Source:** https://playwright.dev/docs/release-notes
+
+**Key points:**
+- Use shuffle to find hidden order dependencies {shuffl | order dependen | random order | randomis | randomiz}
+- Use locks for shared resources {lock | shared resource | exclusive}
+- Use onlyFailures for smaller reports {only failures | only failed | smaller report | failures reporter}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
