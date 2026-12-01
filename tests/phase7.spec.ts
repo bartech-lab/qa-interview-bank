@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
-  test, expect, addDays, ymd, longDate, saved, bankData, goTo, openById, progress, marks, ratingButton, rowIds, importFile, reload, seedAndReload,
+  test, expect, addDays, ymd, saved, bankData, goTo, openById, progress, marks, ratingButton, rowIds, importFile, reload, seedAndReload,
   type OpenOpts,
 } from './fixtures';
 import { NOW, KEY, topicRows, exportOf, file, rawStore, openSetup, modeBtn, chip, sizeBtn, startBtn, card } from './phase6-helpers';
@@ -843,20 +843,18 @@ test('FM31: with every question in scope seen, #plan-pace is hidden', async ({ o
   await expect(page.locator('#plan-status')).toHaveText(/ahead of plan/);
 });
 
-// docs/phase20-spec.md FM129: the plan end and the plan pace name their day in the reader's language. NOW is 2026-01-15.
-test.describe('FM129: reader language en-US', () => {
+// docs/phase20-spec.md FM129: the plan end and the plan pace stay day first in a US-English browser. NOW is 2026-01-15.
+test.describe('FM129: a US-English browser', () => {
   test.use({ locale: 'en-US' });
-  test('FM129: the ended plan names its last day as "Month D, YYYY"', async ({ open }) => {
+  test('FM129: the ended plan names its last day as "D Month YYYY"', async ({ open }) => {
     const m = marked({ known: pickTier('Core', 0, 30), shaky: pickTier('Core', 30, 5) });
     const { page } = await openWith(open, () => ({ ...m.p, plan: { len: 7, start: D(-7), base: 0 } }));
-    expect(longDate(D(-1), 'en-US')).toBe('January 14, 2026');
-    await expect(page.locator('#plan-title')).toHaveText(/^The plan ended on January 14, 2026: \d+ of \d+ seen, \d+ known\.$/);
+    await expect(page.locator('#plan-title')).toHaveText(/^The plan ended on 14 January 2026: \d+ of \d+ seen, \d+ known\.$/);
   });
-  test('FM129: the plan pace names the finish day as "Month D, YYYY"', async ({ open }) => {
+  test('FM129: the plan pace names the finish day as "D Month YYYY"', async ({ open }) => {
     const m = marked({ known: pickTier('Core', 0, 20) });
     const { page } = await openWith(open, () => ({ ...m.p, plan: { len: 7, start: D(-2), base: 0 } }));
-    expect(longDate(D(4), 'en-US')).toBe('January 19, 2026');
-    await expect(page.locator('#plan-pace')).toHaveText(/^To finish by January 19, 2026: \d+ new questions? a day$/);
+    await expect(page.locator('#plan-pace')).toHaveText(/^To finish by 19 January 2026: \d+ new questions? a day$/);
   });
 });
 

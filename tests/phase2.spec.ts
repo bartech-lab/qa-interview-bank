@@ -686,14 +686,14 @@ test('interview pace is hidden when every Core question has been seen', async ({
 const NOW20 = new Date(2026, 11, 1, 12, 0);
 const E20 = '2027-01-14';
 
-test.describe('FM125: reader language en-US', () => {
+test.describe('FM125: a US-English browser', () => {
   test.use({ locale: 'en-US' });
-  test('FM125: #exam-line writes the month first, "Interview on January 14, 2027, in 44 days", and keeps it after a reload', async ({ open }) => {
+  test('FM125: #exam-line still writes the day first, "Interview on 14 January 2027, in 44 days", and keeps it after a reload', async ({ open }) => {
     const page = await open({ time: NOW20 });
     await page.locator('#exam-date').fill(E20);
-    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
     await reload(page);
-    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
     await expect(page.locator('#exam-date')).toHaveValue(E20);
     expect((await saved(page)).exam).toBe(E20);
   });
@@ -710,12 +710,12 @@ test.describe('FM126: reader language en-GB', () => {
   });
 });
 
-// FM140: English month names in the reader's day order (maintainer, 2026-12-01): a non-English language keeps its order,
-// never its month names. One row per class: day first, year first (month before day), and another day-first language.
+// FM140: one English form for every reader (maintainer, 2026-12-01): no foreign month name, order or calendar.
+// One row per class: another language, a year-first order, another calendar (Buddhist year 2570 in th-TH).
 for (const [locale, text] of [
   ['pl-PL', 'Interview on 14 January 2027, in 44 days'],
-  ['ja-JP', 'Interview on January 14, 2027, in 44 days'],
-  ['de-DE', 'Interview on 14 January 2027, in 44 days'],
+  ['ja-JP', 'Interview on 14 January 2027, in 44 days'],
+  ['th-TH', 'Interview on 14 January 2027, in 44 days'],
 ] as const) {
   test.describe(`FM140: reader language ${locale}`, () => {
     test.use({ locale });
@@ -730,13 +730,13 @@ for (const [locale, text] of [
 test.describe('FM127: west of Greenwich', () => {
   // 20:00 UTC is 12:00 in Los Angeles on 2026-12-01 (UTC-8), so "today" is the same day there.
   test.use({ locale: 'en-US', timezoneId: 'America/Los_Angeles' });
-  test('FM127: the interview line names January 14 (never the 13th) when the timezone is behind UTC', async ({ open }) => {
+  test('FM127: the interview line names 14 January (never the 13th) when the timezone is behind UTC', async ({ open }) => {
     const page = await open({ time: new Date('2026-12-01T20:00:00Z') });
     await page.locator('#exam-date').fill(E20);
-    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
     await reload(page);
-    await expect(page.locator('#exam-line')).toHaveText('Interview on January 14, 2027, in 44 days');
-    await expect(page.locator('#exam-line')).not.toContainText('January 13');
+    await expect(page.locator('#exam-line')).toHaveText('Interview on 14 January 2027, in 44 days');
+    await expect(page.locator('#exam-line')).not.toContainText('13 January');
   });
 });
 

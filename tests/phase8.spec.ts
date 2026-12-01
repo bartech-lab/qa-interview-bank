@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
-  test, expect, addDays, ymd, longDate, goTo, openById, progress, marks, importFile, reload, load, currentId,
+  test, expect, addDays, ymd, goTo, openById, progress, marks, importFile, reload, load, currentId,
 } from './fixtures';
 import { NOW, KEY, exportOf, file, rawStore, store, openSetup, modeBtn, chip, sizeBtn, tierBtn, startBtn, card, seedWith, skipKnown, setupRoot } from './phase6-helpers';
 import { upgraded, editor, runBtn, out, waitDone } from './code-helpers';
@@ -336,15 +336,14 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
     expect(await title(-1)).toBe('1 question rated on 14 January 2026');
   });
 
-  test.describe('FM129: reader language en-US', () => {
+  test.describe('FM129: a US-English browser', () => {
     test.use({ locale: 'en-US' });
-    test('FM129: a heatmap title names its day as "Month D, YYYY", for a rated day and an empty day', async ({ open }) => {
+    test('FM129: a heatmap title names its day as "D Month YYYY", for a rated day and an empty day', async ({ open }) => {
       const page = await openWith(open, { known: marks([ALL[0]]), days: { [D(-1)]: 1, [D(-2)]: 3 } });
       const title = (off: number) => cell(page, D(off)).getAttribute('title');
-      expect(longDate(D(-1), 'en-US')).toBe('January 14, 2026');
-      expect(await title(-1)).toBe('1 question rated on January 14, 2026');
-      expect(await title(-2)).toBe('3 questions rated on January 13, 2026');
-      expect(await title(-4)).toBe('No ratings on January 11, 2026');
+      expect(await title(-1)).toBe('1 question rated on 14 January 2026');
+      expect(await title(-2)).toBe('3 questions rated on 13 January 2026');
+      expect(await title(-4)).toBe('No ratings on 11 January 2026');
     });
   });
 

@@ -127,18 +127,17 @@ export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMo
 
 // The long date as the page writes it, built from the parts with a fixed month list (never Intl, so a test does not share the page's formatter).
 export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export type Lang = 'en-GB' | 'en-US';
-export const longDate = (day: string, lang: Lang = 'en-GB') => {
+export const longDate = (day: string) => {
   const [y, m, d] = day.split('-').map(Number);
-  return lang === 'en-US' ? `${MONTH_NAMES[m - 1]} ${d}, ${y}` : `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+  return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
 };
 // The #exam-line text of docs/phase20-spec.md for the day `day`, which is `n` days from today (null: no date set).
-export const examLine = (day: string | null, n: number | null, lang: Lang = 'en-GB') =>
+export const examLine = (day: string | null, n: number | null) =>
   day === null || n === null ? 'No interview date set'
-    : n < 0 ? `The interview on ${longDate(day, lang)} has passed`
-      : n === 0 ? `Interview today, ${longDate(day, lang)}`
-        : n === 1 ? `Interview tomorrow, ${longDate(day, lang)}`
-          : `Interview on ${longDate(day, lang)}, in ${n} days`;
+    : n < 0 ? `The interview on ${longDate(day)} has passed`
+      : n === 0 ? `Interview today, ${longDate(day)}`
+        : n === 1 ? `Interview tomorrow, ${longDate(day)}`
+          : `Interview on ${longDate(day)}, in ${n} days`;
 
 export const raw = (page: Page) => page.evaluate(() => localStorage.getItem('qa-bank'));
 export const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('qa-bank') || '{}'));
