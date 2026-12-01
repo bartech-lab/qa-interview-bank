@@ -422,7 +422,7 @@ Topic: security | Standard | id: q0901
 import { test, expect } from '@playwright/test';
 
 test('comment text is shown literally', async ({ page }) => {
-  await page.goto('/comments');
+  await page.goto('/comments'); // relative to baseURL in playwright.config.ts
   await page.getByRole('textbox', { name: 'Comment', exact: true }).fill('<b>x</b>');
   await page.getByRole('button', { name: 'Post', exact: true }).click();
   await expect(page.getByText('<b>x</b>', { exact: true })).toBeVisible();
@@ -527,7 +527,7 @@ Topic: security | Standard | id: q0905
 import { test, expect } from '@playwright/test';
 
 test('main page sends a CSP header', async ({ page }) => {
-  const response = await page.goto('/');
+  const response = await page.goto('/'); // relative to baseURL in playwright.config.ts
   expect(response?.headers()['content-security-policy']).toBeTruthy();
 });
 ```
@@ -890,7 +890,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('settings page has no detectable WCAG A/AA violations', async ({ page }, testInfo) => {
-  await page.goto('/settings');
+  await page.goto('/settings'); // relative to baseURL in playwright.config.ts
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 
   const results = await new AxeBuilder({ page })
@@ -1127,7 +1127,7 @@ Topic: a11y | Niche | id: q0928
 import { test, expect } from '@playwright/test';
 
 test('empty email shows a linked error', async ({ page }) => {
-  await page.goto('/signup');
+  await page.goto('/signup'); // relative to baseURL in playwright.config.ts
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   const email = page.getByRole('textbox', { name: 'Email', exact: true });
   await expect(email).toHaveAttribute('aria-invalid', 'true');
