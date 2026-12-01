@@ -249,6 +249,13 @@ Topic: ci-cd | Standard | id: q0699
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Tests must be independent first: own data, no shared accounts, no order dependency {independent | isolat | shared | own data}
+- fullyParallel and a moderate worker count per job {fully parallel | worker | moderate}
+- Shard across jobs for more speed {shard | across jobs}
+- Do not raise workers beyond what CPU and memory support, or you get timeouts {cpu | memory | time out}
+- Watch the slowest shard and test timings {slowest | imbalanc | timing}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### A test fails in CI but passes locally. How do you debug it?
@@ -288,6 +295,13 @@ Topic: ci-cd | Standard | id: q0701
 
 **Source:** https://playwright.dev/docs/test-retries
 
+**Key points:**
+- Retries absorb rare environment noise so one blip does not block a merge {noise | blip | absorb | transient}
+- A test that failed then passed is marked flaky and stays visible {flak | visible}
+- Keep the count low, one or two {one or two | 1 or 2 | keep low}
+- Disable when hunting flakiness or proving a fix, because a retry hides the failure {hid | mask | hunting | proving}
+- Retries do not fix backend errors or product bugs {product bug | backend | defect}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What reporters do you use in CI?
@@ -304,6 +318,12 @@ Topic: ci-cd | Standard | id: q0702
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+**Key points:**
+- The default on CI is the dot reporter, which keeps logs short {dot | short logs | shorter logs}
+- Blob when sharding {blob | shard}
+- JUnit so the CI system can show results in the merge request {junit | xml | merge request | pull request}
+- HTML for the merged report that people open {html | humans}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you enable traces for CI failures?
@@ -319,6 +339,11 @@ Topic: ci-cd | Standard | id: q0703
 **Trap:** Enabling the trace but not uploading the folder.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+**Key points:**
+- Set on-first-retry in the config, so a recording happens only when a test fails once and is retried {first retry | retried}
+- This keeps cost and storage low {cost | storage | cheap}
+- The zip is saved in the results folder, which is uploaded as an artifact on failure {artifact | upload | test results | zip}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -351,6 +376,13 @@ Topic: ci-cd | Standard | id: q0705
 **Trap:** Adding workers first. If the machine is the limit, it gets slower.
 
 **Source:** https://playwright.dev/docs/ci
+
+**Key points:**
+- Measure first: duration of each job and test, and queue waits {measure | duration | queue | baseline}
+- Shard the E2E suite {shard}
+- Run independent jobs in parallel {parallel | independent job | concurrent}
+- Use the official image and cache dependencies so browsers do not install each time {official image | image | cache | docker}
+- Remove duplicate E2E tests that a unit test already covers {duplicate | overlap | unit test}
 
 Verified: 2026-11-30
 
@@ -475,6 +507,13 @@ Topic: ci-cd | Standard | id: q0712
 **Trap:** A smoke suite that grows into the whole regression suite.
 
 **Source:** https://playwright.dev/docs/test-annotations
+
+**Key points:**
+- Small set of critical flows, answer in a few minutes {critical | small set | core flow | few minutes | five minute | 5 minute}
+- Runs on every merge request and after every deploy {merge request | pull request | every deploy | after deploy}
+- The broad set checks nothing else broke {broad | full suite | whole suite | entire suite | comprehensive}
+- The big one runs sharded after merge or nightly {shard | nightly | overnight | after merge}
+- Mark with a tag and select by grep {tag | grep | annotation}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -640,6 +679,12 @@ Topic: ci-gitlab | Standard | id: q0717
 
 **Source:** https://docs.gitlab.com/ci/runners/
 
+**Key points:**
+- A runner is the agent that picks up jobs {agent | picks up | pick up | polls}
+- The executor is how it runs them: shell, Docker, Kubernetes {shell | docker | kubernetes | k8s | pods}
+- The Docker executor runs each job in the image given by image: {image | container}
+- Instance (shared) runners versus self-managed project runners {instance | shared | project runner | self managed}
+
 Verified: 2026-12-01
 
 ### How do `rules`, `needs` and `stages` control the order and conditions of jobs?
@@ -733,6 +778,11 @@ e2e-chromium:
 
 **Source:** https://docs.gitlab.com/ci/yaml/includes/
 
+**Key points:**
+- extends reuses a shared job template inside a file {extends | extend | inherit}
+- include pulls in YAML from other files or projects {include | includes | import}
+- Hidden jobs starting with a dot serve as templates {hidden | template}
+
 Verified: 2026-11-30
 
 ### How do you publish a test report and see results inside a merge request in GitLab?
@@ -745,6 +795,12 @@ Topic: ci-gitlab | Standard | id: q0722
 - *Does `reports:junit` accept a directory?* No. It accepts a filename, a pattern or a list.
 
 **Source:** https://docs.gitlab.com/ci/testing/unit_test_reports/
+
+**Key points:**
+- The job writes a JUnit XML file declared under artifacts:reports:junit {junit | xml}
+- GitLab shows a test summary with failed tests in the merge request {summary | failed test}
+- The HTML report and traces are kept as normal artifacts people can browse or download {html | trace | artifact | browse}
+- Both need artifacts:when always, or a failed run uploads nothing {when always | always | failed run | on failure}
 
 Verified: 2026-11-30
 
@@ -887,6 +943,11 @@ Topic: ci-github | Standard | id: q0726
 
 **Source:** https://docs.github.com/en/actions/concepts/security/openid-connect
 
+**Key points:**
+- Secrets are masked in logs {mask | hidden | redact}
+- They are not passed to workflows triggered from forks by default {fork}
+- For cloud access use OpenID Connect with id-token: write, so no long-lived key is stored {openid | open id | id token | long lived | short lived}
+
 Verified: 2026-11-30
 
 ### How do you cache dependencies in GitHub Actions?
@@ -979,6 +1040,11 @@ Topic: ci-jenkins | Standard | id: q0730
 - *Would you keep freestyle jobs?* No. Move them to a Jenkinsfile, so changes go through review and history.
 
 **Source:** https://www.jenkins.io/doc/book/managing/nodes/
+
+**Key points:**
+- The controller holds configuration and schedules builds {schedul | orchestrat | coordinat}
+- Agents are the machines that execute builds, so heavy work stays off the controller {execut | worker | node | offload}
+- A pipeline is code in a Jenkinsfile in the repository, unlike a UI-configured job that is hard to review {jenkinsfile | as code | review | repository}
 
 Verified: 2026-11-30
 
@@ -1132,6 +1198,11 @@ Run: `docker compose up --abort-on-container-exit --exit-code-from e2e`, then `d
 
 **Source:** https://docs.docker.com/reference/compose-file/services/
 
+**Key points:**
+- Several containers in one YAML file on a private network, reached by service name {yaml | several container | multiple container | service name | private network}
+- depends_on with a health check so tests start only when the app is ready {health | depends on | readiness | ready}
+- --abort-on-container-exit gives the test result as the exit code {abort | exit code | exit status}
+
 Verified: 2026-11-30
 
 ### Explain Docker networking and volumes for test setups.
@@ -1258,6 +1329,11 @@ Topic: docker-k8s | Standard | id: q0744
 
 **Source:** https://playwright.dev/docs/docker
 
+**Key points:**
+- Every shard starts from the same image, browser and dependencies, so machines no longer differ {same image | identical | consistent | same browser | same dependenc}
+- They start fast and are thrown away, so no leftover state remains {thrown away | throw away | disposable | leftover | ephemeral | fresh | start fast | spin up}
+- Many can run at once on a runner or cluster {many at once | shard | concurrent | simultaneous | cluster | scale}
+
 Verified: 2026-11-30
 
 ### How do you create an isolated test environment per pull request?
@@ -1302,6 +1378,14 @@ Topic: cloud-aws | Standard | id: q0747
 **Trap:** Claiming a cloud because a CV mentioned it. If that happened, say plainly that it was an error and state the cloud you have actually used.
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+
+**Key points:**
+- Test environments on EKS {eks | elastic kubernetes}
+- Docker images in ECR, including a custom Playwright CI image {ecr | container registry | elastic container}
+- AWS Secrets Manager for secrets {secrets manager | secret manager | secret}
+- S3 for storing files {s3 bucket | bucket | storing files | store files | file storage}
+- LocalStack, a local emulator of AWS services {localstack | local stack | emulat}
+- Be honest: say plainly what you have not used {plainly | honest | actual experience | real experience | do not claim | don t claim | not claim}
 
 Verified: 2026-12-01
 
@@ -1384,6 +1468,11 @@ Topic: cloud-aws | Standard | id: q0751
 
 **Source:** https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html
 
+**Key points:**
+- Run aws eks update-kubeconfig to write the cluster entry {update kubeconfig | kubeconfig | kube config}
+- Check the current context before running anything {current context | context}
+- Access depends on your AWS identity being allowed inside the cluster {identity | iam | rbac | unauthorized | aws auth}
+
 Verified: 2026-12-01
 
 ### How do you keep cloud test infrastructure cost under control?
@@ -1415,6 +1504,11 @@ Topic: cloud-aws | Standard | id: q0753
 **Trap:** Bluffing. If a CV said otherwise, say that was an error.
 
 **Source:** https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison
+
+**Key points:**
+- State your actual experience and say plainly if you lack one {actual experience | real experience | honest | plainly | bluff}
+- The same ideas exist in GCP: registry, secret store, object storage, managed Kubernetes {registry | secret store | object storage | managed kubernetes | gke}
+- You would need to learn its names and tools {learn | same pattern | transfer}
 
 Verified: 2026-12-01
 
@@ -1457,6 +1551,13 @@ Topic: git | Standard | id: q0755
 **Trap:** Saying "rebase is better" or "merge is better". It depends on whether the commits are shared.
 
 **Source:** https://git-scm.com/docs/git-rebase
+
+**Key points:**
+- Merge joins the branches with a merge commit, so history shows how the work came together {merge commit | merge commits | no commit changes}
+- Rebase replays my commits on top of the target for a straight line, with new hashes {replay | linear | straight line | new hash | new sha}
+- Rebase only my own unpublished branch; never rewrite history others already pulled {unpublish | rewrit | shared | already pulled}
+- After a rebase, push with a pinned --force-with-lease, not a plain force {force with lease | lease | force push}
+- Fetch the latest main first and rebase onto it before the merge request {fetch | origin main | latest main}
 
 Verified: 2026-12-01
 
