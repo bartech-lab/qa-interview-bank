@@ -26,6 +26,11 @@ Topic: ts-core | Core | id: q0173
 
 **Source:** https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/ and https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/
 
+**Key points:**
+- The compiler was ported from JavaScript to Go and runs as native code {ported | native | golang | rewrit}
+- Full builds are 8 to 12 times faster {faster | speed | 10x | shared memory | parallel}
+- The language itself did not change {not change | no change | didn t change | did not change | unchanged}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is the difference between `typeof` and `keyof`?
@@ -95,6 +100,13 @@ async function getTodo(id: number): Promise<Todo> {
 
 **Source:** https://playwright.dev/docs/test-typescript and https://nodejs.org/api/typescript.html
 
+**Key points:**
+- Types catch mistakes early, in the editor and in CI {editor | early | wrong field name | typo}
+- Types are erased, so after compile there is only JavaScript {erase | erasure | disappear | only javascript}
+- Validate the API response at runtime, for example with a schema {schema | validat | zod}
+- Run tsc with noEmit as a separate CI step {tsc | noemit | no emit | separate step | ci step}
+- Types help with page objects, fixtures and safe refactors {refactor | page object | fixture}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### Explain generics in TypeScript.
@@ -153,6 +165,12 @@ const res = ok<Todo>({ id: 1, title: 'write tests' }); // res.data.title is a st
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
+**Key points:**
+- A type parameter is a placeholder for a type {placeholder | type parameter}
+- One function or type works for many types and keeps the type information {type information | preserv | reusable | many types}
+- Without it you pick any and lose the checks {autocomplete | lose checks | loses checks | lose the check | loses the check | lose type | loses type}
+- In test code: Promise, fixtures, response wrappers {promise | fixture | api response}
+
 Verified: 2026-11-30
 
 ### What are generic constraints?
@@ -206,6 +224,13 @@ getProp(user, 'nmae');
 **Trap:** forgetting that `K extends keyof T` and `T[K]` appear together. Without the link, the result type is a union of all property types or `any`.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html#generic-constraints
+
+**Key points:**
+- A constraint limits what T can be, using extends {extend | limit | restrict}
+- Plain T means anything, so you can do almost nothing with it {anything | without constraint | no constraint | unconstrained | almost nothing}
+- T extends an object with a numeric length lets you read length {length}
+- K extends keyof T means K must be a property name of T {keyof | key of | property name | indexed access}
+- A wrong key name becomes a compile error {compile error | typo | misspell}
 
 Verified: 2026-11-30
 
@@ -1917,6 +1942,14 @@ console.log(arrow());              // 3: the arrow keeps this from the instance
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 
+**Key points:**
+- A method's this depends on how the function is called, not where it is written {how it s called | how its called | how a function is called | how it is called | depends on how | call site | caller}
+- A method call obj.method() sets this to obj {obj method | method call | called as a method | dot notation}
+- call, apply and bind set this by hand {bind | apply | call apply}
+- Arrow functions have no this of their own and use the surrounding code's this {arrow | lexical | surrounding | enclosing}
+- Passing a method as a callback loses this {callback | detach | loses this | lose this}
+- new makes a fresh object that becomes this {fresh object | new object | new keyword | constructor}
+
 Verified: 2026-11-30
 
 ### Arrow functions vs regular functions: what are the differences?
@@ -1942,6 +1975,14 @@ console.log(double(2), makeUser('Ann'), noReturn(3)); // 4 { name: 'Ann', active
 **Trap:** Using an arrow function as an object method and expecting `this` to be the object. In `{ name: 'a', hi: () => this.name }` the arrow takes `this` from the surrounding scope, not from the object.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+
+**Key points:**
+- Arrows take this and arguments from the outer scope {lexical | own this | outer scope | surrounding | parent scope | enclosing | arguments}
+- An arrow cannot be used with new and has no prototype {prototype | constructor | with new | new keyword}
+- Arrows have a shorter syntax {shorter | shorthand | concise | syntax}
+- Implicit return when the body is a single expression {implicit | single expression | without return | no return keyword}
+- Returning an object literal needs parentheses {parenthes | object literal | round bracket | wrap}
+- Regular functions or class methods where this or hoisting matters {hoist | class method}
 
 Verified: 2026-11-30
 
@@ -2476,6 +2517,13 @@ console.log('D');
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop and https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
 
+**Key points:**
+- Your code runs on one thread, one piece at a time {one thread | single thread | one piece at a time | one at a time}
+- Slow work (timers, network, disk) is handed to the runtime {web api | browser | offload | background | runtime | hand off | handed}
+- The loop takes the next queued job only when the call stack is empty {call stack | stack is empty | empty stack | stack empty}
+- Promise callbacks go to the microtask queue, which is emptied first {microtask | micro task | promise callback | promise then}
+- Timers and I/O run from the macrotask queue, after resolved promises {macrotask | macro task | settimeout | set timeout}
+
 Verified: 2026-11-30, Node 26.13.1
 
 ### What does this print? (microtasks vs macrotasks)
@@ -2643,6 +2691,13 @@ void main();
 **Trap:** `async` makes a function run on another thread. It does not.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
+
+**Key points:**
+- An async function always returns a Promise {promise}
+- Await pauses the function until the promise settles {pause | wait | resolve | settle | suspend}
+- It gives the value or throws the rejection, so try/catch works {try catch | reject | throw | exception}
+- While it waits the rest of the program keeps running, so it does not block {block | keeps running | keep running}
+- It is syntax over promises {syntax | syntactic | sugar}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4281,6 +4336,13 @@ Topic: java-dotnet | Core | id: q0285
 **Trap:** claiming "a little Java". If asked about specifics, I cannot answer them, so I say what I know and what I do not.
 
 **Source:** https://playwright.dev/java/docs/intro and https://playwright.dev/dotnet/docs/intro
+
+**Key points:**
+- Both are statically typed and class based {statically typed | static typing | static typed | strongly typed | class based | object oriented}
+- Test frameworks: JUnit, TestNG, NUnit, xUnit, MSTest {junit | testng | nunit | xunit | mstest}
+- Build tools: Maven, Gradle, NuGet, dotnet {maven | gradle | nuget | dotnet | dot net}
+- Selenium has the same ideas in both languages, so the concepts transfer {selenium | same ideas | same concepts | transferable}
+- I would learn the syntax quickly and say plainly what I have and have not done {syntax | learn quick | honest | plainly}
 
 Verified: 2026-11-30
 
