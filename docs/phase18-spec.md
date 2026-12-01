@@ -6,7 +6,7 @@ The contract for session J1, built on the branch `j1-grading`. Tests are written
 
 - **Idea 78, key points.** A question can carry a short list of key points. In the Mock interview, after the learner typed an answer and pressed Show answer, the page lists the question's key points and marks each as **found in your answer** or **not found**. It matches words; it does not judge whether the answer is right, and the page says so.
 - **Idea 103, a structure checklist for "How would you test X" questions.** The same mechanism, with one fixed list of five angles for every question whose title starts with "How would you test". The five angles are the five testing frameworks James Whittaker saw in Google interviews ("Interviewing Insights and Test Frameworks", Google Testing Blog, 2010-01-05, https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html). The post describes them and does not rank them, so the page shows which angles the answer touched, not a score.
-- **Content in this phase:** key points for the Core questions of `01-playwright` (75 of 76 after the second check; q0137 has none, see the review log). The other Core questions (194) get theirs in later runs, one topic file at a time: 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13.
+- **Content in this phase:** key points for the Core questions of `01-playwright` (70 of 76 after the follow-up of 2026-12-01; see the review log). Other topic files: 66 of their 158 Core questions so far (review log, "Other topic files"). 13-live-coding is left out: its Core questions are coding tasks, 14 of 36 answers hold more code than prose, and word matching fits spoken answers. 09-mobile and 12 have no Core questions.
 
 Not in this phase: a saved grade, a key-point view outside the Mock interview, key points in the Anki file.
 
@@ -131,4 +131,17 @@ Key points for 01-playwright, 2026-12-01 (archpc). Drafted from each question's 
 - Round 3, 2026-12-01 (maintainer's go): the 16 redrafted with the round 2 reasons (Claude Haiku 5.5 on API credits), then a fresh `sonnet` reviewer: 2 agreed, 14 got a one-term fix each, applied and judged again (9 agreed); the reviewer's last term fixes for the other 6 were applied after the content check, without a third round. q0137 has no key points: its title says "masking", so the content rules forbid the term `mask`, and the reviewer accepted leaving it out. Applied: 15, so 75 of the 76 Core questions have key points. Main and the branch built side by side differ only in `keyPoints` (15 questions).
 
 Proof that J1 changes no answer: main (d30ed3c) and the branch built side by side give the same `id`, `title`, `topic`, `tier`, `file`, `section`, `body` and `verified` for all 1,060 questions; the only added field is `keyPoints` (60 non-empty); the Download for Anki files are byte-identical (13,812 lines); `git diff` on `topics/` holds additions only, in 01 only.
+
+Follow-up, 2026-12-01 (maintainer's go on four ideas):
+
+- Word forms: `5 seconds` did not match "five seconds" (checked with `build.term_found`). q0001 and q0005 got `five second` and `thirty second` beside the digits; no reviewer judged that addition.
+- Playwright lists with a point of one term or only phrases (25), plus the 6 that shipped without a final AGREE: rewritten by a `sonnet` reviser, then judged by a fresh `sonnet` judge. 10 rewrites agreed and replaced the live list (q0039, q0046, q0060, q0063, q0072, q0073, q0127, q0146, q0149, q0152). Where the rewrite was rejected but an earlier reviewer had agreed with the live list, the live list stays. q0021, q0045, q0049, q0120 and q0145 never had an AGREE; one more judge pass on their live lists disagreed, so their blocks were removed and wait. Playwright: 70 of 76.
+- Rule for this run: a list goes in only when a judge agreed with its final text; two rounds at most; no hand fixes after the last judgement.
+
+Other topic files (02, 03, 04, 05, 06, 07, 08, 10, 11), 2026-12-01: 158 Core questions drafted by Claude Haiku 5.5 on API credits through the delegation wrapper with the updated prompt (all passed the content rules at the first try).
+
+- Round 1, 8 fresh `sonnet` reviewers: 10 agreed, 148 disagreed. Most frequent reasons: a generic term (88 mentions), a missed word form (47), a prefix trap (29).
+- Round 2: the 148 rewritten by `sonnet` revisers from each reason (all passed the content rules and a check that no term of one point is found inside a term of another), judged by 8 fresh `sonnet` judges: 56 agreed, 92 disagreed. Only 1 disagreement was about joined against split words (`devtools`), so the matcher stays word-start only.
+- Applied: 66 (02: 6, 03: 7, 04: 3, 05: 18, 06: 9, 07: 4, 08: 3, 10: 4, 11: 12). The other 92 wait; the judges' reasons are in the follow-up's working files, not kept in the repository.
+- Proof: origin/main and the working tree built side by side give equal fields for all 1,060 questions except `keyPoints` (83 changed: 66 added, 10 rewritten, 5 removed, 2 with word forms).
 
