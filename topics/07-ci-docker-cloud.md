@@ -58,6 +58,13 @@ Topic: ci-cd | Core | id: q0692
 
 **Source:** https://martinfowler.com/articles/practical-test-pyramid.html
 
+**Key points:**
+- Static checks and unit tests run first, on every commit {static check | static analysis | lint | every commit | each commit | unit test}
+- API and integration tests run against a deployed test environment {integration test | api test | deployed environment | deployed test | test environment}
+- A small smoke E2E set runs right after deploy {smoke | sanity | after deploy | post deploy}
+- The full E2E regression runs sharded on merge, nightly or before release {full regression | full e2e | full suite | shard | nightly | before release | on merge | merge to main}
+- The slower and more fragile a test, the later it runs and the fewer you keep (test pyramid) {pyramid | slower | slow test | fragile | fewer | by speed}
+
 Verified: 2026-11-30
 
 ### What are quality gates and how do you enforce them in a pipeline?
@@ -80,6 +87,13 @@ Topic: ci-cd | Core | id: q0693
 **Trap:** Setting a gate job to `allow_failure` so it stops blocking. A check that cannot fail does not guard anything.
 
 **Source:** https://docs.gitlab.com/ci/yaml/
+
+**Key points:**
+- A quality gate is a rule checked before a change can go on {before merge | before a change | before it merges | rule | criteria | threshold | must pass | pass or fail}
+- Make the jobs required in the merge request settings {required job | required check | required status | status check | must succeed | mandatory job | mandatory check}
+- Protect the main branch so nobody can push around it {protect | main branch | direct push | push directly | force push}
+- Exit codes must fail the job, with no allow_failure {exit code | non zero | nonzero | allow failure | continue on error | fail the job | allowed to fail}
+- A check that can be bypassed is only a suggestion {bypass | overrid | suggestion | merge anyway}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
