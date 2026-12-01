@@ -57,6 +57,13 @@ Topic: performance | Core | id: q0886
 
 **Source:** https://jmeter.apache.org/usermanual/generating-dashboard.html
 
+**Key points:**
+- Response time is reported as percentiles, because the slow tail hides in an average {percentile | p50 | p99 | 95th | 95 percent | tail | slowest}
+- Response time or latency as a main measure {response time | latenc}
+- How many requests the system handles per second {per second | requests per | transactions | tps | rps | a second}
+- Error rate: the share of failed requests {error rate | failed request | failure rate | error percentage | 5xx}
+- Resource use on the servers: CPU, memory, disk, connections {cpu | memory | resource | disk | connection}
+
 Verified: 2026-12-01
 
 ### What is JMeter, and how do you run a load test with it?
@@ -223,6 +230,12 @@ Topic: performance | Standard | id: q0891
 
 **Source:** https://developer.chrome.com/docs/lighthouse/overview
 
+**Key points:**
+- Audits performance, accessibility, SEO and best practices {seo | best practice | audit | open source}
+- Run in DevTools, from the command line or as a Node module {devtools | dev tools | command line | node module}
+- Lab run on one page, so scores vary and differ from real users {lab data | lab run | in a lab | field data | between run}
+- Accessibility score covers only automatic checks, not compliance {automatic check | automated | compliance | accessibility score}
+
 Verified: 2026-12-01
 
 ### How do you handle dynamic values such as tokens and test data in a load test?
@@ -246,6 +259,13 @@ Topic: performance | Standard | id: q0892
 **Trap:** Replaying a recorded request with a hard-coded token. It works once and then fails with 401.
 
 **Source:** https://jmeter.apache.org/usermanual/component_reference.html
+
+**Key points:**
+- Extract values such as the token from the response {extract | json path | correlat | regular expression}
+- Each virtual user gets its own account and records from a CSV file {own account | own record | csv | data file | data set config}
+- Dynamic values like session id, csrf and record id must not be hard-coded {session id | csrf | record id | order id | hard coded | hardcoded}
+- Send the extracted value in the next requests {bearer | authorization | header manager | next request}
+- Separate accounts avoid conflicts and a cache that flatters results {conflict | cache | rate limit | 401}
 
 Verified: 2026-12-01
 
@@ -300,6 +320,13 @@ Topic: performance | Standard | id: q0894
 **Trap:** Putting precise timing assertions on a shared CI runner.
 
 **Source:** https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md
+
+**Key points:**
+- Separate from load testing: what a single user feels {load test | single user | 1 user | one user}
+- Fail on budgets with margins, not on exact numbers {budget | margin | tolerant}
+- Run Lighthouse on key pages {lighthouse | web vitals}
+- Read navigation timing in Playwright {navigation timing | page timing | playwright | domcontentloaded}
+- CI timing is noisy, so compare trends on a stable runner {nois | trend | variab | stable runner}
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -385,6 +412,13 @@ Topic: performance | Standard | id: q0897
 
 **Source:** https://jmeter.apache.org/usermanual/best-practices.html
 
+**Key points:**
+- A simulated user runs the script in its own thread {simulat | thread}
+- Ramp-up grows load gradually instead of all at once {gradual | spike | all at once}
+- Think time is the pause between a user's actions {pause | timer | delay}
+- Without think time the load is much heavier than real people {heavier | more load | too much load | unrealistic}
+- Choose the numbers from real usage in production {real usage | production | peak | concurrent | analytics}
+
 Verified: 2026-12-01
 
 ## Security testing for a QA
@@ -431,6 +465,14 @@ Topic: security | Standard | id: q0899
 
 **Source:** https://www.zaproxy.org/docs/desktop/start/features/ascan/
 
+**Key points:**
+- QA covers permissions, input validation and session handling in test design {input validation | permission | session handling | test design}
+- Automated scans such as ZAP {scan | zap}
+- Pentest is a focused, time-boxed attack by specialists {specialist | exploit | attack | time boxed | timeboxed}
+- Pentest goes deeper, needed for major releases or compliance {deeper | compliance | major release | in depth}
+- QA catches obvious problems cheaply {cheap | obvious | inexpensive}
+- They complement each other {complement | work together}
+
 Verified: 2026-12-01
 
 ### What is SQL injection and how do you test for it?
@@ -454,6 +496,13 @@ Topic: security | Standard | id: q0900
 **Trap:** Proposing escaping as the main fix. Parameterised queries are.
 
 **Source:** https://owasp.org/www-community/attacks/SQL_Injection
+
+**Key points:**
+- Parameterised queries are the real fix, not building SQL strings {parameteris | parameteriz | parametris | parametriz | prepared statement | bind variable}
+- Probe by sending a single quote or other special characters into inputs {single quote | special character | apostrophe | quote}
+- Watch for database errors, a 500 or changed results {database error | sql error | db error | 500 | changed result | different result}
+- Impact: leak or change data and bypass login {leak | bypass | steal data | dump}
+- Full coverage needs a scanner or a security specialist {scanner | sqlmap | specialist | pentest | penetration}
 
 Verified: 2026-12-01
 
@@ -512,6 +561,13 @@ Topic: security | Standard | id: q0902
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
 
+**Key points:**
+- Defence: anti-CSRF tokens {anti csrf | csrf token | synchroniser | synchronizer}
+- SameSite cookie attribute {samesite | same site | cookie}
+- Forged request from a logged-in user's browser {forgery | forged | trick | logged in}
+- Targets state-changing requests such as changing an email or transferring money {state changing | money | change email | changing email}
+- Test by replaying the request without a valid token and expecting rejection {without token | without a token | no token | missing token | invalid token | 403 | reject | replay}
+
 Verified: 2026-12-01
 
 ### What is IDOR / broken access control, and how do you test it?
@@ -537,6 +593,13 @@ Topic: security | Standard | id: q0903
 
 **Source:** https://wstg.owasp.org/latest/09-Authorization/04-Insecure_Direct_Object_References/
 
+**Key points:**
+- Change the id in the request to read someone else's object {someone else | another user | other user | object id | direct object}
+- Test with two accounts, using one account's session on the other's objects {second account | two account | 2 account | two user | 2 user}
+- The server must check access, hiding a button is not enough {server side | server check | server must | hiding | through the ui}
+- Expect 403 or 404 and no data, not 200 {403 | 404 | forbidden | not found | unauthoris | unauthoriz}
+- Vertical check: normal user calling admin-only endpoints directly {vertical | privilege escalation | admin only | admin endpoint | role matrix}
+
 Verified: 2026-12-01
 
 ### How do you test authentication and sessions?
@@ -560,6 +623,14 @@ Topic: security | Standard | id: q0904
 **Trap:** Verifying only that a valid login works.
 
 **Source:** https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+
+**Key points:**
+- Logout must invalidate the old token {logout | log out | old token | invalidat | 401}
+- Sessions should expire and idle ones force re-login {expir | idle | timeout | time out}
+- Cookie flags such as HttpOnly {httponly | http only | cookie flag | secure flag}
+- Wrong passwords give a lockout or limit {lockout | lock out | brute force | rate limit | wrong password | five times | 5 times}
+- Password reset links expire and work once {reset link | password reset | reset token | one time | single use | use once | twice}
+- API tokens: a changed or expired JWT or bearer token is rejected {jwt | bearer | changed token | tampered | tamper}
 
 Verified: 2026-12-01
 
@@ -758,6 +829,14 @@ Topic: security | Standard | id: q0911
 **Trap:** Running `npm audit fix --force` blindly, which can introduce breaking upgrades.
 
 **Source:** https://owasp.org/Top10/2025/
+
+**Key points:**
+- Run the package manager's audit command, such as npm audit {npm audit | audit | yarn audit | snyk | trivy}
+- Make it a pipeline step, not a one-off {pipeline | ci stage | ci job | ci step}
+- Judge by severity and reachability, including dev-only packages {severity | reachable | critical | exploitab | dev dependenc | development only | dev only}
+- A bot opens update pull requests {dependabot | renovate | bot opens | pull request | small pr}
+- A clean audit is not proof: it knows only published vulnerabilities {known vulnerabilit | published vulnerabilit | zero day | cve}
+- Commit the lock file so builds use known versions {lock file | lockfile | package lock | yarn lock}
 
 Verified: 2026-12-01
 
