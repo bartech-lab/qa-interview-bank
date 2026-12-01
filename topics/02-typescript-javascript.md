@@ -1871,6 +1871,11 @@ test('the page calls the API once', async ({ page }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures
 
+**Key points:**
+- A closure is a function that remembers the variables of the scope where it was created {remember | captur | outer variable | enclosing scope}
+- Closure keeps outer variables alive after the outer function returned {alive | outlive | after that scope | after the outer function}
+- In tests: route callbacks, helpers with a base URL and step bodies use closures {route | test step | base url | baseurl}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does `this` work in JavaScript?
@@ -2545,6 +2550,12 @@ Output: `start`, `a1`, `b1`, `executor`, `end`, `a2`, `then`, `timeout`. The pro
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
 
+**Key points:**
+- Synchronous code runs first, top to bottom, including the async body up to its first await {synchronous | sync | top to bottom}
+- Microtasks run next, in queue order; promise and then callbacks and queueMicrotask {promise | then callback | queuemicrotask | queue microtask | micro task}
+- The await continuation is queued as a microtask and runs before timers {await | continuation}
+- Timers such as setTimeout are macrotasks and run last, even with zero delay {timeout | settimeout | set timeout | timer | macro task}
+
 Verified: 2026-11-30, Node 26.13.1
 
 ### What is a Promise, and what are its states?
@@ -2583,6 +2594,13 @@ parseAge('42')
 **Trap:** forgetting `return` inside a `then` callback, so the next step gets `undefined` and does not wait.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+
+**Key points:**
+- A Promise holds a value not ready yet, moving from pending to fulfilled or rejected {pending | not ready | fulfilled}
+- Once settled a Promise never changes its state again {settled | never change | immutable}
+- then handles success, catch handles failure, finally runs either way {catch | finally}
+- Each then returns a new promise, so chained steps wait in order {chain | new promise}
+- A thrown error skips ahead to the next catch in the chain {throw | thrown | rejection | skips}
 
 Verified: 2026-11-30, Node 26.13.1
 
@@ -2666,6 +2684,11 @@ Typed result: for a tuple input, TypeScript gives a tuple output, so `a` is `str
 **Trap:** `Promise.all` on thousands of requests at once. It starts them all. Use a concurrency limit.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+
+**Key points:**
+- Takes several promises and returns an array of results in input order {input order | same order | array}
+- Rejects immediately when any promise rejects {reject | at once}
+- Other results are lost; promises cannot be cancelled {cancel | lost | ignored | keep running}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -4272,6 +4295,13 @@ Topic: java-dotnet | Core | id: q0286
 
 **Source:** https://junit.org/junit5/docs/current/user-guide/ and https://learn.microsoft.com/en-us/dotnet/core/testing/
 
+**Key points:**
+- The test frameworks share one structure: a test is a method marked with an annotation or attribute {annotation | attribute}
+- Setup and teardown get their own annotations, and assertions come from a library {setup | set up | teardown | tear down | assert}
+- Dependency injection and parameterised tests exist in these frameworks too {injection | parameteris | parameteriz}
+- Java and C# use threads rather than an event loop, with async/await in C# {thread | async await | event loop}
+- Fixtures map to setup methods or constructor injection, and test.each maps to parameterised tests {fixture | constructor | test each}
+
 Verified: 2026-11-30
 
 ### Which language would you choose for a new test suite, and why?
@@ -4284,6 +4314,12 @@ Topic: java-dotnet | Core | id: q0287
 - *Does Playwright feature-parity hold across languages?* The test runner is richest in TypeScript. Other languages use their own runners, so some runner features differ.
 
 **Source:** https://playwright.dev/docs/languages
+
+**Key points:**
+- Pick the language the team already uses so developers can review and help {review | already writes | already uses | developers}
+- TypeScript suits a JavaScript frontend because types catch mistakes {typescript | types catch | type safety | mistakes}
+- Playwright and Selenium have bindings in Java and .NET {selenium | dotnet | dot net | bindings}
+- Design matters more than language: stable locators, isolated data, fast feedback {locator | isolated | feedback}
 
 Verified: 2026-11-30
 
