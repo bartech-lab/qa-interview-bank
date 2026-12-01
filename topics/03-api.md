@@ -218,6 +218,14 @@ What it produces: proof that the server rejects methods it does not support, and
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+**Key points:**
+- GET reads a resource and changes nothing {reads | retriev | read only | fetch | get data | changes nothing | no side effect}
+- POST creates a resource or triggers an action and is not idempotent {post creates | post create | idempoten | creates a resource | create a resource | triggers an action}
+- PUT replaces the resource, PATCH changes only part of it {replac | partial | partially | patch changes | part of}
+- DELETE removes the resource {delete removes | deletes | remov | destroy}
+- HEAD is a GET without the body, for checking existence and headers {head is | head request | head returns | without the body | no body | empty body}
+- OPTIONS asks what the server allows and is used for CORS preflight {options | preflight | cors | what the server allows}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is a safe method and what is an idempotent method?
@@ -335,6 +343,12 @@ Topic: api-rest | Standard | id: q0314
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 
+**Key points:**
+- Idempotent is about the server state, not the response {state | end result}
+- The second DELETE may give 404 or 204, and the code need not match the first {204 | same code | different code}
+- Assert the result with a GET after the delete: the resource is gone {get after | get again | gone}
+- Deleting a parent must not leave orphans, or gives 409 {orphan | 409 | cascade}
+
 Verified: 2026-11-30
 
 ### What makes an API RESTful?
@@ -357,6 +371,13 @@ Topic: api-rest | Standard | id: q0315
 **Trap:** Saying REST is "JSON over HTTP". REST is the style. JSON is only a common format.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+**Key points:**
+- Resources are exposed as URLs, like nouns {resource | url | noun}
+- Clients act with standard HTTP methods {http method | verb | method}
+- Stateless: each request carries everything, no server session {stateless | no session | independent}
+- Correct status codes and predictable error bodies {status code | error bod | error format | error shape}
+- Responses state their cacheability {cach | cacheab}
 
 Verified: 2026-11-30
 
@@ -439,6 +460,13 @@ Location: /api/bookings/91
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
+**Key points:**
+- Request has a method and a URL (path and query) {method | url | verb | query}
+- Both sides have headers {header | authorization}
+- An optional body or payload {body | payload}
+- Response has a status code {status | 201}
+- Inspect it with curl, DevTools or a proxy {curl | devtools | network tab | proxy | charles}
+
 Verified: 2026-11-30
 
 ## Status codes
@@ -507,6 +535,12 @@ A common bug is calling `await res.json()` on a 204. It throws a parse error and
 **Trap:** Parsing JSON before checking the status. On a 204 or an HTML error page, `.json()` throws and hides what actually happened.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+**Key points:**
+- 201 means a new resource was created, with Location {created | location | new resource}
+- 202 means accepted, work happens later {accepted | later | async | asynchron | background}
+- 204 means no content, an empty body {no content | empty | no body}
+- Check the status first, parse second {status first | pars}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -587,6 +621,12 @@ What it produces: a raw `Buffer` body with an explicit JSON content type, so the
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422
 
+**Key points:**
+- Bad request: the request is malformed, such as broken JSON {malform | bad request | broken json | syntax}
+- Unprocessable: well-formed but breaks a business rule {business rule | well formed | unprocessable | semantic}
+- APIs differ, so follow the contract {contract | promis | specification | openapi | swagger}
+- The error message or body names the field {error message | error bod | field name | problem field}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What do 409 and 412 mean, and how do you test lost updates?
@@ -631,6 +671,12 @@ What it produces: proof that the second writer cannot overwrite the first. It on
 **Trap:** Using 409 for every validation error. 409 is about state, and a bad value is 400 or 422.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409
+
+**Key points:**
+- Conflict means the request clashes with the current state {conflict | duplicate | already taken}
+- Precondition failed: If-Match with a stale ETag {if match | etag | precondition}
+- Optimistic locking stops silent overwriting {optimistic | overwrit | last write wins}
+- Use two clients on the same resource at once {two clients | concurrent | parallel | simultaneous | race condition}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -689,6 +735,13 @@ Topic: api-rest | Standard | id: q0324
 **Trap:** Calling every 5xx "a backend bug". 502 and 504 are often infrastructure.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/503
+
+**Key points:**
+- Unexpected server error, usually a bug {unexpected | bug | internal server}
+- Bad gateway: invalid answer from the service behind a proxy {bad gateway | proxy | upstream | invalid response}
+- Service unavailable: maintenance or overload {unavailable | maintenance | overload}
+- Gateway timeout: waited too long for the service {gateway timeout | timed out | too long}
+- Retry only safe requests, with back off {retry | retries | back off | backoff | idempotent}
 
 Verified: 2026-11-30
 
@@ -822,6 +875,11 @@ Topic: api-rest | Standard | id: q0328
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag
 
+**Key points:**
+- Caching: If-None-Match, 304, saves bandwidth {if none match | 304 | bandwidth | cach}
+- Concurrency: If-Match gives 412 and prevents lost updates {if match | 412 | lost update | overwrit | concurren}
+- It identifies a version of a resource {version | identifier | hash | fingerprint}
+
 Verified: 2026-11-30
 
 ### Cookies vs tokens: how do they differ and which do you test?
@@ -896,6 +954,13 @@ expect(session?.secure).toBe(true);
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
 
+**Key points:**
+- HttpOnly hides the cookie from JavaScript {http only | javascript}
+- Secure sends it only over HTTPS {secure | https}
+- SameSite controls cross-site sending {same site | strict | lax | cross site | csrf}
+- Domain and Path set the scope {domain | scope}
+- Expires or Max-Age set the lifetime, else a session cookie {expir | max age | session cookie | lifetime}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is CORS and how does it affect testing?
@@ -944,6 +1009,12 @@ What it produces: two server-side checks. Real browser behaviour I confirm in a 
 **Trap:** Saying "CORS is a server error" or "I fix it in the frontend". The server must send the headers, and the browser enforces them.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+
+**Key points:**
+- Only the browser enforces CORS; tools like curl, Postman and Playwright request ignore it {postman | curl | ignor | not a browser}
+- For non-simple requests the browser first sends a preflight OPTIONS request {preflight | pre flight | options request}
+- The server must send an Allow-Origin header that allows the page origin {allow origin | access control | allowed origin}
+- With cookies the server must allow credentials and send an exact origin, not * {credential | cookie | wildcard}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1056,6 +1127,13 @@ What it produces: eleven sequential calls and one 429. It only works when the li
 **Trap:** Running a load loop on the shared dev environment and blocking the whole team's tests.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429
+
+**Key points:**
+- The server answers 429 Too Many Requests past the limit {429 | too many requests}
+- The response has a Retry-After header {retry after | retry}
+- The limit resets after the time window, then requests succeed again {reset | window}
+- For the client or UI, mock a 429 and check it backs off and shows a sensible message {back off | backs off | backoff | sensible message}
+- Use a dedicated token and never hammer a shared or production environment {token | hammer | production}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1176,6 +1254,13 @@ Topic: api-rest | Standard | id: q0337
 **Trap:** `await page.waitForTimeout(5000)` then a single check.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+**Key points:**
+- Assert 202 and a status link first {202 | status link | status resource}
+- Poll the status resource until a final state, with growing intervals {expect poll | final state | interval}
+- Never use a fixed sleep or waitForTimeout {waitfortimeout | sleep | hard wait | fixed delay}
+- Test three outcomes: success, failure with a reason, and a timeout where the job never ends {three outcome | never end | timeout}
+- Assert the real result, not only the status field {status field | not only the status | not just the status}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1356,6 +1441,13 @@ Topic: api-rest | Standard | id: q0341
 
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
+**Key points:**
+- Test from the spec: the OpenAPI file or requirements {openapi | open api | swagger | from the spec}
+- Build requests in Postman, Bruno or curl and write down expected status and schema {postman | bruno | curl | insomnia}
+- Move them to Playwright request tests or a Postman collection run in CI {playwright | newman | collection | pipeline}
+- Shifts testing earlier so frontend and backend agree on the contract before the UI exists {shift left | shifts testing | contract}
+- Add negative and boundary cases from the rules {negative | boundary | boundaries}
+
 Verified: 2026-11-30
 
 ### When do you test through the UI and when through the API?
@@ -1496,6 +1588,13 @@ Topic: api-rest | Standard | id: q0345
 **Trap:** Assuming the 201 proves the item is visible everywhere.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110#name-201-created
+
+**Key points:**
+- A read replica with lag, so the read side has not caught up {replica | lag | caught up | read side}
+- A search index or cache that updates asynchronously {search index | cache | eventual | async}
+- A GET filter hides the item, such as a different user or default date range {filter | different user | date range}
+- Confirm with GET by ID on the Location URL {location | by id}
+- If neither works the write is not committed, so check the transaction {transaction | not committed | uncommitted}
 
 Verified: 2026-11-30
 
@@ -1662,6 +1761,12 @@ What it produces: a test report with the request and response failure details. B
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Use the built-in request fixture (APIRequestContext) {request fixture | apirequestcontext | request get | request post}
+- It needs no browser, so these tests are fast {no browser | without a browser | without browser | not need a browser | headless}
+- Assert with expect and toBeOK for a 2xx status {tobeok | to be ok | 2xx}
+- It does not throw on 4xx or 5xx by default, so my assertions decide {not throw | fail on status | 4xx | 5xx}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between the `request` fixture, `page.request` and `request.newContext()`?
@@ -1704,6 +1809,12 @@ What it produces: a role comparison in one test, with two independent cookie jar
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
 
+**Key points:**
+- The request fixture has its own cookies, separate from the browser {own cookie | separate from the browser | not logged in | cookie jar}
+- page.request shares cookies with the page, so a browser login works for API calls {shared cookie | share cookie | shares cookie | same cookie | browser context | logged in browser}
+- A created client lets me choose baseURL, headers, proxy and storage state, and I dispose it {dispose | storage state | proxy | different header}
+- Use it for a different user or service in one test {different user | two users | admin and member | different service}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mock an API response in a UI test?
@@ -1739,6 +1850,12 @@ What it produces: the page loads and receives the 500 for that URL only. Other r
 **Trap:** Mocking everything and then claiming the feature is tested end to end.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Intercept with page.route and answer with route.fulfill {page route | route fulfill | fulfil | intercept}
+- Test states that are hard to produce: 500, 429, empty list, slow response {500 | 429 | empty list | error state | server error}
+- Record a HAR file and replay it with routeFromHAR {har file | routefromhar | route from har | replay}
+- A mock tests the UI reaction and is not proof the back end works; keep real API tests {not proof | real api | contract | back end}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2084,6 +2201,13 @@ Topic: api-tools | Standard | id: q0360
 **Trap:** Trusting the spec without testing it. A wrong spec misleads every client.
 
 **Source:** https://spec.openapis.org/oas/latest.html
+
+**Key points:**
+- List of endpoints, for a coverage table {endpoint | coverage}
+- Schemas, to validate real responses {validat | ajv | response schema}
+- Import into Postman or Bruno to generate requests for exploration {postman | bruno | import | explor}
+- Compare versions to find breaking changes {breaking change | compar | old and new | backward compatib}
+- Contract tests in CI catch a spec that drifts from the real API {drift | contract | out of date | outdated}
 
 Verified: 2026-11-30
 
@@ -2855,6 +2979,12 @@ What it produces: the page sees a network failure for that call only.
 
 **Source:** https://playwright.dev/docs/api/class-route
 
+**Key points:**
+- Simulate the failure instead of waiting: page.route returns 500, 429, broken JSON or a delay {simulat | page route | route abort | route fulfill | 429 | 500 | broken json | mock}
+- Check timeouts and retry with backoff {timeout | time out | timedout | retry | retries | backoff | back off}
+- Circuit breaker: stop calling a failing service for a while {circuit | fail fast}
+- The user sees a clear error and nothing is half-saved {clear error | error message | half saved | saved twice | data state}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle expiring credentials and signed requests in integration tests?
@@ -3126,6 +3256,14 @@ Topic: messaging | Core | id: q0400
 
 **Source:** https://microservices.io/patterns/data/transactional-outbox
 
+**Key points:**
+- Poll for the result with a timeout and no fixed sleep {poll | timeout | time out | topass | eventually}
+- A duplicate message gives only one effect {duplicat | idempoten | twice | deduplic | one effect | exactly once}
+- A bad message goes to a dead-letter queue and does not block the others {dead letter | dlq | malformed | poison | bad message}
+- A failing consumer retries and then gives up {retry | retries | retried | give up | gives up | backoff}
+- Ordering matters only inside a partition or queue {partition | ordering | out of order | order matters}
+- Assert the final state or outgoing message {final state | outgoing | read the queue | read side}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### What is a dead-letter queue and what is a poison message?
@@ -3225,6 +3363,12 @@ Topic: api-rest | Standard | id: q0406
 **Trap:** Saying "the API is fine, it works in Postman".
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+
+**Key points:**
+- Postman skips CORS, so the browser blocks a server that does not allow the page's origin {cors | cross origin | same origin}
+- The page may not send a cookie or token, may use a different Content-Type, or may hit mixed content {cookie | token | content type | mixed content | https page}
+- Copy the real request from DevTools as cURL, run it and compare with Postman {curl | devtools | dev tools | network tab}
+- Check whether the preflight OPTIONS request failed and read the Access-Control headers {preflight | options request | access control}
 
 Verified: 2026-11-30
 
