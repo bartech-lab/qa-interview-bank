@@ -88,13 +88,6 @@ Topic: ci-cd | Core | id: q0693
 
 **Source:** https://docs.gitlab.com/ci/yaml/
 
-**Key points:**
-- A quality gate is a rule checked before a change can go on {before merge | before a change | before it merges | rule | criteria | threshold | must pass | pass or fail}
-- Make the jobs required in the merge request settings {required job | required check | required status | status check | must succeed | mandatory job | mandatory check}
-- Protect the main branch so nobody can push around it {protect | main branch | direct push | push directly | force push}
-- Exit codes must fail the job, with no allow_failure {exit code | non zero | nonzero | allow failure | continue on error | fail the job | allowed to fail}
-- A check that can be bypassed is only a suggestion {bypass | overrid | suggestion | merge anyway}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Design a CI/CD pipeline for testing. How do you fit unit, API and UI tests into the release cycle?
@@ -157,6 +150,12 @@ Topic: ci-cd | Standard | id: q0696
 **Trap:** Listing every tool you saw once. Name the ones you can actually explain.
 
 **Source:** https://playwright.dev/docs/ci
+
+**Key points:**
+- GitLab CI with Playwright: parallel jobs, sharding, artifacts for traces, videos, reports {gitlab | parallel job | shard}
+- GitHub Actions with a shard matrix and merged reports {github action | matrix | merge report | merged report}
+- Be honest about the tools you have not used (Jenkins, Azure DevOps) {jenkins | azure devops | azure | plainly | honest}
+- The integration is the same everywhere: one command with an exit code, reporters writing files {exit code | reporter | one command}
 
 Verified: 2026-11-30
 
@@ -428,14 +427,6 @@ Topic: ci-cd | Standard | id: q0707
 
 **Source:** https://docs.gitlab.com/user/application_security/
 
-**Key points:**
-- Dependency audit {dependenc | npm audit | audit}
-- Secret scanning {secret | gitleaks | trufflehog}
-- Static analysis that fails the build on high severity {static analysis | sast | severity | semgrep | codeql}
-- Dynamic scan against the test environment, nightly {dynamic | dast | zap | nightly}
-- Automated role and permission checks as API tests {permission | authoriz | authoris | access control | rbac}
-- Do not claim penetration testing {penetration | pentest | pen test}
-
 Verified: 2026-11-30
 
 ### How do you control CI versus local execution?
@@ -498,14 +489,6 @@ Topic: ci-cd | Standard | id: q0710
 
 **Source:** https://docs.gitlab.com/ci/variables/
 
-**Key points:**
-- Secrets live in the CI secret store, not in the repository {secret store | vault | in the repo | not committed | ci variable | ci cd variable}
-- Mask them in logs {mask | redact}
-- Limit scope: protected variables, per environment, least permission {protected | least permission | least privilege | scope}
-- Prefer short-lived credentials (OIDC) over long-lived keys {short lived | oidc | temporary credential}
-- Rotate anything that leaks {rotat | revoke}
-- Do not print secrets in test output or traces {print | echo | trace}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is pipeline as code and why does it matter?
@@ -520,11 +503,6 @@ Topic: ci-cd | Standard | id: q0711
 **Trap:** Thinking it only means "YAML".
 
 **Source:** https://docs.gitlab.com/ci/yaml/
-
-**Key points:**
-- The pipeline is defined in a file in the repository (Jenkinsfile, .gitlab-ci.yml, workflow file) {jenkinsfile | gitlab ci | yaml | in the repo}
-- It is reviewed and versioned together with the change it tests {review | version | pull request | git history}
-- It can be rebuilt from scratch on any machine, which a UI-clicked pipeline cannot {reproduc | rebuil | from scratch | any machine}
 
 Verified: 2026-11-30
 
@@ -586,14 +564,6 @@ Topic: ci-cd | Standard | id: q0714
 **Trap:** Buying bigger machines before measuring.
 
 **Source:** https://playwright.dev/docs/test-sharding
-
-**Key points:**
-- Shard the suite across short-lived jobs on right-sized runners {shard | short lived | right sized}
-- Use a prebuilt image so no time goes to installs {prebuilt | pre built | docker image | official image}
-- Cancel redundant pipelines {cancel | interruptible}
-- Run the full suite only after merge and nightly {nightly | after merge | post merge | overnight}
-- Remove duplicate tests, because each E2E test costs on every run {duplicat | redundant test | prun | dedup}
-- On spot or autoscaling runners keep tests independent so a lost runner reruns only one shard {autoscal | spot instance | spot runner | independen}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -694,14 +664,6 @@ What each part does:
 **Trap:** A report job without `when: always`. Then the report appears only when everything passed, which is when you need it least.
 
 **Source:** https://playwright.dev/docs/ci#gitlab-ci
-
-**Key points:**
-- Use the official Playwright image so browsers and OS dependencies are already there {already there | os dependencies | docker image | container image | preinstalled}
-- parallel: 4 creates four jobs, each running its own --shard=index/total {parallel 4 | 4 job | four job | node index | node total}
-- Each job uploads its blob report, also when tests fail {blob | on failure | even on fail | even if fail}
-- A later report job with when: always merges the blobs into one HTML report {html | when always | separate job | later stage | one report}
-- A JUnit file shows results inside the merge request {junit | merge request | test summary}
-- workflow:rules and auto-cancel prevent duplicate pipelines and cancel old runs {workflow rules | auto cancel | interruptible | duplicate pipeline}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -894,11 +856,6 @@ Topic: ci-gitlab | Standard | id: q0723
 
 **Source:** https://docs.gitlab.com/ci/environments/
 
-**Key points:**
-- when: manual makes a job wait for a click, suited to a production promotion {click | promot | button}
-- Pipeline schedules run on a cron time, used for the nightly full regression {cron | nightly | overnight | every night}
-- The environment: keyword names a deployment target so GitLab tracks which commit is where {deploy | which commit | track}
-
 Verified: 2026-11-30
 
 ## GitHub Actions
@@ -1060,12 +1017,6 @@ Use this only without the Playwright container. The official docs say caching br
 
 **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
 
-**Key points:**
-- Use actions/cache or the cache: npm option of setup-node {actions cache | setup node | npm}
-- The key includes the hash of the lock file, so it refreshes when dependencies change {hash | lock file | package lock}
-- It is best effort: a miss only makes the job slower {best effort | cache miss | slower | cold}
-- Caching Playwright browsers is only for runs without the container and usually does not pay off {container | pay off | ms playwright}
-
 Verified: 2026-11-30
 
 ### How do you reuse workflows or limit parallel runs in GitHub Actions?
@@ -1163,11 +1114,6 @@ Topic: ci-jenkins | Standard | id: q0731
 
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
 
-**Key points:**
-- Secrets go in the Jenkins credentials store and are injected with credentials() or withCredentials {secret | withcredentials | with credentials | vault}
-- Injected secrets are masked in the logs {mask | hidden | redact}
-- Reusable steps live in a shared library that pipelines import {shared librar | librar}
-
 Verified: 2026-11-30
 
 ## Azure DevOps
@@ -1183,11 +1129,6 @@ Topic: ci-azure | Standard | id: q0732
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts
 
-**Key points:**
-- A YAML pipeline with stages, jobs and steps {yaml | stage | job | step}
-- A matrix or parallel strategy, for example sharding {matrix | parallel | shard}
-- Test results are published {publish | junit | test result}
-
 Verified: 2026-11-30
 
 ### How would you integrate automated tests with cloud platforms such as AWS or Azure?
@@ -1201,6 +1142,11 @@ Topic: ci-azure | Standard | id: q0733
 - *What are the Azure equivalents of a registry, a secret store and object storage?* Azure Container Registry, Key Vault and Blob Storage. If you have used them, say what for; if not, say so.
 
 **Source:** https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison
+
+**Key points:**
+- A registry for the test image {registry | ecr}
+- Object storage for reports {object storage | storage | bucket | blob}
+- A secret store for credentials {secret | vault}
 
 Verified: 2026-11-30
 
@@ -1343,6 +1289,13 @@ Topic: docker-k8s | Standard | id: q0738
 
 **Source:** https://docs.docker.com/engine/storage/volumes/
 
+**Key points:**
+- Containers on a user-defined network find each other by service name {service name | user defined | resolve | dns}
+- Only ports you publish are reachable from the host {publish | expose | port mapping}
+- Volumes keep data outside the container's life {persist | outside the container | survive | outlive}
+- A bind mount maps a host folder, used to get reports out {mount | host folder}
+- Skip volumes for the database so each run starts clean {throwaway | throw away | start clean | starts clean | clean state | fresh | ephemeral | disposable}
+
 Verified: 2026-11-30
 
 ### How do you get logs from a crashed container?
@@ -1450,12 +1403,6 @@ spec:
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/controllers/job/
 
-**Key points:**
-- Pod runs to completion, restartPolicy Never so a failed test is not restarted {restartpolicy | restart policy | never restart | not restart}
-- Low backoffLimit so failures are not retried endlessly {backoff | back off}
-- ttlSecondsAfterFinished so finished Jobs clean themselves up {ttl | time to live | clean up | cleanup}
-- Read the result with kubectl wait and kubectl logs {kubectl wait | kubectl logs}
-
 Verified: 2026-11-30
 
 ### Why are containers useful for parallel and repeatable test execution?
@@ -1548,6 +1495,12 @@ Topic: cloud-aws | Standard | id: q0748
 **Trap:** Pushing to a repository that does not exist. By default ECR does not create it on push (only a matching repository creation template with create-on-push does), so create it first (`aws ecr create-repository` or infrastructure code). Also, a tag is overwritable unless the repository has tag immutability turned on, so "immutable by convention" is not enforced.
 
 **Source:** https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html
+
+**Key points:**
+- Authenticate with a short-lived token from the AWS CLI {authenticat | login | log in | token | aws cli | short lived | expire}
+- Tag the image with the commit SHA {tag | commit sha | commit hash | git sha | commit id}
+- Push it to the registry {push | registry}
+- CI pulls that exact immutable tag {immutab | pull | same image | exact image}
 
 Verified: 2026-12-01
 
@@ -1673,6 +1626,11 @@ Topic: cloud-aws | Standard | id: q0754
 
 **Source:** https://www.browserstack.com/docs/automate/playwright
 
+**Key points:**
+- BrowserStack gives browser and device coverage not possible locally {browserstack | sauce labs | lambdatest | coverage | real device | cross browser}
+- Use it for specific gaps, not as the main run {gap | main run | not the main}
+- Cloud sessions are slower and cost money {slow | cost | expensive | pric | money}
+
 Verified: 2026-12-01
 
 ## Git
@@ -1796,12 +1754,6 @@ Topic: git | Standard | id: q0759
 
 **Source:** https://trunkbaseddevelopment.com/
 
-**Key points:**
-- Trunk-based development: short-lived branches merged into main many times a day, with feature flags and good CI {trunk | feature flag | feature toggle}
-- GitHub flow: a branch per change, a pull request, review, merge to main {github flow}
-- GitFlow: develop, feature, release and hotfix branches; heavier, used for scheduled releases {gitflow | git flow | hotfix}
-- The more a team deploys, the shorter its branches should be {short lived | shorter | short branch}
-
 Verified: 2026-11-30
 
 ### What is the difference between `git fetch` and `git pull`?
@@ -1833,6 +1785,12 @@ Topic: git | Standard | id: q0761
 **Trap:** Using reset on pushed commits and then force-pushing over colleagues.
 
 **Source:** https://git-scm.com/docs/git-revert
+
+**Key points:**
+- A revert makes a new commit that undoes the earlier one {new commit | undoes | inverse commit | opposite commit}
+- Revert is safe on shared or pushed history, so colleagues are not affected {shared | safe | pushed | published | colleague | teammate}
+- Reset moves the branch pointer back, so it rewrites history {pointer | moves back | move the branch | rewind | rewrite}
+- Reset has soft, mixed and hard modes that keep or discard the changes {mixed | soft reset | reset soft | hard reset | reset hard | unstaged | discard}
 
 Verified: 2026-11-30
 
@@ -1882,12 +1840,6 @@ Topic: git | Standard | id: q0764
 
 **Source:** https://git-scm.com/docs/git-diff
 
-**Key points:**
-- The daily commands: status, add, commit, diff, log, switch, fetch, rebase, push {status | switch | fetch | rebase | git add | commit}
-- Check the staged diff before committing {staged | check the diff | review the diff | git diff}
-- The commit title starts with the ticket id from the branch name {ticket | branch name | jira | issue key}
-- Never force-push a shared branch; use force-with-lease only on my own branch {force with lease | force push | shared branch}
-
 Verified: 2026-11-30
 
 ### How do you review a merge request as QA?
@@ -1903,6 +1855,13 @@ Topic: git | Standard | id: q0765
 **Trap:** Approving because CI is green. A green pipeline shows that the tests that exist passed, not that the change is covered. Another miss is spending the review on style that a linter already checks.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/looking-for.html
+
+**Key points:**
+- Read the diff for behaviour, not style {read the diff | behaviour | behavior | edge case | error path | not style}
+- Run the change when it affects user behaviour {run the change | run it | run the code | try it}
+- Each comment gives the problem, why it matters and a suggested fix {suggested fix | suggest a fix | suggestion | why it matters}
+- Report the defect with evidence and do not attach your own fix {evidence | own fix | not fix | not attach}
+- Flag missing tests and say whether a finding blocks, by severity {missing test | no test | uncovered | severity | block}
 
 Verified: 2026-11-30
 
@@ -2049,13 +2008,6 @@ Topic: linux-observability | Standard | id: q0772
 **Trap:** Saying observability is just monitoring or dashboards. Monitoring watches for failures you predicted. Observability is being able to ask new questions of the data when something unexpected happens.
 
 **Source:** https://opentelemetry.io/docs/what-is-opentelemetry/
-
-**Key points:**
-- Understand what the system is doing from outside, through logs, metrics and traces {logs | metrics | traces | telemetry | from outside}
-- It shortens diagnosis {diagnos | debug | root cause | troubleshoot}
-- It lets me verify behaviour the UI does not show, such as a message delivered or a job run {message delivered | job run | background job | doesn t show | does not show | not in the ui}
-- In production it catches what tests missed {production | live environment | real traffic | tests missed}
-- Observability lets you ask new questions about unexpected problems, unlike monitoring of predicted failures {new question | unexpected | unknown unknown | unpredict | predicted}
 
 Verified: 2026-11-30
 
