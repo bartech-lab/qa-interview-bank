@@ -9,7 +9,7 @@ Gate 4 says: every question carries a "last verified" date and tool version, and
 - **Verified line**: the line `Verified: …` that closes a question in `topics/*.md`.
 - **Tool table**: `src/tool-versions.json`, one entry per tool name, the version the bank checks against now. It is kept by hand and moves only as section 2 says.
 - **Stale**: what the page calls "may be out of date" (section 3).
-- **Reviewed file**: a topic file listed in `VERIFIED_FILES` in `tools/content_check.py`. Its review row in the plan is done.
+- **Reviewed file**: a topic file whose review row in the plan is done. Since gate 4 was met (2026-12-01) every file in `topics/` is one, and a new topic file is one from its first question.
 
 ## 1. The Verified line
 
@@ -86,13 +86,13 @@ Every ` ```ts ` code block in an answer gets a link `Open in TypeScript Playgrou
 3. names a date that does not exist (2026-02-30) or lies after today;
 4. names a tool not in the tool table;
 5. names a version higher than the tool table's entry, compared at the entry's precision (the table is behind: raise it);
-6. has no Verified line while its file is a reviewed file.
+6. has no Verified line (every topic file is a reviewed file).
 
-It prints, as information, how many questions have no Verified line. When every topic file is a reviewed file, rule 6 covers every question: that is gate 4's "fails on a question without the field".
+It prints how many questions have no Verified line. Rule 6 covers every question: that is gate 4's "fails on a question without the field".
 
 A `# ` line inside a code block (a shell, YAML or Python comment) is code, not a heading: it does not end the question. A dry run with a Verified line on all 1,060 questions and every file listed found q0063 and q0267 cut short that way; with the fix, the check, the build and the browser suite passed on it (one unrelated storage flake, FM63, which then passed 40 of 40 runs alone).
 
-`VERIFIED_FILES` starts with `13-live-coding.md` once the pilot ends. Each review session adds its files in its last commit.
+Until gate 4 was met, rule 6 applied only to the files listed in `VERIFIED_FILES`, which each review session extended. Since 2026-12-01 the list is gone and rule 6 applies to every file the check reads, so a new topic file cannot skip it.
 
 ## 7. The review method (F1 to F5)
 

@@ -15,8 +15,11 @@ ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "content_check.py"
 
 
-def block(qid, title, *, topic=True, say=True, source="https://example.com/doc", trap=True, full=True, follow=True):
-    """One question as the files in topics/ write it. Returns the text."""
+CHECKED = "Verified: 2026-11-30"
+
+
+def block(qid, title, *, topic=True, say=True, source="https://example.com/doc", trap=True, full=True, follow=True, checked=True):
+    """One question as the files in topics/ write it, with its Verified line unless checked=False. Returns the text."""
     parts = [f"### {title}", ""]
     if topic:
         parts += [f"Topic: pw-core | Core | id: {qid}", ""]
@@ -30,6 +33,8 @@ def block(qid, title, *, topic=True, say=True, source="https://example.com/doc",
         parts += ["**Trap:** The answer that sounds right.", ""]
     if source is not None:
         parts += [f"**Source:** {source}", ""]
+    if checked:
+        parts += [CHECKED, ""]
     return "\n".join(parts)
 
 
@@ -218,7 +223,8 @@ class Failures(Base):
 # Playwright 1.65, TypeScript 7.0, Node 26, SQLite 3.54 (at least). A file named 13-live-coding.md is a reviewed file.
 def verified(text, line, after=None):
     """The block text with a Verified line as its last line, optionally followed by one more line."""
-    out = text.rstrip("\n") + "\n\n" + line + "\n"
+    text = text.rstrip("\n").removesuffix(CHECKED).rstrip("\n")  # the line under test replaces the block's own
+    out = text + "\n\n" + line + "\n"
     return out + ("\n" + after + "\n" if after else "")
 
 
@@ -282,16 +288,15 @@ class VerifiedLine(Base):
                 self.assertEqual(code, 1, out)
                 self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
 
-    def test_fm120_rule_6_a_missing_line_fails_in_a_reviewed_file_and_passes_elsewhere(self):
-        text = doc(verified(block("q9001", "Has the line?"), "Verified: 2026-11-30"), block("q9002", "Has no line?"))
-        reviewed = self.write("13-live-coding.md", text)
-        code, out = self.run_tool(reviewed)
-        self.assertEqual(code, 1, out)
-        self.names_line(out, line_of(text, "### Has no line?"), len(text.split("\n")), "q9002", "13-live-coding.md")
-        self.assertNotIn("q9001", out)
-        other = self.write("14-not-reviewed.md", text)
-        code, out = self.run_tool(other)
-        self.assertEqual(code, 0, out)
+    def test_fm120_rule_6_a_missing_line_fails_in_every_topic_file(self):
+        # Gate 4 is met: every topic file is reviewed, so a new file (14-*.md) needs the line from its first question.
+        text = doc(verified(block("q9001", "Has the line?"), "Verified: 2026-11-30"), block("q9002", "Has no line?", checked=False))
+        for name in ("13-live-coding.md", "14-new-topic.md"):
+            with self.subTest(file=name):
+                code, out = self.run_tool(self.write(name, text))
+                self.assertEqual(code, 1, out)
+                self.names_line(out, line_of(text, "### Has no line?"), len(text.split("\n")), "q9002", name)
+                self.assertNotIn("q9001", out)
         full = self.write("sub/13-live-coding.md", doc(verified(block("q9003", "Both lines?"), "Verified: 2026-11-30")))
         code, out = self.run_tool(full)
         self.assertEqual(code, 0, "control: a reviewed file whose every question has the line passes\n" + out)
@@ -306,10 +311,10 @@ class VerifiedLine(Base):
         self.assertEqual(self.missing(out), 0, out)
 
     def test_fm120_it_prints_how_many_questions_have_no_verified_line(self):
-        text = doc(verified(block("q9001", "One?"), "Verified: 2026-11-30"), block("q9002", "Two?"), block("q9003", "Three?"), block("q9004", "Four?"))
+        text = doc(verified(block("q9001", "One?"), "Verified: 2026-11-30"), block("q9002", "Two?", checked=False), block("q9003", "Three?", checked=False), block("q9004", "Four?", checked=False))
         p = self.write("count.md", text)
         code, out = self.run_tool(p)
-        self.assertEqual(code, 0, out)
+        self.assertEqual(code, 1, out)  # rule 6: a missing line fails, and the count is still printed
         self.assertEqual(self.missing(out), 3, out)
         q = self.write("count2.md", doc(verified(block("q9005", "One?"), "Verified: 2026-11-30"), verified(block("q9006", "Two?"), "Verified: 2026-11-30")))
         code, out = self.run_tool(q)
