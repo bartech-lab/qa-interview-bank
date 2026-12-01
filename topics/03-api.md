@@ -169,13 +169,6 @@ What it produces: a create, a read-back and a delete. Header names in `res.heade
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201
 
-**Key points:**
-- 201 means the request created a new resource {creat | new resource | new record | new item}
-- The Location header holds the URL of the new resource {location | point to the new | points to the new | url of the new}
-- The body often has the created resource with server generated fields, but a body is not required {server generated | generated field | in the body | no body | not require a body | optional body}
-- Assert the status is exactly 201, not just ok {assert 201 | assert status | assert the status | not just ok | exactly 201}
-- Fetch the new resource again and check it is the same resource {same resource | read back | read it back | fetch the url | get the url | fetch it}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What are the HTTP methods and what does each one do?
@@ -217,14 +210,6 @@ What it produces: proof that the server rejects methods it does not support, and
 **Trap:** Saying "POST creates, PUT updates" as the full story. PUT can also create when the client chooses the URL, and POST is used for any action that does not fit the other methods.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
-
-**Key points:**
-- GET reads a resource and changes nothing {reads | retriev | read only | fetch | get data | changes nothing | no side effect}
-- POST creates a resource or triggers an action and is not idempotent {post creates | post create | idempoten | creates a resource | create a resource | triggers an action}
-- PUT replaces the resource, PATCH changes only part of it {replac | partial | partially | patch changes | part of}
-- DELETE removes the resource {delete removes | deletes | remov | destroy}
-- HEAD is a GET without the body, for checking existence and headers {head is | head request | head returns | without the body | no body | empty body}
-- OPTIONS asks what the server allows and is used for CORS preflight {options | preflight | cors | what the server allows}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -272,13 +257,6 @@ What it produces: a passing test that documents the difference. If the second PU
 **Trap:** Mixing the two words up, or saying "idempotent means safe". PUT is idempotent and not safe.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
-
-**Key points:**
-- Safe means the request is not meant to change anything on the server {change anything | not change | doesn t change | read only | readonly | not meant to change | never change | without chang}
-- Sending the same request several times has the same effect as sending it once {same effect | same result | same state | same final state | sending it once | several times | multiple times | many times | repeat | twice}
-- Every safe method qualifies, but not the other way around: PUT and DELETE are fine to repeat but not safe {other way around | not the other way | vice versa | opposite | converse | not safe | but not safe}
-- A client can retry such a request when it does not know if the first one arrived {retry | retries | retried | retrying}
-- POST and PATCH are not guaranteed, a repeated POST makes two resources {not guaranteed | two resources | creates two | second resource}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -342,12 +320,6 @@ Topic: api-rest | Standard | id: q0314
 **Trap:** "DELETE is not idempotent because the second call fails." The call result differs, but the state does not.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
-
-**Key points:**
-- Idempotent is about the server state, not the response {state | end result}
-- The second DELETE may give 404 or 204, and the code need not match the first {204 | same code | different code}
-- Assert the result with a GET after the delete: the resource is gone {get after | get again | gone}
-- Deleting a parent must not leave orphans, or gives 409 {orphan | 409 | cascade}
 
 Verified: 2026-11-30
 
@@ -460,13 +432,6 @@ Location: /api/bookings/91
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
-**Key points:**
-- Request has a method and a URL (path and query) {method | url | verb | query}
-- Both sides have headers {header | authorization}
-- An optional body or payload {body | payload}
-- Response has a status code {status | 201}
-- Inspect it with curl, DevTools or a proxy {curl | devtools | network tab | proxy | charles}
-
 Verified: 2026-11-30
 
 ## Status codes
@@ -535,12 +500,6 @@ A common bug is calling `await res.json()` on a 204. It throws a parse error and
 **Trap:** Parsing JSON before checking the status. On a 204 or an HTML error page, `.json()` throws and hides what actually happened.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
-
-**Key points:**
-- 201 means a new resource was created, with Location {created | location | new resource}
-- 202 means accepted, work happens later {accepted | later | async | asynchron | background}
-- 204 means no content, an empty body {no content | empty | no body}
-- Check the status first, parse second {status first | pars}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -857,6 +816,13 @@ What it produces: a 304 with an empty body, then a 200 after the change. It only
 **Trap:** "no-cache means no caching". It means revalidate. `no-store` means do not store.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+
+**Key points:**
+- Cache-Control says how long a response may be reused and by whom {cache control | max age | ttl | expire}
+- no-cache means revalidate with the server before reuse {revalidat | validat | check with the server}
+- no-store means never store it, for sensitive pages {sensitive | personal | not store | never store}
+- private is browser only, public allows shared caches such as a CDN {private | public | cdn | shared cache}
+- ETag and a 304 response for unchanged data {etag | 304 | if none match | conditional | last modified}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1178,6 +1144,13 @@ What it produces: the app sees two failures and then a success, and the test cou
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
 
+**Key points:**
+- Retry only on network errors and 429, 502, 503, 504, never on a 4xx {503 | 429 | 502 | 504 | 4xx | 400 | client error | network error | 5xx}
+- Retry only idempotent requests, or a POST with an idempotency key {idempoten | duplicate payment | double charge}
+- Wait with exponential backoff and random jitter {backoff | back off | jitter | exponential | random delay}
+- Respect Retry-After and cap the number of attempts, or retries become a storm {retry after | attempt | max retries | maximum | retry limit | retry storm}
+- Test with a stub or mocked route that fails twice then succeeds, and count the calls {mock | stub | page route | intercept | fulfill}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is an idempotency key and how do you test it?
@@ -1254,13 +1227,6 @@ Topic: api-rest | Standard | id: q0337
 **Trap:** `await page.waitForTimeout(5000)` then a single check.
 
 **Source:** https://playwright.dev/docs/api-testing
-
-**Key points:**
-- Assert 202 and a status link first {202 | status link | status resource}
-- Poll the status resource until a final state, with growing intervals {expect poll | final state | interval}
-- Never use a fixed sleep or waitForTimeout {waitfortimeout | sleep | hard wait | fixed delay}
-- Test three outcomes: success, failure with a reason, and a timeout where the job never ends {three outcome | never end | timeout}
-- Assert the real result, not only the status field {status field | not only the status | not just the status}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1490,6 +1456,13 @@ What it produces: one UI action, and three API calls around it. The `request` fi
 **Trap:** Saying "API tests replace UI tests". They check different risks.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+**Key points:**
+- Business rules and data validation go through the API: faster, stable, precise {business rule | validat | precise | stable | faster}
+- Use the UI for what only it does: rendering, navigation, forms, accessibility, user flow {render | navigation | accessib | user flow | layout | visual}
+- Use the API inside UI tests for setup and preconditions, and to check the result {set up | pre condition | post condition | seed | test data | create the data}
+- This keeps UI tests short and less flaky {flak | flake | brittle}
+- A few end-to-end tests prove the UI and backend work together {end to end | e2e | integrat | work together}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1808,12 +1781,6 @@ What it produces: a role comparison in one test, with two independent cookie jar
 **Trap:** Expecting the `request` fixture to be logged in because the page is.
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
-
-**Key points:**
-- The request fixture has its own cookies, separate from the browser {own cookie | separate from the browser | not logged in | cookie jar}
-- page.request shares cookies with the page, so a browser login works for API calls {shared cookie | share cookie | shares cookie | same cookie | browser context | logged in browser}
-- A created client lets me choose baseURL, headers, proxy and storage state, and I dispose it {dispose | storage state | proxy | different header}
-- Use it for a different user or service in one test {different user | two users | admin and member | different service}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3021,6 +2988,13 @@ Topic: api-integration | Standard | id: q1058
 **Trap:** Testing only the new partner's happy path. The defects sit in the overlap: an order sent twice, a return for an order the new partner never saw, and code that still talks to the old partner after the switch.
 
 **Source:** https://martinfowler.com/articles/patterns-legacy-displacement/
+
+**Key points:**
+- Routing rule: each order goes to exactly one partner, nothing sent twice or lost {routing | route | duplicate | sent twice | double shipment | nothing lost}
+- Have a rollback path for the cutover {rollback | roll back | revert}
+- Reconcile orders sent against orders confirmed, per partner {reconcil | orders confirmed | count orders}
+- After the switch, nothing is still sent to the old partner and its order history still shows {old partner | still sent | history | legacy}
+- Edge cases in the overlap: split orders, stock from each partner, cancellations of old orders {split order | stock | cancel | refund}
 
 Verified: 2026-11-30
 
