@@ -1402,6 +1402,13 @@ Topic: test-manual | Core | id: q0558
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 6.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Decide by value and cost {value | cost | roi}
+- Good candidates repeat, are stable and have an exact, deterministic result {repeat | frequent | stable | determinis | exact result}
+- Keep manual what needs human judgement, runs once or is exploratory {judgement | judgment | exploratory | one off | run once}
+- Pick the layer: unit and API first, a few E2E on top {unit | api | e2e | end to end}
+- Revisit the decision over time {revisit | reassess | re evaluat}
+
 Verified: 2026-11-30
 
 ### When should manual testing be preferred?
@@ -1751,6 +1758,14 @@ Topic: requirements | Core | id: q0573
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.1.5 (shift left: review specs for ambiguity) and 4.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Read it as a tester for ambiguities, gaps and contradictions {ambigu | contradict | gap}
+- Ask what problem it solves, who the user is and the acceptance criteria {acceptance criteria | problem it solves | who the user}
+- Check testability: can I tell when it is done {testab | tell when it is done}
+- Write down questions and test conditions and bring them to refinement {refinement | grooming | test condition}
+- Look for hidden rules, edge cases, dependencies and non-functional needs {edge case | hidden rule | dependenc | non functional}
+- Early review finds the cheapest defects {cheap | shift left | early review}
+
 Verified: 2026-11-30
 
 ### What do you do when the requirements are unclear or incomplete?
@@ -1788,6 +1803,13 @@ Topic: requirements | Core | id: q0575
 **Trap:** Acceptance criteria that describe the implementation ("uses a dropdown").
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.5.1 and 4.5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Testable means an observable result that can be stated before the code exists {observable | before the code | prove}
+- Criteria define scope and cover positive and negative cases {scope | positive and negative | negative case}
+- Formats: scenario (given, when, then) or rule-oriented {given when then | gherkin | scenario | rule oriented}
+- INVEST: independent, negotiable, valuable, estimable, small {independent | negotiable | estimable | valuable}
+- A vague wish becomes concrete, measurable lines {vague | ambigu | concrete | measurable}
 
 Verified: 2026-11-30
 
@@ -2401,6 +2423,10 @@ Topic: istqb | Core | id: q0605
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Verification checks the system meets the specified requirements: did we build it right {build it right | built it right | requirement | specification}
+- Validation checks it meets the needs of users and stakeholders: did we build the right thing {right thing | stakeholder | user need | real environment}
+
 Verified: 2026-11-30
 
 ### What is the difference between testing and debugging?
@@ -2431,6 +2457,13 @@ Topic: istqb | Core | id: q0607
 - *Example of a test condition?* "A stay of the maximum length is accepted", derived from the requirement "1 to 14 nights". The test case then gives the input (14 nights) and the expected result.
 
 **Source:** ISTQB Glossary (test condition, testware), Foundation V4.1: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf
+
+**Key points:**
+- The test basis is what tests are derived from: requirements, stories, designs {requirement | stories | story | design | derive}
+- A condition is a testable aspect identified from the basis {aspect | testable | identif}
+- A case holds inputs, preconditions and expected results {input | precondition | expected result}
+- Procedures put cases in sequence and they are grouped into suites {group | sequence | execution order | collection}
+- Testware is every work product of the process: plans, scripts, reports {work product | plan | script | report}
 
 Verified: 2026-11-30
 
