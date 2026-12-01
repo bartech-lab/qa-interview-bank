@@ -222,7 +222,7 @@ export type Account = { id: string; email: string };
 export async function createAccount(request: APIRequestContext): Promise<Account> {
   const email = `e2e-${crypto.randomUUID()}@example.test`;
   const response = await request.post('/api/accounts', { data: { email } });
-  expect(response).toBeOK();            // check status before parsing the body
+  await expect(response).toBeOK();      // check status before parsing the body
   return await response.json();
 }
 ```
@@ -849,13 +849,13 @@ export const test = base.extend<{ order: Order }>({
     const create = await request.post('/api/orders', {
       data: { sku: 'BOOK-001', quantity: 1, buyer: `e2e-${crypto.randomUUID()}@example.test` },
     });
-    expect(create).toBeOK();
+    await expect(create).toBeOK();
     const order: Order = await create.json();
 
     await use(order);
 
     const remove = await request.delete(`/api/orders/${order.id}`);
-    expect(remove).toBeOK();
+    await expect(remove).toBeOK();
   },
 });
 export { expect };

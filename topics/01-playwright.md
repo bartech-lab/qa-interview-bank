@@ -2388,7 +2388,7 @@ setup('authenticate via API', async ({ request }) => {
   const response = await request.post('/api/login', {
     data: { email: process.env.TEST_EMAIL, password: process.env.TEST_PASSWORD },
   });
-  expect(response).toBeOK();
+  await expect(response).toBeOK();
   await request.storageState({ path: authFile });
 });
 ```
@@ -3402,7 +3402,7 @@ const test = base.extend<{ project: { id: string; name: string } }>({
   project: async ({ request }, use, testInfo) => {
     const name = `project-${testInfo.testId}`;
     const res = await request.post('/api/projects', { data: { name } });
-    expect(res).toBeOK();
+    await expect(res).toBeOK();
     const { id } = await res.json();
     await use({ id, name });
     await request.delete(`/api/projects/${id}`);
