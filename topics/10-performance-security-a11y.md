@@ -100,7 +100,7 @@ Topic: performance | Core | id: q0888
 
 **Trap:** Claiming you found bottlenecks when you built baselines. The honest bounded answer plus a clear method is stronger.
 
-**Source:** https://jmeter.apache.org/usermanual/best-practices.html
+**Source:** https://sre.google/sre-book/effective-troubleshooting/
 
 Verified: 2026-12-01
 
@@ -143,7 +143,7 @@ export default function () {
 
 **Trap:** Overstating tool experience, such as claiming k6 use you do not have. Use the honest line for your situation, for example: "not in production, here is how it works".
 
-**Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
+**Source:** https://grafana.com/docs/k6/latest/using-k6/thresholds/
 
 Verified: 2026-12-01
 
@@ -213,7 +213,7 @@ Topic: performance | Standard | id: q0892
 
 **Trap:** Replaying a recorded request with a hard-coded token. It works once and then fails with 401.
 
-**Source:** https://jmeter.apache.org/usermanual/get-started.html
+**Source:** https://jmeter.apache.org/usermanual/component_reference.html
 
 Verified: 2026-12-01
 
@@ -260,7 +260,7 @@ Topic: performance | Standard | id: q0894
 
 **Trap:** Putting precise timing assertions on a shared CI runner.
 
-**Source:** https://developer.chrome.com/docs/lighthouse/overview
+**Source:** https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -506,7 +506,7 @@ Topic: security | Standard | id: q0904
 
 **Trap:** Verifying only that a valid login works.
 
-**Source:** https://owasp.org/Top10/2021/
+**Source:** https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
 
 Verified: 2026-12-01
 
@@ -596,7 +596,7 @@ export function requireEnv(name: string): string {
 
 **Trap:** Committing a `.env.example` with real values.
 
-**Source:** https://owasp.org/Top10/2021/
+**Source:** https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
 Verified: 2026-12-01
 
@@ -620,7 +620,7 @@ Topic: security | Standard | id: q0908
 
 **Trap:** Testing only with the admin token you used to build the test.
 
-**Source:** https://owasp.org/Top10/2021/
+**Source:** https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
 
 Verified: 2026-12-01
 
@@ -642,7 +642,7 @@ Topic: security | Standard | id: q0909
 
 **Trap:** Claiming Burp or ZAP expertise.
 
-**Source:** https://owasp.org/Top10/2021/
+**Source:** https://www.zaproxy.org/docs/docker/baseline-scan/
 
 Verified: 2026-12-01
 
@@ -665,7 +665,7 @@ Topic: security | Standard | id: q0910
 
 **Trap:** Ignoring "low" findings. Several small leaks combine into a real attack path.
 
-**Source:** https://owasp.org/Top10/2021/
+**Source:** https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
 
 Verified: 2026-12-01
 
@@ -871,7 +871,7 @@ Topic: a11y | Niche | id: q0918
 
 **Trap:** Using a screen reader only to confirm what the scanner already said.
 
-**Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+**Source:** https://web.dev/learn/accessibility/test-assistive-technology
 
 Verified: 2026-12-01
 
@@ -962,7 +962,7 @@ Topic: a11y | Niche | id: q0921
 
 **Trap:** Replying "the scan is wrong". The scan is right about what it checks. The test needs more checks.
 
-**Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+**Source:** https://www.w3.org/WAI/test-evaluate/tools/selecting/
 
 Verified: 2026-12-01
 
@@ -987,7 +987,7 @@ Topic: a11y | Niche | id: q0922
 
 **Trap:** Using role locators but adding `nth()` and `first()` to dodge ambiguity. That hides a real problem of duplicate names.
 
-**Source:** https://playwright.dev/docs/accessibility-testing
+**Source:** https://playwright.dev/docs/locators
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -1105,7 +1105,7 @@ Topic: a11y | Niche | id: q0927
 
 **Trap:** Treating accessibility as only about blind users.
 
-**Source:** https://playwright.dev/docs/emulation
+**Source:** https://www.w3.org/WAI/people-use-web/abilities-barriers/
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -1172,7 +1172,7 @@ test('saving shows a status message', async ({ page }) => {
 
 **Trap:** Moving focus to the toast. It interrupts the user and breaks their place.
 
-**Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+**Source:** https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -1195,7 +1195,7 @@ Topic: a11y | Niche | id: q0930
 
 **Trap:** `alt="image"` or file names as alt text.
 
-**Source:** https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree
+**Source:** https://www.w3.org/WAI/tutorials/images/functional/
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -1289,7 +1289,7 @@ Topic: cross-compat | Niche | id: q0934
 
 **Trap:** Generating baselines on a laptop and comparing in CI.
 
-**Source:** https://playwright.dev/docs/emulation
+**Source:** https://playwright.dev/docs/test-snapshots
 
 Verified: 2026-12-01, Playwright 1.65.1
 
