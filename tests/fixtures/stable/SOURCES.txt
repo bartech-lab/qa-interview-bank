@@ -3,3 +3,4 @@ v0.4.0  qa-interview-bank.zip sha256 975baa701a5101fc80577c0bd2e6850fcc6f06415a2
 v0.5.0  qa-interview-bank.zip sha256 3872b0c1497de3311347e1b4b2f6033aa470d0d93d413057e3078b57dfd20d00  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682
 v0.6.0  qa-interview-bank.zip sha256 ab49ef4cc952a97f2a9bf28d2605680b68800de69979fa45bda13c3c9efd62ba  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682
 v0.7.0  qa-interview-bank.zip sha256 216be7114b165ef980323220afef30290c0acb768758beecd3817c47260cc2a6  questions.json sha256 3d609339646928b4e496019c4b9d17c1295d8eb05cbb80c76df400c442ff1682
+v0.9.9  questions.json sha256 ea0ad5f68106d0c1e1826865245bc313fe30f5b3fef993ca04d3515d535c7489 (gh release download v0.9.9, 2026-12-01; the first release with keyPoints; gzipped as is, no page run needed)

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VERSION = re.compile(r"^(\d{4}\.\d{2}\.\d{2}|local)\+[0-9a-f]{12}$")
 KEYS = {"id", "title", "topic", "tier", "file", "section", "body"}
 STABLE = ROOT / "tests" / "fixtures" / "stable"
-RELEASES = ["v0.4.0", "v0.7.0"]  # v0.5.0 and v0.6.0 shipped the same questions.json as v0.7.0 (SOURCES.txt)
+RELEASES = ["v0.4.0", "v0.7.0", "v0.9.9"]  # v0.5.0 and v0.6.0 shipped the same questions.json as v0.7.0 (SOURCES.txt); v0.9.9 is the first with keyPoints
 # Reviewed retitles, id -> title now (tests/retitled.json, docs/phase10-spec.md).
 RETITLED = json.loads((ROOT / "tests" / "retitled.json").read_text(encoding="utf-8"))["titles"]
 RETIRED_IDS = []  # a retired id is never used again
