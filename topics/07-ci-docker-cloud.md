@@ -1673,6 +1673,12 @@ Topic: linux-observability | Core | id: q0767
 
 **Source:** https://www.elastic.co/docs/explore-analyze/discover
 
+**Key points:**
+- Start from the failure: time, request id, failing step {request id | correlation id | trace id | failing step}
+- Follow that request through browser, network, API, server log, Kibana, Sentry {kibana | sentry | network | browser console | api response | server log}
+- The layer where the story changes holds the cause {layer | where it goes wrong | where it breaks | story changes}
+- Save the evidence at once because logs rotate {evidence | rotat}
+
 Verified: 2026-11-30
 
 ### How do you use Sentry as a QA engineer?
