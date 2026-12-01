@@ -54,6 +54,13 @@ Topic: test-strategy | Core | id: q0500
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1 and 5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage (the "enough testing" test): https://martinfowler.com/bliki/TestCoverage.html
 
+**Key points:**
+- Start with questions about users, business risk, release rhythm, and architecture before choosing tools {start with question | architecture | release rhythm | context interview}
+- Rank product risks by likelihood and impact, then choose the cheapest test layer per risk {likelihood | rank | cheapest | risk list}
+- Automate fast checks on every merge, keep a small E2E smoke suite, and run wider regression nightly {smoke | merge request | pull request | nightly | regression}
+- Define exit criteria, bug severity process, and a few meaningful reporting numbers for stakeholders {exit criteria | severity | stakeholder | defect process | dashboard}
+- Put a thin working slice in CI in week one, then review the strategy after the first release {thin slice | first week | week one | week 1 | first release}
+
 Verified: 2026-11-30
 
 ### What goes into a test plan, and what goes into a test strategy document?
@@ -260,6 +267,13 @@ Topic: test-design | Core | id: q0509
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.5 (test case prioritization): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Pick tests by risk: failure cost, breakage history, and change impact {risk | cost | impact}
+- Rank by risk-based, coverage-based or requirements-based ordering {risk-based | coverage-based | requirements-based}
+- Run smoke tests, high-risk tests near the change, and recent bug tests first {smoke | high-risk | recent bug}
+- Run the rest later in nightly or pre-release runs {nightly | pre-release}
+- Review the suite regularly, rotate tests, and delete those that no longer pay {rotate | delete | review}
+
 Verified: 2026-11-30
 
 ### What is the most significant testing strategy decision you have made?
@@ -420,6 +434,12 @@ With multiple fields, "each choice" coverage means each partition of each field 
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Partitions split inputs into groups the system treats the same way {group | same way | same behaviour | same behavior | split}
+- One representative test per group is enough to find its bugs {one test | representative | one value | any other value}
+- Groups must not overlap and must not be empty {overlap | empty}
+- Include invalid groups, not only valid ones {invalid | below 0 | above 120 | negative}
+
 Verified: 2026-11-30
 
 ### What is boundary value analysis? Show 2-value and 3-value with an example.
@@ -444,6 +464,12 @@ Topic: test-design | Core | id: q0518
 **Trap:** Testing only the exact boundary value and not its neighbour. The bug is usually "off by one", and you only see it on the other side.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Boundary value analysis tests edges of ordered partitions, where developers err {edge | partition | ordered}
+- 2-value BVA: boundary value plus its closest neighbour in the next partition {two value | neighbour | neighbor}
+- 3-value BVA: boundary value plus the neighbour on both sides, stricter and catches more bugs {three value | both sides | either side | stricter}
+- Off-by-one bugs like x <= 10 coded as x = 10 hide if only the exact boundary is tested and not the other side {off by one | exact boundary | other side | hide}
 
 Verified: 2026-11-30
 
@@ -511,6 +537,12 @@ Topic: test-design | Core | id: q0520
 **Trap:** Testing each state once and each event once. The bugs are in the sequences and in the transitions nobody drew.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- The next state depends on history and the event, not the event alone {history | event | next state}
+- Draw states and transitions, or use a state table with empty cells marking invalid transitions {table | empty cell | invalid}
+- A test is a sequence of events; bugs hide in sequences, not single steps {sequence | bad bad good}
+- Coverage levels run from all states, to all valid transitions, to invalid attempts too {all states | all transitions | valid transitions}
 
 Verified: 2026-11-30
 
@@ -954,6 +986,13 @@ Topic: test-levels | Core | id: q0538
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Five test levels: component, integration, system, acceptance {component | five | 5 level | 5 test level}
+- Component testing checks single pieces in isolation, usually by developers {isolat | developer}
+- Integration checks interfaces and interaction between components {interface | interact}
+- System testing covers the whole product end to end {system test | whole product | end to end}
+- Acceptance checks the system meets the business need {business | intended user}
+
 Verified: 2026-11-30
 
 ### What is the difference between functional and non-functional testing? Give examples.
@@ -969,6 +1008,13 @@ Topic: test-levels | Core | id: q0539
 **Trap:** Thinking non-functional means "performance only".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Functional testing checks what the system does, correctly and completely {what the system does | what it does | behaviour | behavior | its functions}
+- Non-functional testing checks how well the system performs its functions {nonfunctional | how well}
+- Non-functional types include performance, security, usability, compatibility and accessibility {performance | security | usability | compatibilit | accessib}
+- A working login is functional, while slow login under load is non-functional {login | under load | slow}
+- Non-functional testing should start early, since late discovery can threaten a project {early | threaten | late discovery}
 
 Verified: 2026-11-30
 
@@ -1268,6 +1314,13 @@ Topic: test-manual | Core | id: q0555
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Elisabeth Hendrickson, Exploratory Testing in an Agile Context: https://www.agilealliance.org/wp-content/uploads/2016/01/ETinAgile-agile2011-final-1.pdf
 
+**Key points:**
+- Exploratory testing designs, runs and evaluates tests simultaneously, learning from each {simultaneous | at the same time | evaluat | learn}
+- Exploratory testing is a skilled, goal-driven activity, not random clicking {skilled | random | clicking | goal}
+- Ad hoc testing is informal, with no test analysis or design behind it {informal | no test analysis | test design}
+- Exploratory sessions are time-boxed with a charter, notes and bug logs {time box | timebox | charter | session}
+- Most useful when specifications are thin and as a complement to scripted tests {specifications are thin | thin spec | complement | script | time is short}
+
 Verified: 2026-11-30
 
 ### What is a test charter? Write me three.
@@ -1289,6 +1342,13 @@ Session output: a short session sheet with charter, build, time, notes log, bugs
 **Trap:** A charter that is a script in disguise.
 
 **Source:** Elisabeth Hendrickson, Exploratory Testing in an Agile Context (charter template, recon): https://www.agilealliance.org/wp-content/uploads/2016/01/ETinAgile-agile2011-final-1.pdf ; ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- A charter is a one-sentence mission for one session {mission | goal | objective | one sentence}
+- Template: explore a target, with resources, to discover information {explore | target | discover}
+- Focused enough to direct, open enough to follow findings {focused | direction | open enough | too broad}
+- A test case with fixed input and expected output is not a charter {test case | expected result | expected output | fixed input | script}
+- Sessions usually last 60 to 120 minutes, ending with a debrief {minute | debrief | 60 to 120}
 
 Verified: 2026-11-30
 
@@ -1312,6 +1372,12 @@ Topic: test-manual | Core | id: q0557
 **Trap:** Waiting for documentation.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Build the picture yourself by exploring the app and taking notes {recon | explor | discover}
+- Gather knowledge from people who know the app, tickets and code {developer | support | ticket | old ticket}
+- Confirm the draft map with someone before trusting it {confirm | product owner}
+- Write down confirmed rules and automate stable behaviour, recording open questions {living documentation | open question | automat}
 
 Verified: 2026-11-30
 
@@ -1399,6 +1465,13 @@ Topic: test-bugs | Core | id: q0562
 
 **Source:** ISTQB Glossary, severity and priority: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; Atlassian, Jira statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/
 
+**Key points:**
+- Severity measures how bad the defect is, its impact {impact | how bad}
+- Priority measures how soon to fix it, the business urgency {urgen | how soon}
+- Severity is mostly the tester's assessment; priority is set with the product owner {tester | product owner | owner}
+- Same severity can have different priority, e.g. crash in a rarely used feature {rarely | rarely used | low priority}
+- Severity and priority are linked but not the same thing, and should not be used as synonyms {synonym | linked | not the same}
+
 Verified: 2026-11-30
 
 ### Describe the bug life cycle.
@@ -1422,6 +1495,13 @@ Topic: test-bugs | Core | id: q0563
 **Trap:** Reciting a seven-step list as if it were a standard.
 
 **Source:** Mozilla BMO Bug Statuses: https://wiki.mozilla.org/BMO/UserGuide/BugStatuses ; WebKit Bug Life Cycle: https://webkit.org/bug-life-cycle/ ; ISTQB CTFL Syllabus v4.0.1, section 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- A bug moves through statuses from report to closure, with alternatives along the way {status | closed}
+- The usual path: reported, triaged and confirmed, assigned, fixed, verified by a tester {triag | assign | verif}
+- Some bugs end without a fix: rejected, duplicate, deferred, won't fix, cannot reproduce {reject | duplicate | defer | won t fix | cannot reproduce}
+- A failed fix reopens the bug and the cycle repeats {reopen | re open}
+- Status says where the work is; resolution says how it ended {resolution | resolv | ended}
 
 Verified: 2026-11-30
 
@@ -1464,6 +1544,12 @@ The numbers and names are an invented example. ISTQB lists these elements: ident
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.5 (defect report content): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- A good report lets a developer reproduce and fix the bug without asking questions {reproduc | without ask}
+- Give a short title stating the failure, plus environment and build {short title | environment | build}
+- Exact steps, expected result, and actual result are mandatory {steps | expected | actual}
+- Attach evidence and state impact, severity, and priority {evidence | screenshot | impact | severity | priority}
+
 Verified: 2026-11-30
 
 ### What is the difference between an error, a defect, a bug, a failure and an incident?
@@ -1481,6 +1567,13 @@ Topic: test-bugs | Core | id: q0565
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.2.3 and 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Atlassian, Problem management vs incident management: https://www.atlassian.com/incident-management/devops/incident-vs-problem-management
 
+**Key points:**
+- The person making the mistake is the error, a human action {mistake | human}
+- Errors produce defects, also called faults or bugs, in work products {fault | work product}
+- A defect that is executed may cause a failure, differing from expected behaviour {execut | unexpected | expected}
+- Not every defect causes a failure, and failures can come from the environment {environment | not every}
+- An incident is an unplanned service interruption or quality reduction affecting users {interrupt | unplanned | outage}
+
 Verified: 2026-11-30
 
 ### How do you handle a defect found in production?
@@ -1496,6 +1589,13 @@ Topic: test-bugs | Core | id: q0566
 **Trap:** Blaming a person, or fixing without adding a test.
 
 **Source:** Atlassian, Incident management process: https://www.atlassian.com/incident-management/itsm
+
+**Key points:**
+- Stop the damage first by assessing impact and rolling back {stop | impact | rollback | roll back | flag}
+- Gather evidence and confirm the report before fixing {evidence | confirm | logs | reproduc}
+- Set severity and priority with the product owner {severity | priority | product owner}
+- Verify the fix and add a regression test {regression | verif}
+- Run a blameless review asking why the process missed it {blameless | post mortem | postmortem | retrospective | why did}
 
 Verified: 2026-11-30
 
@@ -1697,6 +1797,13 @@ Topic: requirements | Core | id: q0576
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- The STLC is a sequence of test activities, starting with requirement analysis {requirement analysis | sequence}
+- The textbook list has six stages: planning, design, environment setup, execution, closure {textbook | six stage | 6 stage | six phase | 6 phase | closure}
+- ISTQB names activities: planning, monitoring, analysis, design, implementation, execution, completion {istqb | monitor | completion | implementation}
+- Activities overlap and repeat; they do not run as a waterfall {overlap | repeat | waterfall}
+- In agile, all activities happen inside each iteration in small form {agile | iteration | sprint}
+
 Verified: 2026-11-30
 
 ### What is traceability, and why does it matter?
@@ -1832,6 +1939,13 @@ Topic: test-mgmt-tools | Core | id: q0584
 
 **Source:** TestRail, Best Practices Guide: Test Metrics: https://support.testrail.com/hc/en-us/articles/32965382569108-Best-Practices-Guide-Test-Metrics
 
+**Key points:**
+- Automated tests live in the repository with product code {automated | repository | version control}
+- Manual and exploratory tests go in a test management tool {test management | traceab | audit}
+- Small teams can keep a lightweight checklist in the wiki {checklist | wiki | lightweight | light weight}
+- Spreadsheets lack versions, bug links and run history {spreadsheet | run history | no versions}
+- The key question is who keeps cases up to date and who reads them {who keeps | who reads | maintain | up to date}
+
 Verified: 2026-11-30
 
 ### How do you use Jira as a QA engineer?
@@ -1959,6 +2073,13 @@ Topic: web-testing | Core | id: q0589
 **Trap:** Resizing the desktop browser window once and calling it responsive testing.
 
 **Source:** Playwright, Emulation (devices, viewport, touch): https://playwright.dev/docs/emulation
+
+**Key points:**
+- Test at the design's breakpoints plus widths just either side of each boundary {breakpoint | boundar | 767 | 769}
+- Check orientation, touch target size, 200% text zoom, no horizontal scrolling {orientation | touch target | zoom | horizontal scroll}
+- Verify menus and modals still work with the mobile keyboard open {keyboard | modal}
+- Use device mode and Playwright device profiles in CI, then real devices {device mode | playwright | real device}
+- Mobile web issues: address bar changing viewport height, slow networks, WebKit quirks {address bar | viewport height | webkit | slow network}
 
 Verified: 2026-11-30
 
