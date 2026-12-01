@@ -1406,7 +1406,7 @@ console.log('debounce: ok');
 **Follow-ups:**
 - *Debounce versus throttle?* Debounce runs after the calls stop. Throttle runs at most once per interval while calls keep coming.
 - *Leading edge?* Some libraries can call at the first call and ignore the rest. It is an option flag. I would add it only when asked.
-- *How do you test a debounced search in the browser?* With `page.clock`: install it, type, run 299 ms and assert no request, run 1 ms and assert one request.
+- *How do you test a debounced search in the browser?* With `page.clock`: install it, pause it with `pauseAt`, type, run 299 ms and assert no request, run 1 ms and assert one request.
 
 **Trap:** Forgetting `clearTimeout`, which makes every call fire. Also keeping the arguments of the first call and not the last.
 
@@ -2204,13 +2204,13 @@ Topic: pw-network | Core | id: q1041
 
 **What you receive:** A repository with Playwright installed and configured, and the search page (`searchHtml`). There is no backend, so you mock `/api/search` yourself.
 
-**Say:** The risk with debounce is that every keystroke sends a request, so I record the queries the page really sends. I serve the page and the API from `page.route`, so the test controls the data and counts the requests. I type fast with `pressSequentially`, wait for the results to appear, and then assert the recorded list is exactly the final text. A second test uses Playwright's clock: I stop time, fast-forward 299 ms and see no request, then one more millisecond and see it. That checks the delay without any real waiting.
+**Say:** The risk with debounce is that every keystroke sends a request, so I record the queries the page really sends. I serve the page and the API from `page.route`, so the test controls the data and counts the requests. I type fast with `pressSequentially`, wait for the results to appear, and then assert the recorded list is exactly the final text. A second test uses Playwright's clock: I install it and pause it, because an installed clock keeps running until `pauseAt`. Then I fast-forward 299 ms and see no request, then one more millisecond and see it. That checks the delay without any real waiting.
 
 **Full process:**
 1. Brief as given: "The search box calls `/api/search?q=...` 300 ms after the last keystroke. Write a test that shows it is debounced."
 2. Serve the page at `https://shop.test/` with `page.route`, and fulfil `/api/search*` with data filtered by the query. Push every query into an array in the handler.
 3. Test one: `pressSequentially('play')` is fast, so the debounce timer restarts for each key. Assert the list items with `toHaveText([...])`, then `expect(queries).toEqual(['play'])`. If the page had no debounce, the array would be `['p','pl','pla','play']` and the test would fail.
-4. Test two: `await page.clock.install()` before `goto` so the page uses the fake clock. After typing, `await page.clock.runFor(299)` runs timers for 299 ms and no request exists. `runFor(1)` crosses 300 ms and the request goes out.
+4. Test two: `await page.clock.install({ time })` before `goto` so the page uses the fake clock, then `pauseAt` so no timer fires on its own. After typing, `await page.clock.runFor(299)` runs timers for 299 ms and no request exists. `runFor(1)` crosses 300 ms and the request goes out.
 5. Run: `npx playwright test tests/t03-debounce.spec.ts`. Both pass in about one second.
 
 ```ts
@@ -2267,8 +2267,9 @@ test('typing fast sends one request for the final text', async ({ page }) => {
 });
 
 test('nothing is sent before the debounce delay ends', async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   const queries = await openSearch(page);
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
 
   await page.getByLabel('Search', { exact: true }).pressSequentially('pla');
   await page.clock.runFor(299);

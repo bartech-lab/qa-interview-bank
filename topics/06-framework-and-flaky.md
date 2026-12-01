@@ -20,7 +20,6 @@ e2e/
   env.ts                  // reads TARGET_ENV, fails fast on missing values
   fixtures/
     index.ts              // exports the extended `test` and `expect`
-    auth.setup.ts         // logs in once per role, writes storage state
   api/                    // typed API clients used for seeding and cleanup
     users.ts
     orders.ts
@@ -30,6 +29,7 @@ e2e/
     checkout.page.ts
     components/header.ts
   tests/                  // one folder per feature, specs only
+    auth.setup.ts         // logs in once per role, writes storage state
     checkout/guest-checkout.spec.ts
   reporters/flake-reporter.ts
   .auth/                  // git-ignored storage state files

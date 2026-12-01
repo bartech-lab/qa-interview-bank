@@ -1192,7 +1192,7 @@ providers:
 tests:
   - vars: { language: French, input: Hello world }
     assert:
-      - type: contains
+      - type: icontains
         value: bonjour
       - type: llm-rubric
         value: is polite and does not describe itself as an AI
