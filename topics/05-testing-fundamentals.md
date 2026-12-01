@@ -24,12 +24,6 @@ Topic: test-strategy | Core | id: q0499
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (test plan) and glossary entries "test strategy", "test plan": https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
-**Key points:**
-- The strategy is general and high level, and changes slowly {high level | general | long lived | slowly | rarely changes | across projects}
-- The strategy says how we test here: levels, types, what good enough means {levels and types | which levels | good enough | how we test | how do we test}
-- The plan is for one project, release or iteration {one project | one release | this release | per release | each release | iteration | short lived}
-- The plan says who does what, when, and when we stop {who does | schedule | exit criteri | entry criteri | when we stop | owner | dates}
-
 Verified: 2026-11-30
 
 ### Build a test strategy for a new product from zero. Walk me through it.
@@ -124,6 +118,12 @@ Topic: test-strategy | Core | id: q0502
 
 **Source:** Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html ; Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; ISTQB CTFL v4.0.1 section 5.1.6: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Many small, fast, isolated unit tests at the bottom {unit | bottom | isolated | many small}
+- Very few end-to-end UI tests at the top {e2e | end to end | very few | ui test}
+- Fewer service or integration tests in the middle {integration | service | middle | api test | component}
+- Higher layers are slower, more expensive and more flaky, and harder to debug {expensive | cost | slow | flak | brittle}
+
 Verified: 2026-11-30
 
 ### What are the criticisms of the test pyramid? Is it still right?
@@ -146,6 +146,12 @@ Topic: test-strategy | Core | id: q0503
 **Trap:** Saying "the pyramid is dead". The honest line is: the shape depends on the system, and the cost-versus-confidence reasoning behind the pyramid still holds.
 
 **Source:** Martin Fowler, On the Diverse And Fantastical Shapes of Testing: https://www.martinfowler.com/articles/2021-test-shapes.html ; Kent C. Dodds, Write tests. Not too many. Mostly integration.: https://kentcdodds.com/blog/write-tests
+
+**Key points:**
+- Unit and integration are blurry words, so teams argue about what they mean {blur | different things | vague | fuzzy | ambigu | definition}
+- The testing trophy and honeycomb favour mostly integration tests {trophy | honeycomb | dodds | mostly integration}
+- A unit test with everything mocked proves little {mock | proves little | front end}
+- The pyramid is a good default, but the right shape depends on the system {good default | it depends | still valid | still relevant | depends on | not dead | still hold}
 
 Verified: 2026-11-30
 
@@ -256,6 +262,12 @@ Topic: test-manual | Core | id: q0507
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 and 6.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
 
+**Key points:**
+- Automation only checks what was thought of in advance, so people doing exploratory work find the unexpected {explor | human | unexpected | judgement | judgment | curiosity}
+- Automation has a price: upkeep, flaky tests and false confidence {maintenance | maintain | upkeep | flak | false confidence | cost | expensive}
+- Bad targets: usability, one-time checks, fast-changing features {usability | one time | changing | throwaway}
+- Automate repeatable regression and keep the best mix of automated and human work {regression | repeatable | best mix | balance | critical flow}
+
 Verified: 2026-11-30
 
 ### Is 100% code coverage a good target?
@@ -357,14 +369,6 @@ Output: one weekly line, with a trend.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1 (test metrics): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
 
-**Key points:**
-- Escaped defects per release go down {escap | production bug | defect detection}
-- The pipeline stays fast and trusted, so developers do not ignore red {trust | pipeline time | time to feedback | ignore red}
-- The flaky rate is measured and low {flak}
-- Releases do not need a long manual freeze {freeze | frozen | manual regression | manual testing phase}
-- People are not afraid to change code {afraid | fear | scared}
-- Every top risk has a test or review at the right layer {top risk | right layer | every risk}
-
 Verified: 2026-11-30
 
 ### How do you estimate the effort to test a feature or automate a set of scenarios?
@@ -454,6 +458,13 @@ Topic: test-strategy | Standard | id: q0516
 **Trap:** A report with only pass and fail counts. The part decision-makers need is the residual risk.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- A summary and an evaluation of quality against objectives and exit criteria {summary | exit criteria | objective | quality evaluation}
+- Deviations from the plan, impediments and workarounds {deviation | impediment | workaround | blocker}
+- Unmitigated risks and defects not fixed: the residual risk {residual | unmitigated | remaining risk | not fixed | unfixed | known defects}
+- Lessons learned, discussed in a short retrospective {lesson | retrospective}
+- Archive testware (data, scripts), leave environments in an agreed state, move open defects to the backlog {archive | testware | backlog}
 
 Verified: 2026-11-30
 
@@ -794,12 +805,6 @@ Topic: test-design | Standard | id: q0528
 **Trap:** Using the application's own output as the expected value in an automated test. The test then proves nothing.
 
 **Source:** ISTQB Glossary (test basis, expected result): https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL v4.0.1, section 1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- An oracle is how you decide whether the result is right {decide whether | source of truth | truth | pass or fail | right answer | expected outcome}
-- Sources: specification, acceptance criteria, previous version, similar product, domain expert {specification | acceptance criteria | previous version | similar product | domain expert}
-- With no written spec, combine several sources and ask the product owner {product owner | combine | several sources | stakeholder}
-- When the oracle is weak, say so in the bug report instead of claiming certainty {inconsistent | certainty | uncertain | not sure}
 
 Verified: 2026-11-30
 
@@ -1232,6 +1237,13 @@ Topic: test-levels | Standard | id: q0543
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.3 (maintenance testing, hot fixes, impact analysis): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Run a risk-based set, not the whole suite {risk based | risk driven | prioritis | prioritiz | subset}
+- Cover the confirmation test, changed code, smoke suite and money or data flows {confirmation | smoke | changed code | money}
+- Verify in a production-like environment and watch monitoring after release {production like | monitor | staging}
+- Tell the release owner clearly what was and was not covered {release owner | covered | accepted risk}
+- Run the full suite afterwards and add a test so the bug cannot come back {come back | comes back | coming back | recur | reappear | full suite}
+
 Verified: 2026-11-30
 
 ### How do you stop an E2E suite from becoming a bottleneck?
@@ -1384,13 +1396,6 @@ Topic: test-risk | Standard | id: q0550
 **Trap:** "I work overtime and test everything."
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 (principle 2) and 5.1.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Order by risk, change impact and cost {risk | change impact | what changed}
-- Smoke first, then the critical flows {smoke | critical flow | core flow | happy path}
-- Tell stakeholders the plan and stay honest {stakeholder | honest | transparen | inform}
-- Set a cut line and list what is not tested {cut line | not tested | untested | skipped | will not test | out of scope}
-- Exhaustive testing is impossible {exhaustive | impossible | cannot test}
 
 Verified: 2026-11-30
 
@@ -2421,14 +2426,6 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 
 **Source:** OWASP Top 10:2025: https://owasp.org/Top10/2025/ ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
-**Key points:**
-- Access control: user A opening user B's data, admin endpoints {access control | idor | authoris | authoriz | privilege | admin endpoint}
-- Input handling: script and SQL characters must not execute {sql | xss | injection | input handling | sanitis | sanitiz}
-- Sessions and authentication: cookies, logout, expiry, lockout {session | cookie | expiry | token | lockout | password reset | authentication | brute force}
-- HTTPS everywhere {https | tls | ssl}
-- Nothing sensitive in logs, responses or client storage {sensitive | local storage | client storage | secret | pii}
-- Use the OWASP Top 10 as the risk list {owasp | top 10 | top ten | wstg}
-
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test accessibility on a web application?
@@ -2525,6 +2522,14 @@ Topic: web-testing | Standard | id: q0595
 **Trap:** Only checking that required fields show an error.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Check validation on both client and server; the server is the real rule {server | back end | backend | client side | both places}
+- Each field gets equivalence partitions and boundary values {boundar | partition | equivalence | whitespace | unicode | one over}
+- Clear messages next to the field, announced to screen readers {screen reader | announced | accessib | next to the field | next to field}
+- Behaviour around focus after an error, double submit, refresh, autofill and paste {double submit | autofill | paste | refresh | back button}
+- Bypass the UI with a direct request to see what the server returns {direct request | bypass | postman | curl}
+- Field-by-field checks at API or component level, one E2E flow in the browser {component | e2e | end to end | one flow}
 
 Verified: 2026-11-30
 
@@ -2651,6 +2656,13 @@ Topic: shift-left | Standard | id: q0602
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Independence is how separate the tester is from the author: peer, outside the team, outside organisation {author of | who wrote | outside the team | outside organi | external team | peer}
+- More independence brings different biases and finds different defects {bias | different defect | fresh eyes | fresh perspective | different perspective}
+- Costs: isolation, blame culture, developers feel less responsible, testers seen as a bottleneck {isolat | blame | bottleneck | less responsib | slows feedback | loses context}
+- Most projects mix levels: developers do component tests, a test team system tests, the business acceptance {component test | system test | acceptance test | several levels | by level}
+- Embedded model: QA sits in the team and keeps an independent view {embedded | independent view | sits in the team | own view}
+
 Verified: 2026-11-30
 
 ## ISTQB and terminology
@@ -2668,14 +2680,6 @@ Topic: istqb | Core | id: q0603
 **Trap:** Giving the 2011 names as if they were current. The 4.0 names are "tests wear out" and "absence-of-defects fallacy".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Testing shows the presence of defects but cannot prove their absence {presence | prove | proof}
-- Exhaustive testing is impossible, so use risk and prioritisation {exhaustive | impossible | all input | every input}
-- Early testing saves time and money {early | shift left | cheaper | save}
-- Defects cluster together, the Pareto principle {cluster | pareto | 80 20 | hotspot}
-- Tests wear out: repeated tests stop finding new defects {wear | pesticide | repeat}
-- Absence-of-defects fallacy: fixing all defects does not make a system useful {fallac | absence of defects | useful | bug free}
 
 Verified: 2026-11-30
 
@@ -2711,10 +2715,6 @@ Topic: istqb | Core | id: q0605
 - *Who does validation?* Testers with users and stakeholders, for example in acceptance testing or a demo.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Verification checks the system meets the specified requirements: did we build it right {build it right | built it right | requirement | specification}
-- Validation checks it meets the needs of users and stakeholders: did we build the right thing {right thing | stakeholder | user need | real environment}
 
 Verified: 2026-11-30
 
@@ -2781,11 +2781,6 @@ Topic: istqb | Standard | id: q0609
 - *Example of an experience-based technique?* Error guessing or exploratory testing with a charter.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Reduces the number of tests: one value per group treated the same {one value | fewer test | reduc}
-- Black-box techniques derive tests from specifications and models {specification | specs | spec document}
-- Experience-based: the tester's skill, intuition and knowledge of how software fails {intuition | skill | error guessing | exploratory}
 
 Verified: 2026-11-30
 
@@ -2894,12 +2889,6 @@ Topic: bdd | Standard | id: q0614
 **Say:** ATDD, acceptance test-driven development, is a test-first approach: before a story is built, the customer, developer and tester analyse it in a specification workshop, write acceptance tests as examples, and the team implements the story until those tests pass. Positive cases come first, then negative cases, then non-functional ones. State clearly if you have not run it as a team practice. I would start with one team and one story type: a short workshop per story, examples in Given, When, Then or a table, and one automated example at API level.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
-
-**Key points:**
-- Test-first: write acceptance tests before the story is built, implement until they pass {test first | acceptance test | before the story}
-- Customer, developer and tester work out examples in a workshop {workshop | customer}
-- Positive cases first, then negative, then non-functional {positive | negative | non functional}
-- Start small: one story type, a short workshop, one automated example at API level {one story | one automated | api level | pilot}
 
 Verified: 2026-11-30
 
