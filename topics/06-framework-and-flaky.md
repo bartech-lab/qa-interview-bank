@@ -362,6 +362,13 @@ Topic: fw-architecture | Standard | id: q0624
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+**Key points:**
+- Each shard writes a blob report, and a final job merges them into one report {blob | merge report | merged report | merging report | combine}
+- Upload the artifacts even when some shards fail {if always | when always | not cancelled | even when | even if | fail fast}
+- Shard the tests across parallel CI jobs {shard | matrix | parallel}
+- Keep traces and screenshots only for failures so storage stays small {trace | screenshot | evidence | storage}
+- Keep raw logs, because artifacts expire {raw log | expire | retention}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you keep test scripts maintainable and scalable?
@@ -386,6 +393,12 @@ Topic: fw-architecture | Standard | id: q0625
 **Trap:** Saying "page object model" and stopping. POM is one tool. Independence and stable locators matter more.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Keep locators in one place and locate by what the user sees {locator | selector | accessible name | by role | getbyrole}
+- Independent tests: own data, any order, shards cleanly {independen | own data | any order | shuffle | fully parallel}
+- Short tests, one behaviour each {one behavior | one behaviour | one thing | short}
+- Enforce conventions with lint rules and review {lint | eslint | forbid only | code review | convention}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1030,6 +1043,12 @@ Topic: fw-test-data | Standard | id: q0642
 
 **Source:** https://playwright.dev/docs/api/class-testinfo
 
+**Key points:**
+- A test needs a known answer; a computed expected value can copy a bug {known answer | expected answer | expected value | expected result | copy a bug | copy the bug}
+- Use fixed values where the result matters, such as a price or a date {fixed | price | exact value | hardcod}
+- Use generated values where uniqueness matters, such as emails and names {unique | generat | faker | collid}
+- Print the seed so any failure can be replayed {seed | replay | reproduc | repeatable}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you handle test data privacy and PII? What about data masking?
@@ -1053,6 +1072,13 @@ Topic: fw-test-data | Standard | id: q0643
 **Trap:** "We just anonymise the names". Emails, free text and combinations of fields identify people too.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Use synthetic data; do not copy production customer data {synthetic | fake | production data | placeholder | factories}
+- If a copy is needed, mask it first with fake but realistic values, before the copy lands {masked | anonymi | before copy | before the copy | etl | realistic}
+- Keep formats and relations consistent, for example with a salted hash {foreign key | consistent | same format | salt | hash}
+- Keep credentials in the CI secret store and never print them {secret | credential | password}
+- Names alone are not enough: emails, free text and field combinations identify people {identif | free text | combination}
 
 Verified: 2026-11-30
 
@@ -1425,6 +1451,12 @@ Topic: fw-flaky | Standard | id: q0654
 
 **Source:** https://playwright.dev/docs/test-cli
 
+**Key points:**
+- Repeat the same run before and after the fix, on the same environment {before and after | same command | same environment | same measurement | repeat}
+- Clean result: 200 of 200 with no retries {200 | two hundred | no retr | without retr | retries off | zero failure}
+- Admit the limit: clean runs bound a rare flake but do not prove it away {rule of three | confidence | statistic | probab | rare}
+- Check the fix addresses the cause seen in the trace, not the symptom {trace | root cause | symptom | underlying}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Tell me about the last flaky test you fixed. Walk me through the process.
@@ -1449,6 +1481,13 @@ Topic: fw-flaky | Standard | id: q0655
 **Trap:** A story where the fix was a longer timeout or a retry.
 
 **Source:** https://playwright.dev/docs/test-cli
+
+**Key points:**
+- Measure first: repeat the run many times on the base branch {measur | repeat | base branch | 7 failure | seven failure}
+- Trace the failures to a navigation race in lazy route loading {race | navigation | lazy | trace}
+- The fix belonged in the product because a real user on a slow network could hit it {real user | slow network | product bug | product code}
+- Waiting longer in the test would only hide the bug {waiting longer | wait longer | longer wait | longer timeout | add a wait | sleep}
+- After the fix, it passed every run with zero retries {200 | two hundred | zero retr | no retr | without retr}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1574,6 +1613,13 @@ Topic: fw-flaky | Standard | id: q0659
 
 **Source:** https://playwright.dev/docs/test-cli
 
+**Key points:**
+- Remove differences until you can reproduce: same image, command and workers {same image | same container | docker | same command | same worker | reproduc}
+- CI is slower with fewer cores, so slow the local run down {slower | throttl | fewer core | cpu | slow it down}
+- Read the CI trace next to the local trace {trace | trace viewer | trace zip}
+- Check time zone, locale and clock differences, including DST {time zone | locale | clock | dst | daylight}
+- Do not pin settings in the config to make it pass, it hides real bugs {pin the | pinned | pinning | hides real | hide real | hides bug | hide bug}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Tests are flaky with 4 workers on one machine. Someone fixed it with 1 worker and 4 shards. What do you do?
@@ -1647,6 +1693,14 @@ for (const offer of ['Majorka', 'Kreta', 'Rodos', 'Zanzibar']) {
 **Trap:** Saying "it works now, so it is fixed". Also the opposite mistake: saying shards always hide shared state. They hide only what lives on the machine.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- Treat it as a workaround, not a fix: the cause is still there {workaround | work around | still there | comes back | come back}
+- Find what is shared between the tests {what is shared | shared state | shared data | shared resource | something shared | collid | interfer}
+- Shards hide state that lives on the machine, such as a file {on the machine | local file | own files | separate folder | writes a file | file the tests write}
+- Shards do not hide state in the backend {backend | back end | one account | same account | database}
+- Fix the cause: each test gets its own data from a fixture {own data | own account | fixture | separate account | unique account | isolated data}
+- Four machines cost more for the speed of four workers {four machines | 4 machines | more machines | expensive | same speed}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1974,6 +2028,12 @@ Topic: fw-automation | Standard | id: q0670
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+**Key points:**
+- A gate is a check that must pass before merge or deploy, and it is required {must pass | required | before merge | before deploy | branch protection | blocks merge}
+- It must be fast and reliable, or people learn to bypass it {bypass | ten minutes | 10 minutes | time budget | unreliable | meaningful}
+- Different checks at each stage: lint, types and unit on merge, full run after, smoke on release {lint | type check | unit | smoke | release candidate | after merge | changed only}
+- A flaky test leaves the gate instead of staying with retries {quarantine | allow failure | leaves the gate | adding retr}
+
 Verified: 2026-11-30
 
 ### How do you make accessibility the contract of your locators? Tell me the story.
@@ -2051,6 +2111,13 @@ Topic: fw-automation | Standard | id: q0673
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Treat AI as a fast junior pair and review its output like any other code {junior | draft | boilerplate | review its | review it | review the output | human in the loop}
+- Give it the conventions, rules and documentation {convention | rules | docs | documentation}
+- Run the tests repeatedly and watch them fail once before trusting a draft {repeat | mutation | fail once | watch it fail}
+- Do not assert on exact AI-generated wording, use a stable fragment {exact wording | stable fragment | generated text | regex | always renders | typing indicator}
+- A test written by the same agent as the code asserts what the code does, so derive tests from failure modes {failure mode | same agent | what the code does | wrote the code}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you keep a visual regression suite stable?
@@ -2074,6 +2141,13 @@ Topic: fw-automation | Standard | id: q0674
 **Trap:** Updating snapshots blindly to turn the run green.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Control the environment with one pinned Docker image everywhere {docker | pinned | container | runner image}
+- Freeze or mask what changes: data, dates, animations {animation | mask | freeze | frozen | fixed data}
+- Exclude third-party noise like trackers and consent banners {tracker | third party | remarketing | consent}
+- Move the mouse away and blur focus so hover and focus borders do not differ {hover | blur | mouse away | focus border}
+- Review snapshot changes like code and never update blindly {blind | reviewed in | review snapshot | review the snapshot | review the diff}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2439,6 +2513,13 @@ Topic: fw-automation | Standard | id: q0687
 
 **Source:** https://playwright.dev/docs/test-parameterize
 
+**Key points:**
+- Data-driven: separate logic from data so one test runs over many inputs {many inputs | parameteri | loop | separate test logic | separate logic}
+- Keyword-driven: readable keywords mapped to code for non-programmers {non programmer | readable | map to code | maps to code}
+- BDD writes Given-When-Then scenarios in plain language mapped to steps {cucumber | gherkin | given when then | step definition}
+- Use it only if the business reads and writes the scenarios, otherwise it is an extra layer {business | product people | who reads | extra layer | layer of text | stakeholder}
+- My own approach: code-first with fixtures and page objects {code first | page object | fixture}
+
 Verified: 2026-11-30
 
 ### How do you mock APIs in tests, and when should you not?
@@ -2466,6 +2547,12 @@ await expect(page.getByRole('alert')).toHaveText('Orders are unavailable. Try ag
 **Trap:** Mocks that return data the real API could never return.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Mock what you cannot control: error responses, slow responses, third-party services {error response | slow response | third party | 503 | unavailable}
+- In Playwright, page.route fulfils a request with a canned response or delays it {page route | fulfil | canned | intercept}
+- Do not mock when integration is the point, otherwise the test proves your mock {integration | proves my mock | mock proves | end to end}
+- Split: real backend for main journeys, mocks for edge cases and failure modes {real backend | main journey | journey | edge case | failure mode}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
