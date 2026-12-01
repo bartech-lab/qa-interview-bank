@@ -362,13 +362,6 @@ Topic: fw-architecture | Standard | id: q0624
 
 **Source:** https://playwright.dev/docs/test-sharding
 
-**Key points:**
-- Each shard writes a blob report, and a final job merges them into one report {blob | merge report | merged report | merging report | combine}
-- Upload the artifacts even when some shards fail {if always | when always | not cancelled | even when | even if | fail fast}
-- Shard the tests across parallel CI jobs {shard | matrix | parallel}
-- Keep traces and screenshots only for failures so storage stays small {trace | screenshot | evidence | storage}
-- Keep raw logs, because artifacts expire {raw log | expire | retention}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you keep test scripts maintainable and scalable?
@@ -535,13 +528,6 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 **Trap:** One class per page with 60 methods, including assertions, sleeps and `if` branches. It becomes a second framework to maintain.
 
 **Source:** https://playwright.dev/docs/pom
-
-**Key points:**
-- It holds the locators of a page or a part of it {locator | selector}
-- When the UI changes you fix one class instead of many tests {fix one | one place | duplicat | maintain}
-- Keep it thin: store Locators, not element handles, which can go stale {element handle | stale | thin layer}
-- Expose meaningful actions like addToCart, not one method per click {meaningful action | add to cart | per click}
-- Takes the page through the constructor or a fixture {constructor | fixture}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1043,12 +1029,6 @@ Topic: fw-test-data | Standard | id: q0642
 
 **Source:** https://playwright.dev/docs/api/class-testinfo
 
-**Key points:**
-- A test needs a known answer; a computed expected value can copy a bug {known answer | expected answer | expected value | expected result | copy a bug | copy the bug}
-- Use fixed values where the result matters, such as a price or a date {fixed | price | exact value | hardcod}
-- Use generated values where uniqueness matters, such as emails and names {unique | generat | faker | collid}
-- Print the seed so any failure can be replayed {seed | replay | reproduc | repeatable}
-
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you handle test data privacy and PII? What about data masking?
@@ -1072,13 +1052,6 @@ Topic: fw-test-data | Standard | id: q0643
 **Trap:** "We just anonymise the names". Emails, free text and combinations of fields identify people too.
 
 **Source:** https://playwright.dev/docs/best-practices
-
-**Key points:**
-- Use synthetic data; do not copy production customer data {synthetic | fake | production data | placeholder | factories}
-- If a copy is needed, mask it first with fake but realistic values, before the copy lands {masked | anonymi | before copy | before the copy | etl | realistic}
-- Keep formats and relations consistent, for example with a salted hash {foreign key | consistent | same format | salt | hash}
-- Keep credentials in the CI secret store and never print them {secret | credential | password}
-- Names alone are not enough: emails, free text and field combinations identify people {identif | free text | combination}
 
 Verified: 2026-11-30
 
@@ -1358,13 +1331,6 @@ await expect(page.getByRole('status')).toHaveText('Saved');
 
 **Source:** https://playwright.dev/docs/best-practices
 
-**Key points:**
-- Auto-waiting covers only the action: the element is attached, visible, stable, enabled and receives events {actionab | enabled | visible | stable | attached}
-- It does not wait for the request or response your action triggered, so wait for that specific network result {network | response | request | waitforresponse}
-- It does not wait for a page that is still navigating {navigat | url | old page}
-- A fixed sleep is the wrong fix; wait for the specific effect {sleep | waitfortimeout | fixed delay | hard wait}
-- Auto-waiting does not protect from a locator matching the wrong thing, shared data or a slow environment {shared data | slow environment | slow env | wrong thing | wrong element | wrong locator}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Should retries be used to fix flaky tests?
@@ -1450,12 +1416,6 @@ Topic: fw-flaky | Standard | id: q0654
 **Trap:** "I ran it five times and it passed."
 
 **Source:** https://playwright.dev/docs/test-cli
-
-**Key points:**
-- Repeat the same run before and after the fix, on the same environment {before and after | same command | same environment | same measurement | repeat}
-- Clean result: 200 of 200 with no retries {200 | two hundred | no retr | without retr | retries off | zero failure}
-- Admit the limit: clean runs bound a rare flake but do not prove it away {rule of three | confidence | statistic | probab | rare}
-- Check the fix addresses the cause seen in the trace, not the symptom {trace | root cause | symptom | underlying}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1694,14 +1654,6 @@ for (const offer of ['Majorka', 'Kreta', 'Rodos', 'Zanzibar']) {
 
 **Source:** https://playwright.dev/docs/test-parallel
 
-**Key points:**
-- Treat it as a workaround, not a fix: the cause is still there {workaround | work around | still there | comes back | come back}
-- Find what is shared between the tests {what is shared | shared state | shared data | shared resource | something shared | collid | interfer}
-- Shards hide state that lives on the machine, such as a file {on the machine | local file | own files | separate folder | writes a file | file the tests write}
-- Shards do not hide state in the backend {backend | back end | one account | same account | database}
-- Fix the cause: each test gets its own data from a fixture {own data | own account | fixture | separate account | unique account | isolated data}
-- Four machines cost more for the speed of four workers {four machines | 4 machines | more machines | expensive | same speed}
-
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you stop flaky tests from coming back?
@@ -1781,6 +1733,14 @@ Topic: fw-automation | Core | id: q0663
 **Trap:** Quoting a coverage percentage as quality.
 
 **Source:** https://playwright.dev/docs/test-annotations
+
+**Key points:**
+- Coverage shows what code ran, not what was checked {code ran | code run | execute | what was checked | not checked}
+- A test without a useful assertion adds coverage but no value {assert | expect expect | false comfort}
+- Mutation testing finds tests that never fail {mutat | mutant | stryker | surviv}
+- Flake rate finds tests that lie {flak | unreliable | intermittent}
+- Time and cost find tests that cost too much for what they check {slow | duration | cost | runtime | run time}
+- Map tests to the important risks {risk}
 
 Verified: 2026-11-30
 
@@ -2028,12 +1988,6 @@ Topic: fw-automation | Standard | id: q0670
 
 **Source:** https://playwright.dev/docs/test-sharding
 
-**Key points:**
-- A gate is a check that must pass before merge or deploy, and it is required {must pass | required | before merge | before deploy | branch protection | blocks merge}
-- It must be fast and reliable, or people learn to bypass it {bypass | ten minutes | 10 minutes | time budget | unreliable | meaningful}
-- Different checks at each stage: lint, types and unit on merge, full run after, smoke on release {lint | type check | unit | smoke | release candidate | after merge | changed only}
-- A flaky test leaves the gate instead of staying with retries {quarantine | allow failure | leaves the gate | adding retr}
-
 Verified: 2026-11-30
 
 ### How do you make accessibility the contract of your locators? Tell me the story.
@@ -2273,13 +2227,6 @@ Topic: tools-other-e2e | Core | id: q0678
 **Trap:** Describing details you are not sure of. Keep it at the level you know and say so.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
-
-**Key points:**
-- Selenium sends commands as HTTP requests following the W3C WebDriver protocol {http | w3c | webdriver | protocol}
-- A browser-specific driver such as chromedriver controls the real browser {driver | chromedriver | geckodriver}
-- Grid routes a session request to a node that has the requested browser {node | hub | router | distributor}
-- Grid is used to run tests in parallel on many browsers and operating systems {parallel | operating system | cross browser}
-- Playwright keeps a persistent connection, while Selenium does a request-response round trip per command {persistent | round trip | websocket}
 
 Verified: 2026-11-30
 
