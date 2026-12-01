@@ -24,6 +24,12 @@ Topic: test-strategy | Core | id: q0499
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (test plan) and glossary entries "test strategy", "test plan": https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- The strategy is general and high level, and changes slowly {high level | general | long lived | slowly | rarely changes | across projects}
+- The strategy says how we test here: levels, types, what good enough means {levels and types | which levels | good enough | how we test | how do we test}
+- The plan is for one project, release or iteration {one project | one release | this release | per release | each release | iteration | short lived}
+- The plan says who does what, when, and when we stop {who does | schedule | exit criteri | entry criteri | when we stop | owner | dates}
+
 Verified: 2026-11-30
 
 ### Build a test strategy for a new product from zero. Walk me through it.
@@ -87,6 +93,14 @@ Topic: test-strategy | Core | id: q0501
 **Trap:** Copying a 40-page IEEE-style template nobody reads. A plan nobody reads has no value, and the ISTQB text itself says the value of planning is the thinking it forces.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- The plan covers scope, objectives and the test basis {scope | objective | test basis | assumption | constraint}
+- The plan has a risk register {risk | likelihood}
+- The plan sets entry and exit criteria {entry | exit}
+- The plan has a budget and schedule {schedule | budget | timeline | deadline}
+- The plan names stakeholders and communication {stakeholder | communication | reporting}
+- The strategy is shorter and more general: principles, layers, automation approach, defect process {principle | layer | automation approach | defect process | more general | high level}
 
 Verified: 2026-11-30
 
@@ -342,6 +356,14 @@ Output: one weekly line, with a trend.
 **Trap:** Quoting only coverage or test count.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1 (test metrics): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
+
+**Key points:**
+- Escaped defects per release go down {escap | production bug | defect detection}
+- The pipeline stays fast and trusted, so developers do not ignore red {trust | pipeline time | time to feedback | ignore red}
+- The flaky rate is measured and low {flak}
+- Releases do not need a long manual freeze {freeze | frozen | manual regression | manual testing phase}
+- People are not afraid to change code {afraid | fear | scared}
+- Every top risk has a test or review at the right layer {top risk | right layer | every risk}
 
 Verified: 2026-11-30
 
@@ -773,6 +795,12 @@ Topic: test-design | Standard | id: q0528
 
 **Source:** ISTQB Glossary (test basis, expected result): https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL v4.0.1, section 1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- An oracle is how you decide whether the result is right {decide whether | source of truth | truth | pass or fail | right answer | expected outcome}
+- Sources: specification, acceptance criteria, previous version, similar product, domain expert {specification | acceptance criteria | previous version | similar product | domain expert}
+- With no written spec, combine several sources and ask the product owner {product owner | combine | several sources | stakeholder}
+- When the oracle is weak, say so in the bug report instead of claiming certainty {inconsistent | certainty | uncertain | not sure}
+
 Verified: 2026-11-30
 
 ### Which test technique do you use when the requirements are incomplete, or time is short?
@@ -949,6 +977,14 @@ Topic: test-design | Standard | id: q0533
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.3 and 4.2.4 (decision tables, state transitions): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Start by asking what is being tested and the scope {clarif | scope | control software}
+- Safety first: door sensor, overload, emergency stop {safety | door sensor | overload | emergency stop}
+- Usability, accessibility, waiting time and performance {usability | accessib | waiting time | performance}
+- Failure handling: power loss, sensor fault {power loss | power cut | sensor fault | communication loss | failure handling}
+- Model the behaviour as a state machine {state machine | state transition | state model | transition}
+- Test the dispatch logic with a decision table: which one answers, never the same call {dispatch | decision table | same call | out of service}
+
 Verified: 2026-11-30
 
 ### How would you test a pencil?
@@ -973,6 +1009,14 @@ Topic: test-design | Standard | id: q0534
 **Trap:** Answering "I write with it and see". Name the users, the standard, the risks and measurable checks.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.1 (test analysis and design: what to test, how to test): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Ask who uses it and which audience or standard applies {who uses | audience | children | child | stakeholder}
+- Function: it writes a clear line and erases cleanly {erase | eraser | rubber | smear | darkness}
+- Durability: lead does not break when sharpened or dropped {lead break | sharpen | drop | durab | snap}
+- Safety: non-toxic materials, no splinters, no choking hazard {toxic | choking | splinter | safety | hazard}
+- Usability: grip and comfort over a long writing session {grip | comfort | ergonom | usability}
+- Environment: heat and humidity {humid | temperature | heat | climate}
 
 Verified: 2026-11-30
 
@@ -1340,6 +1384,13 @@ Topic: test-risk | Standard | id: q0550
 **Trap:** "I work overtime and test everything."
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 (principle 2) and 5.1.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Order by risk, change impact and cost {risk | change impact | what changed}
+- Smoke first, then the critical flows {smoke | critical flow | core flow | happy path}
+- Tell stakeholders the plan and stay honest {stakeholder | honest | transparen | inform}
+- Set a cut line and list what is not tested {cut line | not tested | untested | skipped | will not test | out of scope}
+- Exhaustive testing is impossible {exhaustive | impossible | cannot test}
 
 Verified: 2026-11-30
 
@@ -1786,6 +1837,13 @@ Output: the number of failed runs out of 200, and a trace for each failure under
 
 **Source:** Playwright, Test CLI (--repeat-each): https://playwright.dev/docs/test-cli
 
+**Key points:**
+- Collect everything: build, logs, trace or video {trace | video | evidence | logs | screenshot}
+- Repeat the run many times {repeat | rerun | re run | many times | loop}
+- Change one variable at a time (load, network, data, time zone) {one variable | variable | parallel load | time zone | network speed}
+- Count the failures: how often it fails is evidence {frequency | how often | failure rate | 200 | two hundred | failed 7}
+- Look for a pattern; add extra logging and keep watching {pattern | extra logging | more logging | keep watch | keep an eye}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you do root cause analysis for a defect?
@@ -2020,6 +2078,14 @@ Topic: requirements | Standard | id: q0578
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 7, absence-of-defects fallacy): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Failure paths: network drops, timeouts, double submit {timeout | time out | double submit | network drop | failure path | offline}
+- Concurrency and ordering {concurren | race | ordering | simultaneous}
+- Time zones and daylight saving {time zone | timezone | daylight | dst}
+- Accessibility: keyboard and screen readers {accessib | a11y | keyboard | screen reader | wcag}
+- Behaviour after a reconnect {reconnect | socket | websocket | connection drop}
+- Unwritten requirements that users expect {unwritten | implicit | unstated | undocumented | not documented | users expect}
+
 Verified: 2026-11-30
 
 ## UAT
@@ -2059,6 +2125,13 @@ Topic: test-uat | Standard | id: q0580
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.1 and 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Entry criteria: system testing done, realistic data, known issues listed {entry criteria | entry criterion | realistic data | known issue}
+- Scenarios from real business processes, written with the client {scenario | business process | business scenario}
+- Kickoff, simple instructions, support during the window {kickoff | kick off | instructions | support the tester | briefing}
+- Triage: bug, misunderstanding or change request {triage | change request | misunderstanding | classify}
+- Exit criteria and written sign-off {exit criteria | exit criterion | sign off | signed off | approval}
+
 Verified: 2026-11-30
 
 ### How do you manage testing across environments such as QA, staging and UAT?
@@ -2073,6 +2146,14 @@ Topic: test-uat | Standard | id: q0581
 **Trap:** Testing in one environment and assuming another behaves the same.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.1 and 5.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Each one has a purpose, an owner and a data rule {purpose | owner | data rule | ownership}
+- QA or dev: fast feedback with fakes {fakes | mocks | stubs | fast feedback}
+- Staging is close to production, for release candidates {close to production | production like | prod like | release candidate | sandbox}
+- UAT: stable builds and realistic data for the business {realistic data | stable build | for the business}
+- Move the same build artefact through them {same build | artefact | artifact | promote}
+- Note which build and config each test ran on; watch for drift {drift | feature flag | which build | config}
 
 Verified: 2026-11-30
 
@@ -2340,6 +2421,14 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 
 **Source:** OWASP Top 10:2025: https://owasp.org/Top10/2025/ ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
+**Key points:**
+- Access control: user A opening user B's data, admin endpoints {access control | idor | authoris | authoriz | privilege | admin endpoint}
+- Input handling: script and SQL characters must not execute {sql | xss | injection | input handling | sanitis | sanitiz}
+- Sessions and authentication: cookies, logout, expiry, lockout {session | cookie | expiry | token | lockout | password reset | authentication | brute force}
+- HTTPS everywhere {https | tls | ssl}
+- Nothing sensitive in logs, responses or client storage {sensitive | local storage | client storage | secret | pii}
+- Use the OWASP Top 10 as the risk list {owasp | top 10 | top ten | wstg}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test accessibility on a web application?
@@ -2522,6 +2611,14 @@ Topic: shift-left | Standard | id: q0600
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.6 (retrospectives and process improvement): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Turn recurring review issues into ESLint errors {eslint | lint rule | lint error}
+- The check runs on every merge request {every merge | merge request | pull request}
+- Recurring issues: fixed sleeps, brittle locators, forced clicks {fixed sleep | brittle locator | forced click | force click | hard wait}
+- Remove duplicated and dead tests, helpers and page-object members {dead test | duplicat | dead code | unused}
+- Raise the standard with a native TypeScript type-check {typescript | type check}
+- Outcome: a smaller suite with fewer review comments {smaller suite | fewer review | fewer comment}
+
 Verified: 2026-11-30
 
 ### What is the Definition of Done and the Definition of Ready?
@@ -2571,6 +2668,14 @@ Topic: istqb | Core | id: q0603
 **Trap:** Giving the 2011 names as if they were current. The 4.0 names are "tests wear out" and "absence-of-defects fallacy".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Testing shows the presence of defects but cannot prove their absence {presence | prove | proof}
+- Exhaustive testing is impossible, so use risk and prioritisation {exhaustive | impossible | all input | every input}
+- Early testing saves time and money {early | shift left | cheaper | save}
+- Defects cluster together, the Pareto principle {cluster | pareto | 80 20 | hotspot}
+- Tests wear out: repeated tests stop finding new defects {wear | pesticide | repeat}
+- Absence-of-defects fallacy: fixing all defects does not make a system useful {fallac | absence of defects | useful | bug free}
 
 Verified: 2026-11-30
 
@@ -2677,6 +2782,11 @@ Topic: istqb | Standard | id: q0609
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Reduces the number of tests: one value per group treated the same {one value | fewer test | reduc}
+- Black-box techniques derive tests from specifications and models {specification | specs | spec document}
+- Experience-based: the tester's skill, intuition and knowledge of how software fails {intuition | skill | error guessing | exploratory}
+
 Verified: 2026-11-30
 
 ## BDD, TDD, ATDD and Gherkin
@@ -2746,6 +2856,12 @@ Topic: bdd | Standard | id: q0612
 
 **Source:** Cucumber, Discovery workshop: https://github.com/cucumber/website/blob/main/docs/bdd/discovery-workshop.md ; Matt Wynne, Introducing Example Mapping: https://medium.com/@mattwynne/introducing-example-mapping-42ccd15f8adf
 
+**Key points:**
+- A short conversation of product owner, developer and tester before development {product owner | before development | conversation}
+- Find gaps and agree before building {gap | misunderstand | shared understanding}
+- Four colours of cards: yellow story, blue rules, green examples, open questions {yellow | blue | green | colour | color}
+- Fits about 25 minutes per story, otherwise too big or unclear {25 min | twenty five min | time box | timebox | too big}
+
 Verified: 2026-11-30
 
 ### What are the downsides and anti-patterns of BDD with Cucumber?
@@ -2778,6 +2894,12 @@ Topic: bdd | Standard | id: q0614
 **Say:** ATDD, acceptance test-driven development, is a test-first approach: before a story is built, the customer, developer and tester analyse it in a specification workshop, write acceptance tests as examples, and the team implements the story until those tests pass. Positive cases come first, then negative cases, then non-functional ones. State clearly if you have not run it as a team practice. I would start with one team and one story type: a short workshop per story, examples in Given, When, Then or a table, and one automated example at API level.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Test-first: write acceptance tests before the story is built, implement until they pass {test first | acceptance test | before the story}
+- Customer, developer and tester work out examples in a workshop {workshop | customer}
+- Positive cases first, then negative, then non-functional {positive | negative | non functional}
+- Start small: one story type, a short workshop, one automated example at API level {one story | one automated | api level | pilot}
 
 Verified: 2026-11-30
 
