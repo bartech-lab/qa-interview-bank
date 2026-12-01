@@ -4,5 +4,7 @@
  "Node": "26",
  "SQLite": "3.54",
  "MySQL": "8.4",
- "PostgreSQL": "16"
+ "PostgreSQL": "16",
+ "Vitest": "5.1",
+ "React": "19.3"
 }

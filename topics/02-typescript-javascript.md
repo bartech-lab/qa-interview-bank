@@ -3348,7 +3348,7 @@ Topic: unit-frameworks | Niche | id: q0258
 
 **Source:** https://vitest.dev/guide/ and https://jestjs.io/docs/getting-started
 
-Verified: 2026-11-30
+Verified: 2026-11-30, Vitest 5.1.2
 
 ### Show me a unit test in Vitest or Jest, and how you run it.
 
@@ -3398,7 +3398,7 @@ describe('withVat', () => {
 
 **Source:** https://vitest.dev/guide/
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-11-30, TypeScript 7.0.2, Vitest 5.1.2
 
 ### What is the difference between a mock, a stub, a spy and a fake?
 
@@ -3441,7 +3441,7 @@ Jest has the same API under `jest.fn` and `jest.spyOn`.
 
 **Source:** https://vitest.dev/api/vi.html and https://jestjs.io/docs/mock-functions
 
-Verified: 2026-11-30
+Verified: 2026-11-30, Vitest 5.1.2
 
 ### How do you mock a module or fake timers?
 
@@ -3485,13 +3485,13 @@ Module mock shape (needs a real module path to run):
 
 **Source:** https://vitest.dev/api/vi.html
 
-Verified: 2026-11-30
+Verified: 2026-11-30, Vitest 5.1.2
 
 ### How do you test async code and errors in unit tests?
 
 Topic: unit-frameworks | Niche | id: q0262
 
-**Say:** I make the test function `async` and `await` the call. For a promise I can use `await expect(promise).resolves.toBe(...)` and `.rejects.toThrow(...)`. The `await` before `expect` matters: without it the assertion is not awaited and a failure can be lost. For a synchronous throw I pass a function: `expect(() => fn()).toThrow()`.
+**Say:** I make the test function `async` and `await` the call. For a promise I can use `await expect(promise).resolves.toBe(...)` and `.rejects.toThrow(...)`. The `await` before `expect` matters: without it the assertion is not awaited, so the test can end before the assertion does. For a synchronous throw I pass a function: `expect(() => fn()).toThrow()`.
 
 **Full process:**
 
@@ -3513,11 +3513,11 @@ it('rejects for a bad id', async () => {
 ```
 
 **Follow-ups:**
-- *What if you forget the `await` in `.rejects`?* The test can pass while the assertion fails later, the same bug as a missing `await` in Playwright.
+- *What if you forget the `await` in `.rejects`?* Vitest 5 fails the test with "was not awaited". Jest 30 can report the test as passed and then crash the run with the assertion error, when the promise settles after the test ends. Always `await` it, as in Playwright.
 
 **Source:** https://jestjs.io/docs/asynchronous
 
-Verified: 2026-11-30
+Verified: 2026-12-01, Vitest 5.1.2
 
 ### What is Supertest, and how would you approach it?
 
@@ -3606,7 +3606,7 @@ describe('users API', () => {
 
 **Source:** https://github.com/ladjs/supertest
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-11-30, TypeScript 7.0.2, Vitest 5.1.2
 
 ### What do you test in a unit test and what in E2E? Where is the line?
 
@@ -3639,7 +3639,7 @@ Topic: unit-frameworks | Niche | id: q0266
 
 **Source:** https://stryker-mutator.io/docs/
 
-Verified: 2026-11-30
+Verified: 2026-11-30, Vitest 5.1.2
 
 ### pytest vs unittest: what is the difference?
 
@@ -3718,7 +3718,7 @@ export function Counter({ label, start = 0 }: CounterProps) {
 
 **Source:** https://react.dev/learn
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What are components and props? How does TypeScript help?
 
@@ -3764,7 +3764,7 @@ export function UserList() {
 
 **Source:** https://react.dev/learn/passing-props-to-a-component
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-11-30, TypeScript 7.0.2, React 19.3.1
 
 ### What is state, and why does a component re-render?
 
@@ -3816,7 +3816,7 @@ export function Todo() {
 
 **Source:** https://react.dev/learn/state-a-components-memory
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What does `useEffect` do, and what is the dependency array?
 
@@ -3862,7 +3862,7 @@ export function UserName({ id }: { id: number }) {
 
 **Source:** https://react.dev/reference/react/useEffect
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What are `useMemo`, `useCallback` and `useContext`?
 
@@ -3878,7 +3878,7 @@ Topic: react-frontend | Standard | id: q0272
 
 **Source:** https://react.dev/reference/react/useMemo
 
-Verified: 2026-11-30
+Verified: 2026-11-30, React 19.3.1
 
 ### Why are `key` props needed in lists, and what goes wrong with a bad key?
 
@@ -3914,7 +3914,7 @@ Experiment: with `key={index}` and uncontrolled inputs, type into row 1, delete 
 
 **Source:** https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### Controlled vs uncontrolled inputs: how does Playwright interact with them?
 
@@ -3947,7 +3947,7 @@ Test: `await page.getByLabel('Search', { exact: true }).fill('playwright');` the
 
 **Source:** https://react.dev/reference/react-dom/components/input
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What does React mean for test automation? What problems does it cause?
 
@@ -3964,7 +3964,7 @@ Topic: react-frontend | Standard | id: q0275
 
 **Source:** https://playwright.dev/docs/actionability
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-11-30, Playwright 1.65.1, React 19.3.1
 
 ### What is React Testing Library, and how does it differ from Playwright?
 
@@ -4000,7 +4000,7 @@ The query style (`getByRole`) is the same idea as in Playwright, so locator habi
 
 **Source:** https://testing-library.com/docs/react-testing-library/intro/
 
-Verified: 2026-11-30
+Verified: 2026-11-30, Vitest 5.1.2, React 19.3.1
 
 ### What is semantic HTML, and why does it matter for tests?
 
@@ -4033,7 +4033,7 @@ export function Good({ onSave }: { onSave: () => void }) {
 
 **Source:** https://playwright.dev/docs/locators#locate-by-role
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-11-30, Playwright 1.65.1, React 19.3.1
 
 ### CSS for testers: selectors, specificity, the box model and what "visible" means.
 
