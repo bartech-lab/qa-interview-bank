@@ -25,6 +25,8 @@ Topic: mobile-general | Standard | id: q0841
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-12-01, Playwright 1.65.1
+
 ### What do you test differently on iOS and on Android?
 
 Topic: mobile-general | Standard | id: q0842
@@ -47,6 +49,8 @@ Topic: mobile-general | Standard | id: q0842
 
 **Source:** https://developer.android.com/training/permissions/requesting
 
+Verified: 2026-12-01
+
 ### Emulators, simulators or real devices: how do you decide?
 
 Topic: mobile-general | Standard | id: q0843
@@ -67,6 +71,8 @@ Topic: mobile-general | Standard | id: q0843
 **Trap:** "Emulators are enough" or "only real devices count". The senior answer is a layered split by risk and cost.
 
 **Source:** https://developer.android.com/studio/run/emulator
+
+Verified: 2026-12-01
 
 ### How do you choose which devices and OS versions to test on?
 
@@ -89,6 +95,8 @@ Topic: mobile-general | Standard | id: q0844
 **Trap:** "Test on as many devices as possible". That is not a plan. The answer needs data, tiers and a reason for each device.
 
 **Source:** https://developer.android.com/studio/run/emulator
+
+Verified: 2026-12-01
 
 ### What interruptions and mobile-specific scenarios do you test?
 
@@ -114,6 +122,8 @@ Topic: mobile-general | Standard | id: q0845
 
 **Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/README.md
 
+Verified: 2026-12-01
+
 ### How do you test app permissions (camera, location, notifications)?
 
 Topic: mobile-general | Standard | id: q0846
@@ -137,11 +147,13 @@ Topic: mobile-general | Standard | id: q0846
 
 **Source:** https://developer.android.com/training/permissions/requesting
 
+Verified: 2026-12-01
+
 ### How do you test push notifications?
 
 Topic: mobile-general | Standard | id: q0847
 
-**Say:** Push has three parts: the backend that sends, the push service (APNs on iOS, FCM on Android) and the app that receives it. I test all three states of the app: foreground, background and killed. I check that the notification arrives, that the text and deep link are right, that tapping it opens the correct screen, and that the permission off state sends nothing visible. I test push on real iOS and Android devices, because a simulator does not go through the real service. For automation, Appium can simulate delivery on an iOS simulator, and I can open the notification drawer on Android.
+**Say:** Push has three parts: the backend that sends, the push service (APNs on iOS, FCM on Android) and the app that receives it. I test all three states of the app: foreground, background and killed. I check that the notification arrives, that the text and deep link are right, that tapping it opens the correct screen, and that the permission off state sends nothing visible. I test push on real iOS and Android devices, because only they prove the signed production setup. Since Xcode 14, an iOS simulator on an Apple silicon or T2 Mac can receive pushes from the APNs sandbox, and an Android emulator with Google APIs can receive FCM. For automation, Appium can simulate delivery on an iOS simulator, and I can open the notification drawer on Android.
 
 **Full process:**
 1. Preconditions: build with push enabled, a test account, notification permission granted, the device online, a staging backend that can send a push to that account.
@@ -159,6 +171,8 @@ Topic: mobile-general | Standard | id: q0847
 **Trap:** Checking only that "a notification appears". The product bugs are the wrong screen after the tap, the wrong user's data and the killed-app case.
 
 **Source:** https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/execute-methods.md
+
+Verified: 2026-12-01
 
 ### How do you test deep links, universal links and App Links?
 
@@ -184,6 +198,8 @@ Topic: mobile-general | Standard | id: q0848
 
 **Source:** https://developer.android.com/training/app-links
 
+Verified: 2026-12-01
+
 ### How do you test offline mode and bad network conditions?
 
 Topic: mobile-general | Standard | id: q0849
@@ -197,7 +213,7 @@ Topic: mobile-general | Standard | id: q0849
 4. Switch the network back. Expect sync once, no duplicate, correct order.
 5. Slow network: on an Android emulator, use the network speed option (for example `edge`) or the Appium method `mobile: networkSpeed`. For real devices use a proxy that throttles, such as Charles Proxy.
 6. Mid-request loss: start the action, cut the network at once, wait for the timeout. Expect an error and a safe retry, and check the backend for a duplicate record.
-7. Automation, Android: `await driver.executeScript('mobile: setConnectivity', [{ wifi: false, data: false }])`. The driver notes that on real devices state switching works only from Android 11, and that the session can drop when the network changes, so reopen it with `noReset` when you need to restore.
+7. Automation, Android: `await driver.executeScript('mobile: setConnectivity', [{ wifi: false, data: false }])`. The driver notes that on real devices switching Wi-Fi works reliably only from Android 11, and that the session can drop when the network changes, so reopen it with `noReset` when you need to restore.
 
 **Follow-ups:**
 - *Which bug do you expect most?* A double submit after a retry, and a "success" shown before the server confirmed.
@@ -206,6 +222,8 @@ Topic: mobile-general | Standard | id: q0849
 **Trap:** Testing "no internet" with the airplane switch and nothing else. The nasty cases are slow, flaky and mid-request.
 
 **Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/README.md
+
+Verified: 2026-12-01
 
 ### What do you test when a new app version replaces an old one (updates and reinstalls)?
 
@@ -231,6 +249,8 @@ Topic: mobile-general | Standard | id: q0850
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
 
+Verified: 2026-12-01
+
 ### How do TestFlight and Play Console testing tracks work?
 
 Topic: mobile-general | Standard | id: q0851
@@ -254,6 +274,8 @@ Topic: mobile-general | Standard | id: q0851
 
 **Source:** https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
 
+Verified: 2026-12-01
+
 ### How do you collect device logs and crash information when a mobile test fails?
 
 Topic: mobile-general | Standard | id: q0852
@@ -276,6 +298,8 @@ Topic: mobile-general | Standard | id: q0852
 
 **Source:** https://developer.android.com/tools/logcat
 
+Verified: 2026-12-01
+
 ### How do you test mobile accessibility with VoiceOver and TalkBack?
 
 Topic: mobile-general | Standard | id: q0853
@@ -293,12 +317,14 @@ Topic: mobile-general | Standard | id: q0853
 8. File the issues with the criterion, for example WCAG 4.1.2 Name, Role, Value.
 
 **Follow-ups:**
-- *Is the same ID used by tests and by screen readers?* Yes, on both platforms the accessibility label or identifier is what Appium reads as "accessibility id", so good labels help users and tests.
+- *Is the same ID used by tests and by screen readers?* Only partly. On Android the content description is both the Appium accessibility id and what TalkBack reads. On iOS Appium uses the accessibility identifier, or the label when there is none, while VoiceOver reads the label. So I ask for a good label for users and a stable identifier for tests.
 - *Which target size?* Flutter's guideline API checks for 48 by 48 on Android, as an example of a platform recommendation.
 
 **Trap:** Running only an automated scanner and calling the app accessible.
 
 **Source:** https://docs.flutter.dev/ui/accessibility/accessibility-testing
+
+Verified: 2026-12-01
 
 ### What are the most common challenges in mobile test automation?
 
@@ -322,6 +348,8 @@ Topic: mobile-general | Standard | id: q0854
 **Trap:** Blaming the tool ("Appium is flaky"). Most flakiness is a missing wait condition or shared state.
 
 **Source:** https://appium.io/docs/en/latest/intro/appium/
+
+Verified: 2026-12-01
 
 ### How do you write one test that runs on both iOS and Android?
 
@@ -372,6 +400,8 @@ export class LoginPage {
 
 **Source:** https://webdriver.io/docs/selectors
 
+Verified: 2026-12-01
+
 ### How would you design the mobile automation strategy for an app released weekly to both stores across about 20 device profiles?
 
 Topic: mobile-general | Standard | id: q0856
@@ -394,6 +424,8 @@ Topic: mobile-general | Standard | id: q0856
 **Trap:** Proposing to automate everything on every device. It does not fit a weekly cadence.
 
 **Source:** https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
+
+Verified: 2026-12-01
 
 ### How do you test mobile web, and what does device emulation in a browser miss?
 
@@ -428,6 +460,8 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/emulation
 
+Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+
 ### What would you check for mobile app performance?
 
 Topic: mobile-general | Standard | id: q0858
@@ -450,6 +484,8 @@ Topic: mobile-general | Standard | id: q0858
 **Trap:** Testing performance only on a fast emulator on a fast laptop.
 
 **Source:** https://developer.android.com/studio/run/emulator
+
+Verified: 2026-12-01
 
 ## Appium and the other mobile automation tools
 
@@ -476,6 +512,8 @@ Topic: mobile-appium | Niche | id: q0859
 
 **Source:** https://appium.io/docs/en/latest/intro/appium/
 
+Verified: 2026-12-01
+
 ### What changed between Appium 1, 2 and 3?
 
 Topic: mobile-appium | Niche | id: q0860
@@ -497,6 +535,8 @@ Topic: mobile-appium | Niche | id: q0860
 **Trap:** Claiming specifics of every version change from memory. State the architecture change and the prefix rules, which are documented.
 
 **Source:** https://appium.io/docs/en/latest/guides/migrating-1-to-2/
+
+Verified: 2026-12-01
 
 ### What are Appium capabilities? Walk me through configuring an Android session and an iOS session.
 
@@ -548,11 +588,13 @@ const ios = await remote({
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
 
+Verified: 2026-12-01
+
 ### What locator strategies does Appium offer, and which do you prefer?
 
 Topic: mobile-appium | Niche | id: q0862
 
-**Say:** My first choice is accessibility id, because it is stable, works on both platforms and is also what screen readers use. On Android it maps to the content description, on iOS to the accessibility identifier. Next are platform-native strategies: the id or UiAutomator selector on Android, and iOS predicate strings or class chain on iOS. They are fast and readable. XPath is the last resort, because it is slow and fragile, and it depends on the element tree. I use Appium Inspector to look at the tree and try locators. If an element has no good locator, I ask the developers to add an accessibility label, the same as I did for web.
+**Say:** My first choice is accessibility id, because it is stable and works on both platforms. On Android it maps to the content description, which TalkBack also reads. On iOS it maps to the accessibility identifier, or the label when there is none, and VoiceOver does not read the identifier. Next are platform-native strategies: the id or UiAutomator selector on Android, and iOS predicate strings or class chain on iOS. They are fast and readable. XPath is the last resort, because it is slow and fragile, and it depends on the element tree. I use Appium Inspector to look at the tree and try locators. If an element has no good locator, I ask the developers to add an accessibility label, the same as I did for web.
 
 **Full process:** The strategies with WebdriverIO syntax.
 1. Accessibility id: `await driver.$('~login-submit')`.
@@ -571,11 +613,13 @@ Topic: mobile-appium | Niche | id: q0862
 
 **Source:** https://webdriver.io/docs/selectors
 
+Verified: 2026-12-01
+
 ### What is the difference between accessibility id and resource-id?
 
 Topic: mobile-appium | Niche | id: q0863
 
-**Say:** On Android, the resource id is the identifier in the app's resources, in the format `package:id/name`. It is for developers and exists on most views, but only on Android. Accessibility id is the content description on Android and the accessibility identifier on iOS, so it is the cross-platform one, and screen readers can read it. But note one risk: on Android the content description is also read aloud, so a test-only value there can hurt real users. The best approach is a label that is meaningful for users and stable for tests.
+**Say:** On Android, the resource id is the identifier in the app's resources, in the format `package:id/name`. It is for developers and exists on most views, but only on Android. Accessibility id is the content description on Android and the accessibility identifier on iOS, so it is the cross-platform one. On Android, TalkBack reads the content description aloud, so a test-only value there can hurt real users. On iOS, VoiceOver does not read the identifier. The best approach is a label that is meaningful for users and stable for tests.
 
 **Full process:**
 1. Open Appium Inspector, select the element, read both attributes.
@@ -590,6 +634,8 @@ Topic: mobile-appium | Niche | id: q0863
 **Trap:** Treating accessibility id as "the test id". On Android it is spoken to users.
 
 **Source:** https://reactnative.dev/docs/accessibility
+
+Verified: 2026-12-01
 
 ### How do you perform a swipe or scroll in Appium?
 
@@ -630,6 +676,8 @@ export async function swipeUp(driver: Browser): Promise<void> {
 
 **Source:** https://webdriver.io/docs/api/browser/action
 
+Verified: 2026-12-01
+
 ### How do you deal with flaky Appium tests and waits?
 
 Topic: mobile-appium | Niche | id: q0865
@@ -653,6 +701,8 @@ Topic: mobile-appium | Niche | id: q0865
 
 **Source:** https://appium.io/docs/en/latest/intro/appium/
 
+Verified: 2026-12-01
+
 ### How do you handle system alerts and permission dialogs in Appium?
 
 Topic: mobile-appium | Niche | id: q0866
@@ -672,6 +722,8 @@ Topic: mobile-appium | Niche | id: q0866
 **Trap:** Turning on auto-accept for the whole suite and then having no test for denial.
 
 **Source:** https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/capabilities.md
+
+Verified: 2026-12-01
 
 ### How do you run Appium tests in parallel?
 
@@ -696,6 +748,8 @@ Topic: mobile-appium | Niche | id: q0867
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
 
+Verified: 2026-12-01
+
 ### How do you integrate Appium with a device farm such as BrowserStack or Sauce Labs?
 
 Topic: mobile-appium | Niche | id: q0868
@@ -717,6 +771,8 @@ Topic: mobile-appium | Niche | id: q0868
 **Trap:** Claiming farm experience. Say it is a concept for me, and explain the steps.
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
+
+Verified: 2026-12-01
 
 ### What causes "Session Not Created" or "socket hang up" in Appium, and how do you troubleshoot it?
 
@@ -740,6 +796,8 @@ Topic: mobile-appium | Niche | id: q0869
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
 
+Verified: 2026-12-01
+
 ### Appium versus Espresso and XCUITest: what are the trade-offs?
 
 Topic: mobile-appium | Niche | id: q0870
@@ -761,6 +819,8 @@ Topic: mobile-appium | Niche | id: q0870
 
 **Source:** https://developer.android.com/training/testing/espresso
 
+Verified: 2026-12-01
+
 ### What is Detox, and how is it different from Appium?
 
 Topic: mobile-appium | Niche | id: q0871
@@ -773,6 +833,8 @@ Topic: mobile-appium | Niche | id: q0871
 3. A test launches and drives the app:
 
 ```ts
+import { expect } from 'detox';
+
 describe('login', () => {
   beforeAll(async () => {
     await device.launchApp({ newInstance: true });
@@ -791,11 +853,13 @@ describe('login', () => {
 
 **Follow-ups:**
 - *When would you pick Detox over Appium?* For a React Native app where the team wants fast, stable tests that live in the app repository.
-- *What are the limits?* Mainly simulators and emulators, and it needs a debug-style build and setup in the app project.
+- *What are the limits?* Mainly simulators and emulators, and it needs a test build with Detox set up in the app project.
 
 **Trap:** Saying Detox is "Appium for React Native". It is a different model (gray box with synchronization).
 
 **Source:** https://github.com/wix/detox/blob/master/docs/api/device.md
+
+Verified: 2026-12-01
 
 ### What is Maestro, and when would you use it?
 
@@ -830,6 +894,8 @@ appId: com.example.app
 
 **Source:** https://docs.maestro.dev/maestro-flows
 
+Verified: 2026-12-01
+
 ### How do you make a React Native app testable, and what do you do when you test one?
 
 Topic: mobile-appium | Niche | id: q0873
@@ -852,6 +918,8 @@ Topic: mobile-appium | Niche | id: q0873
 
 **Source:** https://reactnative.dev/docs/accessibility
 
+Verified: 2026-12-01
+
 ### How would you test a Flutter app?
 
 Topic: mobile-appium | Niche | id: q0874
@@ -863,7 +931,7 @@ Topic: mobile-appium | Niche | id: q0874
 2. For a black-box QA suite, ask developers to add semantic labels to interactive widgets, so Appium sees them as accessibility ids.
 3. Use Appium or Maestro on the compiled app. Locate by accessibility id.
 4. Use Flutter's accessibility guideline checks in widget tests (tap target size and label guidelines) to catch problems early.
-5. Check the web build with browser tools as well, since Flutter on web exposes ARIA attributes through its semantics layer.
+5. Check the web build with browser tools as well. Flutter on web exposes ARIA attributes through its semantics layer, but only after accessibility is switched on. It is off by default, so a role locator finds nothing until the user presses the hidden "Enable accessibility" button or the app enables it in code.
 6. Report the flow results like for any native app.
 
 **Follow-ups:**
@@ -872,6 +940,8 @@ Topic: mobile-appium | Niche | id: q0874
 **Trap:** Claiming Flutter automation experience. Say "tested, did not automate, here is the approach".
 
 **Source:** https://docs.flutter.dev/testing/overview
+
+Verified: 2026-12-01
 
 ### How do you structure Appium tests in TypeScript with page objects?
 
@@ -895,6 +965,8 @@ Topic: mobile-appium | Niche | id: q0875
 
 **Source:** https://webdriver.io/docs/selectors
 
+Verified: 2026-12-01
+
 ### Walk me through your Appium setup.
 
 Topic: mobile-appium | Niche | id: q0876
@@ -917,6 +989,8 @@ Topic: mobile-appium | Niche | id: q0876
 
 **Source:** https://appium.io/docs/en/latest/intro/appium/
 
+Verified: 2026-12-01
+
 ## Jest and React Native Testing Library
 
 ### What is React Native Testing Library, and where does it sit next to Jest, Detox and Appium?
@@ -932,6 +1006,8 @@ Topic: mobile-appium | Niche | id: q0877
 **Trap:** Saying these tests run on a device or simulator. They run in Node.
 
 **Source:** https://oss.callstack.com/react-native-testing-library/docs/guides/how-to-query ; https://reactnative.dev/docs/testing-overview
+
+Verified: 2026-12-01
 
 ### How do you choose a query? What is the difference between getBy, queryBy and findBy?
 
@@ -956,6 +1032,8 @@ Topic: mobile-appium | Niche | id: q0878
 
 **Source:** https://oss.callstack.com/react-native-testing-library/docs/guides/how-to-query
 
+Verified: 2026-12-01
+
 ### userEvent or fireEvent?
 
 Topic: mobile-appium | Niche | id: q0879
@@ -969,6 +1047,8 @@ Topic: mobile-appium | Niche | id: q0879
 **Trap:** Forgetting the `await`, which is the same class of bug as in Playwright.
 
 **Source:** https://oss.callstack.com/react-native-testing-library/docs/api/events/user-event
+
+Verified: 2026-12-01
 
 ### Write a component test for a money transfer form.
 
@@ -1061,13 +1141,15 @@ test('keeps the form and shows an error when the payment fails', async () => {
 
 **Source:** https://oss.callstack.com/react-native-testing-library/docs/api/events/user-event
 
+Verified: 2026-12-01
+
 ### How do you mock a module and test debounced search with fake timers?
 
 Topic: mobile-appium | Niche | id: q0881
 
 **Say:** `jest.mock('./api')` replaces the whole module with automatic mocks, so no test reaches the network. I reset the mock in `beforeEach`, so tests don't leak into each other. For a debounce I use fake timers: I type, check nothing was sent, move the clock past the delay, and check exactly one call with the final text. That's instant and deterministic, with no real waiting.
 
-**Full process:** The component waits 300 ms after typing, then calls `searchPayees`. Removing that delay fails the first test, because a call then goes out too early.
+**Full process:** The component waits 300 ms after typing, then calls `searchPayees`. Removing that delay fails the test, because a call then goes out too early.
 
 ```js
 import React from 'react';
@@ -1110,6 +1192,8 @@ test('sends one search after the user stops typing', async () => {
 
 **Source:** https://jestjs.io/docs/timer-mocks ; https://jestjs.io/docs/mock-function-api
 
+Verified: 2026-12-01
+
 ### What is the "not wrapped in act" warning?
 
 Topic: mobile-appium | Niche | id: q0882
@@ -1122,6 +1206,8 @@ Topic: mobile-appium | Niche | id: q0882
 **Trap:** Hiding the warning with a console mock. It often points at a real race in the test.
 
 **Source:** https://react.dev/reference/react/act
+
+Verified: 2026-12-01
 
 ### When are snapshot tests useful, and when do they hurt?
 
@@ -1136,6 +1222,8 @@ Topic: mobile-appium | Niche | id: q0883
 **Trap:** Treating a green snapshot as proof that the behaviour is right.
 
 **Source:** https://jestjs.io/docs/snapshot-testing
+
+Verified: 2026-12-01
 
 ### How do you set up Jest for a React Native project?
 
@@ -1161,3 +1249,5 @@ module.exports = { presets: ['module:@react-native/babel-preset'] };
 **Trap:** Expecting a native module to work in Jest. The native side doesn't exist there.
 
 **Source:** https://reactnative.dev/docs/testing-overview
+
+Verified: 2026-12-01
