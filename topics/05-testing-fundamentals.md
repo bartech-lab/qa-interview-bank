@@ -968,6 +968,13 @@ Topic: web-testing | Core | id: q0537
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1, 2.1.5 and 5.1.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Reads the story and asks about the problem, users and acceptance criteria before code {stories | user story | acceptance criteria | ambigu | refinement}
+- Does a short exploratory session on the first build {exploratory | charter}
+- Chooses checks by layer: developer tests, API, one E2E flow, manual usability and accessibility {e2e | end to end | api | usab | accessib}
+- Covers happy, negative and boundary cases and what the feature touches {negative | boundar | happy path}
+- Before closing: checks bugs, updates regression suite, writes what was not covered {regression | not covered | sign off | known issue}
+
 Verified: 2026-11-30
 
 ## Test levels and types
@@ -1970,6 +1977,13 @@ project = SHOP AND issuetype = Bug AND fixVersion = "4.2" AND statusCategory != 
 
 **Source:** Atlassian, work item statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/ ; Atlassian, advanced search with JQL: https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/
 
+**Key points:**
+- Files bugs, defects and test tasks, linked to the story {bug | defect | ticket | test task}
+- Sets priority and a custom severity {priorit | severity}
+- Moves work through the workflow; status and resolution are separate {workflow | status | resolution | in progress}
+- Uses JQL for searches and dashboards {jql | dashboard | filter}
+- Uses labels, components and the board {label | component | board}
+
 Verified: 2026-11-30
 
 ### How do you connect automated test results to a test management tool?
@@ -2059,6 +2073,12 @@ Each project runs the same tests under another browser or device profile. The `g
 
 **Source:** MDN, Strategies for carrying out testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing/Testing_strategies ; Playwright, Projects: https://playwright.dev/docs/test-projects ; Playwright, Emulation: https://playwright.dev/docs/emulation
 
+**Key points:**
+- Decides from usage data and analytics, covering most users {analytic | usage | traffic | most users | majority | share of users}
+- Splits browsers into tiers or grades {tier | grade | defensive | mdn}
+- Mobile: at least one real iPhone and one Android, emulation misses things {iphone | android | emulat | real phone | real device | hardware}
+- Safari and WebKit matter on iOS {safari | webkit | ios}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test responsive design and mobile web?
@@ -2096,6 +2116,12 @@ Topic: web-testing | Core | id: q0590
 **Trap:** Reading one Lighthouse score on a fast laptop as a result.
 
 **Source:** web.dev, How the Core Web Vitals metrics thresholds were defined: https://web.dev/articles/defining-core-web-vitals-thresholds
+
+**Key points:**
+- Core Web Vitals: LCP, INP, CLS at the 75th percentile {vitals | largest contentful | layout shift | lcp | cls | percentile}
+- Lab check with Lighthouse and DevTools, throttling the network and CPU {lighthouse | devtools | dev tools | throttl}
+- Looks at real-user data when it exists {real user | field data | crux | real world}
+- Service under load needs a different tool such as JMeter {jmeter | load test | under load | gatling}
 
 Verified: 2026-11-30
 
@@ -2355,6 +2381,12 @@ Topic: istqb | Core | id: q0604
 
 **Source:** ISTQB, CTFL v4.0 release note: https://istqb.org/istqb-releases-certified-tester-foundation-level-v4-0-ctfl/ ; ISTQB, CTFL v4.0 page (current syllabus 4.0.1): https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 
+**Key points:**
+- Older certificate does not expire and stays valid {not expire | never expire | stay valid | stays valid | still valid | no expir | valid for life | lifetime}
+- You hold the older Foundation Level, passed in 2016 on the 2011 syllabus {2016 | 2011 | foundation level | older certificate | older one}
+- The current syllabus is v4.0.1, September 2024 {version 4 | v4 0 | ctfl 4 | 4 0 1 | 2024}
+- New content: shift left, whole team, test pyramid, quadrants, ATDD {shift left | whole team | pyramid | quadrant | atdd | acceptance criteria | user stor | collaborat}
+
 Verified: 2026-11-30
 
 ### What is the difference between verification and validation?
@@ -2381,6 +2413,11 @@ Topic: istqb | Core | id: q0606
 - *Do testers debug?* They can narrow it down: a minimal repro, logs, a trace, the failing request. Fixing the code is usually the developer's job. The syllabus calls debugging a non-testing activity.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.1.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Testing triggers failures or finds defects {failure | defect | trigger | bug}
+- Debugging finds the cause, analyses it and removes it {cause | analys | analyz | diagnos | reproduc | fix | remov}
+- Confirmation testing checks the fix, regression testing checks side effects {confirmation | regression | side effect | retest | re test}
 
 Verified: 2026-11-30
 
