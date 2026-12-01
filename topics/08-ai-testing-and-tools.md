@@ -25,6 +25,13 @@ Output lands as a normal commit and merge request, so a human reviewer and CodeR
 
 **Source:** https://code.claude.com/docs/en/memory
 
+**Key points:**
+- Claude Code in the terminal is the main tool, with MCP servers connected {claude code | mcp | terminal agent}
+- CodeRabbit reviews merge requests and ChatGPT answers quick questions {coderabbit | code rabbit | chatgpt | chat gpt}
+- The agent writes tests, you define the expected output and refine the prompt {prompt | expected output | expected result | refine}
+- AI output is a draft, checked like code from a new colleague {draft | colleague | check it | checked | new joiner}
+- You decide what correct behaviour is and do the final review {oracle | expected behaviour | expected behavior | final review}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Which AI tools have you used, and what is each one for?
@@ -40,6 +47,13 @@ Topic: ai-tools | Core | id: q0777
 **Trap:** Listing every tool you ever opened. Claim only what you used. A stretch on Cursor or Copilot is fine when an ad asks, but say "used about three to four months ago".
 
 **Source:** https://docs.coderabbit.ai/
+
+**Key points:**
+- Claude Code is the daily one: a terminal agent that reads the repo and runs commands {claude code | claude | terminal | mcp}
+- CodeRabbit is an AI reviewer that comments on merge requests {coderabbit | code rabbit | merge request | pull request | reviewer}
+- ChatGPT is for quick questions and explanations {chatgpt | chat gpt | quick question | explanation}
+- Cursor and Copilot were used about 3 to 4 months ago, not current {cursor | copilot | three to four month | 3 to 4 month | 3 4 month}
+- Codex has not been used {codex}
 
 Verified: 2026-11-30
 
