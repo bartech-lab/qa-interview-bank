@@ -65,13 +65,13 @@ The five angles (text shown, then terms):
 
 | Framework | Text shown | Terms |
 |---|---|---|
-| Input Domain | Inputs: which values matter, and how they relate | `input`, `value`, `data`, `parameter`, `field` |
-| Divide and Conquer | Features: split it into parts and order them | `feature`, `part`, `component`, `area`, `split`, `break it down`, `priorit` |
-| Fishbowl | Watching: use it and observe the visible results | `observe`, `watch`, `output`, `result`, `log`, `monitor`, `measure` |
-| Storybook | Stories: real users doing real work, main path first | `user`, `scenario`, `journey`, `story`, `flow`, `use case`, `who use`, `customer` |
-| Pessimist | Edge cases: bad input, bad data, broken setups | `edge`, `negative`, `invalid`, `error`, `boundar`, `fail`, `wrong`, `misconfig`, `broken` |
+| Input Domain | Inputs: which values matter, and how they relate | `input`, `values`, `parameter`, `field`, `test data`, `data set` |
+| Divide and Conquer | Features: split it into parts and order them | `feature`, `parts`, `component`, `module`, `split`, `break it down`, `priorit` |
+| Fishbowl | Watching: use it and observe the visible results | `observe`, `watch`, `output`, `results`, `logs`, `log file`, `monitor`, `measure`, `metric` |
+| Storybook | Stories: real users doing real work, main path first | `scenario`, `journey`, `story`, `stories`, `use case`, `who use`, `real user`, `persona`, `happy path`, `main path` |
+| Pessimist | Edge cases: bad input, bad data, broken setups | `edge`, `negative`, `invalid`, `boundar`, `error`, `misconfig`, `broken`, `bad input`, `bad data`, `wrong input` |
 
-The terms are checked against the bank's own "How would you test" answers (section "Checklist check" below).
+The terms are checked against the bank's own "How would you test" answers (section "Checklist check" below). No term is a word that most answers hold anyway (`user`, `data`, `log`, `part`, `value`): those also start "login", "particular" and "valuable", so a weak answer would touch angles by accident (FM135, weak-answer row).
 
 ## Failure modes
 
@@ -82,6 +82,7 @@ The terms are checked against the bank's own "How would you test" answers (secti
 | FM133 | Mock, the same question, nothing typed (and only spaces) | `Key points` heading, 3 items, no marks, no count |
 | FM134 | Mock, a question with no key points | no `#mock-keys` |
 | FM135 | Mock, a "How would you test" question, typed text touching inputs and edge cases | `#mock-angles` shows `2 of 5 touched`, the two items marked; the link opens the 2010 post |
+| FM135b | Mock, a "How would you test a login page" question, typed "I would log in as a user with my data, in particular a valuable account, and see that the login works." | `0 of 5 touched` |
 | FM136 | Mock, a question whose title does not start with "How would you test" (for example "Why would you test X") | no `#mock-angles` |
 | FM137 | Build: a topic file with a key-points block | `md`, `q` and `verified` equal the same file without the block; `keyPoints` holds the points in order |
 | FM138 | Content check: each of rules 1 to 4 broken once (block after the Verified line, 1 point, a 2-letter term, a point not in the answer, a point found in the title) | one failure each, naming the question id |
@@ -102,19 +103,21 @@ Run once in this session over the "How would you test" questions' own answers (0
 
 ## Review log
 
-Checklist check, 2026-12-01 (archpc, the angles' terms run over each answer's Say and over its whole answer text). Angles touched, of 5:
+Checklist check, 2026-12-01 (archpc, the angles' terms run over each answer's Say and over its whole answer text). Angles touched, of 5, first with the first terms, then with the final, tighter terms (after a review found `log`, `part`, `value`, `user` and `data` touching angles by accident, e.g. in "login"):
 
-| Question | Say | Whole answer | Say misses |
-|---|---|---|---|
-| q0491 data in a document database | 1 | 1 | Features, Watching, Stories, Edge |
-| q0532 a login page | 5 | 5 | none |
-| q0533 an elevator | 3 | 3 | Inputs, Features |
-| q0534 a pencil | 1, 2 with `who use` | 4 | Inputs, Watching, Edge |
-| q0535 a checkout flow | 4 | 5 | Watching |
-| q0536 a search box | 4 | 4 | Features |
-| q0814 a chatbot | 3 | 4 | Watching, Edge |
-| q0826 guardrails on an LLM feature | 5 | 5 | none |
-| q0874 a Flutter app | 0 | 2 | all five |
-| q0936 tenant isolation | 2 | 5 | Features, Watching, Stories |
+| Question | Say, first terms | Say, final | Whole answer, final | Say misses, final |
+|---|---|---|---|---|
+| q0491 data in a document database | 1 | 1 | 1 | Features, Watching, Stories, Edge cases |
+| q0532 a login page | 5 | 4 | 4 | Features |
+| q0533 an elevator | 3 | 0 | 1 | all five |
+| q0534 a pencil | 1 | 1 | 3 | Inputs, Features, Watching, Edge cases |
+| q0535 a checkout flow | 4 | 3 | 3 | Features, Watching |
+| q0536 a search box | 4 | 2 | 2 | Features, Stories, Edge cases |
+| q0814 a chatbot | 3 | 2 | 3 | Features, Watching, Edge cases |
+| q0826 guardrails on an LLM feature | 5 | 4 | 4 | Stories |
+| q0874 a Flutter app | 0 | 0 | 1 | all five |
+| q0936 tenant isolation | 2 | 1 | 3 | Inputs, Features, Watching, Stories |
+
+The final terms trade recall for precision: a weak answer of everyday words touches nothing (FM135b), and the bank's own answers, which group tests by quality area (function, safety, usability) rather than by Whittaker's frameworks, touch fewer angles. The box is a prompt to think from another angle, not a grade.
 
 Found on the way: `who use` added to Stories after q0534's "who uses it (a child, an artist, an office)" showed as not touched. q0874 and q0491 are tool questions (test levels, document shape), where the five angles fit loosely; they keep the box, since the title rule is the spec's and J1 changes no answer. No answer text was changed.

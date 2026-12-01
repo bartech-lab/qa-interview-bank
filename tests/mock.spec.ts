@@ -372,6 +372,14 @@ test('FM135 a "How would you test" question: #mock-angles with "2 of 5 touched",
   await expect(page.locator('#mock-keys'), 'no key points given: no key-points box').toHaveCount(0);
 });
 
+// Words that only start like an angle's term (login, particular, valuable, user, data) must not count as touching it.
+test('FM135 a weak login answer made of everyday words touches no angle: "0 of 5 touched"', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: [], title: 'How would you test a login page?' });
+  await showWith(page, 'I would log in as a user with my data, in particular a valuable account, and see that the login works.');
+  await expect(page.locator('#mock-angles')).toContainText('Five angles testers take: 0 of 5 touched');
+  await expect(page.locator('#mock-angles li.found')).toHaveCount(0);
+});
+
 test('FM135 a question can show both boxes, and nothing typed shows the five angles without marks', async ({ open }) => {
   const page = await mockWith(open, { keyPoints: POINTS, title: 'HOW WOULD YOU TEST a pencil?' });
   await showWith(page);

@@ -25,11 +25,11 @@ function termFound(term, w) {
 }
 const WHITTAKER = 'https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html';
 const ANGLES = [
-  { text: 'Inputs: which values matter, and how they relate', terms: ['input', 'value', 'data', 'parameter', 'field'] },
-  { text: 'Features: split it into parts and order them', terms: ['feature', 'part', 'component', 'area', 'split', 'break it down', 'priorit'] },
-  { text: 'Watching: use it and observe the visible results', terms: ['observe', 'watch', 'output', 'result', 'log', 'monitor', 'measure'] },
-  { text: 'Stories: real users doing real work, main path first', terms: ['user', 'scenario', 'journey', 'story', 'flow', 'use case', 'who use', 'customer'] },
-  { text: 'Edge cases: bad input, bad data, broken setups', terms: ['edge', 'negative', 'invalid', 'error', 'boundar', 'fail', 'wrong', 'misconfig', 'broken'] },
+  { text: 'Inputs: which values matter, and how they relate', terms: ['input', 'values', 'parameter', 'field', 'test data', 'data set'] },
+  { text: 'Features: split it into parts and order them', terms: ['feature', 'parts', 'component', 'module', 'split', 'break it down', 'priorit'] },
+  { text: 'Watching: use it and observe the visible results', terms: ['observe', 'watch', 'output', 'results', 'logs', 'log file', 'monitor', 'measure', 'metric'] },
+  { text: 'Stories: real users doing real work, main path first', terms: ['scenario', 'journey', 'story', 'stories', 'use case', 'who use', 'real user', 'persona', 'happy path', 'main path'] },
+  { text: 'Edge cases: bad input, bad data, broken setups', terms: ['edge', 'negative', 'invalid', 'boundar', 'error', 'misconfig', 'broken', 'bad input', 'bad data', 'wrong input'] },
 ];
 const isHowToTest = q => /^how would you test\b/i.test(q.q);
 // A list of points, each marked found or not found in the typed answer; without typed text, the list alone.
