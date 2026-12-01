@@ -355,6 +355,44 @@ test('FM134 a question with no key points shows no #mock-keys', async ({ open })
   await expect(page.locator('#mock-mine')).toBeVisible();
 });
 
+test('FM135 a "How would you test" question: #mock-angles with "2 of 5 touched", inputs and edge cases marked, the link opens the 2010 post', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: [], title: 'How would you test a login page?' });
+  await showWith(page, 'Try an empty input and a very long value. Then check the edge cases.');
+  const box = page.locator('#mock-angles');
+  await expect(box).toBeVisible();
+  await expect(box).toContainText('Five angles testers take: 2 of 5 touched');
+  await expect(box.locator('li')).toHaveCount(5);
+  await expect(box.locator('li.found')).toHaveCount(2);
+  await expect(box.locator('li.missing')).toHaveCount(3);
+  await expect(box.locator('li.found').nth(0)).toContainText('Inputs: which values matter, and how they relate');
+  await expect(box.locator('li.found').nth(1)).toContainText('Edge cases: bad input, bad data, broken setups');
+  await expect(box.locator('li.found').first()).toContainText('found in your answer');
+  await expect(box.locator('li.missing').first()).toContainText('not found');
+  await expect(box.locator(`a[href="${POST}"]`)).toHaveCount(1);
+  await expect(page.locator('#mock-keys'), 'no key points given: no key-points box').toHaveCount(0);
+});
+
+test('FM135 a question can show both boxes, and nothing typed shows the five angles without marks', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: POINTS, title: 'HOW WOULD YOU TEST a pencil?' });
+  await showWith(page);
+  await expect(page.locator('#mock-keys')).toBeVisible();
+  const box = page.locator('#mock-angles');
+  await expect(box).toBeVisible();
+  await expect(box.locator('li')).toHaveCount(5);
+  await expect(box.locator('li.found, li.missing')).toHaveCount(0);
+  await expect(box).toContainText('Five angles testers take');
+  await expect(box).not.toContainText(/\d of 5 touched/);
+});
+
+for (const title of ['Why would you test a login page?', 'Explain how would you test a login page', 'Testing: how would you test a pencil?']) {
+  test(`FM136 title "${title}" does not start with "How would you test": no #mock-angles`, async ({ open }) => {
+    const page = await mockWith(open, { keyPoints: POINTS, title });
+    await showWith(page, 'Try an empty input and the edge cases.');
+    await expect(page.locator('#mock-angles')).toHaveCount(0);
+    await expect(page.locator('#mock-keys')).toBeVisible();
+  });
+}
+
 test('FM139 typed HTML is shown as text in the typed answer and counted by words: no element, no dialog', async ({ open }) => {
   const html = '<img src=x onerror=alert(1)>';
   const page = await mockWith(open, { keyPoints: [{ text: 'Names the tag', terms: ['img', 'onerror'] }, { text: 'Another point', terms: ['zebra', 'giraffe'] }] });

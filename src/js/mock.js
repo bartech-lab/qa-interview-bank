@@ -23,6 +23,15 @@ function termFound(term, w) {
   for (let i = 0; n && i + n <= w.length; i++) if (t.every((x, j) => j === n - 1 ? w[i + j].startsWith(x) : w[i + j] === x)) return true;
   return false;
 }
+const WHITTAKER = 'https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html';
+const ANGLES = [
+  { text: 'Inputs: which values matter, and how they relate', terms: ['input', 'value', 'data', 'parameter', 'field'] },
+  { text: 'Features: split it into parts and order them', terms: ['feature', 'part', 'component', 'area', 'split', 'break it down', 'priorit'] },
+  { text: 'Watching: use it and observe the visible results', terms: ['observe', 'watch', 'output', 'result', 'log', 'monitor', 'measure'] },
+  { text: 'Stories: real users doing real work, main path first', terms: ['user', 'scenario', 'journey', 'story', 'flow', 'use case', 'who use', 'customer'] },
+  { text: 'Edge cases: bad input, bad data, broken setups', terms: ['edge', 'negative', 'invalid', 'error', 'boundar', 'fail', 'wrong', 'misconfig', 'broken'] },
+];
+const isHowToTest = q => /^how would you test\b/i.test(q.q);
 // A list of points, each marked found or not found in the typed answer; without typed text, the list alone.
 function pointsBox(id, head, unit, points, typed, foot) {
   const w = typed.trim() ? kpWords(typed) : null, hits = w ? points.map(p => p.terms.some(t => termFound(t, w))) : [];
@@ -32,7 +41,9 @@ function pointsBox(id, head, unit, points, typed, foot) {
 }
 function mockPoints(q, typed) {
   return (q.keyPoints && q.keyPoints.length ? pointsBox('mock-keys', 'Key points', 'found in your answer', q.keyPoints, typed,
-    'Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.') : '');
+    'Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.') : '')
+    + (isHowToTest(q) ? pointsBox('mock-angles', "Five angles testers take", 'touched', ANGLES, typed,
+      `From <a href="${WHITTAKER}" target="_blank" rel="noopener">Interviewing Insights and Test Frameworks</a> (James Whittaker, Google Testing Blog, 2010). The post describes five ways testers answer and does not rank them.`) : '');
 }
 function renderMock() {
   const q = deck[pos];
