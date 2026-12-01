@@ -273,6 +273,12 @@ Topic: ai-tools | Standard | id: q0786
 
 **Source:** https://docs.coderabbit.ai/
 
+**Key points:**
+- Judge each finding on its merit {merit | judge | each finding | evaluate}
+- Never apply a finding blindly and never dismiss one by category {blind | dismiss | by category}
+- Some findings are real, others noise or ignore team conventions {noise | false positive | convention | nitpick}
+- It adds a first pass and does not replace the human review {first pass | not replace | does not replace | doesn t replace}
+
 Verified: 2026-11-30
 
 ### What should you never paste into an AI tool?
@@ -332,6 +338,14 @@ Topic: ai-tools | Standard | id: q0789
 **Trap:** Quoting a productivity percentage from a vendor. I would only quote a number I measured and can describe the method of.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+**Key points:**
+- Count outcomes, not impressions {outcome | impression | quantif | countable}
+- Time from a requirement to a reviewed, passing test {time from | cycle time | lead time | requirement to}
+- Defects found in review that came from AI output {defect | bugs found | found in review}
+- Repeat-run pass rate of AI-written tests {repeat run | pass rate | rerun | re run}
+- Tests surviving a mutation check {mutat | survivor | surviving}
+- Fair comparison with a control group {control group | baseline | fair comparison}
 
 Verified: 2026-11-30
 
@@ -1257,6 +1271,13 @@ Topic: ai-tools | Standard | id: q0835
 
 **Source:** https://docs.coderabbit.ai/
 
+**Key points:**
+- Read the tests and the intent first, not top to bottom {intent | tests first | top to bottom | read the tests}
+- Focus on risky places: boundaries, error paths, permissions {risky | boundar | error path | permission}
+- Run the tests and a deliberate break {deliberate | run the tests | mutation | sabotage}
+- Ask for smaller changes, because big diffs get skimmed {smaller | too big | skim | wall of}
+- If I cannot explain a piece, it does not merge {cannot explain | can t explain | does not merge | not merge | do not merge}
+
 Verified: 2026-11-30
 
 ### How do you use AI to generate test data, and what do you check?
@@ -1346,6 +1367,13 @@ Topic: ai-tools | Standard | id: q1060
 **Trap:** "I read it carefully." Reading misses mistakes that look plausible. The answer interviewers want is an independent check: a source, a run, or a test.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
+
+**Key points:**
+- Treat the output as a draft from someone who sounds sure {draft | sounds sure | sound sure | overconfident}
+- Check it against something independent: docs, spec, real API response {independent | official docs | official documentation | source of truth | real api}
+- Run it and watch it fail for the right reason {run the | run it | execute | right reason}
+- Methods or options that do not exist only show up when run or looked up {does not exist | doesn t exist | nonexist | non exist | hallucinat | made up}
+- When the same mistake returns, fix the context or rules {same mistake | comes back | fix the context | fix the rules}
 
 Verified: 2026-11-30
 
