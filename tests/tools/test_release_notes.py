@@ -70,6 +70,21 @@ class Base(unittest.TestCase):
         return res
 
 
+class KeyPointsOnly(Base):
+    def test_fm137_a_question_that_only_gains_key_points_is_not_changed(self):
+        kp = "\n**Key points:**\n- Says a short answer {short spoken | spoken answer}\n- Gives a source {example com | source}\n"
+        before = topics_file(q("q9001", "Gains key points?"), q("q9002", "Body will change?", say="old words"))
+        after = topics_file(q("q9001", "Gains key points?") + kp, q("q9002", "Body will change?", say="new words"))
+        repo = self.repo(files={"01-x.md": before})
+        (repo / "topics" / "01-x.md").write_text(after, encoding="utf-8")
+        code, out, err = self.notes(repo)
+        self.assertEqual(code, 0, err)
+        r = self.lists(out)
+        self.assertEqual(r["Changed"][0], 1, out)
+        self.assertIn("q9002", r["Changed"][1])
+        self.assertNotIn("q9001", out)
+
+
 class Lists(Base):
     def setUp(self):
         super().setUp()

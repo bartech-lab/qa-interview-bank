@@ -39,7 +39,7 @@ Content check rules (`tools/content_check.py`), each a failure:
 1. A block that does not match the format above, or is not right before the Verified line (or the question's end, if it has none).
 2. Fewer than 2 or more than 6 key points; a term shorter than 3 characters.
 3. A key point that is not found in its own question's answer text (the model answer must cover its own points).
-4. A key point that is found in the question's title alone (a term like `playwright` would mark every answer).
+4. A key point that is found in the question's title (a term like `playwright` would mark every answer).
 
 ## Data
 
@@ -68,10 +68,10 @@ The five angles (text shown, then terms):
 | Input Domain | Inputs: which values matter, and how they relate | `input`, `values`, `parameter`, `field`, `test data`, `data set` |
 | Divide and Conquer | Features: split it into parts and order them | `feature`, `parts`, `component`, `module`, `split`, `break it down`, `priorit` |
 | Fishbowl | Watching: use it and observe the visible results | `observe`, `watch`, `output`, `results`, `logs`, `log file`, `monitor`, `measure`, `metric` |
-| Storybook | Stories: real users doing real work, main path first | `scenario`, `journey`, `story`, `stories`, `use case`, `who use`, `real user`, `persona`, `happy path`, `main path` |
-| Pessimist | Edge cases: bad input, bad data, broken setups | `edge`, `negative`, `invalid`, `boundar`, `error`, `misconfig`, `broken`, `bad input`, `bad data`, `wrong input` |
+| Storybook | Stories: real users doing real work, main path first | `scenario`, `journey`, `story`, `stories`, `use case`, `who use`, `real user`, `personas`, `user persona`, `happy path`, `main path` |
+| Pessimist | Edge cases: bad input, bad data, broken setups | `edge case`, `negative`, `invalid`, `boundar`, `error`, `misconfig`, `broken`, `bad input`, `bad data`, `wrong input` |
 
-The terms are checked against the bank's own "How would you test" answers (section "Checklist check" below). No term is a word that most answers hold anyway (`user`, `data`, `log`, `part`, `value`): those also start "login", "particular" and "valuable", so a weak answer would touch angles by accident (FM135, weak-answer row).
+The terms are checked against the bank's own "How would you test" answers (section "Checklist check" below). No term is a word that most answers hold anyway (`user`, `data`, `log`, `part`, `value`; `edge` alone, which is also the browser; `persona`, which starts "personal"): those also start "login", "particular" and "valuable", so a weak answer would touch angles by accident (FM135, weak-answer row).
 
 ## Failure modes
 
@@ -82,7 +82,7 @@ The terms are checked against the bank's own "How would you test" answers (secti
 | FM133 | Mock, the same question, nothing typed (and only spaces) | `Key points` heading, 3 items, no marks, no count |
 | FM134 | Mock, a question with no key points | no `#mock-keys` |
 | FM135 | Mock, a "How would you test" question, typed text touching inputs and edge cases | `#mock-angles` shows `2 of 5 touched`, the two items marked; the link opens the 2010 post |
-| FM135b | Mock, a "How would you test a login page" question, typed "I would log in as a user with my data, in particular a valuable account, and see that the login works." | `0 of 5 touched` |
+| FM135b | Mock, a "How would you test a login page" question, typed "I would log in as a user with my personal data, in particular a valuable account, on Edge and Chrome, and see that the login works." | `0 of 5 touched` |
 | FM136 | Mock, a question whose title does not start with "How would you test" (for example "Why would you test X") | no `#mock-angles` |
 | FM137 | Build: a topic file with a key-points block | `md`, `q` and `verified` equal the same file without the block; `keyPoints` holds the points in order |
 | FM138 | Content check: each of rules 1 to 4 broken once (block after the Verified line, 1 point, a 2-letter term, a point not in the answer, a point found in the title) | one failure each, naming the question id |

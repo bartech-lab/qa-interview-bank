@@ -324,6 +324,17 @@ class PlantedKeyPoints(unittest.TestCase):
                           planted("q9001", "With points?", *tail),
                           planted("q9002", "Without points?", "Verified: 2026-11-30", "")])
 
+    def version(self, text):
+        d = Path(tempfile.mkdtemp(prefix="qib-kp-", dir=self.dir))
+        (d / "01-x.md").write_text(text, encoding="utf-8")
+        return build.data_version(build.questions(d)[0], root=d)
+
+    def test_fm137_the_data_version_changes_when_key_points_are_added_or_edited(self):
+        bare, with_kp = self.version(self.file(False)), self.version(self.file(True))
+        edited = self.version(self.file(True).replace("until it passes", "until it is true"))
+        self.assertNotEqual(bare, with_kp, "adding key points must refresh the page's offline copy")
+        self.assertNotEqual(with_kp, edited, "editing a key point must refresh it too")
+
     def test_fm137_the_block_is_stripped_and_every_other_field_equals_the_build_without_it(self):
         with_kp, without = self.rows(self.file(True)), self.rows(self.file(False))
         for field in ("body", "title", "verified"):

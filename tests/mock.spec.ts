@@ -2,6 +2,7 @@
 import { test, expect, bankData, ratingButton, saved } from './fixtures';
 import { NOW, openSetup, modeBtn, chip, sizeBtn, startBtn, seconds } from './phase6-helpers';
 import type { Page } from '@playwright/test';
+import fs from 'node:fs';
 
 const GUIDE = ['Direct answer in one sentence.', 'How it works, or the technique.', 'An example from your own work.', 'The trade-off, or when not to use it.'];
 const norm = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
@@ -372,10 +373,10 @@ test('FM135 a "How would you test" question: #mock-angles with "2 of 5 touched",
   await expect(page.locator('#mock-keys'), 'no key points given: no key-points box').toHaveCount(0);
 });
 
-// Words that only start like an angle's term (login, particular, valuable, user, data) must not count as touching it.
-test('FM135 a weak login answer made of everyday words touches no angle: "0 of 5 touched"', async ({ open }) => {
+// Words that only start like an angle's term (login, particular, valuable, personal, Edge the browser, user, data) must not count as touching it.
+test('FM135b a weak login answer made of everyday words touches no angle: "0 of 5 touched"', async ({ open }) => {
   const page = await mockWith(open, { keyPoints: [], title: 'How would you test a login page?' });
-  await showWith(page, 'I would log in as a user with my data, in particular a valuable account, and see that the login works.');
+  await showWith(page, 'I would log in as a user with my personal data, in particular a valuable account, on Edge and Chrome, and see that the login works.');
   await expect(page.locator('#mock-angles')).toContainText('Five angles testers take: 0 of 5 touched');
   await expect(page.locator('#mock-angles li.found')).toHaveCount(0);
 });
@@ -410,4 +411,14 @@ test('FM139 typed HTML is shown as text in the typed answer and counted by words
   expect(await page.locator('#quiz img').count(), 'no img made from the typed text').toBe(0);
   expect(await page.locator('#mock-mine *').count(), 'typed answer has no child elements except its label').toBeLessThan(5);
   await page.waitForTimeout(300);   // an onerror would fire a dialog; the fixture fails the test on any dialog or page error
+});
+
+// The page's own questions carry the key points the build wrote to questions.json, for every question (none injected here).
+test('FM137 the built page holds the same keyPoints as dist/questions.json for every question', async ({ bank }) => {
+  const file = JSON.parse(fs.readFileSync('dist/questions.json', 'utf8')).questions as { id: string; keyPoints: unknown }[];
+  const want = Object.fromEntries(file.map(q => [q.id, q.keyPoints]));
+  const got = await bank.evaluate(() => Object.fromEntries((window as unknown as { eval: (s: string) => { k: string; keyPoints?: unknown; own?: boolean }[] }).eval('Q')
+    .filter(q => !q.own).map(q => [q.k, q.keyPoints ?? null])));
+  expect(Object.keys(got).length).toBe(file.length);
+  expect(got).toEqual(want);
 });

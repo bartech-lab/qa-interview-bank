@@ -106,7 +106,7 @@ def key_point_problems(title: str, body: str) -> list[str]:
         if not any(build.term_found(t, answer) for t in p["terms"]):
             out.append(f"key point {p['text']!r} is not found in its own answer")
         if any(build.term_found(t, head) for t in p["terms"]):
-            out.append(f"key point {p['text']!r} is found in the title alone")
+            out.append(f"key point {p['text']!r} is found in the title")
     return out
 
 

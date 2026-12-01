@@ -28,8 +28,8 @@ const ANGLES = [
   { text: 'Inputs: which values matter, and how they relate', terms: ['input', 'values', 'parameter', 'field', 'test data', 'data set'] },
   { text: 'Features: split it into parts and order them', terms: ['feature', 'parts', 'component', 'module', 'split', 'break it down', 'priorit'] },
   { text: 'Watching: use it and observe the visible results', terms: ['observe', 'watch', 'output', 'results', 'logs', 'log file', 'monitor', 'measure', 'metric'] },
-  { text: 'Stories: real users doing real work, main path first', terms: ['scenario', 'journey', 'story', 'stories', 'use case', 'who use', 'real user', 'persona', 'happy path', 'main path'] },
-  { text: 'Edge cases: bad input, bad data, broken setups', terms: ['edge', 'negative', 'invalid', 'boundar', 'error', 'misconfig', 'broken', 'bad input', 'bad data', 'wrong input'] },
+  { text: 'Stories: real users doing real work, main path first', terms: ['scenario', 'journey', 'story', 'stories', 'use case', 'who use', 'real user', 'personas', 'user persona', 'happy path', 'main path'] },
+  { text: 'Edge cases: bad input, bad data, broken setups', terms: ['edge case', 'negative', 'invalid', 'boundar', 'error', 'misconfig', 'broken', 'bad input', 'bad data', 'wrong input'] },
 ];
 const isHowToTest = q => /^how would you test\b/i.test(q.q);
 // A list of points, each marked found or not found in the typed answer; without typed text, the list alone.
