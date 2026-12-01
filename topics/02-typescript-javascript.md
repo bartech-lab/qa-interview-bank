@@ -67,6 +67,11 @@ const bad: UserKey = 'email';
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/typeof-types.html and https://www.typescriptlang.org/docs/handbook/2/keyof-types.html
 
+**Key points:**
+- One works on a value such as a variable and gives its type {variable | its type | takes a value | works on a value | works on values | from a value | value to type}
+- The other works on a type and gives a union of its property names {union | property name | key name | property key | keys of a type | keys of the type}
+- Combine them, keyof typeof, to build a type from an object you already have {keyof typeof | combination | combine | same list twice | already have | derive}
+
 Verified: 2026-11-30
 
 ### Why TypeScript at all, and what is the difference between compile time and runtime?
@@ -1874,6 +1879,13 @@ list = [];
 **Trap:** "const makes the value constant". It makes the binding constant.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+
+**Key points:**
+- var is function scoped {function scope | function level | function wide | scoped to the function | scoped to a function | scoped to function}
+- let and const are block scoped {block scope | block level | scoped to the block | scoped to a block | curly brace | inside the block | inside braces}
+- let and const sit in a temporal dead zone until their line runs {temporal dead | dead zone | tdz | referenceerror | before initiali | before declaration | before it is declared | until their line | until its line | until the line}
+- The binding cannot be reassigned, but the object it points to can still be modified {reassign | modif | mutat | mutable | binding | object it points to | still change}
+- var can be redeclared, let and const cannot {redeclar | declare again | declared again | declare twice | declared twice}
 
 Verified: 2026-11-30
 
