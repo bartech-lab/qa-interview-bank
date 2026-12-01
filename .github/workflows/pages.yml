@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       sha: ${{ steps.built.outputs.sha }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -43,7 +44,8 @@ jobs:
       - name: Build
         run: python3 tools/build.py && mkdir site && cp dist/index.html dist/sw.js dist/manifest.webmanifest dist/icon.svg dist/icon-192.png dist/icon-512.png dist/apple-touch-icon.png dist/questions.json site/
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
   deploy:
@@ -60,17 +62,32 @@ jobs:
     steps:
       # Pages keeps the old files when a deployment repeats a pages_build_version, and deploy-pages always sends GITHUB_SHA
       # (actions/deploy-pages#383): the v0.9.7 tag on main's last deployed commit left the footer on v0.9.6 (2026-12-01).
-      # The version must be a real commit, so each deploy gets an empty commit on top of the built one, on no branch.
-      - id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BUILT: ${{ needs.build.outputs.sha }}
-        run: |
-          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$BUILT" -q .tree.sha)
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -f message="Pages build of $BUILT, run $GITHUB_RUN_ID" -f tree="$tree" -f "parents[]=$BUILT" -q .sha)
-          echo "Pages build version $sha for $BUILT"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # The runner ignores a step's GITHUB_SHA override (run 46647443706), so this step makes the deployment itself, the way
+      # deploy-pages does, with an empty commit on top of the built one as the version (the API wants a real commit).
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/github-script@v9
         env:
-          GITHUB_SHA: ${{ steps.version.outputs.sha }}
+          BUILT: ${{ needs.build.outputs.sha }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            const built = process.env.BUILT
+            const { data: head } = await github.rest.git.getCommit({ owner, repo, commit_sha: built })
+            const { data: version } = await github.rest.git.createCommit({
+              owner, repo, tree: head.tree.sha, parents: [built], message: `Pages build of ${built}, run ${context.runId}` })
+            core.info(`Deploying artifact ${process.env.ARTIFACT_ID} of ${built} as Pages build version ${version.sha}`)
+            const { data: created } = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
+              owner, repo, artifact_id: Number(process.env.ARTIFACT_ID), pages_build_version: version.sha,
+              oidc_token: await core.getIDToken() })
+            core.setOutput('page_url', created.page_url)
+            const id = created.id || created.status_url.split('/').pop()
+            const failed = ['deployment_failed', 'deployment_content_failed', 'deployment_cancelled', 'deployment_lost']
+            for (let i = 0; i < 60; i++) {
+              await new Promise(resolve => setTimeout(resolve, 5000))
+              const { data: state } = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id })
+              core.info(`Status: ${state.status}`)
+              if (state.status === 'succeed') return
+              if (failed.includes(state.status)) throw new Error(`Pages deployment ${id}: ${state.status}`)
+            }
+            throw new Error(`Pages deployment ${id} did not finish in 5 minutes`)
