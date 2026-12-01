@@ -95,6 +95,13 @@ Topic: agile | Core | id: q0943
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- There are three artifacts {three artifacts | 3 artifacts | three artefacts | 3 artefacts}
+- The Product Backlog has the Product Goal {product goal | long term goal}
+- The Sprint Backlog has the Sprint Goal {sprint goal}
+- The Increment has the Definition of Done {definition of done | dod}
+- Work that does not meet the Definition of Done goes back to the Product Backlog {back to the product backlog | back to the backlog | not part of the increment | returns to the backlog}
+
 Verified: 2026-12-01
 
 ### What is the Sprint Goal, and what happens when the scope changes mid-Sprint?
@@ -110,6 +117,12 @@ Topic: agile | Core | id: q0944
 **Trap:** Saying the Sprint commitment is "all the stories". The commitment is the Sprint Goal, not every item.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+**Key points:**
+- The Developers commit to the Sprint Goal {developer | commit}
+- Scope is renegotiated with the Product Owner {negotiat | renegotiat}
+- The goal gives flexibility in the exact work, and quality does not drop {flexib | quality}
+- Only the Product Owner can cancel, and only if the Goal is obsolete {cancel | obsolete}
 
 Verified: 2026-12-01
 
@@ -1079,6 +1092,13 @@ Topic: stakeholders | Core | id: q0998
 **Trap:** Showing the tooling. They care about the outcome.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Start with what it means for them {what it means | impact | outcome | business}
+- Give the minimum detail {minimum | minimal | high level | simple}
+- Show evidence, such as a deliverability report {mailgun | deliverability | evidence | proven}
+- Use one picture and avoid jargon {picture | jargon | diagram | visual | chart}
+- Finish with the decision needed {decision | decid}
 
 Verified: 2026-12-01
 
