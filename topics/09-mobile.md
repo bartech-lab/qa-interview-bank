@@ -518,7 +518,7 @@ Verified: 2026-12-01
 
 Topic: mobile-appium | Niche | id: q0860
 
-**Say:** Appium 2 was a big architecture change. The core server became small, and the drivers and plugins moved into separate packages that you install and update on their own. In Appium 1 all drivers came bundled. Appium 2 also removed old deprecated features and requires the `appium:` prefix for Appium-specific capabilities. Appium 3 continued with cleanup. One practical change is that insecure feature flags now need a driver prefix, like `uiautomator2:adb_shell`. If you have mainly worked in the Appium 2 style of installing drivers separately, say so.
+**Say:** Appium 2 was a big architecture change. The core server became small, and the drivers and plugins moved into separate packages that you install and update on their own. In Appium 1 all drivers came bundled. Appium 2 also removed old deprecated features and requires the `appium:` prefix for Appium-specific capabilities. Appium 3 continued with cleanup. One practical change is that insecure feature flags now need a driver prefix, like `uiautomator2:adb_shell`. Appium 4, released in November 2026, is the current major, and the current UiAutomator2 and XCUITest drivers require it. It follows the W3C WebDriver protocol more closely and needs Node 22.22.2 or later on 22, 24.15.0 or later on 24, or Node 26 and newer. If you have mainly worked in the Appium 2 style of installing drivers separately, say so.
 
 **Full process:** Checking what you have.
 1. `appium --version` shows the server version.
