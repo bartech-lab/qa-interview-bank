@@ -849,6 +849,13 @@ FROM orders ORDER BY customer_id, ordered_at DESC;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+**Key points:**
+- DISTINCT removes duplicate rows {duplicat | dedup}
+- Do not use it to fix a join with too many rows, it hides the cause {hid | mask | root cause}
+- The real cause is usually a join on a non-unique key {non unique | one to many | too many rows}
+- COUNT(DISTINCT col) counts unique values {count distinct | unique values}
+- PostgreSQL DISTINCT ON keeps the first row per group {distinct on | first row}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How does LIKE work and what are its performance limits?
@@ -1032,6 +1039,12 @@ MySQL differences: `NOW()`, `CURDATE()`, `DATEDIFF(a, b)`, `DATE_ADD(ts, INTERVA
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
+**Key points:**
+- Half-open range: >= start and < next start, no off-by-one at midnight {half open | next start | exclusive}
+- Avoid BETWEEN on timestamps because its upper bound is inclusive {between | inclusive}
+- Store timestamps in UTC with time zone and convert on display {utc | timestamptz | time zone | timezone}
+- No function on the column, it blocks the index {index | cast}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What are INTERSECT and EXCEPT, and when do you use them in testing?
@@ -1112,6 +1125,12 @@ MySQL: window functions exist from MySQL 8.0, not in 5.7.
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-window.html
 
+**Key points:**
+- Keeps every row and adds a column, it does not collapse rows {collaps | every row | all rows | each row}
+- OVER clause: PARTITION BY splits into groups, ORDER BY orders inside each {partition | over clause}
+- Use for running total, rank, top N or latest per group {running total | rank | top n | cumulative}
+- Cannot be filtered in WHERE, use a subquery or CTE {subquer | cte | after where | computed after}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### What is the difference between ROW_NUMBER, RANK and DENSE_RANK?
@@ -1190,6 +1209,11 @@ Customers 5 and 6 have no orders, so they do not appear.
 **Trap:** `GROUP BY customer_id` with `MAX(ordered_at)` and then trying to add the order id: it is not allowed, or gives the wrong order's id.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+**Key points:**
+- Number rows with ROW_NUMBER and PARTITION BY, then keep row 1 {row number | partition | window}
+- PostgreSQL shortcut: DISTINCT ON {distinct on}
+- Old join to MAX returns two rows when timestamps are the same {max | same timestamp | tie}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1318,6 +1342,12 @@ MySQL differences: the delete form is `DELETE c FROM customers c JOIN (...) d ON
 
 **Source:** https://www.postgresql.org/docs/16/sql-delete.html
 
+**Key points:**
+- Find with GROUP BY and HAVING COUNT(*) > 1 {having | count | group by}
+- Delete with ROW_NUMBER per group, remove every row after the first {row number | partition | window}
+- Run the delete in a transaction, check, then commit or roll back {transaction | rollback | roll back | commit | begin}
+- Add a unique constraint afterwards {unique | constraint}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ## Transactions, ACID, isolation and locks
@@ -1436,6 +1466,13 @@ MySQL InnoDB also detects deadlocks and rolls back one transaction (error 1213).
 
 **Source:** https://www.postgresql.org/docs/16/explicit-locking.html and https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html
 
+**Key points:**
+- Row-level locks via SELECT FOR UPDATE protect changed rows {row level | for update}
+- Table-level locks are exclusive, e.g. TRUNCATE or ALTER TABLE {table level | truncate | alter table | exclusive}
+- Two transactions each hold a lock the other needs, neither can continue {neither | waits for | waiting for | wait for | circular}
+- The database detects it, aborts one transaction, the other proceeds, retry {detect | abort | retr | rolled back | roll back | rollback}
+- Prevent by taking locks in the same order and keeping transactions short {same order | consistent order | short transaction}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What is the difference between pessimistic and optimistic locking?
@@ -1501,6 +1538,12 @@ SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'orders' ORDER BY i
 
 **Source:** https://www.postgresql.org/docs/16/indexes-types.html
 
+**Key points:**
+- An index is a separate sorted structure, so the database finds rows without reading the whole table (like a book index) {sorted | back of a book | whole table | full table | table scan}
+- A B-tree is a balanced tree, so a lookup takes only a few steps even for millions of rows {balanced | few steps | keys in order | ordered keys}
+- It supports equality, ranges, sorting and prefix LIKE searches {range | between | equality | prefix | order by}
+- The price: every insert, update and delete must update the index too, and it takes disk space {slow | write | disk space | storage | insert}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How does the column order in a composite index matter?
@@ -1536,6 +1579,12 @@ PostgreSQL can occasionally use a non-leading column of a multi-column index, bu
 **Trap:** Creating `(status, customer_id)` because "status is used everywhere". A low-selectivity column first wastes the index for queries that filter only on `customer_id`.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-multicolumn.html
+
+**Key points:**
+- The index is sorted by the first column, then the second inside it, which is the leftmost-prefix rule {leftmost | left most | prefix | first column | sorted by}
+- A query filtering only on the second column cannot use it efficiently {skip scan | non leading | not leading | second column | trailing}
+- Put equality columns first, then the range column {equal | range}
+- When all filters are equalities, put the most selective column first {selectiv | cardinality | distinct}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1620,6 +1669,14 @@ MySQL: `EXPLAIN` shows a table with `type` (`ALL` is a full scan, `ref`, `range`
 **Trap:** Reading the cost as milliseconds, or reading only the top line. The slow step is often a nested node that ran thousands of times.
 
 **Source:** https://www.postgresql.org/docs/16/using-explain.html
+
+**Key points:**
+- Read the plan from the innermost, most indented node upwards {innermost | indent | deepest}
+- Check the scan type: Seq Scan, Index Scan, Bitmap Heap Scan, Index Only Scan {seq scan | index scan | bitmap | scan type | index only}
+- Check the join type: Nested Loop, Hash Join, Merge Join {nested loop | hash join | merge join | join type}
+- Compare estimated rows with actual rows; a big gap means bad statistics {estimat | actual | statistic | gap}
+- Cost numbers are the planner's own units, not milliseconds {cost | milliseconds | units}
+- Also check Rows Removed by Filter and loops {loops | rows removed | buffers}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1790,6 +1847,13 @@ MySQL: `CHECK` is enforced from MySQL 8.0.16. Earlier versions parsed and ignore
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+**Key points:**
+- PRIMARY KEY identifies a row; UNIQUE blocks duplicates {primary key | unique | duplicate}
+- FOREIGN KEY makes a value point to an existing row in another table {foreign key | referenc | parent}
+- NOT NULL forbids missing values; CHECK enforces a condition {not null | check constraint | missing value}
+- The database enforces them on every write, so no bug in a service or script can bypass them {bypass | enforc | integrity | bad data | invalid data}
+- For a tester each one is a negative test: try to break it {negative | try to break | try to violate | invalid insert}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What are the foreign key actions (ON DELETE and ON UPDATE)?
@@ -1939,6 +2003,12 @@ MySQL: `DECIMAL(10,2)`, `BIGINT UNSIGNED AUTO_INCREMENT`, `DATETIME` or `TIMESTA
 
 **Source:** https://www.postgresql.org/docs/16/datatype-numeric.html
 
+**Key points:**
+- Money: numeric or decimal with fixed scale, or integer cents {numeric | decimal | cents}
+- Never float for money, binary floating point is inexact {float | floating point | binary floating}
+- Ids: integer or bigint with identity, or uuid {bigint | uuid | identity | auto increment | serial}
+- Points in time: timestamptz, stored as UTC {timestamptz | utc | time zone}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ## SQL for a QA engineer
@@ -1993,6 +2063,13 @@ test('new order is stored', async ({ page }) => {
 **Trap:** `SELECT * FROM orders ORDER BY id DESC LIMIT 1`. On a shared environment the newest row may belong to another test or person. Always filter by a value only your test created.
 
 **Source:** https://playwright.dev/docs/test-assertions#expectpoll
+
+**Key points:**
+- Query the database to confirm the effect was stored {query | sql | select}
+- Find the row by a value unique to the test {unique | random | timestamp}
+- Poll with a deadline, never a fixed sleep {poll | deadline | timeout | retr}
+- Check the whole effect: related rows, duplicates, unrelated changes {related | duplicate | unrelated}
+- Use a read-only user on test or staging, never production {read only | staging | production}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, PostgreSQL 16.16
 
@@ -2080,6 +2157,13 @@ For a large table, compare in key ranges (for example by id bucket), so a mismat
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+**Key points:**
+- Row counts first, the cheapest check {row count | count}
+- Checksum or aggregate per table or column {checksum | aggregate | hash | md5}
+- Full row comparison with EXCEPT in both directions {except | both direction | minus}
+- Look for orphans, duplicates, NULLs and changed formats {orphan | duplicate | null | encoding}
+- Sample rows by hand {sample | manual | by hand}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you use row counts and checksums to compare two tables?
@@ -2117,6 +2201,13 @@ MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and 
 **Trap:** `string_agg` without `ORDER BY`. The row order is not guaranteed, so equal data can produce different hashes.
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
+
+**Key points:**
+- Hash one string built from all columns of every row {hash | md5 | concat}
+- Same or different only, then locate with EXCEPT or key ranges {except | key range | bucket}
+- Fixed order by key so both sides give the same string {order by | sort | fixed order}
+- Handle NULL explicitly so it differs from an empty string {null | coalesce | empty string}
+- Cheap aggregates catch many errors too {aggregate | distinct}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2213,6 +2304,14 @@ Topic: sql-core | Standard | id: q0462
 **Trap:** Believing a query without `ORDER BY` returns rows in insertion order. It often does on small tables and then stops doing so.
 
 **Source:** https://www.postgresql.org/docs/16/monitoring-stats.html
+
+**Key points:**
+- Building the query by string concatenation allows injection, use parameters {concatenat | injection | parameter | placeholder}
+- Asserting on data without ORDER BY {order by | tie break | undefined order}
+- Taking the newest row on a shared database {shared | newest | owned}
+- Leaving a transaction open so later tests wait on a lock {transaction | lock | rollback | idle}
+- Fixed sleeps instead of polling {sleep | poll | deadline}
+- Checking only the count where the values matter {count | row comparison}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2448,6 +2547,12 @@ WHERE rn = 1 ORDER BY customer_id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+**Key points:**
+- ROW_NUMBER over the rows of each customer, newest first {row number | window function}
+- PARTITION BY customer_id {partition}
+- Wrap it in a subquery and keep rn = 1 {rn 1 | subquery | derived table | cte}
+- PostgreSQL alternative: DISTINCT ON {distinct on}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 8: Rank order items by price with RANK, DENSE_RANK and ROW_NUMBER.
@@ -2483,6 +2588,11 @@ FROM order_items WHERE id IN (1, 3, 4, 5, 7, 11) ORDER BY rn;
 **Trap:** `RANK` skips numbers after a tie, so "rank 2" may not exist.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+**Key points:**
+- The three functions differ only when there are ties {tie | tied | equal value | same value}
+- RANK skips numbers after a tie, so gaps appear {skip | gap | jump}
+- ROW_NUMBER always gives different numbers {unique | different number | sequential}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2520,6 +2630,12 @@ ORDER BY customer_id, ordered_at;
 **Trap:** No `PARTITION BY`, so customer 3's first order (105) is compared with customer 1's order just before it in time (102).
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+**Key points:**
+- LAG gives the date of the earlier row {lag | window function}
+- Partition by customer and sort by time {partition}
+- Subtract the two dates to get the number of days {subtract | minus | difference | datediff}
+- The first order of a customer has NULL {null | no earlier | no prior}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2655,6 +2771,10 @@ FROM t ORDER BY ordered_at;
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-window.html
 
+**Key points:**
+- Compute the total per order first in a CTE {cte | with clause | common table | subquery}
+- Add up with a window SUM over ORDER BY the date {over order by | window | cumulative}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 14: Label each order small, medium or large by total.
@@ -2758,6 +2878,11 @@ ORDER BY ordered_at;
 **Trap:** `WHERE ordered_at::date ...` or `extract(month ...)` blocks an index on the column.
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
+
+**Key points:**
+- Use a half-open range: on or after 1 March and strictly before 1 April {half open | exclu | upper bound | next month | april}
+- BETWEEN is inclusive at the top, so it loses orders after midnight on the last day {between | inclusive | midnight}
+- Wrapping the column in a function or cast blocks the index {index | extract | cast}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2879,6 +3004,11 @@ ORDER BY c.id;
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+**Key points:**
+- A full join keeps unmatched rows from both sides {unmatched | both side | non matching | nonmatching}
+- Filter for NULL on either side to show the gaps {null}
+- No orphan orders exist because the foreign key prevents them {orphan | foreign key | constraint | referential}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 21: Find what changed between a copy of orders and the current orders.
@@ -2976,6 +3106,12 @@ SELECT o.id FROM orders o LEFT JOIN order_items i ON i.order_id = o.id WHERE i.i
 **Trap:** Zero rows on data where the constraint already prevents the problem proves nothing about imported data.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+**Key points:**
+- Use anti joins: LEFT JOIN where the other side is NULL {anti join | left join | null | not exists}
+- The foreign key means orphan items return zero rows {foreign key | constraint | orphan | zero row | 0 row | no row}
+- Order 110 without items is a data question for the product owner {110 | product owner | business | data question}
+- Prove the check can fail, for example on imported data or a planted bad row {can fail | planted | deliberate | imported data}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3212,6 +3348,13 @@ Topic: data-testing | Standard | id: q0496
 **Trap:** Testing against a shared, moving dataset. The expected result then changes without any code change.
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
+
+**Key points:**
+- Use a small fixed input file with known edge cases {fixed input | input file | known input | fixture | edge case}
+- Fix the clock instead of the system time {clock | fixed now | system time | freeze time | frozen time}
+- Start every run with a fresh empty target {fresh | empty target | clean target | clean slate}
+- Compare with an expected file in a defined order, never database order {order by | defined order | same order | sort | ordering}
+- Run the same input twice; the second run changes nothing {twice | idempoten | second run | run again}
 
 Verified: 2026-11-30
 
