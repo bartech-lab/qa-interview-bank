@@ -516,6 +516,13 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 
 **Source:** https://playwright.dev/docs/pom
 
+**Key points:**
+- It holds the locators of a page or a part of it {locator | selector}
+- When the UI changes you fix one class instead of many tests {fix one | one place | duplicat | maintain}
+- Keep it thin: store Locators, not element handles, which can go stale {element handle | stale | thin layer}
+- Expose meaningful actions like addToCart, not one method per click {meaningful action | add to cart | per click}
+- Takes the page through the constructor or a fixture {constructor | fixture}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Page objects vs fixtures vs Screenplay: what is the difference, and what do you prefer?
@@ -829,6 +836,14 @@ Topic: fw-test-data | Core | id: q0637
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Each test creates the data it needs through the API, in a fixture {api | fixture}
+- The test removes its data afterwards {delet | clean | remov | tear down}
+- Unique per test so parallel tests never touch the same record {unique | parallel | uuid | independen | isolat}
+- Avoid long-lived shared accounts that collect state {long lived | shared account}
+- Read-only reference data comes from a seeded baseline {baseline | seed | read only}
+- Inputs are varied, not one fixed sample {varied | vary | random | faker | factory}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ### How do you seed test data through the API? Show me.
@@ -880,6 +895,12 @@ test('support can cancel an order', async ({ page, order }) => {
 **Trap:** Seeding with a long UI script "because it also tests the UI". Then every test fails when the sign-up page changes.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+**Key points:**
+- Playwright's built-in request fixture, using request.post {request fixture | request post | built in}
+- The fixture deletes the record after the test {delet | clean | remov | tear down}
+- The fixture checks that the response status is OK {tobeok | to be ok | status code | status is ok | check the status}
+- The API call has its own entry in the trace, so setup failures are easy to tell apart {trace}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -1274,6 +1295,13 @@ await expect(page.getByRole('status')).toHaveText('Saved');
 **Trap:** "Add `waitForTimeout`". A sleep is too short on slow CI and wasted time on fast CI.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Auto-waiting covers only the action: the element is attached, visible, stable, enabled and receives events {actionab | enabled | visible | stable | attached}
+- It does not wait for the request or response your action triggered, so wait for that specific network result {network | response | request | waitforresponse}
+- It does not wait for a page that is still navigating {navigat | url | old page}
+- A fixed sleep is the wrong fix; wait for the specific effect {sleep | waitfortimeout | fixed delay | hard wait}
+- Auto-waiting does not protect from a locator matching the wrong thing, shared data or a slow environment {shared data | slow environment | slow env | wrong thing | wrong element | wrong locator}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2101,6 +2129,13 @@ Topic: tools-other-e2e | Core | id: q0678
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+**Key points:**
+- Selenium sends commands as HTTP requests following the W3C WebDriver protocol {http | w3c | webdriver | protocol}
+- A browser-specific driver such as chromedriver controls the real browser {driver | chromedriver | geckodriver}
+- Grid routes a session request to a node that has the requested browser {node | hub | router | distributor}
+- Grid is used to run tests in parallel on many browsers and operating systems {parallel | operating system | cross browser}
+- Playwright keeps a persistent connection, while Selenium does a request-response round trip per command {persistent | round trip | websocket}
+
 Verified: 2026-11-30
 
 ### What are common Selenium exceptions and what do they tell you?
@@ -2123,6 +2158,13 @@ Topic: tools-other-e2e | Core | id: q0679
 **Trap:** Catching these exceptions in a retry loop. It hides the cause.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+**Key points:**
+- NoSuchElement: the locator found nothing, often timing or a wrong locator {nosuchelement | no such element | found nothing}
+- Stale element: the page replaced the element, so look it up again {stale | re find | look it up again | find it again}
+- Click intercepted: something covers the element, such as a modal {intercept | covers | covered | overlay | modal}
+- Timeout: an explicit wait ran out {timeout | timed out | explicit wait | ran out}
+- Not interactable: the element exists but is hidden or disabled {interactab | element not interactable | hidden | disabled}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
