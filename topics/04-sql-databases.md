@@ -479,6 +479,13 @@ Output: `106, 107, 108`.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html and https://www.postgresql.org/docs/16/indexes-opclass.html
 
+**Key points:**
+- Read the query plan (EXPLAIN) first instead of guessing {explain | execution plan | query plan | plan first | seq scan}
+- Add an index on the WHERE, JOIN and ORDER BY columns, knowing every index slows writes {index | indices}
+- Do not wrap an indexed column in a function; the plain index is not used {function | sargab | expression}
+- Replace the N+1 loop of one query per row with a single join {n 1 problem | n 1 issue | n 1 select | n 1 quer | n plus 1 | one query per | loop | single join}
+- Page deep results with a keyset (seek) filter instead of a big OFFSET {keyset | seek | offset | pagination | last id}
+
 Verified: 2026-11-30, PostgreSQL 16.15
 
 ## SQL fundamentals
@@ -544,6 +551,11 @@ Output: `Anna Nowak 510.00`, `Clara Diaz 425.00`. Ben (50.00) and Dawid (70.00) 
 **Trap:** Putting a non-aggregate condition in `HAVING` (`HAVING status = 'paid'`). It works when the column is in `GROUP BY`, and PostgreSQL even moves it into `WHERE`, but MySQL 8.4 filters after grouping. It also shows the author did not understand the order.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+**Key points:**
+- WHERE filters individual rows before grouping {before group | individual row | each row | row level | single row | rows before}
+- HAVING filters the groups after GROUP BY, so it can use aggregates {aggregat | group filter | after group | filter group | filters group}
+- A condition that needs no aggregate belongs in WHERE: it removes rows earlier and does less work {earlier | early | less work | fewer rows}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -650,6 +662,14 @@ MySQL differences: MySQL has no `FULL JOIN`. Emulate it with a `LEFT JOIN` plus 
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+**Key points:**
+- INNER JOIN keeps only rows that match on both sides {inner | only match | match on both | matching on both}
+- LEFT JOIN keeps every left row with NULL where nothing matches; RIGHT JOIN is its mirror {left join | left outer | right join | right outer | mirror}
+- FULL JOIN keeps unmatched rows from both sides {full join | full outer | unmatched rows from both | both sides | all rows from both}
+- CROSS JOIN pairs every row with every row {cross | cartesian | all combination | every row with every}
+- A self join joins a table to itself {self join | itself | same table | referred}
+- LEFT JOIN plus IS NULL finds rows with no match {is null | anti join | no match | not match | customers with no}
+
 Verified: 2026-11-30
 
 ### What is the difference between a condition in ON and in WHERE on a LEFT JOIN?
@@ -692,6 +712,11 @@ Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 a
 **Trap:** A query that "has a LEFT JOIN" but filters the right table in `WHERE`. It returns the same rows as an inner join, and the author thinks it keeps unmatched rows.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+**Key points:**
+- A condition in ON only decides which right rows match, so left rows are kept with NULL {keep | kept | surviv | null}
+- A condition on the right table in WHERE runs after the join and removes the NULL rows {remov | after the join | filter out | filters out | eliminat | throws away}
+- That turns the LEFT JOIN into an inner join by accident {inner | turns into | turn into | becomes | acciden}
 
 Verified: 2026-11-30
 
@@ -739,6 +764,13 @@ MySQL difference: `FILTER (WHERE ...)` does not exist, use `SUM(coupon IS NULL)`
 **Trap:** `WHERE coupon <> 'WELCOME10'` to find "all orders without that coupon". It silently drops the `NULL` rows, so a data check passes when it should fail.
 
 **Source:** https://www.postgresql.org/docs/16/functions-comparison.html
+
+**Key points:**
+- NULL means unknown, so a comparison with it gives unknown, not true {unknown | three valued | 3 valued | not true | not known}
+- Use IS NULL or IS NOT NULL, because = NULL never matches {is null | is not null}
+- Aggregates ignore NULL, except COUNT(*), which counts rows {ignor | skip | disregard | not counted}
+- SUM over only NULLs gives NULL, not 0; wrap it in COALESCE {coalesce | ifnull | nvl}
+- In WHERE, unknown is treated like false, so a <> filter also drops NULL rows; IS DISTINCT FROM is NULL-safe {like false | as false | null safe | distinct from}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -810,6 +842,12 @@ Note `COUNT(o.id)` and not `COUNT(*)`: with the `LEFT JOIN`, `COUNT(*)` gives 1 
 **Trap:** Using `COUNT(*)` after a `LEFT JOIN` and reporting 1 order for a customer with none.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+**Key points:**
+- Every SELECT column must be grouped or inside an aggregate function {aggregat | not grouped | ungrouped}
+- One row per group, so a plain column has many values and the database cannot pick one {which value | pick | choose | which one | one row per | many value}
+- Grouping by the primary key lets PostgreSQL accept the other columns of that table {primary key | determin | functionally depend}
+- Old MySQL returned an arbitrary value; ONLY_FULL_GROUP_BY is on by default since 5.7 {mysql | only full group by | arbitrary}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -884,6 +922,12 @@ To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME\_10' ESCAPE '
 
 **Source:** https://www.postgresql.org/docs/16/functions-matching.html
 
+**Key points:**
+- % and _ are wildcards: any number of characters and exactly one {wildcard | pattern | percent | underscore | any character}
+- LIKE is case sensitive in PostgreSQL (ILIKE is not); MySQL is case insensitive by default collation {ilike | case sensitiv | case insensitiv | collation}
+- A leading wildcard cannot use a normal B-tree index, so it scans the whole table {leading | index | full scan | whole table | table scan}
+- For contains search on big tables use a trigram index or full-text search {trigram | pg trgm | full text | fulltext}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you write a CASE expression, and where is it useful?
@@ -936,6 +980,11 @@ The portable form works in MySQL too: `SUM(CASE WHEN status = 'paid' THEN 1 ELSE
 **Trap:** Forgetting `ELSE`, which leaves `NULL`s that then disappear in a later `<>` filter.
 
 **Source:** https://www.postgresql.org/docs/16/functions-conditional.html
+
+**Key points:**
+- CASE is an if/else in a query and returns the first branch whose condition is true {if else | if then | first branch | first match | first true | first condition}
+- Without a matching branch and without ELSE it returns NULL {null | no else | without else}
+- Use it to bucket values, pivot rows into columns with conditional aggregates {pivot | bucket | conditional aggregat | classify | categor}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1000,6 +1049,12 @@ MySQL difference: CTEs work from MySQL 8.0. `date_trunc` does not exist, use `DA
 **Trap:** Believing a CTE is always a performance fence (true before PostgreSQL 12) or always faster (it is not, it is about readability).
 
 **Source:** https://www.postgresql.org/docs/16/queries-with.html
+
+**Key points:**
+- A subquery is a query inside another query {query inside | nested | inner query | query within}
+- A correlated one uses a column of the outer query, so it runs per outer row {outer query | outer row | outer table | per row | each row | row by row}
+- A CTE (WITH) names a query for readability and reuse {readab | top to bottom | more than once | with clause | reus}
+- Use EXISTS to test whether related rows exist {exists | semi join}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1079,6 +1134,12 @@ MySQL: `INTERSECT` and `EXCEPT` exist from 8.0.31. Oracle calls `EXCEPT` `MINUS`
 **Trap:** Running `EXCEPT` in one direction only. It shows rows missing in the second table but not extra rows there.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
+
+**Key points:**
+- INTERSECT returns the rows that appear in both queries {in both | both queries | overlap | intersection}
+- EXCEPT returns rows in the first query that are not in the second {not in the second | in the first | first query | minus}
+- Run EXCEPT in both directions to compare two tables, since one direction misses extra rows {both direction | both ways | each way | each direction | two way | two direction | reverse | opposite}
+- Typical use is comparing tables before and after a migration {migrat | before and after | before after}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1255,6 +1316,11 @@ MySQL: `LIMIT 1 OFFSET 1`, or `LIMIT 1, 1`, with the same `DISTINCT`.
 **Trap:** `ORDER BY total DESC LIMIT 1 OFFSET 1` on data with ties at the top. It returns the same value as the maximum.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+**Key points:**
+- Use DENSE_RANK over the totals and filter on rank N, which handles ties {dense | rank | window function}
+- Simpler form: SELECT DISTINCT with ORDER BY DESC, OFFSET N-1, LIMIT 1 {distinct | offset | limit}
+- Plain LIMIT 1 OFFSET 1 without DISTINCT returns the top value again when the top value is duplicated {tie | duplicate | repeat | same value}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1633,6 +1699,14 @@ To prove the planner could use an index, temporarily run `SET enable_seqscan = o
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html
 
+**Key points:**
+- The query returns most of the table, or the table is small, so a scan is cheaper {small | tiny | most rows | full table | seq scan | sequential scan | large part | most of the table}
+- A function or cast wraps the column, or the types do not match {function | cast | wrap | type mismatch | types do not match | mismatch}
+- The pattern starts with a wildcard {wildcard | wild card | percent sign | leading percent}
+- The filter is on a non-leading column of a composite index {composite | non leading | leading column | leftmost | multi column | multicolumn}
+- The statistics are old {statistic | stale | analyze | analyse | outdated}
+- Confirm it with EXPLAIN, never by guessing {explain | planner}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you read the output of EXPLAIN and EXPLAIN ANALYZE?
@@ -1708,6 +1782,13 @@ How a tester finds it: turn on statement logging (`log_statement = 'all'` in a t
 
 **Source:** https://www.postgresql.org/docs/16/runtime-config-logging.html
 
+**Key points:**
+- One query for the list, then one more for each item {one per | each item | each customer | per item | 101 quer | extra quer}
+- It often comes from an ORM loading related rows lazily {orm | lazy | lazily | hibernate}
+- The fix is one join, or a second query with IN and all ids {join | in clause | batch | eager | all ids | prefetch | preload}
+- Find it by logging statements and counting them for one page load {logging | log statement | log the quer | pg stat statements | query count | statement count | count the quer | count quer}
+- Each query is fast, but the total adds up and grows with the data {adds up | add up | grows with | many small | each quer}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### What is a query plan cache and parameterized query, and why do they matter?
@@ -1732,6 +1813,12 @@ In application code the driver does this for you: pass values as parameters, nev
 **Trap:** Believing that escaping quotes by hand is as good as parameters.
 
 **Source:** https://www.postgresql.org/docs/16/sql-prepare.html
+
+**Key points:**
+- The SQL text is separated from the values, with placeholders {prepare | placeholder | bind | separate | never parsed}
+- It is the main defence against SQL injection {inject | attack | malicious | hack}
+- The database can reuse the parsed query {reus | re use | parsed once | parse once}
+- Gluing user input into SQL strings is the dangerous way {concatenat | glue | gluing | interpolat | string build | build sql}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1772,6 +1859,12 @@ The result is the schema at the top of this file.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+**Key points:**
+- 1NF: every column holds one atomic value, no repeating groups or lists in a cell {atomic | repeating group | comma separated | list in a cell | one value}
+- 2NF: every non-key column depends on the whole key, not part of a composite key {partial | whole key | composite key | part of the key}
+- 3NF: no non-key column depends on another non-key column, a transitive dependency {transitive | non key | nothing but the key}
+- Normalization removes redundancy {redundan | duplicat | repeated data | same data twice}
+
 Verified: 2026-11-30
 
 ### What is denormalization and when do you use it?
@@ -1798,6 +1891,12 @@ Every row returned is a consistency bug. (Not runnable on the seed schema, which
 **Trap:** Denormalizing "for speed" before measuring. Fix the query and the indexes first.
 
 **Source:** https://www.postgresql.org/docs/16/rules-materializedviews.html
+
+**Key points:**
+- It stores data twice or keeps precomputed values {twice | duplicat | copy | copies | redundan | precomput | pre comput}
+- It is for reads that are much busier than writes, where the join cost is real {join | read heavy | reporting | read path | faster read | reads faster | read performance}
+- The price is that the copy can go stale, so it needs one owner {stale | sync | drift | inconsisten}
+- Keep it right with a trigger, a job or a materialized view {trigger | materializ | materialis}
 
 Verified: 2026-11-30
 
@@ -1886,6 +1985,13 @@ PostgreSQL does not index the child column of a foreign key by itself. Without a
 **Trap:** Mixing up `TRUNCATE` and `DELETE`: `TRUNCATE` does not follow the `ON DELETE` rule, it simply refuses (see the real screening question above).
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+**Key points:**
+- NO ACTION and RESTRICT reject the change {restrict | no action | reject}
+- CASCADE deletes or updates the children along with the parent {cascad}
+- SET NULL sets the child's reference to NULL {set null | null}
+- SET DEFAULT sets the child's reference to the column default {set default | column default}
+- NO ACTION can be deferred to the end of the transaction, RESTRICT cannot {defer | end of the transaction}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1976,6 +2082,13 @@ Each line above is DCL. I use a read-only role when a test only needs to check t
 **Trap:** Saying `SELECT` is DML without noting that classifications differ. Say "DML or DQL, depending on the book".
 
 **Source:** https://www.postgresql.org/docs/16/sql-commands.html
+
+**Key points:**
+- DDL (data definition) defines structure: CREATE, ALTER, DROP {data definition | alter | drop | structure}
+- DML (data manipulation) changes data: INSERT, UPDATE, DELETE, MERGE {data manipulation | insert | merge}
+- DCL (data control) manages permissions: GRANT, REVOKE {grant | revoke | permission | privilege}
+- TCL (transaction control): BEGIN, COMMIT, ROLLBACK, SAVEPOINT {commit | rollback | savepoint | save point | transaction control}
+- DDL is transactional in PostgreSQL but commits implicitly in MySQL {implicit | transactional | autocommit}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2105,6 +2218,14 @@ ROLLBACK;
 **Trap:** A cleanup that deletes by a broad filter (`DELETE ... WHERE status = 'new'`). It can delete another team's or another test's rows.
 
 **Source:** https://www.postgresql.org/docs/16/sql-createdatabase.html
+
+**Key points:**
+- Each test creates its own data with unique values, independent of other tests {unique | own data | owns its data | independent | isolat}
+- Create data through the API or a seed script, not the UI {api | seed}
+- Delete only your own rows by an owner key, children first or by cascade {children first | child first | foreign key | cascad | owner key}
+- Do not truncate or wipe a shared environment {truncat | shared environment | wipe | broad filter}
+- For fast isolation, roll back a transaction or restore a template database {rollback | roll back | rolled back | template}
+- Cleanup belongs in a fixture teardown that also runs after a failure {teardown | tear down | fixture | after each | on failure}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2346,6 +2467,11 @@ SELECT id, name, email FROM customers WHERE country = 'PL' ORDER BY name, id;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+**Key points:**
+- Filter with WHERE on the country {where country | country | filter}
+- Sort with ORDER BY {order by | ordering}
+- Add id as a second sort key so ties come out in the same order every run {tie | second sort | secondary | determinis | same order}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 2: Count the orders per customer, including customers with none.
@@ -2448,6 +2574,11 @@ GROUP BY o.id, o.status ORDER BY o.id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
+**Key points:**
+- LEFT JOIN from orders to items, because one order has no items {left join | left outer}
+- Sum quantity times unit price {unit price | quantity | multipli | multiply}
+- The total of the order without items is NULL, COALESCE only if the report must show 0 {null | coalesce | ifnull | isnull | nvl}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 5: Which customers spent more than 200 on paid or shipped orders?
@@ -2482,6 +2613,11 @@ ORDER BY spent DESC;
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
+**Key points:**
+- Filter the order status in the join as a row filter {status | row filter}
+- Group by customer {group}
+- Keep groups with HAVING SUM greater than 200 {having | aggregat}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 6: Find the order with the second highest total.
@@ -2514,6 +2650,12 @@ SELECT id, total FROM ranked WHERE rnk = 2 ORDER BY id;
 **Trap:** `LIMIT 1 OFFSET 1` without `DISTINCT` returns the top value again when two orders tie.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
+
+**Key points:**
+- Compute the totals in a CTE {cte | common table | with clause}
+- Rank them with DENSE_RANK, a window function {dense rank | window function}
+- DENSE_RANK handles ties correctly {tie | same total | equal total | duplicate total}
+- Keep rank 2 {rank 2 | rank two | rnk | rank equal | rank is 2 | rank of 2}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2815,6 +2957,11 @@ GROUP BY o.id ORDER BY o.id;
 
 **Source:** https://www.postgresql.org/docs/16/functions-conditional.html
 
+**Key points:**
+- Use a CASE expression {case when | case with | case expression | case statement}
+- Put the largest threshold first {threshold | largest first | biggest first | highest first | largest threshold}
+- Test the boundary values: 200 is large and 50 is medium {boundar | edge case | greater than or equal | gte | 199 99 | at least 200 | 200 and above | 200 or more}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 15: Count orders with and without a coupon, and find the ones that do not use WELCOME10.
@@ -2846,6 +2993,11 @@ FROM orders;
 **Trap:** Believing `coupon <> 'WELCOME10'` covers the orders without a coupon.
 
 **Source:** https://www.postgresql.org/docs/16/functions-comparison.html
+
+**Key points:**
+- COUNT(*) counts rows but COUNT(column) skips NULL {skips null | skip null | skipping null | ignores null | ignore null | excludes null | counts rows | count column | count star | all rows}
+- Use IS DISTINCT FROM for the null-safe comparison {is distinct from | distinct from | null safe}
+- The <> operator drops the NULL rows because the comparison is unknown {drops the null | drop the null | drops null | drop null | dropped the null | not equal | unknown | three valued | 3 valued}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2938,6 +3090,11 @@ ORDER BY customer_id;
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+**Key points:**
+- UNION removes duplicates {duplicate removal | removes duplicate | remove duplicate | removing duplicate | dedup | distinct | unique}
+- UNION ALL keeps the repeats {repeat | keeps duplicate | keep duplicate | keeps every row | includes duplicate}
+- The row counts differ: 4 customers against 7 rows {4 customer | four customer | 7 row | seven row | 4 vs 7 | 4 versus 7 | 4 and 7 | sum of the two}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 19: Show each customer with the name of the customer who referred them.
@@ -2971,6 +3128,11 @@ ORDER BY c.id;
 **Trap:** Using the same alias for both sides, which is an error.
 
 **Source:** https://www.postgresql.org/docs/16/queries-with.html
+
+**Key points:**
+- A self join {self join | selfjoin | itself | table twice}
+- LEFT JOIN keeps the customers nobody referred {left join | left outer | unmatched | nobody | not matched}
+- Join on the referred_by column matching the id {referred by | referrer id | join condition | foreign key}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3082,6 +3244,11 @@ FROM orders;
 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
+**Key points:**
+- Take an md5 hash of all the rows {md5 | hash | digest | string agg | fingerprint}
+- Use a fixed order {fixed order | order by | same order | sorted | deterministic}
+- Run it on both sides of a migration {both side | migration | source and target | before and after | each side | two side}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 23: Find order items without an order, and orders without items.
@@ -3179,6 +3346,11 @@ ORDER BY i.id;
 **Trap:** `ORDER BY id DESC LIMIT 1` without the customer filter, on a shared database.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+**Key points:**
+- Filter by the unique email {unique email | email}
+- Take the newest timestamp {timestamp | latest | most recent | max ordered | ordered at}
+- Assert on the details, not only the count {assert | sku | quantity | quantities}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
