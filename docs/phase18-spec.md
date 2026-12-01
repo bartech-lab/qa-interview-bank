@@ -163,3 +163,10 @@ Third follow-up, 2026-12-01 (maintainer's go):
 - Counts: 301 questions with key points (Core 199 of 270, Standard 102 of 635). Side-by-side build against the pushed main: only `keyPoints` differ (87 questions).
 - Next: the queue in the plan's "Unattended runs" (Standard tier of 03 to 11, then the waiting lists), stopped here at 87% of the weekly usage.
 
+Standard pass, 2026-12-01 (maintainer's go to use spare quota):
+
+- Standard tier of topics 03 to 11 (424 questions): written by `sonnet`, judged by a fresh `sonnet`, 152 agreed. Then up to two more writing rounds from each judge's reason for every list still waiting.
+- A list written again can pass only because a new judge is easier. So every retried list (this pass and the earlier waiting-list pass) went to a second fresh judge, and 133 it did not agree with were removed: round 2 kept 127 of 197, round 3 kept 36 of 88, the earlier waiting pass kept 32 of 51. `kp-pipeline.py` has `redo`, `confirm` and `drop` for this.
+- `apply` now reads a verdict id written as `Q0478`.
+- Counts: 585 questions with key points (Core 200 of 270, Standard 385 of 635). Side-by-side build against the pushed main before the pass: only `keyPoints` differ. 275 wait, with reasons, in the maintainer's notes.
+
