@@ -4846,7 +4846,7 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-use-options
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-01, Playwright 1.65.1
 
 ### How do you make a failing test easier to read: steps, attachments, annotations?
 
@@ -5757,7 +5757,7 @@ test('client reconnects after the server closes the socket', async ({ page }) =>
 
 **Source:** https://playwright.dev/docs/api/class-websocketroute
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-01, Playwright 1.65.1
 
 ### Code reading: this realtime test is flaky. Find the bug.
 
