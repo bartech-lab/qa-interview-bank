@@ -143,6 +143,14 @@ Topic: mobile-general | Standard | id: q0845
 
 **Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/docs/reference/execute-methods.md
 
+**Key points:**
+- Incoming calls and notifications {incoming call | phone call | notification | sms}
+- App goes to the background, is switched away or killed {background | switch app | switching | kill}
+- Screen lock, rotation, low battery {rotat | screen lock | lock the screen | low battery | battery saver}
+- Losing the network mid-request {offline | lost connection | lose connection | no connection | losing the network | lose the network | network loss | airplane | aeroplane}
+- Permission revoked in Settings {permission | revok | settings}
+- On return: correct state, no lost data, no duplicate request {data loss | data lost | lose data | duplicate | sent twice | twice | correct state}
+
 Verified: 2026-12-01
 
 ### How do you test app permissions (camera, location, notifications)?
@@ -200,6 +208,13 @@ Topic: mobile-general | Standard | id: q0847
 
 **Source:** https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/execute-methods.md
 
+**Key points:**
+- Push has three parts: the backend, the push service and the app {apns | fcm | push service | backend}
+- Test foreground, background and killed app states {foreground | background | killed | cold start}
+- Tapping it opens the correct screen through the deep link {deep link | correct screen | right screen | tap}
+- With permission off nothing visible is sent {permission}
+- Use real devices, they prove the signed production setup {real device | physical device | real ios | real android}
+
 Verified: 2026-12-01
 
 ### How do you test deep links, universal links and App Links?
@@ -225,12 +240,6 @@ Topic: mobile-general | Standard | id: q0848
 **Trap:** Testing only the link that opens the home screen. The value is in the state combinations and the bad links.
 
 **Source:** https://developer.android.com/training/app-links
-
-**Key points:**
-- Custom scheme links and verified links for your own domain {custom scheme | verified | own domain | intent filter}
-- Try installed or not, running or killed, logged in or out {not installed | kill | logged out | cold start}
-- Check target screen, data, and bad or expired links {expired | bad link | invalid | target screen}
-- Appium mobile deepLink beats typing the URL in a browser {appium | mobile deep | typing the url}
 
 Verified: 2026-12-01
 
@@ -537,13 +546,6 @@ export default defineConfig({
 **Trap:** Claiming emulation covers real-device behaviour.
 
 **Source:** https://playwright.dev/docs/emulation
-
-**Key points:**
-- Desktop browser emulates viewport, user agent, touch and geolocation {viewport | user agent | descriptor | geolocation}
-- Playwright device descriptors in the project config {playwright | project config | iphone 13}
-- Fast and good for layout and responsive checks in CI {responsive | layout | breakpoint}
-- Confirm on real devices {real device | real phone | real iphone | physical device | actual device}
-- It misses the real mobile engine and hardware, such as the virtual keyboard {mobile engine | real engine | hardware | virtual keyboard | webkit}
 
 Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
 
