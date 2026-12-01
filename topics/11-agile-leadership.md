@@ -163,6 +163,13 @@ Topic: agile | Standard | id: q0946
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- On day one, make sure each item has testable acceptance criteria and a test plan, and raise risks early {acceptance criteri | risk | test plan}
+- Test each item as soon as a developer has something running {as soon as | something running | test environment}
+- Write the automated checks in the same Sprint {automated | automation | automate}
+- Near the end run regression on the integrated build and check the Definition of Done {regression | integrated build | definition of done | dod}
+- Say in the Daily Scrum when many items arrive late, because it risks the Sprint Goal {daily | sprint goal | arrive late | late items}
+
 Verified: 2026-12-01
 
 ### What is the Definition of Done, and who owns it?
@@ -211,6 +218,13 @@ Topic: agile | Standard | id: q0949
 **Trap:** Writing criteria that describe the implementation ("uses a Redis cache"). Criteria say what the user or the system must do, so the team can pick the solution.
 
 **Source:** https://www.atlassian.com/work-management/project-management/acceptance-criteria
+
+**Key points:**
+- It is testable: it passes or fails with no opinion, so it is measurable {testable | measurable | pass fail | objective}
+- It describes the outcome, not the implementation {outcome | implementation | behavio}
+- Write examples as Given, When, Then, or a short checklist when it is simple {given when then | gherkin | bdd | checklist}
+- Include negative cases such as invalid input, no permission, slow dependency {negative | invalid input | permission | error case}
+- Flag vague words such as fast, easy, user friendly because nobody can test them {vague | user friendly | ambiguous | subjective}
 
 Verified: 2026-12-01
 
@@ -350,6 +364,12 @@ Topic: agile | Standard | id: q0957
 
 **Source:** https://prokanban.org/blog/the-kanban-pocket-guide-chapter-1-the-single-most-important-part-of-kanban
 
+**Key points:**
+- Swarm: help finish the items in Testing and do not start a fourth {swarm | help finish | helps finish | fourth}
+- Raising the limit makes items wait longer and cycle time goes up {longer | goes up | go up | increase}
+- Little's Law: average cycle time is WIP divided by throughput {little s law | littles law | little law | throughput}
+- The queue signals a bottleneck and a bigger limit hides it {bottleneck | hides | hide | hidden}
+
 Verified: 2026-12-01
 
 ### What are lead time, cycle time, throughput and work item age?
@@ -398,6 +418,13 @@ Topic: agile | Standard | id: q0960
 **Trap:** Saying Kanban has no testing discipline because it has no events. Policies, not events, hold the quality bar.
 
 **Source:** https://kanbanguides.org/english/
+
+**Key points:**
+- Items are pulled into Testing when there is capacity, as part of continuous flow {pull | capacity | continuous}
+- No Sprint end, so no pile of testing on the last day {last day | pile | rush | end of sprint}
+- A WIP limit controls the queue before Testing {wip | queue}
+- Watch work item age and cycle time to spot stuck items {work item age | item age | stuck | cycle time}
+- Quality criteria stay explicit as a policy for done {polic | explicit | quality criteria}
 
 Verified: 2026-12-01
 
@@ -463,6 +490,12 @@ Topic: agile | Standard | id: q0963
 
 **Source:** https://framework.scaledagile.com/agile-release-train
 
+**Key points:**
+- It is the Scaled Agile Framework, coordinating many agile teams on large products {scaled | scale | coordinat}
+- The Agile Release Train is a long-lived team of teams {agile release | team of teams | long lived}
+- PI Planning every 8 to 12 weeks, two days, led by the Release Train Engineer {pi planning | planning interval | release train engineer | rte | two day | 2 day}
+- Be honest about your seat and that you are not certified {certif | seat | honest}
+
 Verified: 2026-12-01
 
 ### What is PI Planning, and what does it produce?
@@ -477,6 +510,13 @@ Topic: agile | Standard | id: q0964
 **Trap:** Describing it as a status meeting. It is a planning event where teams commit.
 
 **Source:** https://framework.scaledagile.com/pi-planning
+
+**Key points:**
+- It is a cadence-based event that aligns teams on a shared mission and vision {align | mission | vision | cadence}
+- Two days, every 8 to 12 weeks, led by the Release Train Engineer {release train engineer | rte | two day | 2 day | 8 to 12 | 12 week}
+- It produces committed objectives from each team {objective | commit}
+- It produces a planning board with feature delivery dates and dependencies {board | delivery date | dependenc}
+- As a tester I raise needs like shared test environment and test data {test environment | test data | tester}
 
 Verified: 2026-12-01
 
@@ -520,6 +560,13 @@ Topic: release | Standard | id: q0966
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Check the exit criteria agreed before release day {exit criteri | agreed criteria | criteria}
+- Decide from evidence, not a feeling {evidence | feeling}
+- State the remaining risk in plain words, including what is not tested {remaining risk | residual risk | what is not tested | what could break | known gaps}
+- Know the rollback path and how fast you can undo it {rollback | roll back | undo | revert | feature flag}
+- QA gives a recommendation, the accountable owner decides {owner | accountab | recommend}
+
 Verified: 2026-12-01
 
 ### Could a failing test block a release, and who can override it?
@@ -534,6 +581,13 @@ Topic: release | Standard | id: q0967
 **Trap:** "We re-run until green". That teaches the team to ignore red.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Triage first: product bug, test problem or environment problem {triage | environment problem | three outcomes}
+- A real bug in a high-risk flow blocks {real bug | product bug | genuine bug | high risk}
+- A flaky or broken test needs fixing, not waving through {flak | quarantin | broken test}
+- Only the release owner can override, with the reason written down and a ticket {owner | written | in writing | ticket | document}
+- Never hide a bug with a retry, a skip or a weakened assertion {retry | retries | retrying | skip | weaken | assertion}
 
 Verified: 2026-12-01
 
@@ -602,6 +656,14 @@ Topic: release | Standard | id: q0970
 
 **Source:** https://martinfowler.com/articles/feature-toggles.html
 
+**Key points:**
+- A toggle changes behaviour without changing code, so a feature ships switched off {toggle | without changing code | dark launch}
+- Kinds of flag: experiment, ops and permission {experiment | permission | ops}
+- Test both states, with special care for the off state current users keep {both state | off state | old behaviour | old behavior | existing user | current user}
+- Test the switch itself, turning on and off during a session {switch | mid session | turn on | turn off}
+- Test the combinations that matter, because each flag adds paths {combination | interact}
+- Flags must not pile up: remove the flag and its dead branch {pile | debt | remov | dead branch | clean up | cleanup}
+
 Verified: 2026-12-01
 
 ### What is a canary release, and how is it different from blue-green and from A/B testing?
@@ -634,6 +696,13 @@ Topic: release | Standard | id: q0972
 **Trap:** Assuming the test is correct because the page looks right. A silent tracking bug invalidates the whole result.
 
 **Source:** https://martinfowler.com/articles/feature-toggles.html
+
+**Key points:**
+- Assignment: a user stays in one variant across sessions and devices {assign | sticky | session | device}
+- Tracking: each variant sends the right events, once {track | event | analytics | duplicate}
+- Isolation: one variant does not leak into the other group {isolat | leak | contaminat}
+- Automation needs a deterministic variant, or it becomes flaky {flak | deterministic | force | cookie | normalis | normaliz}
+- Every variant works on its own, including the losing one {every variant | each variant | losing variant | all variant}
 
 Verified: 2026-12-01
 
@@ -674,6 +743,13 @@ Topic: release | Standard | id: q0974
 **Trap:** Skipping the pipeline "because it is urgent". Urgent changes cause many second incidents.
 
 **Source:** https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow
+
+**Key points:**
+- Branch from the released code, not from work in progress {branch | released code | released tag}
+- Merge the fix back into the release and development lines {merge | backport | back port | cherry pick}
+- Focused QA check: fix, neighbouring behaviour, smoke of core flows {smoke | regression | neighbouring | neighboring | focused}
+- Speed must not skip review or the pipeline {pipeline | code review | review}
+- Find the root cause and add a test so it cannot return {root cause | post mortem | postmortem}
 
 Verified: 2026-12-01
 
@@ -720,6 +796,12 @@ Topic: release | Standard | id: q0977
 
 **Source:** https://sre.google/sre-book/monitoring-distributed-systems/
 
+**Key points:**
+- Post results where the team already looks, such as Slack {slack | channel | chat}
+- Separate flaky from real failures, and quarantine noisy tests {flak | quarantin | real failure | separate}
+- Dashboards in ReportPortal and Allure {reportportal | report portal | allure | dashboard}
+- An alert must be rare and trusted so a red run means something {trust | rare | noise | noisy | red run}
+
 Verified: 2026-12-01
 
 ### What do you do when a release goes wrong in production?
@@ -734,6 +816,12 @@ Topic: release | Standard | id: q0978
 **Trap:** Naming the developer who wrote the bug as the cause.
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
+
+**Key points:**
+- Stop the damage first: roll back, flag off or reduce traffic {roll back | rollback | flag | traffic | stop the damage | mitigat}
+- Communicate who is affected, what we know and when the next update is {communicat | affected | update | stakeholder}
+- Blameless post-mortem with timeline and impact {post mortem | postmortem | blameless | blame | timeline}
+- Root causes and follow-up actions with owners {root cause | follow up | action item | owner}
 
 Verified: 2026-12-01
 
@@ -753,6 +841,14 @@ Topic: metrics | Standard | id: q0979
 **Trap:** Answering "test coverage and number of passed tests". It signals reporting by habit.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+**Key points:**
+- Flake rate per test, backed by repeat runs {flak | repeat run}
+- Time to feedback {feedback | lead time}
+- Escaped defects found in production, by severity and area {escape | production bug}
+- Change failure rate and recovery time {change failure | recovery | dora | mttr}
+- Mutation score shows whether tests can fail at all {mutation | stryker | mutant}
+- Distrust raw coverage and pass rate, which are easy to inflate {coverage | pass rate | goodhart | inflate | vanity}
 
 Verified: 2026-12-01
 
@@ -833,6 +929,13 @@ Topic: metrics | Standard | id: q0984
 
 **Source:** https://martinfowler.com/bliki/TestCoverage.html
 
+**Key points:**
+- Useful hint but a poor goal or target {target | goal | hint}
+- High coverage does not prove the tests are good: a test can assert nothing {assert | run a line}
+- Low coverage shows where tests are missing {missing | gaps | untested}
+- Prefer risk coverage of important flows {risk | flow}
+- Mutation testing checks that tests can fail {mutation | mutant}
+
 Verified: 2026-12-01
 
 ### Have you worked with OKRs, and what do you think of them?
@@ -863,6 +966,14 @@ Topic: metrics | Standard | id: q0986
 **Trap:** Promising 30 minutes before measuring.
 
 **Source:** https://martinfowler.com/articles/continuousIntegration.html
+
+**Key points:**
+- Measure first where the time goes {measure | profile | duration | where the time goes}
+- Run in parallel and shard across machines {parallel | shard}
+- Remove duplicated coverage and move checks to a cheaper layer {duplicat | cheaper layer | lower layer}
+- Fix slow setup with API or seeded data instead of UI steps {set up | seed | api}
+- Split: fast set on every merge, full suite nightly {nightly | every merge | split}
+- Tell leadership what each change risks {risk | trade off | tradeoff}
 
 Verified: 2026-12-01
 
@@ -1347,6 +1458,13 @@ Topic: docs | Standard | id: q1011
 **Trap:** "It does not work" with no steps.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Steps to reproduce {steps | reproduc | repro | step by step}
+- Expected and actual result {expected | actual}
+- Environment and version {environment | version}
+- Evidence such as screenshot, trace or logs {screenshot | trace | logs | log file | video | evidence | attachment}
+- Title with the symptom and place {title | symptom | summary}
 
 Verified: 2026-12-01
 
