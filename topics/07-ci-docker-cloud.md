@@ -198,6 +198,12 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/ci
 
+**Key points:**
+- Clean job on a Playwright image or install with deps {with deps | docker | image | clean job}
+- The CI environment variable switches config: forbidOnly, retries, file reporter {forbidonly | forbid only | environment variable | env var | retries | retry}
+- Upload report and traces as artifacts even when tests fail {artifact | upload | trace}
+- Shard big suites across jobs and merge the reports at the end {shard | merge report | blob}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you shard a large suite across CI machines?
@@ -232,6 +238,12 @@ Topic: ci-cd | Standard | id: q0698
 **Trap:** Sharding without merging reports, so people have to open four reports to find one failure.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+**Key points:**
+- Built-in --shard=1/4 flag runs one part of the suite {shard 1 4 | shard 2 4 | built in | slice | portion | quarter}
+- One CI job per shard, using a matrix or parallel jobs {matrix | parallel job | job per}
+- Each job writes a blob report; merge-reports builds one HTML report {blob | merge report | html report | one report}
+- fullyParallel splits by test so shards stay balanced {fully parallel | balanc | evenly | uneven}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -416,6 +428,14 @@ Topic: ci-cd | Standard | id: q0707
 
 **Source:** https://docs.gitlab.com/user/application_security/
 
+**Key points:**
+- Dependency audit {dependenc | npm audit | audit}
+- Secret scanning {secret | gitleaks | trufflehog}
+- Static analysis that fails the build on high severity {static analysis | sast | severity | semgrep | codeql}
+- Dynamic scan against the test environment, nightly {dynamic | dast | zap | nightly}
+- Automated role and permission checks as API tests {permission | authoriz | authoris | access control | rbac}
+- Do not claim penetration testing {penetration | pentest | pen test}
+
 Verified: 2026-11-30
 
 ### How do you control CI versus local execution?
@@ -431,6 +451,13 @@ Topic: ci-cd | Standard | id: q0708
 **Trap:** Separate test code for CI. Only configuration should differ.
 
 **Source:** https://playwright.dev/docs/ci
+
+**Key points:**
+- Use the CI environment variable, which most systems set to true {environment variable | env var | process env | ci true}
+- Config reads it to pick retries, workers, reporters, forbidOnly {retries | retry | reporter | forbidonly | forbid only}
+- Base URL and credentials come from environment variables {base url | credential | secret}
+- The same command runs the same way everywhere {same command | one command | same way | my machine}
+- Only config differs, never separate test code {only config | separate test code | same code}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -471,6 +498,14 @@ Topic: ci-cd | Standard | id: q0710
 
 **Source:** https://docs.gitlab.com/ci/variables/
 
+**Key points:**
+- Secrets live in the CI secret store, not in the repository {secret store | vault | in the repo | not committed | ci variable | ci cd variable}
+- Mask them in logs {mask | redact}
+- Limit scope: protected variables, per environment, least permission {protected | least permission | least privilege | scope}
+- Prefer short-lived credentials (OIDC) over long-lived keys {short lived | oidc | temporary credential}
+- Rotate anything that leaks {rotat | revoke}
+- Do not print secrets in test output or traces {print | echo | trace}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is pipeline as code and why does it matter?
@@ -485,6 +520,11 @@ Topic: ci-cd | Standard | id: q0711
 **Trap:** Thinking it only means "YAML".
 
 **Source:** https://docs.gitlab.com/ci/yaml/
+
+**Key points:**
+- The pipeline is defined in a file in the repository (Jenkinsfile, .gitlab-ci.yml, workflow file) {jenkinsfile | gitlab ci | yaml | in the repo}
+- It is reviewed and versioned together with the change it tests {review | version | pull request | git history}
+- It can be rebuilt from scratch on any machine, which a UI-clicked pipeline cannot {reproduc | rebuil | from scratch | any machine}
 
 Verified: 2026-11-30
 
@@ -546,6 +586,14 @@ Topic: ci-cd | Standard | id: q0714
 **Trap:** Buying bigger machines before measuring.
 
 **Source:** https://playwright.dev/docs/test-sharding
+
+**Key points:**
+- Shard the suite across short-lived jobs on right-sized runners {shard | short lived | right sized}
+- Use a prebuilt image so no time goes to installs {prebuilt | pre built | docker image | official image}
+- Cancel redundant pipelines {cancel | interruptible}
+- Run the full suite only after merge and nightly {nightly | after merge | post merge | overnight}
+- Remove duplicate tests, because each E2E test costs on every run {duplicat | redundant test | prun | dedup}
+- On spot or autoscaling runners keep tests independent so a lost runner reruns only one shard {autoscal | spot instance | spot runner | independen}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -647,6 +695,14 @@ What each part does:
 
 **Source:** https://playwright.dev/docs/ci#gitlab-ci
 
+**Key points:**
+- Use the official Playwright image so browsers and OS dependencies are already there {already there | os dependencies | docker image | container image | preinstalled}
+- parallel: 4 creates four jobs, each running its own --shard=index/total {parallel 4 | 4 job | four job | node index | node total}
+- Each job uploads its blob report, also when tests fail {blob | on failure | even on fail | even if fail}
+- A later report job with when: always merges the blobs into one HTML report {html | when always | separate job | later stage | one report}
+- A JUnit file shows results inside the merge request {junit | merge request | test summary}
+- workflow:rules and auto-cancel prevent duplicate pipelines and cancel old runs {workflow rules | auto cancel | interruptible | duplicate pipeline}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between cache and artifacts in GitLab CI?
@@ -662,6 +718,11 @@ Topic: ci-gitlab | Standard | id: q0716
 **Trap:** Using cache to pass results between jobs.
 
 **Source:** https://docs.gitlab.com/ci/caching/
+
+**Key points:**
+- Artifacts are job outputs to keep or pass to later jobs (reports, traces) {report | trace | later job | next job | build output}
+- Cache speeds up repeated inputs such as downloaded dependencies {speed up | dependenc | npm | repeated}
+- Cache is best effort: it may be missing or not shared, and a miss must only cost time {best effort | guarantee | cold | cache miss}
 
 Verified: 2026-11-30
 
@@ -722,6 +783,11 @@ lint:
 
 **Source:** https://docs.gitlab.com/ci/yaml/#needs
 
+**Key points:**
+- Stages give a simple sequence: jobs in a stage run in parallel, the next stage waits for the previous one {parallel | next stage | previous stage | simple order}
+- needs builds a graph: a job starts as soon as the jobs it needs finish, which can shorten the pipeline {as soon as | graph | dag | directed acyclic | shorten}
+- rules decide whether a job exists, for example on merge requests, changed files or schedules {merge request | schedul | pipeline source | files changed | changed file}
+
 Verified: 2026-11-30
 
 ### How do you store and protect variables in GitLab CI?
@@ -738,6 +804,13 @@ Topic: ci-gitlab | Standard | id: q0719
 
 **Source:** https://docs.gitlab.com/ci/variables/
 
+**Key points:**
+- Variables are added in project settings under CI/CD {project settings | project setting | settings ci cd}
+- Masked, so values are hidden in job logs {mask | hidden | job log}
+- Protected, so only protected branches and tags can use them {protected | protected branch | protected tag}
+- A variable can be scoped to an environment {scope}
+- For cloud access prefer id_tokens, a short-lived identity token instead of a stored key {id tokens | id token | short lived | oidc | identity token | jwt}
+
 Verified: 2026-11-30
 
 ### What is the difference between branch pipelines and merge request pipelines?
@@ -752,6 +825,12 @@ Topic: ci-gitlab | Standard | id: q0720
 **Trap:** Not noticing two pipelines on one commit.
 
 **Source:** https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/
+
+**Key points:**
+- A branch pipeline runs on a push to a branch {push}
+- A merge request pipeline can use merge-request-specific variables {merge request specific | merge request variable | predefined | mr variable}
+- If rules match both, both pipelines run for the same commit, giving duplicates {duplicat | twice | two pipelines | same commit}
+- Avoid it with workflow:rules that pick one source {workflow | pick one | one source | single source}
 
 Verified: 2026-11-30
 
@@ -814,6 +893,11 @@ Topic: ci-gitlab | Standard | id: q0723
 - *Why does environment tracking help QA?* It answers "which commit is deployed there", which is the first question when a test fails on an environment.
 
 **Source:** https://docs.gitlab.com/ci/environments/
+
+**Key points:**
+- when: manual makes a job wait for a click, suited to a production promotion {click | promot | button}
+- Pipeline schedules run on a cron time, used for the nightly full regression {cron | nightly | overnight | every night}
+- The environment: keyword names a deployment target so GitLab tracks which commit is where {deploy | which commit | track}
 
 Verified: 2026-11-30
 
@@ -927,6 +1011,12 @@ Topic: ci-github | Standard | id: q0725
 
 **Source:** https://docs.github.com/en/actions/get-started/understanding-github-actions
 
+**Key points:**
+- A workflow is a YAML file triggered by events such as push or pull_request {yaml | trigger | event | pull request}
+- Jobs run in parallel on separate runners unless needs orders them {parallel | needs | separate runner}
+- Steps run in sequence on the same runner, as shell commands or reusable actions {sequence | sequential | shell | same runner}
+- A runner is the machine, GitHub-hosted or self-hosted {self hosted | github hosted | machine}
+
 Verified: 2026-11-30
 
 ### How do secrets and OIDC work in GitHub Actions?
@@ -969,6 +1059,12 @@ Use this only without the Playwright container. The official docs say caching br
 - *Cache versus artifact?* The same as GitLab: cache speeds repeated inputs, artifacts carry outputs.
 
 **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+
+**Key points:**
+- Use actions/cache or the cache: npm option of setup-node {actions cache | setup node | npm}
+- The key includes the hash of the lock file, so it refreshes when dependencies change {hash | lock file | package lock}
+- It is best effort: a miss only makes the job slower {best effort | cache miss | slower | cold}
+- Caching Playwright browsers is only for runs without the container and usually does not pay off {container | pay off | ms playwright}
 
 Verified: 2026-11-30
 
@@ -1026,6 +1122,13 @@ pipeline {
 
 **Source:** https://www.jenkins.io/doc/book/pipeline/syntax/
 
+**Key points:**
+- Jenkins has a controller that schedules and agents that run the work {controller | agent | self hosted}
+- The pipeline is a Jenkinsfile in the repository with stages and steps {jenkinsfile | declarative | stage | step}
+- A Docker agent runs the Playwright image {docker | image}
+- credentials() injects secrets from the credentials store, masked in logs {credentials | secret | mask}
+- post always keeps the results and report even when tests fail {junit | archive | artifact | post always}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between a controller and an agent, and between freestyle jobs and pipelines in Jenkins?
@@ -1060,6 +1163,11 @@ Topic: ci-jenkins | Standard | id: q0731
 
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
 
+**Key points:**
+- Secrets go in the Jenkins credentials store and are injected with credentials() or withCredentials {secret | withcredentials | with credentials | vault}
+- Injected secrets are masked in the logs {mask | hidden | redact}
+- Reusable steps live in a shared library that pipelines import {shared librar | librar}
+
 Verified: 2026-11-30
 
 ## Azure DevOps
@@ -1074,6 +1182,11 @@ Topic: ci-azure | Standard | id: q0732
 - *How does sharding look there?* The Playwright docs show an Azure Pipelines matrix where each entry passes `--shard`. The docs example has no merge job; I would add one that runs `merge-reports`, as in GitHub.
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts
+
+**Key points:**
+- A YAML pipeline with stages, jobs and steps {yaml | stage | job | step}
+- A matrix or parallel strategy, for example sharding {matrix | parallel | shard}
+- Test results are published {publish | junit | test result}
 
 Verified: 2026-11-30
 
@@ -1107,6 +1220,13 @@ Topic: docker-k8s | Standard | id: q0734
 
 **Source:** https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
 
+**Key points:**
+- An image is a read-only package of files, tools and settings {read only | readonly | package | template | blueprint}
+- A container is a running instance of an image {instance | instantiat}
+- One image can start many containers {one image | same image | multiple container | many container}
+- A container adds a thin writable layer {writable | layer}
+- The same image gives the same environment every time {same environment | reproduc | identical}
+
 Verified: 2026-11-30
 
 ### What happens when `docker run` starts a test container?
@@ -1120,6 +1240,13 @@ Topic: docker-k8s | Standard | id: q0735
 - *Why `--init`?* Process 1 gets special signal handling, so zombie processes can pile up. Playwright's docs recommend `--init` for that reason.
 
 **Source:** https://docs.docker.com/reference/cli/docker/container/run/
+
+**Key points:**
+- Docker finds the image locally or pulls it from the registry {pull | registry | locally}
+- It creates a container with its own filesystem layer and network {filesystem | file system | writable layer}
+- It applies options such as ports, volumes and environment variables {volume | ports | environment variable}
+- The image's command starts as process 1 {process 1 | process one | pid 1 | pid one | pid}
+- When that process exits the container stops and the exit code is the result {exit code | exit status | non zero}
 
 Verified: 2026-11-30
 
@@ -1229,6 +1356,13 @@ Topic: docker-k8s | Standard | id: q0739
 
 **Source:** https://docs.docker.com/reference/cli/docker/container/logs/
 
+**Key points:**
+- docker logs works on stopped containers unless run with --rm {docker logs | stopped container}
+- docker ps -a lists exited containers {docker ps | exited | ps a}
+- docker inspect shows the exit code and whether memory killed it {docker inspect | exit code | oom | memory}
+- docker exec opens a shell in a live container {docker exec | exec it}
+- In Kubernetes, kubectl logs --previous gives the same {kubectl | kubernetes}
+
 Verified: 2026-11-30
 
 ### What is the difference between Docker and Kubernetes?
@@ -1315,6 +1449,12 @@ spec:
 - *Where do secrets come from?* Kubernetes Secrets mounted as environment variables, not values in the manifest.
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/controllers/job/
+
+**Key points:**
+- Pod runs to completion, restartPolicy Never so a failed test is not restarted {restartpolicy | restart policy | never restart | not restart}
+- Low backoffLimit so failures are not retried endlessly {backoff | back off}
+- ttlSecondsAfterFinished so finished Jobs clean themselves up {ttl | time to live | clean up | cleanup}
+- Read the result with kubectl wait and kubectl logs {kubectl wait | kubectl logs}
 
 Verified: 2026-11-30
 
@@ -1431,6 +1571,13 @@ Then run `npx playwright test`. If the secret holds JSON, parse a field with `jq
 **Trap:** Letting the value reach the log. `set -x` or an `echo` in the job prints it, and a secret passed as a command-line argument shows in the process list. Pass it through the environment and keep tracing off around that line.
 
 **Source:** https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/get-secret-value.html
+
+**Key points:**
+- The job's role may read only that one secret {iam | role | least privilege | permission}
+- The pipeline reads it with the AWS CLI at job start {aws cli | get secret value | secretsmanager | command line}
+- Export it as an environment variable so tests read process.env {environment variable | env var | process env | export}
+- Never commit or print the value {never commit | not commit | never print | not print | do not commit | do not print | don t commit | don t print | hardcode | hard code}
+- Rotate it in the secret store, not in code {rotat}
 
 Verified: 2026-12-01
 
@@ -1603,6 +1750,12 @@ Topic: git | Standard | id: q0757
 
 **Source:** https://git-scm.com/docs/git-cherry-pick
 
+**Key points:**
+- Copies one commit onto the current branch as a new commit {copy | copies | new commit | one commit | single commit}
+- Bring a single fix to a release branch without merging everything {release branch | hotfix | backport | back port | single fix}
+- The copy has a different hash, so the change can appear twice or conflict {hash | duplicate | twice}
+- Not the normal way to move work: it loses the link between commits {link | lose | losing | lost}
+
 Verified: 2026-11-30
 
 ### How do you use git bisect to find the commit that introduced a regression?
@@ -1642,6 +1795,12 @@ Topic: git | Standard | id: q0759
 **Trap:** Describing GitFlow as the one correct strategy.
 
 **Source:** https://trunkbaseddevelopment.com/
+
+**Key points:**
+- Trunk-based development: short-lived branches merged into main many times a day, with feature flags and good CI {trunk | feature flag | feature toggle}
+- GitHub flow: a branch per change, a pull request, review, merge to main {github flow}
+- GitFlow: develop, feature, release and hotfix branches; heavier, used for scheduled releases {gitflow | git flow | hotfix}
+- The more a team deploys, the shorter its branches should be {short lived | shorter | short branch}
 
 Verified: 2026-11-30
 
@@ -1722,6 +1881,12 @@ Topic: git | Standard | id: q0764
 **Trap:** Running `git add .` without looking, or force-pushing a shared branch. Check the staged diff first. Use `--force-with-lease` and only on a branch that is mine.
 
 **Source:** https://git-scm.com/docs/git-diff
+
+**Key points:**
+- The daily commands: status, add, commit, diff, log, switch, fetch, rebase, push {status | switch | fetch | rebase | git add | commit}
+- Check the staged diff before committing {staged | check the diff | review the diff | git diff}
+- The commit title starts with the ticket id from the branch name {ticket | branch name | jira | issue key}
+- Never force-push a shared branch; use force-with-lease only on my own branch {force with lease | force push | shared branch}
 
 Verified: 2026-11-30
 
@@ -1884,6 +2049,13 @@ Topic: linux-observability | Standard | id: q0772
 **Trap:** Saying observability is just monitoring or dashboards. Monitoring watches for failures you predicted. Observability is being able to ask new questions of the data when something unexpected happens.
 
 **Source:** https://opentelemetry.io/docs/what-is-opentelemetry/
+
+**Key points:**
+- Understand what the system is doing from outside, through logs, metrics and traces {logs | metrics | traces | telemetry | from outside}
+- It shortens diagnosis {diagnos | debug | root cause | troubleshoot}
+- It lets me verify behaviour the UI does not show, such as a message delivered or a job run {message delivered | job run | background job | doesn t show | does not show | not in the ui}
+- In production it catches what tests missed {production | live environment | real traffic | tests missed}
+- Observability lets you ask new questions about unexpected problems, unlike monitoring of predicted failures {new question | unexpected | unknown unknown | unpredict | predicted}
 
 Verified: 2026-11-30
 
