@@ -120,6 +120,14 @@ Output: a run prints per-test results, writes `blob-report/` on CI or `playwrigh
 
 **Source:** https://playwright.dev/docs/api/class-testconfig
 
+**Key points:**
+- Retries are off by default so a failure shows as a failure {retry | retries | retrying}
+- Flaky tests fail the run (failOnFlakyTests) {flak | fail on flaky}
+- Trace retained on failure {trace | retain on failure | tracing}
+- A setup project logs in once and browser projects depend on it {setup project | set up project | log in once | login once | dependenc | depends on | storage state}
+- Base URL and credentials come from environment variables, not the config file {env var | environment var | base url | baseurl | secret | credential}
+- Parallel tests, workers matched to CI, forbidOnly, blob reports with shards {parallel | worker | forbid only | test only | blob | shard}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Explain your automation framework and its architecture.
@@ -143,6 +151,14 @@ Topic: fw-architecture | Core | id: q0619
 **Trap:** Listing every tool and library ("Allure, Faker, Excel, Docker, Jenkins...") without saying what each does for reliability. Name fewer things and say why.
 
 **Source:** https://playwright.dev/docs/test-fixtures
+
+**Key points:**
+- Specs by feature hold only the user's story: arrange, act, assert {by feature | arrange | act assert | user story | thin spec}
+- Thin page and component objects wrap the shared UI {page object | component object | page and component | pom}
+- Fixtures give each test its logged-in page and its own data via the API {fixture | through the api | via api | own data | create data}
+- CI shards the suite and merges one report {shard | merg | one report}
+- Locators by role and accessible name first {by role | role locator | role based | getbyrole | accessib}
+- ESLint enforces the rules so review does not have to {eslint | lint | enforce}
 
 Verified: 2026-11-30
 
@@ -224,6 +240,12 @@ export async function createAccount(request: APIRequestContext): Promise<Account
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- A fixture is setup plus teardown handed to the test by name {teardown | tear down}
+- Split by lifetime: worker scope for expensive read-only things, test scope for what the test changes {scope | lifetime | worker | read only}
+- Cleanup after await use runs even when the test fails {cleanup | clean up | even if the test fail | even when the test fail | pass or fail | await use}
+- Merge small fixture files with mergeTests {merge | combine}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle authentication in the framework?
@@ -299,6 +321,13 @@ export const env = { ...targets[name], name };
 **Trap:** `if (process.env.ENV === 'prod')` branches inside spec files. The test no longer proves one thing, and the production branch is the one nobody runs.
 
 **Source:** https://playwright.dev/docs/test-configuration
+
+**Key points:**
+- One suite, many targets, chosen by one variable (TARGET_ENV) {target env | environment variable | env var | one variable | one suite}
+- The config maps the target to base URL and API URL and fails at start if a value is missing {base url | baseurl | api url | fail fast | fail at start | fails at start}
+- Secrets come from the CI secret store, never the repo {secret | credential | vault}
+- Full suite on a controlled environment, a small read-only smoke subset on live {smoke | read only | subset}
+- Check the test environment matches live: feature flags and data shape {feature flag | data shape | drift | parity}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -687,6 +716,12 @@ Topic: fw-pom | Core | id: q0633
 **Trap:** Saying "both are fine". Pick one and give the reason.
 
 **Source:** https://playwright.dev/docs/pom
+
+**Key points:**
+- Keep assertions in the test, not in the page object {in the test | in the spec | in specs | in tests}
+- A test is a contract: the reader sees what is guaranteed {contract | readab | guarantee | reader}
+- Hidden in a page object, a change can weaken the test without a visible diff {hidden | hide | hiding | weaken}
+- For repeated lines extract a function or a custom matcher {custom matcher | expect extend | extract | helper function}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1200,6 +1235,14 @@ Topic: fw-flaky | Core | id: q0650
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Race: the test acts or asserts before the app is ready {race | unawaited | not ready | too early}
+- Ambiguity: a locator matches the wrong element {ambigu | wrong element | strict mode | locator matches}
+- Overlay: a modal, toast or animation covers the target {overlay | modal | toast | animation | pointer events}
+- Shared state: tests or workers affect each other {shared state | shared data | shuffl | depend on each other | affect each other | test isolation}
+- Environment: slow or down services, rate limits, different data {environment | rate limit | service is down | services down | infrastructure}
+- Product: the app really is inconsistent {product bug | real bug | product issue | app is inconsistent | inconsisten}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### If Playwright has auto-waiting, why do flaky tests still happen?
@@ -1648,6 +1691,14 @@ export default defineConfig([
 
 **Source:** https://github.com/playwright-community/eslint-plugin-playwright
 
+**Key points:**
+- Put the rules in ESLint and make them errors, not only in a document {as error | as errors | make them errors | not only in a document | lint}
+- The eslint-plugin-playwright package covers many rules {eslint plugin | plugin}
+- Scope the rules to the test folder {scope | test folder | tests folder | flat config}
+- It bans waitForTimeout, networkidle, force true and focused or skipped tests {waitfortimeout | networkidle | force true | skipped test | focused}
+- Team-specific rules use custom rules or no-restricted-syntax {no restricted syntax | custom rule | team specific}
+- Review stops arguing about style and looks at the test's intent {arguing | argue | about style | intent}
+
 Verified: 2026-11-30
 
 ### What do you look for when you review test code?
@@ -1709,6 +1760,14 @@ Topic: fw-automation | Core | id: q0666
 **Trap:** Proposing a rewrite on day one.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+**Key points:**
+- First week: listen and measure, change nothing {listen | measure | interview | change nothing}
+- Quarantine the worst offenders visibly so the gate is trustworthy {quarantin | non blocking | expiry date | trustworthy | green only when it is true}
+- Fix root causes in order of pipeline impact {root cause | by impact | pipeline impact | triage | repeat each}
+- Add guardrails so the suite does not decay again {guardrail | guard rail | forbidonly | failonflakytests | eslint}
+- Show numbers at the end {pass rate | flake count | run time | metric | before and after}
+- Do not rewrite the suite in the first month {rewrit | rebuild | from scratch}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1980,6 +2039,14 @@ button.click();
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+**Key points:**
+- Implicit wait is a global timeout for finding elements {implicit wait | implicitly | global timeout | finding elements}
+- Explicit wait waits for a condition you name {webdriverwait | expected condition | condition | clickable | explicit wait}
+- Fluent wait sets the polling interval and exceptions to ignore {poll | ignor | fluentwait}
+- Do not mix implicit and explicit waits {mix | unpredictable}
+- Selenium does not auto-wait like Playwright {auto wait | autowait | does not wait automatically}
+- Avoid sleeps {sleep}
+
 Verified: 2026-11-30
 
 ### Playwright versus Cypress: how do they differ?
@@ -2003,6 +2070,13 @@ Topic: tools-other-e2e | Core | id: q0677
 **Trap:** Repeating marketing: "Cypress cannot do X". Features change; say what you checked.
 
 **Source:** https://docs.cypress.io/app/core-concepts/retry-ability
+
+**Key points:**
+- Cypress runs inside the browser; Playwright drives it from outside {in the browser | in browser | inside the browser | inside browser | from outside | node process}
+- Cypress has retry-ability and a command queue {retry | retries | retried | command queue}
+- Playwright handles multiple tabs, contexts, users and browsers {multi tab | multiple tab | multi user | cross browser | webkit | browser context}
+- Playwright tests are plain async/await, Cypress commands are chained and not promises {async await | await | promise | chained}
+- Cypress has a very good interactive runner {interactive runner | friendly runner | interactive}
 
 Verified: 2026-11-30
 
