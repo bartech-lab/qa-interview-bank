@@ -10,6 +10,10 @@ on:
   push:
     tags: ['v*']  # a release tag rebuilds the site, so its footer names the exact version (the tagged commit already passed CI on main)
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'A v-tag or a commit that passed CI on main (empty: the current main)'
+        required: false
 permissions:
   contents: read
   pages: write
@@ -21,15 +25,19 @@ jobs:
   # Upload and deploy are separate jobs: in one job, deploy-pages sometimes listed the run's artifacts before the upload
   # showed up and failed with "No artifacts named github-pages" (actions/deploy-pages#451; 3 of 15 push runs here).
   build:
-    # a CI run from a push to main that passed; a pull request's CI run never deploys
+    # a CI run from a push to main that passed; a pull request's or another branch's CI run never deploys
     if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.built.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}  # the commit CI tested, not whatever main holds now
+          ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}  # the commit CI tested, not whatever main holds now
           fetch-depth: 0  # the data version carries the date of the last topics/ change; the app version needs the tags
+      - id: built
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Content check
         run: python3 tools/leak_check.py
       - name: Build
@@ -42,9 +50,27 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write  # the build-version commit below
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Pages keeps the old files when a deployment repeats a pages_build_version, and deploy-pages always sends GITHUB_SHA
+      # (actions/deploy-pages#383): the v0.9.7 tag on main's last deployed commit left the footer on v0.9.6 (2026-12-01).
+      # The version must be a real commit, so each deploy gets an empty commit on top of the built one, on no branch.
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build.outputs.sha }}
+        run: |
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$BUILT" -q .tree.sha)
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -f message="Pages build of $BUILT, run $GITHUB_RUN_ID" -f tree="$tree" -f "parents[]=$BUILT" -q .sha)
+          echo "Pages build version $sha for $BUILT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - id: deployment
         uses: actions/deploy-pages@v5
+        env:
+          GITHUB_SHA: ${{ steps.version.outputs.sha }}
