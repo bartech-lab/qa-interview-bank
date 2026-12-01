@@ -1203,7 +1203,7 @@ Topic: docs | Standard | id: q1009
 
 **Trap:** Writing long documents nobody reads.
 
-**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+**Source:** ISTQB CTFL 4.0.1 syllabus: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Google eng-practices, what to look for in a review (Documentation): https://google.github.io/eng-practices/review/reviewer/looking-for.html
 
 Verified: 2026-12-01
 
