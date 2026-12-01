@@ -145,6 +145,12 @@ Behaviour over time: PostgreSQL never refreshes a materialized view on its own. 
 
 **Source:** https://www.postgresql.org/docs/16/rules-materializedviews.html and https://www.postgresql.org/docs/16/sql-refreshmaterializedview.html
 
+**Key points:**
+- A view is a saved query that stores no data and always runs live {saved query | stored query | no data | stores nothing}
+- A materialized view stores the query result on disk, so reads are fast {store the result | stores the result | stores results | store results | disk}
+- Materialized view data goes stale until it is refreshed {refresh | stale | out of date}
+- A view is not faster; only a materialized view saves work by storing results {saves work | not faster | no faster | cache}
+
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
 ### What is the difference between DELETE and TRUNCATE, and what happens with related tables?
@@ -223,6 +229,13 @@ MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled bac
 **Trap:** Saying "TRUNCATE cannot be rolled back". That is true for MySQL and Oracle, where it commits implicitly, but false for PostgreSQL and SQL Server, where `TRUNCATE` can be rolled back inside a transaction. A second trap: saying `TRUNCATE` ignores foreign keys. It checks them, and refuses.
 
 **Source:** https://www.postgresql.org/docs/16/sql-truncate.html and https://dev.mysql.com/doc/refman/8.4/en/truncate-table.html
+
+**Key points:**
+- DELETE removes the rows you choose, row by row {row by row | each row | chosen row}
+- TRUNCATE empties the whole table at once and is much faster {whole table | all rows | at once | faster | empties | empty the}
+- Foreign keys: DELETE follows RESTRICT, CASCADE or SET NULL {restrict | cascade | set null | foreign key}
+- TRUNCATE refuses when another table references it, unless both are truncated together or CASCADE is used {refus | referenc | same command}
+- Rollback differs: PostgreSQL can roll back TRUNCATE, MySQL cannot because it commits implicitly {rolled back | roll back | rolls back | rollback | implicit}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -309,6 +322,13 @@ GROUP BY c.id, c.name ORDER BY c.id;
 **Trap:** Answering only "to save space" or "it is faster". Space is a side effect. The main reason is consistency (one source of truth), and joins can make some reads slower, not faster.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+**Key points:**
+- Normalization stores each fact in one place, so a change happens once {normalis | normaliz | one place | single source | source of truth}
+- A flat wide table repeats customer data and causes update, insert and delete anomalies {anomal | repeat | duplicat | inconsisten}
+- Foreign keys stop orders pointing at customers who do not exist {foreign key | orphan | not exist}
+- The cost of smaller tables is more JOINs on reads {join | slower read}
+- Denormalization copies data back on purpose for read-heavy systems {denormalis | denormaliz | star schema | read heavy | on purpose}
 
 Verified: 2026-11-30
 
