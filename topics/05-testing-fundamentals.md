@@ -157,6 +157,13 @@ Topic: test-strategy | Standard | id: q0504
 
 **Source:** Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html ; Kent C. Dodds, Static vs Unit vs Integration vs E2E: http://kentcdodds.com/blog/static-vs-unit-vs-integration-vs-e2e-tests
 
+**Key points:**
+- Pure logic goes to a unit test {unit}
+- A rule between components or an API contract goes to integration or API tests {integration | api}
+- Only what a real browser shows (redirect, focus, layout, multi-page flow) goes to E2E {e2e | end to end | browser}
+- Weigh cost: speed, flake risk and how clear the failure is {cost | cheap | speed | flak}
+- One E2E happy path, many lower tests for the edge cases {happy path | edge case}
+
 Verified: 2026-11-30
 
 ### You think a test belongs at integration level, not E2E, but the developer refuses to write it there. How do you convince them?
@@ -181,6 +188,13 @@ Topic: test-strategy | Standard | id: q0505
 **Trap:** Quoting the pyramid as a rule ("Fowler says so"). A developer is convinced by their own run times and failure messages, not by a diagram. The other trap is turning it into a fight over the layer while the risk stays untested.
 
 **Source:** Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html
+
+**Key points:**
+- Ask why they refuse, because the reason decides the answer {ask why | ask them | listen | ask the reason}
+- Argue with cost and evidence (run times, failure messages), not opinion {evidence | numbers | run time | execution time | milliseconds}
+- Make the lower layer cheap: write it myself, pair, add the missing fixture or helper {pair | fixture | helper | harness}
+- If still no agreement, agree a team rule and let the tech lead or team decide {team rule | tech lead | team decide | agree a rule}
+- Keep the risk covered at a higher layer meanwhile so nothing ships untested {stopgap | stop gap | untested | risk covered}
 
 Verified: 2026-11-30
 
@@ -351,6 +365,13 @@ Topic: test-strategy | Standard | id: q0513
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Break the work into small tasks {small task | break down | break into | decompos}
+- Use the team's history and ratio of test to development effort {histor | ratio}
+- Three-point estimate: optimistic, most likely, pessimistic {three point | 3 point | optimistic | pessimistic}
+- State the assumptions the estimate rests on {assum}
+- Add the forgotten automation work: setup, data, flake hardening, upkeep {upkeep | maintenance | hardening}
+
 Verified: 2026-11-30
 
 ### What are the testing quadrants?
@@ -389,6 +410,12 @@ Topic: test-strategy | Standard | id: q0515
 **Trap:** "Testing is done when we find no more bugs". That cannot be proven (testing shows presence, not absence of defects).
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Entry criteria are preconditions to start: build deployed, smoke tests pass {precondition | smoke}
+- Exit criteria are what must be true to finish: planned tests run, no open critical or major defects {critical | major defect | known issue}
+- Done means exit met, or stakeholders saw the risk and accepted it, not no bugs left {accepted | stakeholder | product owner | absence of defect}
+- In agile these become Definition of Done and Definition of Ready {definition of done | dod | definition of ready}
 
 Verified: 2026-11-30
 
@@ -582,6 +609,12 @@ Topic: test-design | Standard | id: q0522
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.4.1 and 4.4.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Both are experience-based techniques {experience | intuition}
+- Error guessing: use knowledge of how software fails and past defects to try empty values, long strings, zero {software usually fail | typical fault | past defect | defect history | empty | long string | special character | divide by zero}
+- A checklist keeps important things from being forgotten {forgot | forget | work through | works through | worked through}
+- They complement the formal techniques, not replace them {complement | formal | replace}
+
 Verified: 2026-11-30
 
 ### What are statement coverage and branch coverage, and what do they tell you?
@@ -597,6 +630,12 @@ Topic: test-design | Standard | id: q0523
 **Trap:** Treating coverage as quality. See the coverage entry above.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.3.1 and 4.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Branch coverage is stronger: 100% branch coverage implies 100% statement coverage, but not the reverse {stronger | implies | subsumes | superset}
+- A branch has a true and a false path, so one test of an if leaves the false path or the other outcome unrun {false | else | both outcomes | each outcome | other outcome}
+- It shows which code the tests never touched, not that the tests check anything {untouched | never touched | assert | check anything | not ran}
+- It is the percentage of executable statements that tests ran {executable | percent | executed statements | lines executed}
 
 Verified: 2026-11-30
 
@@ -629,6 +668,12 @@ Topic: test-design | Standard | id: q0525
 **Trap:** Writing a test case with eight steps and four checks. When it fails you do not know which part failed.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 4.4.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- A scenario is a short statement of what to test, with no detail {short | one line | one sentence | high level | brief}
+- A detailed case has preconditions, data and an expected result {precondition | expected result | detailed | exact data}
+- A checklist is a list of conditions to verify with no steps {no steps | without steps | conditions | items to verify | tick}
+- Detailed cases suit complex, regulated or repeated work; lighter forms suit fast-changing features because cases go out of date {regulated | complex | repeat | out of date | maintenanc | maintain}
 
 Verified: 2026-11-30
 
@@ -704,6 +749,14 @@ The URLs, header and the cap of 100 are my assumptions for this example. I read 
 
 **Source:** Playwright, API testing: https://playwright.dev/docs/api-testing ; HTTP semantics, RFC 9110 status codes: https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes
 
+**Key points:**
+- Authentication and authorisation: missing or expired token gives 401, no permission gives 403 {401 | 403 | token | authenticat | authoris | authoriz | unauthor | permission}
+- A resource that does not exist gives 404 {404 | not exist | unknown id | nonexist | non exist}
+- A bad ID format or bad query parameter gives 400 or 422 {400 | 422 | bad id | malformed | invalid | validation | query parameter}
+- Large page sizes, negative offsets and SQL or script characters must be handled safely {page size | offset | limit | injection | sql | script}
+- A wrong method gives 405 {405 | wrong method | method not allowed}
+- The error body is consistent and does not leak internals such as a stack trace {stack trace | leak | internals | consistent | error body}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### What is a test oracle, and how do you know the expected result?
@@ -775,6 +828,13 @@ The endpoint is invented for the example. The rows are the boundary values from 
 
 **Source:** Playwright, Test parameterization: https://playwright.dev/docs/test-parameterize
 
+**Key points:**
+- Separate the test logic from the data {separate | decouple | parameteris | parameteriz | parametr}
+- Pick representative rows by technique instead of running every one {equivalence | boundar | partition | representative}
+- Keep the rows in a typed list or a CSV or JSON file {csv | json | typed list | spreadsheet}
+- Generate one test per row so a failure names the row {per row | each row | row name | own name | generate | loop | dynamic}
+- Run a sample on every merge and the whole thing nightly {nightly | every merge | sample | schedule | full run}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ## "Test this" exercises: login, elevator, pencil, checkout
@@ -801,6 +861,14 @@ Topic: test-design | Standard | id: q0531
 **Trap:** A flat list of 40 ideas with no questions, no risk order and no layers.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 (test analysis and design) and 4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Start with clarifying questions and state assumptions instead of listing cases {clarif | assumption | who uses it | goal}
+- Name the risks and order by priority {risk | priorit}
+- Group by quality area: input, state, errors, security, usability, accessibility, performance, compatibility {quality area | areas | group | accessib | compatib}
+- Apply techniques: partitions, boundaries, decision table, state model {partition | boundar | decision table | state model | state transition | equivalence | technique}
+- Say what to automate and at which layer, and what to explore by hand {automat | explor | layers}
+- Say what is out of scope and why {out of scope | not test | scope}
 
 Verified: 2026-11-30
 
@@ -846,6 +914,14 @@ Labels, names and the URL are placeholders. The credentials come from environmen
 **Trap:** Only "valid and invalid login". Stopping before lockout, session, reset and accessibility is the junior answer.
 
 **Source:** OWASP Web Security Testing Guide, authentication and session testing: https://owasp.org/www-project-web-security-testing-guide/ ; Playwright, Locators: https://playwright.dev/docs/locators
+
+**Key points:**
+- Invalid credentials give one generic message, so no one can tell which part was wrong {generic message | enumerat | wrong password | invalid credential}
+- Lockout after repeated failures, plus rate limiting against brute force {lock | rate limit | brute force}
+- Session behaviour: cookie flags, logout, expiry, back button {session | cookie | logout | expir | back button}
+- Field validation with boundaries {validation | boundar | empty field | max length | maximum length}
+- Security basics: HTTPS, no password in the URL, SQL or script characters {https | sql | injection | owasp | tls}
+- Accessibility: labels, keyboard only, screen reader announces errors {accessib | screen reader | keyboard | label | a11y}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -943,6 +1019,14 @@ Topic: test-design | Standard | id: q0536
 **Trap:** Only testing a word that exists.
 
 **Source:** OWASP Web Security Testing Guide (input validation testing): https://owasp.org/www-project-web-security-testing-guide/
+
+**Key points:**
+- Ask what it searches, exact or fuzzy, and how results are ranked {fuzzy | rank | exact match | relevan}
+- Inputs: empty, long, special characters, Unicode, emoji, case, whitespace, injection {empty | unicode | special character | emoji | whitespace | accent | typo | inject}
+- No-results page, pagination, sorting, and filters combined with the query {pagination | sorting | filter | no results}
+- A user must not see other tenants' data or results beyond their permissions {permission | tenant | authoris | authoriz}
+- Speed on a big data set {performance | speed | slow | big data | load}
+- Race condition where an older slow response overwrites a newer one {race condition | as you type | typeahead | debounce | overwrit | autocomplete}
 
 Verified: 2026-11-30
 
@@ -1060,6 +1144,12 @@ Topic: test-levels | Standard | id: q0541
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.1.2 and 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Retesting checks that the specific defect is fixed by running the failed steps again {fix | reproduc | rerun | re run}
+- Regression checks that the change did not break something else {break | broke | side effect | elsewhere}
+- Regression suites are the best candidate for automation {automat | script}
+- Do impact analysis first to choose the scope {impact | scope}
+
 Verified: 2026-11-30
 
 ### You ran 10 tests and 5 failed. Do you rerun the whole regression or only the failed tests?
@@ -1121,6 +1211,14 @@ Topic: test-levels | Standard | id: q0544
 **Trap:** Adding more retries.
 
 **Source:** Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; Playwright, Parallelism and sharding: https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- Move checks down to API and component level {api | component | lower layer | unit}
+- Run in parallel with sharding {parallel | shard | worker}
+- Fix flaky tests at their root {flak | root cause | stabilis | stabiliz}
+- Split the suite: smoke on every merge request, wider run nightly {smoke | nightly | tag | slice}
+- Measure pipeline time and flaky rate and keep a budget {measur | budget | metric}
+- Make failures easy to read with traces and screenshots {trace | screenshot}
 
 Verified: 2026-11-30
 
@@ -1221,6 +1319,13 @@ Topic: test-risk | Standard | id: q0549
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- We cannot test everything {everything | exhaust | impossible}
+- Test first and hardest what would hurt the business most {hurt | business | matters most | revenue}
+- Rarely used or easy-to-fix parts get lighter checks {light | rarely | minor}
+- Plane analogy: engines get more checks than cup holders {plane | airplane | aeroplane | aircraft | engine | cup holder}
+- Tell them what was not covered so they decide with open eyes {not cover | uncovered | open eyes | informed}
+
 Verified: 2026-11-30
 
 ### How do you prioritise testing when there is not enough time to test everything?
@@ -1257,6 +1362,14 @@ Topic: test-risk | Standard | id: q0551
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 4, defects cluster) and 5.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Ask people: product owner, support, developers {product owner | support | developer | interview}
+- Read the defect history, because defects cluster {defect | bug history}
+- Look at code churn: the most changed files {churn | most changed | changed often | git log | commit history}
+- Read production incidents and monitoring {incident | monitor | outage}
+- Map the architecture for integration points and third parties {architecture | integration | third part | dependenc}
+- Run a risk workshop to produce a ranked list {workshop | ranked | rank}
+
 Verified: 2026-11-30
 
 ### How do you communicate what will not be tested, and who accepts the remaining risk?
@@ -1288,6 +1401,11 @@ Topic: test-risk | Standard | id: q0553
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- A product risk is about the quality of the software: wrong calculations, security holes, poor experience {quality | calculation | security | usability | user experience}
+- A project risk is about running the project and hits schedule, budget or scope: late delivery, estimates, supplier failure {schedule | budget | scope | late deliver | estimate | supplier}
+- Tests mitigate product risks directly, while a test manager handles both kinds {mitigat | test manager}
+
 Verified: 2026-11-30
 
 ### How do you handle being asked to cut corners on testing?
@@ -1302,6 +1420,12 @@ Topic: test-risk | Standard | id: q0554
 **Trap:** Saying yes to keep the peace, with no written risk.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1.3 (running out of time is a valid exit if risk is accepted) and 5.2.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Turn the request into a choice with a cost: say which risks lose coverage and how bad it could be {cost | trade off | tradeoff | coverage | consequence | what could go wrong}
+- Offer options: smaller scope on top risks, phased release behind a feature flag, canary rollout, extra monitoring {feature flag | canary | phased | monitor | smaller scope | reduced scope}
+- The decision owner chooses and the decision is written down {decision owner | written down | write it down | document | sign off | signoff}
+- Escalate if a demand would hide a known defect; never hide bugs {escalat | hide | hiding | known defect}
 
 Verified: 2026-11-30
 
@@ -1424,6 +1548,12 @@ Topic: test-manual | Standard | id: q0559
 
 **Source:** Playwright, Accessibility testing (disclaimer on manual checks): https://playwright.dev/docs/accessibility-testing
 
+**Key points:**
+- Exploratory sessions, a first look at a new feature, one-time checks, features still in flux {exploratory | first look | one time | one off | in flux}
+- Usability, look and feel, and checks needing human judgement {usability | look and feel | human judg | user experience}
+- Real devices and hardware behaviour such as push notifications and camera {real device | hardware | camera | push notif | physical device}
+- Accessibility checks with real assistive technology, since scans find only part of the problems {accessib | screen reader | assistive | a11y}
+
 Verified: 2026-11-30
 
 ### If an automation engineer on your team refuses to do manual testing, how do you handle it?
@@ -1439,6 +1569,13 @@ Topic: test-manual | Standard | id: q0560
 **Trap:** Forcing it, or giving up and letting a silo form.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5 (essential skills, whole team approach): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Find out why first, by talking to them {find out why | understand why | ask why | listen | motivation | conversation}
+- Explain that exploratory work teaches us about the product and finds bugs automation misses {exploratory | bugs automation misses | learn about the product}
+- Give meaningful work, such as exploring a risky area with a charter, not a long script {charter | meaningful | risky area | session based}
+- Measure results, such as bugs found in sessions {measure | bugs found | bug count | show value | demonstrate}
+- Take a real conflict of role to the manager, but only after the conversation {manager | escalat}
 
 Verified: 2026-11-30
 
@@ -1686,6 +1823,13 @@ Topic: test-bugs | Standard | id: q0570
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Escaped defects per release, meaning bugs that leak out {escap | leak}
+- Defect detection percentage: found before release divided by all found {detection percentage | ddp | detection rate | found before release}
+- Defects cluster by area, and density points to risky areas {cluster | by area | density | hotspot}
+- Time to fix and reopen rate {time to fix | reopen | re open | fix time}
+- Misleading: bugs per tester and number of test cases run {per tester | bug count | number of bugs | raw number | test cases run | number of test cases}
+
 Verified: 2026-11-30
 
 ### Tell me about a time you prevented a critical defect from reaching production.
@@ -1715,6 +1859,13 @@ Topic: test-bugs | Standard | id: q0572
 **Trap:** A triage that turns into a debugging session.
 
 **Source:** WebKit, Bug Life Cycle (confirming bugs): https://webkit.org/bug-life-cycle/
+
+**Key points:**
+- Tester, developer lead and product owner attend {product owner | developer lead | dev lead | tester | attend}
+- Confirm the bug is real and reproducible {confirm | reproduc | is real}
+- Set or adjust severity and priority {severity | priorit}
+- Decide the target release and who fixes it, so every bug has a next step {target release | assign | who fixes | next step | milestone}
+- Mark duplicates, invalid reports and won't fix {duplicate | invalid | won t fix | wontfix}
 
 Verified: 2026-11-30
 
@@ -1848,6 +1999,12 @@ Topic: requirements | Standard | id: q0577
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Links the test basis (requirements, stories) to tests, results and defects {requirement | test basis | user stor | stories}
+- Impact analysis: which tests break when a requirement changes {impact | what breaks}
+- Coverage reporting, audits and regulated work {coverage | audit | regulat}
+- Keep it light: tracker or test management tool, no manual matrix that rots {matrix | tracker | test management | stale}
+
 Verified: 2026-11-30
 
 ### What have you tested that was not in the requirements?
@@ -1880,6 +2037,12 @@ Topic: test-uat | Standard | id: q0579
 **Trap:** Treating UAT as a second round of system testing run by QA.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Done by the business users or their representatives {business user | end user | customer | stakeholder}
+- It is validation: did we build the right thing, meeting business needs {validat | right thing | business need}
+- Comes last, after system testing, in a production-like environment with realistic data {system test | production | realistic}
+- Forms: operational, contractual, regulatory, alpha and beta {alpha | beta | operational | contractual | regulatory}
 
 Verified: 2026-11-30
 
@@ -2208,6 +2371,13 @@ The package is `@axe-core/playwright`. The page URL is a placeholder.
 
 **Source:** Playwright, Accessibility testing: https://playwright.dev/docs/accessibility-testing
 
+**Key points:**
+- Automated scan first (axe in CI), because it finds only part {axe | automated | scan}
+- Keyboard-only pass: reach everything, visible and logical focus {keyboard | tab order | focus order}
+- Screen reader pass: names, roles, states announced {screen reader | nvda | voiceover | talkback | jaws}
+- Contrast, zoom to 200% and reduced motion {contrast | zoom | reduced motion}
+- Accessible names are also the best locators {accessible name | getbyrole | locator}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What do you check in the browser DevTools when testing?
@@ -2223,6 +2393,13 @@ Topic: web-testing | Standard | id: q0593
 
 **Source:** MDN, Introduction to cross-browser testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing
 
+**Key points:**
+- Network tab: requests, status codes, payloads, timing {network | status code | payload | har file}
+- Console shows errors the UI hides {console | javascript error}
+- Application tab: cookies and local or session storage {cookie | local storage | session storage | application tab}
+- Throttling slow networks and CPU, device mode {throttl | slow connection | device mode | cpu}
+- Copy the failing request as cURL for the bug {curl | copy request | copy as}
+
 Verified: 2026-11-30
 
 ### A bug happens only in Safari. How do you approach it?
@@ -2237,6 +2414,13 @@ Topic: web-testing | Standard | id: q0594
 **Trap:** "Safari is weird, skip it."
 
 **Source:** Playwright, Projects (webkit, Mobile Safari): https://playwright.dev/docs/test-projects
+
+**Key points:**
+- Confirm on a real Safari or iPhone, same version, note the OS {real device | same version | iphone | ios}
+- Safari uses the WebKit engine {webkit | engine}
+- Reduce to the smallest reproducible case {minimal | smallest | reduce}
+- Compare with Chrome and find the feature: CSS, cookies, storage {chrome | css | cookie | storage}
+- Add a Playwright WebKit project so it is caught from then on {playwright | regression | from then on}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2577,6 +2761,13 @@ Topic: bdd | Standard | id: q0613
 **Trap:** Selling BDD as a way to "write tests in English" that anyone can maintain.
 
 **Source:** Cucumber, Writing better Gherkin: https://cucumber.io/docs/bdd/better-gherkin/ ; Gojko Adzic, Specification by Example, 10 years later: https://gojko.net/2020/03/17/sbe-10-years.html ; Playwright-BDD docs: https://vitalets.github.io/playwright-bdd/
+
+**Key points:**
+- Only testers write the scenarios with no business conversation, so you pay for a text layer for nothing {only testers | business conversation | no conversation | text layer}
+- Scenarios become long UI scripts with imperative steps {imperative | ui script | long script}
+- Step definitions become a pile of regular expressions that are hard to reuse {regular expression | regex | step definition | reuse}
+- Scenarios are slow because they run through the UI {slow | through the ui}
+- For developers who read code, plain tests are cheaper; BDD pays off when business people read and write examples {plain test | cheaper | business people | pays off}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
