@@ -25,6 +25,14 @@ Topic: mobile-general | Standard | id: q0841
 
 **Source:** https://playwright.dev/docs/emulation
 
+**Key points:**
+- Native app: built for one platform with its own SDK (Swift or Kotlin), installed from a store {swift | kotlin | sdk | store}
+- Hybrid app: a web view wrapped in a native shell, part HTML and part native {web view | webview | shell | wrapped}
+- Mobile web: a site in the phone browser, driven with Playwright device emulation {playwright | emulat | device descriptor}
+- Native needs Appium (or the platform's own tools) {appium | uiautomator | xcuitest | detox | maestro}
+- Hybrid is hardest: switch between the native context and the web view context {context | switch}
+- Apps add layers a website lacks: install, permissions, lifecycle, store behaviour {install | permission | lifecycle | backgrounding}
+
 Verified: 2026-12-01, Playwright 1.65.1
 
 ### What do you test differently on iOS and on Android?
@@ -48,6 +56,13 @@ Topic: mobile-general | Standard | id: q0842
 **Trap:** Listing hardware differences only ("different screen sizes"). The interviewer wants behaviour: permissions, back navigation, background limits, push and links.
 
 **Source:** https://developer.android.com/training/permissions/requesting
+
+**Key points:**
+- Android has a system back button, iOS uses a swipe-back gesture {back button | swipe back | back gesture}
+- Android fragmentation: many makers with their own skins and battery savers {fragment | vendor | manufacturer | skin | maker}
+- Permissions: iOS prompts appear once, so the app sends the user to Settings {permission | prompt | settings | re prompt}
+- Push goes through APNs on iOS and FCM on Android {apns | fcm | push}
+- Links: universal links on iOS, App Links on Android {universal link | app link | deep link}
 
 Verified: 2026-12-01
 
@@ -95,6 +110,12 @@ Topic: mobile-general | Standard | id: q0844
 **Trap:** "Test on as many devices as possible". That is not a plan. The answer needs data, tiers and a reason for each device.
 
 **Source:** https://developer.android.com/about/dashboards
+
+**Key points:**
+- Start from analytics of what real users have, not my own phone {analytics | usage | market share | real users}
+- Cover the edges: oldest and newest OS, smallest screen, tablet, low-end Android {oldest | smallest | low end | tablet | newest}
+- Tiers: small set per build, wider set for release, rest through a farm {tier | farm | sampled}
+- Review the matrix every quarter because the market moves {quarter | periodic | regularly}
 
 Verified: 2026-12-01
 
@@ -146,6 +167,13 @@ Topic: mobile-general | Standard | id: q0846
 **Trap:** Testing only "Allow". The bugs are in Deny and in revoke.
 
 **Source:** https://developer.android.com/training/permissions/requesting
+
+**Key points:**
+- Four states: not asked yet, granted, denied, revoked later {grant | deny | denied | denial | revok}
+- Ask in context when the feature starts, not at launch {in context | at launch}
+- On denial the feature degrades gracefully and explains how to enable it {graceful | degrad | explain}
+- iOS cannot prompt again after denial, so link to Settings {settings | ask again | prompt again | re prompt}
+- Automation grants or resets permissions through the driver, not the dialog {appium | autograntpermissions | auto accept | xcuitest | capabilit | changepermissions}
 
 Verified: 2026-12-01
 
@@ -324,6 +352,14 @@ Topic: mobile-general | Standard | id: q0853
 
 **Source:** https://docs.flutter.dev/ui/accessibility/accessibility-testing
 
+**Key points:**
+- Turn on the real screen reader and use the app with it {screen reader | screenreader}
+- Every control announces a name and a role {name and role | role | announc | label}
+- Reading order matches the visual order {reading order | focus order | order of focus | swipe order}
+- Focus moves into a dialog and returns to the trigger when it closes {dialog | modal | bottom sheet}
+- Touch targets are large enough {touch target | tap target | target size | 48 by 48}
+- Text still fits with a large font size and in dark mode {font size | large font | dark mode | text size}
+
 Verified: 2026-12-01
 
 ### What are the most common challenges in mobile test automation?
@@ -399,6 +435,13 @@ export class LoginPage {
 **Trap:** Sharing locators by XPath that contains class names. The class names differ per platform.
 
 **Source:** WebdriverIO selectors: https://webdriver.io/docs/selectors ; WebdriverIO page object pattern: https://webdriver.io/docs/pageobjects
+
+**Key points:**
+- Both apps expose the same accessibility identifiers {accessibility id | identifier | content description}
+- Do not share XPath locators, they differ per platform and are slow {xpath | x path}
+- A page object hides the platform differences {page object | pageobject}
+- One locator per platform, chosen by platformName {platformname | platform name | per platform}
+- Choose the platform with an environment variable and run the same spec per platform in CI {environment variable | env var | capabilit | twice}
 
 Verified: 2026-12-01
 
