@@ -457,6 +457,11 @@ type Y = Unwrap<string>;          // string
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
 
+**Key points:**
+- An if-else for types: T extends U ? X : Y, X if assignable, otherwise Y {if else | ternary | extends | assignable | otherwise}
+- infer captures a part of a type in the true branch {captur | extract | pull out | grab | get the type}
+- ReturnType and Awaited are built this way; I read them but do not write them {return type | awaited | utilit | built in}
+
 Verified: 2026-11-30
 
 ### What does `Awaited<T>` do, and where does it show up?
@@ -485,6 +490,12 @@ type Session = Awaited<ReturnType<typeof loginViaApi>>; // { token: string; user
 **Trap:** Thinking `Awaited` waits for anything at run time. It is a type-only helper and is erased. The usual mistake is to declare a variable as `ReturnType<typeof fn>` for an async function: that type is the `Promise`, not the resolved value.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#awaitedtype
+
+**Key points:**
+- Awaited unwraps a promise to its resolved value {unwrap | promise | resolv}
+- It works through nested promises {nested | recursive | deeply}
+- Gets the result type of an async helper with ReturnType, without writing the interface twice {return type | async | helper | interface twice}
+- Type-only helper, erased at runtime; it waits for nothing {runtime | run time | erased | type only | compile}
 
 Verified: 2026-11-30
 
@@ -565,6 +576,13 @@ const s: Settings = { theme: 'dark', language: 'pl' };
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces
 
+**Key points:**
+- For an object shape they are almost the same: pick one and stay consistent {consisten | interchangeab | object shape | almost the same}
+- Interface supports declaration merging when declared twice {merg | declaration | declared twice | augment}
+- Interface uses extends {extend | intersection}
+- The other one names anything: union, tuple, primitive alias, mapped type {union | tuple | primitive | alias | mapped | keyof}
+- Rule of thumb: interface for objects like page objects and API models, the other for unions and computed types {page object | api model | computed | rule of thumb}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is the difference between `any`, `unknown` and `never`?
@@ -630,6 +648,12 @@ function area(s: Shape): number {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html and https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown
 
+**Key points:**
+- any turns type checking off and the unsafety spreads {turn off | turns off | turned off | unsafe | disable}
+- unknown must be narrowed (typeof, type guard) before use {narrow | type guard | typeof | check before}
+- never has no values: a throwing function, an exhaustive switch {no value | throw | exhaustiv | switch | every case}
+- For untrusted data such as parsed JSON, unknown is right {json | trust | untrust | parsed}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What is narrowing? Name the ways to narrow a type.
@@ -675,6 +699,13 @@ function when(input: string | Date): number {
 **Trap:** using `as string` to force the type instead of narrowing. It compiles and hides the error.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+
+**Key points:**
+- typeof and instanceof checks {typeof | type of | instanceof | instance of | in operator}
+- Truthiness, equality and null checks {truthy | truthi | equal | null}
+- A discriminant property {discriminant | discriminated | tag | literal property}
+- Your own type guard functions {guard | predicate | user defined}
+- It makes a union usable and an API response safe to read {union | api response | safe to read}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -775,6 +806,12 @@ function code(r: Result): number {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions
 
+**Key points:**
+- A shared property with a literal value (the discriminant) {literal | common field | shared field | common property | shared property | same property | tag | discriminant}
+- Checking that property narrows the whole object {narrow | check the property | type guard}
+- A never check in default turns a new variant into a compile error {never | assert never | exhaustiv | compile error}
+- Fits API results: success has data, error has a message {api result | api response | success | error branch}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### How do you shape a type for test data, and what do you pay attention to?
@@ -833,6 +870,13 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 **Trap:** One shared test-data object imported by many tests. It is shared state, and it breaks under parallel runs.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
+
+**Key points:**
+- Describe the data with an object type: field names and the kind of each value {field | interface | object type}
+- A factory function returns a valid object by default {factory | factories | builder}
+- Partial of the type as overrides, so a test states only its own field {partial | override}
+- Generate unique values, such as the email, so parallel tests do not collide {uniq | uuid | random | parallel | collision}
+- Keep field types wide (plain number or string) because invalid values must be sent too {wide | invalid | broad}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -939,6 +983,12 @@ const s: Status = Status.Sent;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/enums.html and https://nodejs.org/api/typescript.html
 
+**Key points:**
+- A const object or array with as const is a good alternative {as const | const object | const array}
+- Literals are erased at runtime and work with Node's type stripping, unlike enums {erase | runtime | strip | erasable}
+- A regular enum generates real JavaScript code, a runtime footprint {javascript | footprint}
+- An enum is fine if the codebase already uses them: follow the codebase {codebase | code base | convention | already use}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What does `as const` do?
@@ -987,6 +1037,12 @@ for (const c of cases) {
 **Trap:** thinking `as const` makes the object immutable at runtime.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-4.html#const-assertions
+
+**Key points:**
+- Strings stay literals instead of widening, values become the narrowest version {literal | narrow | widen}
+- Arrays become read-only tuples and properties become readonly {tuple | readonly | read only}
+- Derive a union type from the data so data and type cannot drift apart {union | derive | typeof | keyof}
+- It is a compile-time marker only, not frozen at runtime (Object.freeze is the runtime one) {runtime | compile time | freeze | frozen}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -1104,6 +1160,13 @@ void raw; void unsafe; void safe;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-
 
+**Key points:**
+- ! tells the compiler the value is not null or undefined {compiler | undefined | silence}
+- It adds no runtime check, so a wrong guess crashes {runtime | crash}
+- Avoid it in production code {production | avoid}
+- Acceptable in tests only where failure is loud anyway, such as an environment variable set by CI {environment variable | env var | loud}
+- Prefer a small helper that throws a clear message {helper | throw | require env | clear message}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What does `strict` mode turn on, and why use it?
@@ -1187,6 +1250,13 @@ Topic: ts-core | Standard | id: q0197
 **Trap:** adding `"types"` entries by trial and error. Since 6.0 the default is empty, so an omitted `node` entry makes `process` and `Buffer` disappear.
 
 **Source:** https://www.typescriptlang.org/tsconfig/
+
+**Key points:**
+- target says which JavaScript features exist {target | javascript feature | es2022}
+- module and moduleResolution set how imports resolve: nodenext for Node, bundler for bundled apps {moduleresolution | module resolution | nodenext | bundler}
+- noEmit, because tests run through Playwright, not compiled output {noemit | no emit | compiled output}
+- types lists the global typings, such as node {typing | global type}
+- paths can alias imports, and Playwright honours it {paths | alias}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -1288,6 +1358,13 @@ export async function getOrder(baseURL: string, id: string): Promise<Order> {
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Define an interface for the response next to the helper, which returns a promise of it {interface | promise | helper}
+- The helper checks the status code first, then parses {res ok | status code | status first | check the status}
+- Validate the shape at runtime, because the compiler cannot see what the server sent {runtime | validat | type guard | shape}
+- Use the OpenAPI or JSON Schema so type and test come from the same source {openapi | open api | schema | same source}
+- Do not trust the type: a cast compiles whatever the server sent {trust | cast | compiler}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How would you type a page object?
@@ -1337,6 +1414,13 @@ export class CartPage {
 **Trap:** a page object method that includes `expect(...)` or `waitForTimeout`. It hides the test intent and mixes concerns.
 
 **Source:** https://playwright.dev/docs/pom
+
+**Key points:**
+- The constructor takes Page, ideally as a parameter property {constructor | parameter property}
+- Locator fields are readonly and created once {locator | readonly | read only}
+- Methods return Promise<void> or the next page object {promise void | return type}
+- Assertions stay in the tests, not in the page object {assertion | assert}
+- Locators are built from role and name {getbyrole | get by role | role}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -1434,6 +1518,12 @@ void fromJson; void annotated; void forced;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions
 
+**Key points:**
+- A type assertion tells the compiler to trust me and overrides the checking {trust | overrid | removes the check}
+- as unknown as is the force-anything double assertion, a code smell {unknown | double | force | code smell}
+- Prefer a type guard, a runtime check or a schema {guard | runtime | schema}
+- It does not convert or validate: JSON.parse as User compiles but is wrong when the data is {json parse | convert | validat}
+
 Verified: 2026-11-30
 
 ### What is `readonly` and what does `Readonly<T>` do?
@@ -1461,6 +1551,12 @@ roles.push('guest');
 **Trap:** Treating `readonly` as a runtime guarantee or as deep. `Readonly<T>` is shallow, so `Readonly<{ tags: string[] }>` still lets you `push` into `tags`. `as const` makes a literal deeply readonly in the type, and `Object.freeze` is shallow at run time.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties
+
+**Key points:**
+- The property cannot be assigned again {assign | reassign | immutable | cannot be changed}
+- Readonly<T> applies to every top-level property, and it is shallow {top level | shallow | every property | all properties}
+- A readonly array rejects mutation such as push {push | readonly string | mutat | readonly array}
+- It is only a compile-time rule and does not freeze the object at runtime {runtime | run time | freeze | frozen | compile time}
 
 Verified: 2026-11-30
 
@@ -1498,6 +1594,12 @@ void waitFor; void joinAll; void n; void s;
 **Trap:** Putting a required parameter after an optional (`?`) one: that is a compile error. Another wrong belief is that the implementation signature of an overload is callable. Callers see only the overload signatures above it.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/functions.html
+
+**Key points:**
+- A parameter marked with ? is optional and may be undefined {question mark | undefined | omit | may be left out}
+- Rest parameters collect the remaining arguments {remainder | collect | remaining | variadic | args | 3 dot | three dot}
+- Overloads give several call signatures over one implementation {signature | overload signature | call signature}
+- Always type the return value of exported functions {return value | return type | exported | public type}
 
 Verified: 2026-11-30
 
@@ -1814,6 +1916,11 @@ A custom error with a `status` field lets a test helper throw something specific
 
 **Source:** https://www.typescriptlang.org/tsconfig/#useUnknownInCatchVariables
 
+**Key points:**
+- Under strict the caught value is unknown {unknown | strict | useunknownincatch}
+- Narrow it with instanceof Error before reading message {instanceof | narrow | type guard | typeguard}
+- In tests let errors fail the test with a clear message and never swallow them {swallow | fail the test | clear message}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### How would you migrate a JavaScript test suite to TypeScript?
@@ -1836,6 +1943,13 @@ Topic: ts-core | Standard | id: q0215
 **Trap:** converting everything in one huge merge request. Large mechanical changes are skimmed, so real mistakes hide inside.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/migrating-from-javascript.html
+
+**Key points:**
+- Migrate in small steps, not in one big-bang rename {small step | incremental | gradual | big bang | one folder | folder by folder | green}
+- tsconfig with allowJs on and checkJs off {allowjs | allow js | checkjs | check js}
+- Add a tsc --noEmit step to CI {noemit | no emit | tsc | type check | typecheck | ci step}
+- Start with shared helpers and page objects {page object | shared helper | helpers first}
+- Keep strict off at first and turn it on later {strict | error count}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2085,6 +2199,11 @@ console.log(child.greet());                                          // hi, via 
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
 
+**Key points:**
+- Every object has a link to its prototype, and a read looks up the chain until null {look up | looks up | looking up | link | lookup | walk up | walks up | null}
+- Methods are shared through the prototype {share | prototype method | not copied}
+- The class keyword is only syntax on top of prototypes {syntax | sugar | syntactic | cleaner way | on top of}
+
 Verified: 2026-11-30
 
 ### Which array methods do you use daily, and which ones mutate?
@@ -2160,6 +2279,12 @@ console.log(sum(...[1, 2, 3]));          // 6
 **Trap:** Believing a default in destructuring covers `null`. `const { role = 'member' } = user` applies only when the value is `undefined`, so `null` stays `null`. Also, spread is a shallow copy, and with `{ ...a, ...b }` the later object wins.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring
+
+**Key points:**
+- Destructuring unpacks values into variables {unpack | extract | pull out | into variables | into separate variables}
+- Spread copies items or properties into a new array or object {copy | copies | copied | 3 dot | three dot}
+- Rest collects the remainder {remainder | collect | gather | remaining | leftover}
+- The copy is shallow, nested objects are still shared {shallow | still shared | nested object | same reference | structuredclone}
 
 Verified: 2026-11-30
 
@@ -2303,6 +2428,12 @@ Topic: js-core | Standard | id: q0227
 **Trap:** using `npm install` in CI, which can change the lockfile and hide drift.
 
 **Source:** https://docs.npmjs.com/cli/v11/commands/npm-ci and https://docs.npmjs.com/cli/v11/using-npm/scripts
+
+**Key points:**
+- The lockfile `package-lock.json` records the exact version of every dependency {package lock | exact version | same version | same tree | pinned}
+- `npm ci` deletes node_modules, installs exactly the lockfile and fails when the two disagree {node modules | out of sync | disagree | mismatch | clean install}
+- CI should use `npm ci`, not `npm install` {in ci | on ci | ci pipeline | ci should | ci run | continuous integration}
+- npm scripts are named commands run with `npm run` {npm run | named command | npm test | pretest}
 
 Verified: 2026-11-30
 
@@ -2467,6 +2598,13 @@ test('orders have unique ids', async ({ request }) => {
 - *What is hoisting?* Declarations move to the top of their scope before the code runs: `var` reads as `undefined` early, `let` and `const` throw (temporal dead zone).
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
+
+**Key points:**
+- A Set holds only unique values and ignores duplicates {unique | duplicate | distinct}
+- `has` on a Set is close to constant time, while array `includes` scans every item {lookup | look up | membership | constant time | includes}
+- Both keep insertion order, and a new value goes at the end {insertion order | at the end | append | push | goes last}
+- Sort with a comparator, because the default sorts as strings; `sort` mutates and `toSorted` does not {comparator | compare function | tosorted | as strings | alphabetical | mutat | in place}
+- Which is faster depends on the operation: arrays for index access {index | depends on the operation}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -2898,6 +3036,12 @@ The timer keeps running after the race ends, so in real code clear it, or use `A
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
 
+**Key points:**
+- `all` rejects on the first failure {first failure | first reject | first error | fail fast | one fails}
+- `allSettled` never rejects and waits for every outcome {outcome | each result | every result | never reject | wait for all | wait for everything}
+- `race` settles with the first promise to settle, which suits a timeout {first to settle | first settled | first to finish | first one to finish | timeout | time out}
+- `any` resolves with the first success and rejects with `AggregateError` only if all fail {aggregate | first success | first fulfil | first to succeed | first successful}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you handle errors in async code? What is an unhandled rejection?
@@ -3020,6 +3164,11 @@ void demo();
 **Trap:** assuming `forEach` is just a shorter `for` loop.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach
+
+**Key points:**
+- `forEach` ignores the returned promises and does not wait, so the code after it runs before the work is done {ignor | not wait | doesn t wait | doesn t await | does not await | runs before}
+- Use `for...of` with `await` when you need order {for of | sequential | one by one | one at a time}
+- Use `Promise.all` with `map` when the work can run at the same time {promise all | parallel | same time | concurren}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -3345,6 +3494,14 @@ new ConsoleReporter().report(String(client.calls));
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
+**Key points:**
+- private and protected limit access in the type system, public is open {private | protected | public}
+- A readonly field can be assigned only once, in the constructor {assign | immutab | only once | reassign}
+- An abstract class cannot be instantiated and forces subclasses to implement methods {instantiat | subclass | base class | child class | parent class}
+- implements is a promise to match an interface {interface | contract | promise}
+- A #field is private at runtime, enforced by JavaScript itself {runtime | hash | ecmascript}
+- A constructor parameter with a modifier declares the field in one step {constructor parameter | parameter propert | shorthand}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Composition vs inheritance: which do you prefer in test code?
@@ -3489,6 +3646,13 @@ console.log(order);
 - *Why return `this`?* It enables chaining and keeps the subclass type.
 
 **Source:** https://refactoring.guru/design-patterns/builder
+
+**Key points:**
+- It creates the object step by step with chained methods {step by step | chain | fluent}
+- The last call validates and returns the finished object {validat | invalid | final object | finished object}
+- Use it when there are many optional parts and combinations {optional | combination | order matter | many parts}
+- A factory gives a ready object in one call {one call | ready object | single call | ready made | in one step}
+- For simple data, a factory with Partial overrides is enough {partial | overrid}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -3938,6 +4102,14 @@ export function Counter({ label, start = 0 }: CounterProps) {
 
 **Source:** https://react.dev/learn
 
+**Key points:**
+- A component is a function that returns UI {jsx | returns ui | return ui | function that returns | functional component | function component}
+- Props are inputs from the parent and read-only {props | read only | readonly | from the parent}
+- State belongs to the component, and a change makes React render it again {usestate | re render | rerender | render again | state changes}
+- Hooks like useState and useEffect add state and side effects {hook | useeffect | side effect}
+- Rendering is asynchronous, so use web-first assertions instead of sleeps {web first | asynchronous | async | sleep | retry | retries}
+- A tester can fix ARIA roles and accessible names {aria | accessible name | accessibility}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What are components and props? How does TypeScript help?
@@ -4035,6 +4207,14 @@ export function Todo() {
 **Trap:** Expecting three `setCount(count + 1)` calls in one handler to add 3. All three use the `count` of that render, so the result is +1. Use the updater form, `setCount((c) => c + 1)`.
 
 **Source:** https://react.dev/learn/state-a-components-memory
+
+**Key points:**
+- State is data a component remembers between renders {remember | between renders}
+- Calling the setter tells React and the page updates {setter | setstate | set state | update state | setcount}
+- A re-render also happens when the parent re-renders {parent re render | parent rerender | parent renders | parent updates}
+- Updates are batched, so right after the setter you still see the old value {batch | old value | next render | stale}
+- Replace state with a new array or use the updater form, never mutate {updater | mutat | new array | functional update}
+- In a test use a locator that finds the element again {locator | find it again | finds it again | retry}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
@@ -4645,6 +4825,12 @@ Output: `var 3` three times, then `let 0`, `let 1`, `let 2`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
 
+**Key points:**
+- The var callbacks all share one i {share | same variable | one variable | single variable}
+- When the timers fire that i is 3, so var prints 3 three times {three | is 3 | prints 3 | 3 times}
+- Each let iteration has its own j {its own | block scop | own copy | per iteration | each iteration | new binding}
+- Callbacks run after the loops as macrotasks, in the order they were queued {macrotask | macro task | queued | after the loop | event loop}
+
 Verified: 2026-11-30
 
 ### Task 3: What does this print? (`map(parseInt)`)
@@ -4670,6 +4856,11 @@ Output: `[ 1, NaN, NaN ]`, then `[ 1, 2, 3 ]`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt
 
+**Key points:**
+- map passes value, index and array, and parseInt reads the index as the radix {radix | index | 3 argument | three argument | extra argument}
+- An invalid radix or non-binary digit gives NaN {invalid | binary | nan | not a number}
+- The fix is to wrap it in an arrow function and pass 10 {wrap | arrow | pass 10 | base 10}
+
 Verified: 2026-11-30
 
 ### Task 4: What does this print? (`sort` without a comparator)
@@ -4694,6 +4885,11 @@ Output: `[ 1, 10, 100, 9 ]`, then `[ 1, 9, 10, 100 ]`.
 **Trap:** Believing `sort()` sorts numbers by value, or that it returns a copy. It compares strings and it changes the array in place.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+
+**Key points:**
+- The default sort converts items to strings, so 10 comes before 9 {string | lexicograph | alphabetic | as text}
+- A comparator a - b sorts numbers by value {a b a b | subtract | minus | numeric | compare function}
+- sort changes the array in place {in place | mutat | original | modif}
 
 Verified: 2026-11-30
 
@@ -4722,6 +4918,13 @@ Output: `53`, `2`, `1,2`, `false`, then `2 0 12 NaN`.
 **Trap:** Saying `Number('')` is `NaN`. It is `0`, while `Number('1,5')` is `NaN`, so a price typed with a comma needs parsing before `Number`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition and https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion
+
+**Key points:**
+- + with a string concatenates, so '5' + 3 is '53' {concatenat | plus sign | plus operator}
+- - converts to numbers, so '5' - 3 is 2 {converts to number | minus | subtract}
+- An array turns into text with join {join | array to text}
+- Floating point makes 0.1 + 0.2 === 0.3 false {float | tobeclose | tolerance}
+- Number('') is 0 and a comma is not a decimal point, so '1,5' is NaN {empty string | comma | trim}
 
 Verified: 2026-11-30
 
@@ -4858,6 +5061,12 @@ Output: `hi Ann`, then `hi undefined`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 
+**Key points:**
+- A method call sets this to the object it was called on {method call | owner | how it is called | call it on the object}
+- Copying the method into a variable and calling it plainly loses this {copy | detach | plain call | plainly | unbound | standalone}
+- In strict code this is undefined, and without ?. it would throw a TypeError {strict | typeerror | type error}
+- Fix it by binding or using an arrow function {bind | arrow function | arrow}
+
 Verified: 2026-11-30
 
 ### Task 10: What does this print? (`||` vs `??`)
@@ -4886,6 +5095,12 @@ Output: `3 0`, then `none ` (the second value is an empty string), then `5000`.
 **Trap:** Using `||` for defaults of numbers, booleans or strings. `retries || 3` turns a valid `0` into `3`, and `false` or `''` get replaced too.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
+
+**Key points:**
+- || replaces every falsy value {falsy | falsey | false value}
+- ?? replaces only null and undefined {nullish | null or undefined | null and undefined | only null}
+- 0 || 3 is 3 but 0 ?? 3 is 0, and || replaces an empty string {zero | empty string | 0 3 is 3 | 0 3 is 0}
+- The optional chain gives undefined when timeout is missing, then ?? picks 5000 {optional chain | 5000 | five thousand}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
