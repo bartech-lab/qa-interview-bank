@@ -94,7 +94,7 @@ Topic: mobile-general | Standard | id: q0844
 
 **Trap:** "Test on as many devices as possible". That is not a plan. The answer needs data, tiers and a reason for each device.
 
-**Source:** https://developer.android.com/studio/run/emulator
+**Source:** https://developer.android.com/about/dashboards
 
 Verified: 2026-12-01
 
@@ -120,7 +120,7 @@ Topic: mobile-general | Standard | id: q0845
 
 **Trap:** Only testing the happy path on a fast Wi-Fi connection.
 
-**Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/README.md
+**Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/docs/reference/execute-methods.md
 
 Verified: 2026-12-01
 
@@ -221,7 +221,7 @@ Topic: mobile-general | Standard | id: q0849
 
 **Trap:** Testing "no internet" with the airplane switch and nothing else. The nasty cases are slow, flaky and mid-request.
 
-**Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/README.md
+**Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/docs/reference/execute-methods.md
 
 Verified: 2026-12-01
 
@@ -247,7 +247,7 @@ Topic: mobile-general | Standard | id: q0850
 
 **Trap:** Testing the new build only on a fresh install.
 
-**Source:** https://appium.io/docs/en/latest/guides/caps/
+**Source:** https://developer.android.com/tools/adb
 
 Verified: 2026-12-01
 
@@ -347,7 +347,7 @@ Topic: mobile-general | Standard | id: q0854
 
 **Trap:** Blaming the tool ("Appium is flaky"). Most flakiness is a missing wait condition or shared state.
 
-**Source:** https://appium.io/docs/en/latest/intro/appium/
+**Source:** https://martinfowler.com/bliki/TestPyramid.html
 
 Verified: 2026-12-01
 
@@ -483,7 +483,7 @@ Topic: mobile-general | Standard | id: q0858
 
 **Trap:** Testing performance only on a fast emulator on a fast laptop.
 
-**Source:** https://developer.android.com/studio/run/emulator
+**Source:** https://developer.android.com/topic/performance/issues/launch-time
 
 Verified: 2026-12-01
 
@@ -699,7 +699,7 @@ Topic: mobile-appium | Niche | id: q0865
 
 **Trap:** `await driver.pause(5000)` in the test.
 
-**Source:** https://appium.io/docs/en/latest/intro/appium/
+**Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
 Verified: 2026-12-01
 
@@ -746,7 +746,7 @@ Topic: mobile-appium | Niche | id: q0867
 
 **Trap:** Running several sessions against one emulator and one account.
 
-**Source:** https://appium.io/docs/en/latest/guides/caps/
+**Source:** https://appium.github.io/appium-uiautomator2-driver/latest/guides/parallel-tests/
 
 Verified: 2026-12-01
 
@@ -794,7 +794,7 @@ Topic: mobile-appium | Niche | id: q0869
 
 **Trap:** Rerunning the test several times and hoping.
 
-**Source:** https://appium.io/docs/en/latest/guides/caps/
+**Source:** https://appium.github.io/appium-uiautomator2-driver/latest/troubleshooting/
 
 Verified: 2026-12-01
 
@@ -963,7 +963,7 @@ Topic: mobile-appium | Niche | id: q0875
 
 **Trap:** One huge page object per app with every locator in it.
 
-**Source:** https://webdriver.io/docs/selectors
+**Source:** https://webdriver.io/docs/pageobjects
 
 Verified: 2026-12-01
 
