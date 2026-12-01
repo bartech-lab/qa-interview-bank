@@ -314,7 +314,7 @@ Topic: ci-cd | Standard | id: q0704
 
 **Trap:** Raising the retry count until the build is green.
 
-**Source:** https://playwright.dev/docs/test-retries
+**Source:** https://martinfowler.com/articles/nonDeterminism.html
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -362,7 +362,7 @@ Topic: ci-cd | Standard | id: q0707
 
 **Trap:** Claiming a full security practice when it is permission checks.
 
-**Source:** https://docs.gitlab.com/ci/yaml/
+**Source:** https://docs.gitlab.com/user/application_security/
 
 Verified: 2026-11-30
 
@@ -987,7 +987,7 @@ Topic: ci-azure | Standard | id: q0732
 **Follow-ups:**
 - *How does sharding look there?* The Playwright docs show an Azure Pipelines matrix where each entry passes `--shard`. The docs example has no merge job; I would add one that runs `merge-reports`, as in GitHub.
 
-**Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines
+**Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts
 
 Verified: 2026-11-30
 
@@ -1001,7 +1001,7 @@ Topic: ci-azure | Standard | id: q0733
 - *How does CI authenticate to AWS without long-lived keys?* By assuming an IAM role through OIDC, so the job gets short-lived credentials and no access key is stored.
 - *What are the Azure equivalents of a registry, a secret store and object storage?* Azure Container Registry, Key Vault and Blob Storage. If you have used them, say what for; if not, say so.
 
-**Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines
+**Source:** https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison
 
 Verified: 2026-11-30
 
@@ -1378,7 +1378,7 @@ Topic: cloud-aws | Standard | id: q0752
 
 **Trap:** Cutting cost by removing test coverage or parallel workers without measuring. The pipeline gets slower and the cost may not change. Find the spend first, per tag or per environment, and fix the largest part.
 
-**Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+**Source:** https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html
 
 Verified: 2026-12-01
 
@@ -1394,7 +1394,7 @@ Topic: cloud-aws | Standard | id: q0753
 
 **Trap:** Bluffing. If a CV said otherwise, say that was an error.
 
-**Source:** https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+**Source:** https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison
 
 Verified: 2026-12-01
 
@@ -1410,7 +1410,7 @@ Topic: cloud-aws | Standard | id: q0754
 
 **Trap:** Running the whole suite on every browser and device on every commit. It is slow and costly. Choose the matrix by traffic and risk, run a small set per merge, and the full set nightly.
 
-**Source:** https://playwright.dev/docs/browsers
+**Source:** https://www.browserstack.com/docs/automate/playwright
 
 Verified: 2026-12-01
 
@@ -1616,7 +1616,7 @@ Topic: git | Standard | id: q0765
 
 **Trap:** Approving because CI is green. A green pipeline shows that the tests that exist passed, not that the change is covered. Another miss is spending the review on style that a linter already checks.
 
-**Source:** https://git-scm.com/docs/gitworkflows
+**Source:** https://google.github.io/eng-practices/review/reviewer/looking-for.html
 
 Verified: 2026-11-30
 
