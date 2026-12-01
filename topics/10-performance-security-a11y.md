@@ -143,7 +143,7 @@ export default function () {
 
 **Trap:** Overstating tool experience, such as claiming k6 use you do not have. Use the honest line for your situation, for example: "not in production, here is how it works".
 
-**Source:** https://grafana.com/docs/k6/latest/using-k6/thresholds/
+**Source:** k6 thresholds: https://grafana.com/docs/k6/latest/using-k6/thresholds/ ; k6 automated performance testing: https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/ ; Apache JMeter: https://jmeter.apache.org/
 
 Verified: 2026-12-01
 
@@ -1105,7 +1105,7 @@ Topic: a11y | Niche | id: q0927
 
 **Trap:** Treating accessibility as only about blind users.
 
-**Source:** https://www.w3.org/WAI/people-use-web/abilities-barriers/
+**Source:** W3C WAI, Diverse Abilities and Barriers: https://www.w3.org/WAI/people-use-web/abilities-barriers/ ; W3C WCAG 2.2 Understanding SC 1.4.10 Reflow: https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
 
 Verified: 2026-12-01, Playwright 1.65.1
 
