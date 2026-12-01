@@ -286,6 +286,13 @@ What to know about the state file: it stores cookies, `localStorage` and, only w
 
 **Source:** https://playwright.dev/docs/auth
 
+**Key points:**
+- Log in once in a setup project and reuse the saved browser state {storage state | setup project | saved state | reuse}
+- With state-changing tests, each parallel worker gets its own account {own account | account per worker | parallel index | separate account}
+- For token or OAuth flows, get the token through the API {token | oauth}
+- The state file keeps cookies and localStorage but never sessionStorage {sessionstorage | session storage | localstorage | local storage}
+- Keep the state file out of git because it holds live cookies {gitignore | git ignore | live cookies}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you manage environments: local, staging, preview, production?
@@ -752,6 +759,12 @@ Topic: fw-pom | Standard | id: q0634
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- A Locator is a recipe that looks the element up again and retries on each action {recipe | retr | look up | looks up | auto wait}
+- An ElementHandle points to one DOM node {elementhandle | dom node | single node | one node}
+- After a re-render the handle is stale and the next action fails {stale | re render | rerender | replaced}
+- Playwright recommends locators and discourages handles {recommend | discourag}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you prevent state leaking between page objects in parallel tests?
@@ -807,6 +820,13 @@ for (const { name, email, error } of cases) {
 **Trap:** One test with a `for` loop inside it. The first failing row stops the rest and the report shows one test.
 
 **Source:** https://playwright.dev/docs/test-parameterize
+
+**Key points:**
+- Data lives outside the page object, as typed TypeScript or JSON {json | typescript | typed}
+- Generate tests in a loop, one per row {loop | per row | each row | parameteri}
+- Put the case in the test title so the report shows which row failed {title | which row | row failed}
+- Keep cases varied: locales, lengths, special characters {varied | locale | special char}
+- Each case is its own test, not a loop inside one test {own test | separate test | stops the rest | first failing}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1083,6 +1103,14 @@ Topic: fw-test-data | Standard | id: q0645
 
 **Source:** https://playwright.dev/docs/test-configuration
 
+**Key points:**
+- Few environments, each with a clear purpose {preview | staging | ephemeral | smoke}
+- Infrastructure created from code so it can be rebuilt {terraform | ansible | kubernetes | infrastructure as code | rebuil}
+- One variable selects the config, secrets come from a secret store {secret | env var | vault | variable}
+- Each environment reports its version and health, matching a failure to a commit {version | commit | health}
+- Drift guard keeps it behaving like production {drift | parity | like production}
+- Each environment has a data baseline, tests create the rest {baseline | seed}
+
 Verified: 2026-11-30
 
 ### How do you test with third-party integrations and credentials (webhooks, Shopify, email)?
@@ -1105,6 +1133,14 @@ Topic: fw-test-data | Standard | id: q0646
 **Trap:** Mocking everything. Then the test proves your mock, and the real integration can fail unseen.
 
 **Source:** https://playwright.dev/docs/api/class-testconfig
+
+**Key points:**
+- Test the receiving side: signature check and response codes {signature | response code | receiver | endpoint}
+- Use the provider's sandbox for the happy path {sandbox | provider environment}
+- Mock the states you cannot trigger {mock | page route | canned | stub}
+- Credentials from the secret store, only where needed {secret | environment variable | fixture | scoped}
+- Automate renewal of expiring credentials {expir | renew | rotat}
+- Send the same event twice and assert one effect {idempot | twice | duplicate | replay}
 
 Verified: 2026-11-30
 
@@ -1441,6 +1477,13 @@ Topic: fw-flaky | Standard | id: q0656
 
 **Source:** https://playwright.dev/docs/test-cli
 
+**Key points:**
+- Read the action list with before and after snapshots {snapshot | action list | timeline}
+- The Network tab shows which requests were in flight {network | request | pending}
+- The Console shows errors {console}
+- The call log says why it waited or timed out {call log | intercepts pointer | strict mode}
+- Compare with a passing run of the same test {compar | passing | side by side}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with a fixed sleep, and what do you do instead?
@@ -1468,6 +1511,13 @@ Topic: fw-flaky | Standard | id: q0657
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- A fixed sleep guesses: too short fails, too long wastes time {guess | too short | too long | slow machine}
+- Assert the state with a web-first assertion that retries {web first | assertion | tohave}
+- For a request use waitForResponse {waitforresponse | wait for response}
+- For navigation use waitForURL {waitforurl | wait for url}
+- For state with no locator, poll a value {poll}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you tell a flaky test from a real product bug?
@@ -1490,6 +1540,13 @@ Topic: fw-flaky | Standard | id: q0658
 **Trap:** Assuming every intermittent failure is a test problem.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Look for a pattern a user could hit {slow network | reconnect | time zone | double click}
+- Reproduce on demand so it fails every time {on demand | reproduc | determinis}
+- Delay a response, drop the connection, set the clock {page route | delay | offline | clock}
+- Read the trace: wrong state or checked too early {trace | wrong state | too early}
+- Do not weaken the assertion; report the defect {weaken | defect}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1821,6 +1878,13 @@ Topic: fw-automation | Standard | id: q0667
 
 **Source:** https://playwright.dev/docs/test-annotations
 
+**Key points:**
+- Remove a test that protects nothing: a duplicate, a dead feature, no assertion {duplicat | redundan | no assertion | protects nothing | obsolete}
+- Rewrite a test when the behaviour matters but the test is brittle {brittle | fragile}
+- Never delete a test only because it is flaky or hard to fix {flaky | flake | flakiness | pass rate | hard to fix}
+- Never weaken an assertion to make it pass; a test is a contract {weaken | contract | intent | loosen}
+- Explain the removal in the merge request with evidence of what covers it {merge request | pull request | evidence | covered by}
+
 Verified: 2026-11-30
 
 ### How do you govern a skip list so skipped tests do not rot?
@@ -1851,6 +1915,13 @@ test.fixme(
 **Trap:** `test.skip()` as a hiding place for product bugs. Never hide a product bug by any means.
 
 **Source:** https://playwright.dev/docs/test-annotations
+
+**Key points:**
+- A skip needs a reason, an owner, a ticket and a date {owner | ticket | due date}
+- Lint fails a conditional skip with no reason {lint | eslint | require annotation reason}
+- Report and review regularly: how many, how old {how old | monthly | weekly | cadence}
+- Quarantine by tag and run in a non-blocking job to still get data {quarantine | tag | non blocking}
+- Prove a returning test with a repeat run {repeat | 100 times | 100 runs}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2186,6 +2257,12 @@ Topic: tools-other-e2e | Standard | id: q0680
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
+**Key points:**
+- A Node.js framework with its own runner and plugins {node | runner | plugin | javascript}
+- Built on WebDriver and used with Appium for mobile {appium | mobile | protocol | selenium}
+- The same concepts apply: locators, waits, isolated tests {locator | wait | isolat}
+- Read the docs and the existing suite; be honest about experience {honest | plainly | existing suite | docs | documentation}
+
 Verified: 2026-11-30
 
 ### How would you handle the Selenium tasks people ask about: iframes, dropdowns, file downloads, screenshots?
@@ -2206,6 +2283,14 @@ Topic: tools-other-e2e | Standard | id: q0681
 **Trap:** Using a JavaScript click or `executeScript` to get around a hidden or covered element. It skips what a user would hit.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+**Key points:**
+- Iframes: Selenium switches context; Playwright uses frameLocator {frame locator | switch to | switch | default content | frame}
+- Dropdowns: Selenium Select helper; Playwright selectOption {select option | select helper | select class}
+- Downloads: wait for the download event started with the click {promise all | wait for event | wait for download | download event}
+- Screenshots: TakesScreenshot, or only on failure in config {takes screenshot | only on failure | on failure}
+- Check the current docs and say honestly if you have not done it {docs | documentation | honest | say so}
+- Do not use a JavaScript click or executeScript around hidden elements {execute script | javascript click | js click | hidden element}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2326,6 +2411,13 @@ Topic: fw-automation | Standard | id: q0686
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- It runs checks fast and repeatably; good for regression {regression | fast feedback | repeatab | quickly}
+- It does not replace exploratory testing; a script checks only what someone thought of {explorat | script only | surpris}
+- It has a cost: writing and maintaining the tests {maintenance | maintain | cost | upkeep}
+- A randomly failing test is worse than none; people stop trusting it {flaky | flake | unreliable | trust | believ | randomly}
+- Automate selectively {selective | prioriti | balance}
+
 Verified: 2026-11-30
 
 ### What types of automation frameworks exist (data-driven, keyword-driven, hybrid, BDD)? Which do you use?
@@ -2396,5 +2488,11 @@ Topic: fw-automation | Standard | id: q0689
 **Trap:** Asserting `toHaveText('Sure, I can help you with that!')` on a model reply.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Never assert the exact wording of generated text, it changes between runs {exact word | exact text | wording | regex | stable fragment}
+- Assert what always renders: typing indicator, handoff to a human, structure {typing indicator | handoff | hand off | structure | semantic}
+- Isolate state: each test creates its own conversation {isolat | own conversation | shared conversation}
+- Judge answer quality separately with a golden set and scoring, not E2E {golden | scor | eval}
 
 Verified: 2026-11-30
