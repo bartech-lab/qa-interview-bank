@@ -194,6 +194,12 @@ Topic: performance | Standard | id: q0890
 
 **Source:** https://web.dev/articles/vitals
 
+**Key points:**
+- Largest Contentful Paint (loading) should be 2.5 seconds or less {lcp | largest contentful | 2.5 sec}
+- Interaction to Next Paint (responsiveness) should be 200 ms or less {inp | interaction to next | 200 ms | 200 millisecond}
+- Cumulative Layout Shift (visual stability) should be 0.1 or less {cls | cumulative layout | layout shift | layout stab | visual stab}
+- Judged at the 75th percentile of real page loads, mobile and desktop separately {75th | 75 percentile | seventy fifth | percentile}
+
 Verified: 2026-12-01
 
 ### What is Lighthouse, and what are its limits?
@@ -265,6 +271,13 @@ Topic: performance | Standard | id: q0893
 
 **Source:** https://grafana.com/docs/k6/latest/testing-guides/test-types/
 
+**Key points:**
+- Agree targets with product owner and developers: critical flows, expected load, response time and error limits {target | critical flow | critical user | p95 | error rate | response time}
+- Build a smoke-level script for key API calls and run it on a stable environment {smoke | stable environment | production like | mirror production | dedicated environment}
+- Record a baseline first, because without a reference nobody can say a result is bad {baseline | benchmark}
+- Run the load test on a schedule or before releases, with a threshold gate that shows a regression {schedul | pipeline | threshold | quality gate | before release}
+- Add stress and soak testing only later {stress | soak | spike | endurance}
+
 Verified: 2026-12-01
 
 ### How do you test the performance of the front end in an E2E suite?
@@ -310,6 +323,13 @@ Topic: performance | Standard | id: q0895
 
 **Source:** https://playwright.dev/docs/emulation
 
+**Key points:**
+- Mostly timing and environment, a race in the test or app, not a browser bug {race | timing | environment | lucky}
+- Differences in viewport, fonts, GPU and window between the modes {viewport | font | gpu | locale | screen size}
+- Fix the wait condition and do not add sleeps {wait condition | wait for | sleep | hard wait}
+- Reproduce in the failing mode, same as CI, and compare a trace {trace | same container | same mode | reproduc}
+- Prove the fix with repeated runs {repeat | 200 run | rerun}
+
 Verified: 2026-12-01
 
 ### What are the stages of a performance test, from planning to report?
@@ -334,6 +354,13 @@ Topic: performance | Standard | id: q0896
 **Trap:** Starting with the tool and no targets.
 
 **Source:** https://jmeter.apache.org/usermanual/get-started.html
+
+**Key points:**
+- Agree goals and criteria: critical flows, expected load, pass targets {goal | criteria | critical flow | target | workload}
+- Prepare scripts, data and an environment that looks like production {environment | looks like production | realistic data | production like | script}
+- Run a smoke test first, then the real test while monitoring servers {smoke | monitor | cpu | memory}
+- Analyse percentiles, errors and resource use to find the cause {analys | analyz | percentile | p95 | knee point | bottleneck | resource use}
+- Give a verdict with numbers and a recommendation, and keep a baseline {baseline | verdict | recommend}
 
 Verified: 2026-12-01
 
@@ -566,6 +593,14 @@ test('main page sends a CSP header', async ({ page }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP
 
+**Key points:**
+- Content-Security-Policy against injected scripts {csp | content security | injected script | script injection | xss | unsafe inline}
+- Strict-Transport-Security forces HTTPS {strict transport | hsts | force https | https}
+- X-Content-Type-Options stops content sniffing {x content type | sniff | nosniff | content type options}
+- A framing policy against clickjacking {framing | x frame | frame ancestors | clickjack}
+- Cookies have Secure, HttpOnly and SameSite flags {samesite | same site | httponly | http only | set cookie | secure flag}
+- Check in the Network tab, with curl, or in a Playwright check on the response headers {network tab | curl | response header | developer tools | playwright}
+
 Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle personal data and GDPR in test data?
@@ -669,6 +704,14 @@ Topic: security | Standard | id: q0909
 **Trap:** Claiming Burp or ZAP expertise.
 
 **Source:** https://www.zaproxy.org/docs/docker/baseline-scan/
+
+**Key points:**
+- OWASP ZAP is an open-source scanner {zap | zaproxy | owasp zap}
+- Burp Suite is for manual security testing {burp}
+- Browser developer tools, an API client and Charles Proxy to replay and inspect requests {charles | proxy | devtools | developer tools | postman | api client}
+- Run a passive baseline scan against staging in CI {baseline | passive | staging | nightly | pipeline}
+- Give the scanner an authenticated session or it sees only the login page {authenticated | login script}
+- Be honest about penetration testing; leave deep exploitation to specialists {penetration | pentest | pen test | specialist | honest | exploitation}
 
 Verified: 2026-12-01
 
