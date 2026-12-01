@@ -46,7 +46,7 @@ Other web-first matchers: `toHaveText`, `toContainText`, `toHaveURL`, `toHaveTit
 - Assertion re-reads the element and retries until true or timeout {retry | retries | re-reads | re-fetches}
 - Pages update asynchronously, so one-time checks can run too early {async | flaky | too early | one-time}
 - Matcher is awaited on a locator, not a pre-read boolean {await | locator | isVisible | boolean}
-- Expect timeout defaults to five seconds and is configurable {expect timeout | default timeout | 5 seconds | configurable}
+- Expect timeout defaults to five seconds and is configurable {expect timeout | default timeout | 5 seconds | five second | configurable}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -319,8 +319,8 @@ Run on Playwright 1.65.1 with a local page in place of `/booking/summary`: all f
 **Source:** https://playwright.dev/docs/test-timeouts
 
 **Key points:**
-- Test timeout defaults to 30 seconds and covers the test body and setup {30 seconds | 30_000 | 30s | test timeout}
-- Expect timeout defaults to 5 seconds per assertion {5 seconds | 5_000 | expect timeout | assertion}
+- Test timeout defaults to 30 seconds and covers the test body and setup {30 seconds | thirty second | 30_000 | 30s | test timeout}
+- Expect timeout defaults to 5 seconds per assertion {5 seconds | five second | 5_000 | expect timeout | assertion}
 - Action and navigation timeouts have no default limit, so the test timeout bounds them {actionTimeout | navigationTimeout | no limit | unlimited}
 - Global timeout for the whole run has no default and is optional {globalTimeout | whole run | no default | optional}
 - Raise timeouts narrowly per test, group, or action rather than globally {test.slow() | test.setTimeout | describe.configure | per action}
@@ -870,13 +870,6 @@ await expect(page.getByRole('status')).toHaveText('1 item in cart');
 **Trap:** Chaining many CSS hops instead of a semantic relationship. A parent hop is as brittle as XPath.
 
 **Source:** https://playwright.dev/docs/locators
-
-**Key points:**
-- Chaining searches only inside the previous locator's match {chaining | inside | narrows}
-- filter narrows a set by text or by a descendant {hasText | descendant}
-- Find the repeating item with a role, then chain the target inside {listitem | repeating item | row}
-- The inner locator in has is relative to the outer match {relative | outer match | inner locator}
-- and() needs both conditions on one element; or() accepts either {same element}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1522,9 +1515,9 @@ export const test = base.extend<{ saveLogs: void }>({
 **Source:** https://playwright.dev/docs/test-fixtures
 
 **Key points:**
-- An automatic fixture runs for every test without being listed {auto: true | runs for every}
-- It suits cross-cutting work like attaching logs on failure {cross-cutting | attach | logs on failure}
-- Keep automatic fixtures cheap, since they run for every test {cheap}
+- An automatic fixture runs for every test without being listed {auto true | runs for every | for every test | each test | without being listed | not list}
+- It suits cross-cutting work like attaching logs on failure {cross cutting | attach | logs | console error}
+- Keep automatic fixtures cheap, since they run for every test {cheap | slow | lightweight}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1776,13 +1769,6 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-configuration
 
-**Key points:**
-- Config sets where tests live, how they run, and browser options {testDir | browser options | directory}
-- Fail CI runs if a focused test.only is left behind {forbidOnly | test.only | focused test}
-- Retries only on CI, with trace recorded on first retry {retries | retry count | on-first-retry}
-- Limit CI workers and pick a CI-suited reporter {workers | worker count | reporter}
-- Set baseURL and start the app with webServer {baseURL | base url | webServer}
-
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are projects in Playwright, and what do you use them for?
@@ -1824,10 +1810,10 @@ npx playwright test --project="*"   # all three
 **Source:** https://playwright.dev/docs/test-projects
 
 **Key points:**
-- A project is a named group of tests sharing one configuration {named group | group of tests}
-- Usual use: one project per browser or device, so tests run in each engine {browser | device | chromium | firefox | webkit}
-- Each project has its own use options, retries, testMatch and dependencies {retries | testmatch | depend}
-- Run one project with --project, or all with --project="*" {project=firefox | run all}
+- A project is a named group of tests sharing one configuration {named group | group of tests | same configuration | same config}
+- Usual use: one project per browser or device, so tests run in each engine {browser | device | chromium | webkit}
+- Each project has its own use options, retries, testMatch and dependencies {retr | testmatch | test match | testignore | depend | own use}
+- Run one project by name, or all projects with a star {project firefox | run all | single one | by name | filter by name}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1953,13 +1939,6 @@ export default defineConfig({
 **Trap:** Starting the server in the CI script and in `webServer`. Two servers fight for the port.
 
 **Source:** https://playwright.dev/docs/test-webserver
-
-**Key points:**
-- Starts a server command before tests and stops it afterwards {before the tests | stops}
-- The url option defines readiness; a 2xx, 3xx or some 4xx status counts {2xx | 401 | ready}
-- reuseExistingServer reuses a running server locally, starts fresh in CI {reuseExistingServer | running server}
-- Startup timeout defaults to 60 seconds, raised for slow builds {startup timeout | 60 seconds | slow build}
-- Pass an array to start several servers at once {several servers}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2377,11 +2356,11 @@ export default defineConfig({
 **Source:** https://playwright.dev/docs/test-parallel
 
 **Key points:**
-- Runner starts worker processes, each with its own browser {worker processes | own browser}
-- By default files run in parallel, tests inside one file run in order {run in order | same worker}
-- fullyParallel true lets tests in one file run on different workers {same file | different workers}
-- Default worker count is half the CPU cores, capped on CI with workers {cpu cores | half}
-- Workers cannot communicate, so tests must not share state {shared state | cannot talk | communicat}
+- Runner starts worker processes, each with its own browser {worker process | own browser | separate process}
+- By default files run in parallel, tests inside one file run in order {run in order | same worker | by file | per file | file level}
+- fullyParallel true lets tests in one file run on different workers {same file | different worker | own unit}
+- Default worker count is half the CPU cores, capped on CI with workers {cpu | half | core}
+- Workers cannot communicate, so tests must not share state {shared state | share state | cannot talk | communicat}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2540,11 +2519,11 @@ jobs:
 **Source:** https://playwright.dev/docs/test-sharding
 
 **Key points:**
-- Sharding splits the suite into slices so each machine runs one part {split | quarter}
-- CI runs each shard as a separate parallel matrix job {matrix}
-- Each shard uploads a blob report that a later job collects {blob | upload-artifact | blob report}
-- The merge job should still run when a shard fails, not be skipped {cancelled | if shards fail | canceled}
-- fullyParallel balances individual tests across shards rather than whole files {fullyparallel | balance | individual tests}
+- Sharding splits the suite into slices so each machine runs one part {split | quarter | slices | across machines}
+- CI runs each shard as a separate parallel matrix job {matrix | separate job | in parallel}
+- Each shard uploads a blob report that a later job collects {blob | artifact | upload}
+- The merge job should still run when a shard fails, not be skipped {cancelled | canceled | even if | still run}
+- fullyParallel balances individual tests across shards rather than whole files {fullyparallel | fully parallel | balanc | individual test | whole file}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2890,10 +2869,10 @@ test('shows Rome pharmacies', async ({ page, context }) => {
 **Source:** https://playwright.dev/docs/emulation
 
 **Key points:**
-- Emulation is configured via context options, set in project config or test.use {timezoneId | test.use}
-- Geolocation also needs the geolocation permission granted, or the page cannot read it {permissions | permission}
-- Location can change at runtime with context.setGeolocation {setGeolocation}
-- timezoneId and locale affect only the browser; Node needs the TZ variable {TZ variable | Node process}
+- Emulation is configured via context options, set in project config or test.use {timezoneid | test use | context option | project use}
+- Geolocation also needs the geolocation permission granted, or the page cannot read it {permission | grant}
+- Location can change at runtime with context.setGeolocation {setgeolocation | runtime | change the location | move the location}
+- timezoneId and locale affect only the browser; Node needs the TZ variable {tz variable | node process | only the browser | tz env}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2919,11 +2898,11 @@ Topic: pw-browsers | Core | id: q0073
 **Source:** https://playwright.dev/docs/emulation
 
 **Key points:**
-- Use a device descriptor like devices['iPhone 13'] for the emulated setup {descriptor | devices[ | device descriptor | spread}
-- Descriptors set user agent, viewport, isMobile, hasTouch, scale {user agent | viewport | hastouch | ismobile}
-- Emulation runs in a desktop engine, not on a real phone {desktop engine | not a real | real phone | real hardware}
-- Use a device cloud like BrowserStack for real device behavior {browserstack | device cloud | real behavior | cloud}
-- Run a separate mobile project and check touch with tap() {project | tap() | touch action | --project}
+- Use a device descriptor like devices['iPhone 13'] for the emulated setup {descriptor | devices | iphone | spread}
+- Descriptors set user agent, viewport, isMobile, hasTouch, scale {user agent | viewport | hastouch | ismobile | scale factor}
+- Emulation runs in a desktop engine, not on a real phone {desktop engine | real phone | real hardware | limitation}
+- Use a device cloud like BrowserStack for real device behavior {browserstack | device cloud | real device}
+- Run a separate mobile project and check touch with tap() {mobile project | tap | separate project}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4776,12 +4755,6 @@ test('closing an issue in the UI is saved on the server', async ({ page, request
 
 **Source:** https://playwright.dev/docs/api-testing
 
-**Key points:**
-- Create test state through the API because it is fast and skips unrelated UI steps {through the api | via the api | with the api}
-- Check only the one UI behaviour under test in the browser {ui behaviour | one ui | focused | ui behavior}
-- Read server state back through the API to verify the UI write {server state | saved on the server}
-- Clean up created data in a fixture so each run starts clean {fixture | teardown | clean up | cleanup}
-
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you share authentication between the API client and the browser?
@@ -5056,12 +5029,12 @@ Topic: pw-debug | Core | id: q0127
 **Source:** https://playwright.dev/docs/test-use-options
 
 **Key points:**
-- The modes include off, on, and several retain and retry variants {retain-on-failure | on-first-retry | retain-on-first-failure}
+- The modes include off, on, and several retain and retry variants {retain on failure | on first retry | retain on first failure | on all retries}
 - Mode on is heavy because every test records and saves its trace {heavy | records and saves}
-- On-first-retry costs nothing on passing tests but needs retries enabled {needs retries | costs nothing | first retry}
-- On-first-retry records only the retry, so the first failing run leaves no trace {only the retry | retry only}
-- Retain-on-failure records every run but keeps traces only of failed runs {failed runs | runs that failed}
-- Retain-on-failure gives a trace from the first failure, fitting a strict no-retries rule {no global retries | strict rule | without retries}
+- On-first-retry costs nothing on passing tests but needs retries enabled {needs retries | costs nothing | nothing on passing | requires retries}
+- On-first-retry records only the retry, so the first failing run leaves no trace {only the retry | retry only | not the first failing | first failing run | misses the first}
+- Retain-on-failure records every run but keeps traces only of failed runs {failed runs | runs that failed | keeps only the failed | only failed}
+- Retain-on-failure gives a trace from the first failure, fitting a strict no-retries rule {no global retries | strict rule | without retries | no retries}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5631,12 +5604,6 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/test-reporters
 
-**Key points:**
-- Built-in reporters include list, dot, html, blob, json, junit and github {list | dot | html | blob | github}
-- HTML suits people, showing traces, screenshots and step durations {show-report | trace | screenshot}
-- Blob is for sharded runs, merged later into one report {shard | merge}
-- JSON or JUnIt give machine-readable results for other tools, and github adds PR annotations {annotation | junit | json}
-
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you merge reports from sharded runs?
@@ -5663,9 +5630,9 @@ Topic: pw-reporting | Core | id: q0146
 
 **Key points:**
 - Each shard runs the blob reporter and uploads its blob zip {blob | upload | artifact}
-- A final merge job downloads all blobs and runs merge-reports {merge job | merge step}
-- The merge job should run even if shards fail, so failures show {if: !cancelled() | cancelled() | even if}
-- The merge produces one combined HTML report for the whole run {one html | html report}
+- A final merge job downloads all blobs and runs merge-reports {merge job | merge step | download | final job}
+- The merge job should run even if shards fail, so failures show {if cancelled | cancelled | canceled | even if | if shards fail}
+- The merge produces one combined HTML report for the whole run {html | one report | single report | combined}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5780,9 +5747,9 @@ Topic: pw-reporting | Core | id: q0149
 **Source:** https://playwright.dev/docs/test-reporters
 
 **Key points:**
-- Both are third-party reporters that plug into the Playwright reporter API {third-party | reporter api | plug into}
-- Allure writes result files with steps and attachments; a separate step builds the report {result files | attachments | build}
-- ReportPortal sends results to a server for dashboards, flaky analysis and triage {server | dashboard | triage}
+- Both are third-party reporters that plug into the Playwright reporter API {third party | reporter api | plug into | community}
+- Allure writes result files with steps and attachments; a separate step builds the report {result file | attachment | build the report}
+- ReportPortal sends results to a server for dashboards, flaky analysis and triage {server | dashboard | triage | flaky}
 - Keep the ReportPortal API key in an environment variable, never in the repo {environment variable | env var | api key}
 - History and trends need a persistent store between runs {history | trend | persistent}
 
@@ -5878,10 +5845,10 @@ export default defineConfig({
 **Source:** https://playwright.dev/docs/browsers
 
 **Key points:**
-- Define one Playwright project per browser or device in config {projects | project: | playwright.config}
-- Device descriptors like devices['Pixel 7'] set user agent and viewport {descriptor | device descriptor}
-- Choose coverage by risk: Chromium always, others on schedule or tagged {by risk | schedule | tagged}
-- Keep secondary projects out of plain runs with default: false {default: false | opt out}
+- Define one Playwright project per browser or device in config {project | playwright config}
+- Device descriptors like devices['Pixel 7'] set user agent and viewport {descriptor | device descriptor | user agent | viewport}
+- Choose coverage by risk: Chromium always, others on schedule or tagged {risk | schedule | tag}
+- Keep secondary projects out of plain runs with default: false {default false | plain run | not run by default}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
