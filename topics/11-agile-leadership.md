@@ -194,7 +194,7 @@ Topic: agile | Standard | id: q0950
 
 **Trap:** Estimating only the "execution" time. Retests, data and environment problems usually decide the real cost.
 
-**Source:** https://scrumguides.org/scrum-guide.html
+**Source:** Scrum Guide: https://scrumguides.org/scrum-guide.html ; ISTQB CTFL 4.0.1 syllabus: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -315,7 +315,7 @@ Topic: agile | Standard | id: q0957
 
 **Trap:** Raising the limit when a column is full. That is the opposite of what the limit is for.
 
-**Source:** https://kanbanguides.org/english/
+**Source:** https://prokanban.org/blog/the-kanban-pocket-guide-chapter-1-the-single-most-important-part-of-kanban
 
 Verified: 2026-12-01
 
@@ -458,7 +458,7 @@ Topic: agile | Standard | id: q0965
 
 **Trap:** Assuming that every team passing its own tests means the product works.
 
-**Source:** https://framework.scaledagile.com/agile-release-train
+**Source:** https://framework.scaledagile.com/system-team
 
 Verified: 2026-12-01
 
@@ -485,7 +485,7 @@ Topic: release | Standard | id: q0966
 
 **Trap:** Saying "QA approves the release". QA reports the quality and the risk. The business accepts the risk.
 
-**Source:** https://sre.google/sre-book/postmortem-culture/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -500,7 +500,7 @@ Topic: release | Standard | id: q0967
 
 **Trap:** "We re-run until green". That teaches the team to ignore red.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -543,7 +543,7 @@ Topic: release | Standard | id: q0969
 
 **Trap:** Running all cases in a fixed order. With limited time, order is the strategy.
 
-**Source:** https://sre.google/sre-book/embracing-risk/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -670,7 +670,7 @@ Topic: release | Standard | id: q0976
 
 **Trap:** Giving a percentage of test cases passed as the status. It hides which risks remain.
 
-**Source:** https://sre.google/sre-book/embracing-risk/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -685,7 +685,7 @@ Topic: release | Standard | id: q0977
 
 **Trap:** Posting every result to a channel until nobody reads it.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://sre.google/sre-book/monitoring-distributed-systems/
 
 Verified: 2026-12-01
 
@@ -767,7 +767,7 @@ Topic: metrics | Standard | id: q0982
 
 **Trap:** Using escaped defects to rank testers.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://sstb.se/wp-content/uploads/2025/05/Glossary-ENSV-2024-09-19.pdf
 
 Verified: 2026-12-01
 
@@ -783,7 +783,7 @@ Topic: metrics | Standard | id: q0983
 
 **Trap:** Counting a test as fixed because it passed once.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
 
 Verified: 2026-12-01
 
@@ -798,7 +798,7 @@ Topic: metrics | Standard | id: q0984
 
 **Trap:** Defending a target such as 80%.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://martinfowler.com/bliki/TestCoverage.html
 
 Verified: 2026-12-01
 
@@ -829,7 +829,7 @@ Topic: metrics | Standard | id: q0986
 
 **Trap:** Promising 30 minutes before measuring.
 
-**Source:** https://dora.dev/guides/dora-metrics/
+**Source:** https://martinfowler.com/articles/continuousIntegration.html
 
 Verified: 2026-12-01
 
@@ -1011,7 +1011,7 @@ Topic: stakeholders | Core | id: q0997
 
 **Trap:** Presenting a made-up conflict. Interviewers ask follow-up questions that expose it.
 
-**Source:** https://sre.google/sre-book/postmortem-culture/
+**Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
 
 Verified: 2026-12-01
 
@@ -1026,7 +1026,7 @@ Topic: stakeholders | Core | id: q0998
 
 **Trap:** Showing the tooling. They care about the outcome.
 
-**Source:** https://scrumguides.org/scrum-guide.html
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -1057,7 +1057,7 @@ Topic: stakeholders | Standard | id: q1000
 
 **Trap:** Treating every client remark as a bug.
 
-**Source:** https://scrumguides.org/scrum-guide.html
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -1072,7 +1072,7 @@ Topic: stakeholders | Standard | id: q1001
 
 **Trap:** Relying on hallway talk that remote people miss.
 
-**Source:** https://scrumguides.org/scrum-guide.html
+**Source:** https://martinfowler.com/articles/agileOffshore.html
 
 Verified: 2026-12-01
 
@@ -1112,7 +1112,7 @@ Topic: soft-skills | Core | id: q1003
 
 **Trap:** Trying random changes until it passes.
 
-**Source:** https://sre.google/sre-book/postmortem-culture/
+**Source:** https://sre.google/sre-book/effective-troubleshooting/
 
 Verified: 2026-12-01
 
@@ -1203,7 +1203,7 @@ Topic: docs | Standard | id: q1009
 
 **Trap:** Writing long documents nobody reads.
 
-**Source:** https://diataxis.fr/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -1233,7 +1233,7 @@ Topic: docs | Standard | id: q1011
 
 **Trap:** "It does not work" with no steps.
 
-**Source:** https://scrumguides.org/scrum-guide.html
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
 
@@ -1248,6 +1248,6 @@ Topic: docs | Standard | id: q1012
 
 **Trap:** A 40-page template filled out once and never opened.
 
-**Source:** https://sre.google/sre-book/embracing-risk/
+**Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 Verified: 2026-12-01
