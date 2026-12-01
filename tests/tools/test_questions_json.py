@@ -276,5 +276,71 @@ class PlantedVerified(unittest.TestCase):
         self.assertNotIn("2026-11-30", r["q9002"]["body"])
 
 
+# ---- Phase 18, FM131 and FM137: the matching rule and key points in the build (docs/phase18-spec.md). Written from the spec only. ----
+class KeyPointMatching(unittest.TestCase):
+    # (term, text, found): one row per case of FM131 and per word-start / order / normalising rule of "Words used here"
+    ROWS = [
+        ("retr", "it retries", True),
+        ("wait", "await", False),
+        ("wait", "wait for it", True),
+        ("auto wait", "auto-waiting", True),
+        ("auto wait", "wait auto", False),
+        ("auto wait", "auto and wait", False),
+        ("web first", "`web-first`", True),
+        ("5 s", "5 seconds", True),
+        ("5 s", "15 s", False),
+        ("toBeVisible", "tobevisible()", True),
+        ("überprüf", "Überprüfung", True),
+        ("Retr", "IT RETRIES", True),
+        ("re read", "it re-reads", True),
+        ("retries", "retr", False),
+    ]
+
+    def test_fm131_term_found_table(self):
+        for term, text, found in self.ROWS:
+            with self.subTest(term=term, text=text):
+                self.assertIs(bool(build.term_found(term, text)), found)
+
+
+class PlantedKeyPoints(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="qib-kp-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def rows(self, text):
+        d = Path(tempfile.mkdtemp(prefix="qib-kp-", dir=self.dir))
+        (d / "01-x.md").write_text(text, encoding="utf-8")
+        qs, problems = build.questions(d)
+        self.assertEqual(problems, [])
+        return {r["id"]: r for r in json.loads(build.questions_json(qs, "local+000000000000"))["questions"]}
+
+    KP = ["**Key points:**",
+          "- Retries the check until it passes {retr | until | re-read}",
+          "- The default `expect` timeout is long {expect timeout | five second}", ""]
+
+    def file(self, with_block):
+        tail = (self.KP if with_block else []) + ["Verified: 2026-11-30, Playwright 1.65.1", ""]
+        return "\n".join(["# Planted", "", "## Section 1: Planted", "",
+                          planted("q9001", "With points?", *tail),
+                          planted("q9002", "Without points?", "Verified: 2026-11-30", "")])
+
+    def test_fm137_the_block_is_stripped_and_every_other_field_equals_the_build_without_it(self):
+        with_kp, without = self.rows(self.file(True)), self.rows(self.file(False))
+        for field in ("body", "title", "verified"):
+            self.assertEqual(with_kp["q9001"][field], without["q9001"][field], field)
+        self.assertNotIn("Key points", with_kp["q9001"]["body"])
+        self.assertNotIn("{retr", with_kp["q9001"]["body"])
+        self.assertEqual(with_kp["q9001"]["verified"], {"date": "2026-11-30", "tools": [{"name": "Playwright", "version": "1.65.1"}]})
+        self.assertEqual(with_kp["q9002"], without["q9002"], "a question without the block is untouched")
+
+    def test_fm137_key_points_hold_the_points_in_order_and_are_empty_without_a_block(self):
+        r = self.rows(self.file(True))
+        self.assertEqual(r["q9001"]["keyPoints"], [
+            {"text": "Retries the check until it passes", "terms": ["retr", "until", "re-read"]},
+            {"text": "The default `expect` timeout is long", "terms": ["expect timeout", "five second"]}])
+        self.assertEqual(r["q9002"]["keyPoints"], [])
+        self.assertEqual(self.rows(self.file(False))["q9001"]["keyPoints"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

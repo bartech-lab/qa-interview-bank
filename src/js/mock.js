@@ -14,6 +14,26 @@ function mockPaint() {
   el.textContent = clockText(ms);
   el.classList.toggle('over', ms >= MOCK_AMBER_MS);
 }
+// ---------- key points and the "How would you test" angles (ideas 78 and 103, docs/phase18-spec.md) ----------
+// Words, not judgement: a term is found when it starts a word of the typed answer and its words follow in order, the last as a prefix.
+// tools/build.py term_found() is the same rule for the content check.
+const kpWords = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+function termFound(term, w) {
+  const t = kpWords(term), n = t.length;
+  for (let i = 0; n && i + n <= w.length; i++) if (t.every((x, j) => j === n - 1 ? w[i + j].startsWith(x) : w[i + j] === x)) return true;
+  return false;
+}
+// A list of points, each marked found or not found in the typed answer; without typed text, the list alone.
+function pointsBox(id, head, unit, points, typed, foot) {
+  const w = typed.trim() ? kpWords(typed) : null, hits = w ? points.map(p => p.terms.some(t => termFound(t, w))) : [];
+  return `<div class="callout mock-points" id="${id}"><div class="lbl">${w ? `${head}: ${hits.filter(Boolean).length} of ${points.length} ${unit}` : head}</div>
+    <ul>${points.map((p, i) => `<li${w ? ` class="${hits[i] ? 'found' : 'missing'}"` : ''}>${inline(p.text)}${w ? ` <span class="small muted">(${hits[i] ? 'found in your answer' : 'not found'})</span>` : ''}</li>`).join('')}</ul>
+    <p class="small muted flush">${foot}</p></div>`;
+}
+function mockPoints(q, typed) {
+  return (q.keyPoints && q.keyPoints.length ? pointsBox('mock-keys', 'Key points', 'found in your answer', q.keyPoints, typed,
+    'Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.') : '');
+}
 function renderMock() {
   const q = deck[pos];
   if (!shown && !mock.start) { mock.start = Date.now(); mock.stopped = null; mock.guide = false; }
@@ -21,7 +41,7 @@ function renderMock() {
   $('quiz').innerHTML = `<div class="qstage mock">
     <div class="qtop"><span>${pos + 1} / ${deck.length}</span>${roundBar()}<span id="mock-timer" class="mock-timer" role="timer" aria-label="Time on this question"></span><button class="btn small" onclick="endRound()">End</button></div>
     <div class="card panel qcard">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}
-      ${shown ? `${mine.trim() ? `<div class="say callout" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${answer(q, true)}`
+      ${shown ? `${mine.trim() ? `<div class="say callout" id="mock-mine"><div class="lbl">Your answer</div><p class="mine-text">${esc(mine)}</p></div>` : ''}${mockPoints(q, mine)}${answer(q, true)}`
       : `<label class="field mock-field">Your answer (optional, not saved)<textarea id="mock-text" rows="5" oninput="mock.texts[deck[pos].k]=this.value">${esc(mine)}</textarea></label>`}
       <div class="mock-guide-row">${mock.guide ? `<div class="mock-guide-box callout"><div class="lbl">A good answer has four parts</div><ol id="mock-guide">${GUIDE.map(g => `<li>${g}</li>`).join('')}</ol></div>`
         : `<button class="btn" id="mock-guide-btn" onclick="mock.guide=true;renderMock()">Show structure guide</button>`}</div>

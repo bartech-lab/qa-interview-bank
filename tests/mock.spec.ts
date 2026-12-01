@@ -269,3 +269,99 @@ for (const [how, stub] of [
     expect(norm(text)).toContain(questions[1]);
   });
 }
+
+// ---------------------------------------------------------------- phase 18: key points and angles (docs/phase18-spec.md)
+// The tests give the questions their key points and titles at run time, so they do not depend on the topic files.
+type KeyPoint = { text: string; terms: string[] };
+const POST = 'https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html';
+const POINTS: KeyPoint[] = [
+  { text: 'Retries the check until it passes', terms: ['retr', 'until'] },
+  { text: 'The default timeout is five seconds', terms: ['five second', 'default timeout'] },
+  { text: 'Waits before acting', terms: ['wait', 'auto wait'] },
+];
+// Matches points 1 and 2 by word start; "await" holds "wait" inside a word only, so a raw substring match would count 3.
+const TYPED_2_OF_3 = 'It retries the check and uses await for the page. The limit is five seconds.';
+
+async function mockWith(open: (o?: import('./fixtures').OpenOpts) => Promise<Page>, o: { keyPoints?: KeyPoint[]; title?: string }) {
+  const page = await open({ time: NOW });
+  await page.clock.pauseAt(new Date(NOW.getTime() + 3_600_000));
+  await page.evaluate(({ keyPoints, title }) => {
+    for (const q of (window as unknown as { eval: (s: string) => Record<string, unknown>[] }).eval('Q')) {
+      if (keyPoints) q.keyPoints = keyPoints;
+      if (title) q.q = title;
+    }
+  }, o);
+  await startMock(page);
+  return page;
+}
+const showWith = async (page: Page, typed?: string) => {
+  if (typed !== undefined) await page.locator('#mock-text').fill(typed);
+  await page.locator('#mock-show').click();
+  await expect(ratingButton(page, 'known')).toBeVisible();
+};
+
+test('FM132 3 key points, typed text matching 2 by word start: "2 of 3 found in your answer", 2 found, 1 missing, marked as text', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: POINTS });
+  await showWith(page, TYPED_2_OF_3);
+  const keys = page.locator('#mock-keys');
+  await expect(keys).toBeVisible();
+  await expect(keys).toContainText('Key points: 2 of 3 found in your answer');
+  const items = keys.locator('li');
+  await expect(items).toHaveCount(3);
+  await expect(keys.locator('li.found')).toHaveCount(2);
+  await expect(keys.locator('li.missing')).toHaveCount(1);
+  await expect(items.nth(0)).toHaveClass(/\bfound\b/);
+  await expect(items.nth(1)).toHaveClass(/\bfound\b/);
+  await expect(items.nth(2)).toHaveClass(/\bmissing\b/);
+  for (const i of [0, 1]) {
+    await expect(items.nth(i)).toContainText(POINTS[i].text);
+    await expect(items.nth(i)).toContainText('found in your answer');
+    await expect(items.nth(i)).not.toContainText('not found');
+  }
+  await expect(items.nth(2)).toContainText(POINTS[2].text);
+  await expect(items.nth(2)).toContainText('not found');
+  await expect(keys).toContainText('Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.');
+  const at = await keys.boundingBox();
+  expect(at!.y, 'under "Your answer"').toBeGreaterThan((await page.locator('#mock-mine').boundingBox())!.y);
+  expect(at!.y, 'above the rating buttons').toBeLessThan((await ratingButton(page, 'known').boundingBox())!.y);
+});
+
+test('FM132 the marks follow the typed text, not the model answer: other words give other marks', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: POINTS });
+  await showWith(page, 'It waits first. Retry until it passes, within five seconds.');
+  await expect(page.locator('#mock-keys')).toContainText('Key points: 3 of 3 found in your answer');
+  await expect(page.locator('#mock-keys li.found')).toHaveCount(3);
+});
+
+for (const [how, typed] of [['nothing typed', undefined], ['only spaces typed', '   ']] as const) {
+  test(`FM133 ${how}: "Key points" heading, 3 items, no marks, no count`, async ({ open }) => {
+    const page = await mockWith(open, { keyPoints: POINTS });
+    await showWith(page, typed);
+    const keys = page.locator('#mock-keys');
+    await expect(keys).toBeVisible();
+    await expect(keys.locator('li')).toHaveCount(3);
+    await expect(keys.locator('li.found, li.missing')).toHaveCount(0);
+    for (const li of await keys.locator('li').all()) await expect(li).not.toContainText(/found/);
+    await expect(keys).toContainText('Key points');
+    await expect(keys).not.toContainText(/\d+ of \d+/);
+    await expect(keys).not.toContainText('found in your answer');
+  });
+}
+
+test('FM134 a question with no key points shows no #mock-keys', async ({ open }) => {
+  const page = await mockWith(open, { keyPoints: [] });
+  await showWith(page, TYPED_2_OF_3);
+  await expect(page.locator('#mock-keys')).toHaveCount(0);
+  await expect(page.locator('#mock-mine')).toBeVisible();
+});
+
+test('FM139 typed HTML is shown as text in the typed answer and counted by words: no element, no dialog', async ({ open }) => {
+  const html = '<img src=x onerror=alert(1)>';
+  const page = await mockWith(open, { keyPoints: [{ text: 'Names the tag', terms: ['img', 'onerror'] }, { text: 'Another point', terms: ['zebra', 'giraffe'] }] });
+  await showWith(page, html);
+  await expect(page.locator('#mock-mine')).toContainText(html);
+  await expect(page.locator('#mock-keys')).toContainText('Key points: 1 of 2 found in your answer');
+  expect(await page.locator('#quiz img').count(), 'no img made from the typed text').toBe(0);
+  expect(await page.locator('#mock-mine *').count(), 'typed answer has no child elements except its label').toBeLessThan(5);
+  await page.waitForTimeout(300);   // an onerror would fire a dialog; the fixture fails the test on any dialog or page error
+});

@@ -70,6 +70,47 @@ def split_verified(body: str) -> tuple[str, str | None]:
     return (body[:m.start()].rstrip(), m.group(1)) if m else (body, None)
 
 
+# The key-points block (ideas 78 and 103, docs/phase18-spec.md): right before the Verified line, one "- <text> {term | term}" per line.
+KEY_POINTS = re.compile(r"(?:\A|\n)\*\*Key points:\*\*\n((?:- [^\n]*\n?)+)\Z")
+KEY_POINT = re.compile(r"- ([^{}]+?) \{([^{}]+)\}")
+
+
+def split_key_points(text: str) -> tuple[str, str | None]:
+    """The question's Markdown without its key-points block, and the block's "- " lines (None without the block)."""
+    m = KEY_POINTS.search(text)
+    return (text[:m.start()].rstrip(), m.group(1).rstrip()) if m else (text, None)
+
+
+def parse_key_points(lines: str):
+    """The block's lines as [{"text", "terms"}], or None when a line does not match "- <text> {term | term}"."""
+    out = []
+    for line in lines.split("\n"):
+        m = KEY_POINT.fullmatch(line)
+        if not m:
+            return None
+        out.append({"text": m.group(1), "terms": [t.strip() for t in m.group(2).split("|")]})
+    return out
+
+
+def words(text: str) -> list[str]:
+    """Normalised text as words: lower case, every character that is not a letter or a digit is a space."""
+    return re.sub(r"[\W_]+", " ", text.lower()).split()
+
+
+def term_found(term: str, text: str | list[str]) -> bool:
+    """A term starts a word of the text and its words follow in order; its last word is a prefix (docs/phase18-spec.md)."""
+    t, w = words(term), words(text) if isinstance(text, str) else text
+    if not t:
+        return False
+    n = len(t)
+    return any(w[i:i + n - 1] == t[:-1] and w[i + n - 1].startswith(t[-1]) for i in range(len(w) - n + 1))
+
+
+def answer_text(md: str) -> str:
+    """A question's Markdown below its Topic line (the build's md already lacks the key points and the Verified line)."""
+    return TOPIC.sub("", md, count=1)
+
+
 def tool_versions() -> dict:
     return json.loads(TOOL_VERSIONS.read_text(encoding="utf-8"))
 
@@ -129,10 +170,16 @@ def questions(topics: Path = TOPICS) -> tuple[list, list]:
                 ids[m.group(3)] = f.name
                 text, line = split_verified(body.strip())
                 verified = parse_verified(line) if line is not None else None
+                text, kp_lines = split_key_points(text)
+                key_points = parse_key_points(kp_lines) if kp_lines is not None else []
+                if key_points is None:
+                    problems.append(f"{f.name}: {m.group(3)} has a key-points line that does not match '- <text> {{term | term}}'")
+                    key_points = []
                 if line is not None and not verified:
                     problems.append(f"{f.name}: {m.group(3)} has a Verified line that does not match 'Verified: YYYY-MM-DD[, <Tool> <version>...]': {line}")
                 item = {"id": m.group(3), "file": f.stem, "topic": title, "section": section, "q": q, "body": text, "md": text,
-                        "slug": m.group(1), "tier": m.group(2), "verified": verified}
+                        "slug": m.group(1), "tier": m.group(2), "verified": verified,
+                        "keyPoints": key_points}
                 starter = STARTER.search(item["body"])
                 sql_task = bool(starter and re.search(r"^```sql\s*$", starter.group(0), re.M))
                 if seed and (sql_task or "```sql" in body):
@@ -151,7 +198,8 @@ def questions(topics: Path = TOPICS) -> tuple[list, list]:
 def data_version(qs: list, root: Path = ROOT) -> str:
     """The question set's label: commit date of the newest change to topics/, then a hash of ids, titles, bodies and Verified lines
     (docs/phase6-spec.md, Words used here; docs/phase11-spec.md, section 1). Without git history the date part is "local"."""
-    h = hashlib.sha256(json.dumps(sorted((q["id"], q["q"], q["md"], q.get("verified")) for q in qs), ensure_ascii=False).encode()).hexdigest()[:12]
+    h = hashlib.sha256(json.dumps(sorted((q["id"], q["q"], q["md"], q.get("verified")) + ((q["keyPoints"],) if q.get("keyPoints") else ()) for q in qs),
+                                  ensure_ascii=False).encode()).hexdigest()[:12]
     try:
         day = subprocess.run(["git", "log", "-1", "--format=%cs", "--", "topics"], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
@@ -173,7 +221,7 @@ def app_version(root: Path = ROOT):
 def questions_json(qs: list, version: str) -> str:
     """Idea 71: the questions as a reusable data file, bodies as written in topics/ (no run marks)."""
     rows = [{"id": q["id"], "title": q["q"], "topic": q["slug"], "tier": q["tier"], "file": q["file"], "section": q["section"], "body": q["md"],
-             "verified": q.get("verified")}
+             "verified": q.get("verified"), "keyPoints": q.get("keyPoints", [])}
             for q in sorted(qs, key=lambda q: q["id"])]
     return json.dumps({"dataVersion": version, "license": "CC BY-SA 4.0", "source": REPO_URL, "questions": rows}, ensure_ascii=False, indent=1) + "\n"
 

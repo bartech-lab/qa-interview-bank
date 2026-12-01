@@ -322,5 +322,62 @@ class VerifiedLine(Base):
         self.assertEqual(self.missing(out), 0, out)
 
 
+# ---- Phase 18, FM131 and FM138: key points (docs/phase18-spec.md). Written from the spec only. ----
+def kp_question(qid, title, say, points, *, after_verified=False, between=None, source="https://example.com/doc"):
+    """One question with a key-points block. `points` is a list of (text, [terms]); the line is "- text {t1 | t2}".
+    after_verified puts the block after the Verified line; between puts one line between the block and the Verified line."""
+    lines = [f"- {text} {{{' | '.join(terms)}}}" if terms is not None else f"- {text}" for text, terms in points]
+    kp = "**Key points:**\n" + "\n".join(lines) + "\n"
+    head = f"### {title}\n\nTopic: pw-core | Core | id: {qid}\n\n**Say:** {say}\n\n**Source:** {source}\n\n"
+    if after_verified:
+        return head + CHECKED + "\n\n" + kp
+    return head + kp + "\n" + (between + "\n\n" if between else "") + CHECKED + "\n"
+
+
+CONTROL = ("Control point", ["spoken"])   # always found: the say text of kp_question calls below starts with "A spoken answer"
+
+
+class KeyPoints(Base):
+    def run_one(self, text, other=None):
+        blocks = [block("q9001", "Fine one?")] + ([other] if other else []) + [text]
+        p = self.write("kp.md", doc(*blocks))
+        return self.run_tool(p)
+
+    def test_fm138_a_valid_block_passes_from_2_to_6_points_and_a_3_letter_term(self):
+        for n in (2, 6):
+            with self.subTest(points=n):
+                pts = [(f"Point {i}", ["spoken"]) for i in range(n)]
+                code, out = self.run_one(kp_question("q9002", "Valid block?", "A spoken answer.", pts))
+                self.assertEqual(code, 0, out)
+        code, out = self.run_one(kp_question("q9002", "Three letters?", "A spoken answer about dns.", [("Names", ["dns"]), CONTROL]))
+        self.assertEqual(code, 0, out)
+
+    def test_fm138_each_content_rule_broken_once_fails_that_question_only(self):
+        spoken = "A spoken answer."
+        cases = {
+            "rule 1: block after the Verified line": kp_question("q9002", "Late block?", spoken, [CONTROL, ("Another", ["answer"])], after_verified=True),
+            "rule 1: a line between the block and the Verified line": kp_question("q9002", "Gap block?", spoken, [CONTROL, ("Another", ["answer"])], between="**Trap:** a late trap"),
+            "rule 1: a point line without {terms}": kp_question("q9002", "No braces?", spoken, [CONTROL, ("Another", None)]),
+            "rule 2: 1 point": kp_question("q9002", "One point?", spoken, [CONTROL]),
+            "rule 2: 7 points": kp_question("q9002", "Seven points?", spoken, [(f"Point {i}", ["spoken"]) for i in range(7)]),
+            "rule 2: a 2-letter term": kp_question("q9002", "Short term?", "A spoken answer about ab.", [CONTROL, ("Short", ["ab"])]),
+            "rule 3: a point not in the answer": kp_question("q9002", "Missing point?", spoken, [CONTROL, ("Absent", ["zebra"])]),
+            "rule 4: a point found in the title": kp_question("q9002", "Why does Playwright retry?", "A spoken answer about playwright.", [CONTROL, ("The tool", ["playwright"])]),
+        }
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                code, out = self.run_one(text)
+                self.assertEqual(code, 1, out)
+                self.assertIn("q9002", out)
+                self.assertNotIn("q9001", out)
+                if "after the Verified" not in name:   # the old Verified-last rule already fails that one, with its own message
+                    self.assertRegex(out, r"(?i)key", "the message names the key points")
+
+    def test_fm138_the_title_rule_names_the_question_when_the_point_is_only_in_the_title(self):
+        # control for rule 4: the same point, with a title that does not hold the term, passes
+        code, out = self.run_one(kp_question("q9002", "Why does a tool retry?", "A spoken answer about playwright.", [CONTROL, ("The tool", ["playwright"])]))
+        self.assertEqual(code, 0, out)
+
+
 if __name__ == "__main__":
     unittest.main()

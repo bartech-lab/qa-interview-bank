@@ -1,0 +1,120 @@
+# Phase 18 spec: grading without AI (session J1, ideas 78 and 103)
+
+The contract for session J1, built on the branch `j1-grading`. Tests are written from this file and the older specs, not from the code. Rules from `docs/phase2-spec.md` to `docs/phase20-spec.md` still apply. No class or id that an existing test selects is renamed.
+
+## What it does
+
+- **Idea 78, key points.** A question can carry a short list of key points. In the Mock interview, after the learner typed an answer and pressed Show answer, the page lists the question's key points and marks each as **found in your answer** or **not found**. It matches words; it does not judge whether the answer is right, and the page says so.
+- **Idea 103, a structure checklist for "How would you test X" questions.** The same mechanism, with one fixed list of five angles for every question whose title starts with "How would you test". The five angles are the five testing frameworks James Whittaker saw in Google interviews ("Interviewing Insights and Test Frameworks", Google Testing Blog, 2010-01-05, https://testing.googleblog.com/2010/01/interviewing-insights-and-test.html). The post describes them and does not rank them, so the page shows which angles the answer touched, not a score.
+- **Content in this phase:** key points for the 76 Core questions of `01-playwright`. The other Core questions (194) get theirs in later runs, one topic file at a time: 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13.
+
+Not in this phase: a saved grade, a key-point view outside the Mock interview, key points in the Anki file.
+
+## Words used here
+
+- **Answer text**: the question's Markdown below its `Topic:` line, without the key-points block and the Verified line.
+- **Normalised text**: the text in lower case, with every character that is not a letter or a digit replaced by a space, and runs of spaces collapsed to one. `Web-first` and `` `web first` `` both become `web first`; `re-reads` becomes `re reads`.
+- **A term is found in a text** when the normalised term starts a word of the normalised text and the following words match in order. A term is a word prefix: `retr` is found in "it retries"; `wait` is not found in "await" (it does not start a word there). A term of several words must match word for word, with the last word as a prefix: `auto wait` is found in "auto-waiting".
+- **A key point is found** when at least one of its terms is found.
+- In code: `build.words(text)` gives the normalised words, `build.term_found(term, text)` says whether a term is found (`tools/build.py`); the page has the same rule in `src/js/mock.js`. FM131's rows test the matcher itself, so a row may use a term the content check would refuse (`5 s` is under 3 characters).
+
+## The key-points block
+
+In a topic file, the block goes right before the Verified line, which stays the question's last line:
+
+```
+**Key points:**
+- Retries the check until it passes or the timeout ends {retr | until | re-read}
+- The default expect timeout is 5 seconds {5 second | expect timeout}
+
+Verified: 2026-11-30, Playwright 1.65.1
+```
+
+- One line per key point: `- `, the text shown to the learner, a space, then `{` terms separated by ` | ` `}` at the end of the line.
+- 2 to 6 key points per question. Each term has at least 3 letters or digits after normalising.
+- The text shown may contain backticks (shown as code) but no `{` or `}`.
+
+Content check rules (`tools/content_check.py`), each a failure:
+
+1. A block that does not match the format above, or is not right before the Verified line (or the question's end, if it has none).
+2. Fewer than 2 or more than 6 key points; a term shorter than 3 characters.
+3. A key point that is not found in its own question's answer text (the model answer must cover its own points).
+4. A key point that is found in the question's title alone (a term like `playwright` would mark every answer).
+
+## Data
+
+- The build strips the block, as it strips the Verified line. `md` (the `body` in `questions.json`), `q` and `verified` stay byte-identical to a build without the block.
+- `questions.json` gets one added field per question, `keyPoints`: a list of `{ "text": string, "terms": [string] }`, empty when the question has none. Existing fields keep their names, types and meaning (`docs/stability.md`).
+- The data version's hash covers the key points, so the page and its offline copy refresh when they change.
+- Not counted as a change: the release notes' Changed list compares `q` and `md` only, so a question that only gains key points is not listed as changed.
+- The Anki file is unchanged: the same note ids, fields and text for every question.
+- Nothing new is saved in the browser. Typed Mock answers stay in memory only, as before.
+
+## In the Mock interview
+
+After Show answer, under "Your answer" (when shown) and before the model answer:
+
+- A question with key points shows a box `#mock-keys` headed **Key points**. Each point is a list item.
+  - Something typed: each item carries the mark "found in your answer" (class `found`) or "not found" (class `missing`), as text, not colour alone. The heading reads `Key points: N of M found in your answer`.
+  - Nothing typed (empty or only spaces): the list shows without marks and without a count; the heading stays `Key points`.
+  - Under the list, one muted line: `Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.`
+- A question whose title starts with "How would you test" (case-insensitive) shows a box `#mock-angles` headed **Five angles testers take**, with the five angles below, marked the same way (`N of 5 touched` when something was typed). Its last line links the post. A question can show both boxes.
+- The boxes do not change the rating buttons, the timer, the times table or Copy my answers.
+
+The five angles (text shown, then terms):
+
+| Framework | Text shown | Terms |
+|---|---|---|
+| Input Domain | Inputs: which values matter, and how they relate | `input`, `value`, `data`, `parameter`, `field` |
+| Divide and Conquer | Features: split it into parts and order them | `feature`, `part`, `component`, `area`, `split`, `break it down`, `priorit` |
+| Fishbowl | Watching: use it and observe the visible results | `observe`, `watch`, `output`, `result`, `log`, `monitor`, `measure` |
+| Storybook | Stories: real users doing real work, main path first | `user`, `scenario`, `journey`, `story`, `flow`, `use case`, `who use`, `customer` |
+| Pessimist | Edge cases: bad input, bad data, broken setups | `edge`, `negative`, `invalid`, `error`, `boundar`, `fail`, `wrong`, `misconfig`, `broken` |
+
+The terms are checked against the bank's own "How would you test" answers (section "Checklist check" below).
+
+## Failure modes
+
+| FM | Case | Expected |
+|---|---|---|
+| FM131 | Matching table: `retr` in "it retries"; `wait` in "await"; `auto wait` in "auto-waiting"; `web first` in "`web-first`"; `5 s` in "5 seconds"; `5 s` in "15 s"; `toBeVisible` in "tobevisible()"; `Ü` terms (`überprüf` in "Überprüfung") | found, not found, found, found, found, not found, found, found |
+| FM132 | Mock, a question given 3 key points, typed text matching 2 | `Key points: 2 of 3 found in your answer`; 2 items `found`, 1 `missing`, each with its words |
+| FM133 | Mock, the same question, nothing typed (and only spaces) | `Key points` heading, 3 items, no marks, no count |
+| FM134 | Mock, a question with no key points | no `#mock-keys` |
+| FM135 | Mock, a "How would you test" question, typed text touching inputs and edge cases | `#mock-angles` shows `2 of 5 touched`, the two items marked; the link opens the 2010 post |
+| FM136 | Mock, a question whose title does not start with "How would you test" (for example "Why would you test X") | no `#mock-angles` |
+| FM137 | Build: a topic file with a key-points block | `md`, `q` and `verified` equal the same file without the block; `keyPoints` holds the points in order |
+| FM138 | Content check: each of rules 1 to 4 broken once (block after the Verified line, 1 point, a 2-letter term, a point not in the answer, a point found in the title) | one failure each, naming the question id |
+| FM139 | Typed text with HTML (`<img src=x onerror=alert(1)>`) | shown as text, no element made, no dialog |
+
+Breaks each test must fail on (one line each):
+
+1. Raw substring matching instead of word start (FM131 `wait`/`await`, FM132 if its text is built for it).
+2. The mark from the typed text inverted, or counted from the model answer (FM132).
+3. Marks shown when nothing is typed (FM133).
+4. The block left in `md` (FM137).
+5. Content rule 3 or 4 removed (FM138).
+6. The title test for the checklist dropped, so every question shows it (FM136).
+
+## Checklist check
+
+Run once in this session over the "How would you test" questions' own answers (09 q-id of "a Flutter app", 10 "tenant isolation", 04 "data stored in a document database", 08 "a chatbot" and "guardrails", 05 "a login page", "an elevator", "a pencil", "a checkout flow", "a search box"), recording which angles each answer touches. The result is in the review log below; a model answer that misses an angle is not changed (J1 changes no answer text).
+
+## Review log
+
+Checklist check, 2026-12-01 (archpc, the angles' terms run over each answer's Say and over its whole answer text). Angles touched, of 5:
+
+| Question | Say | Whole answer | Say misses |
+|---|---|---|---|
+| q0491 data in a document database | 1 | 1 | Features, Watching, Stories, Edge |
+| q0532 a login page | 5 | 5 | none |
+| q0533 an elevator | 3 | 3 | Inputs, Features |
+| q0534 a pencil | 1, 2 with `who use` | 4 | Inputs, Watching, Edge |
+| q0535 a checkout flow | 4 | 5 | Watching |
+| q0536 a search box | 4 | 4 | Features |
+| q0814 a chatbot | 3 | 4 | Watching, Edge |
+| q0826 guardrails on an LLM feature | 5 | 5 | none |
+| q0874 a Flutter app | 0 | 2 | all five |
+| q0936 tenant isolation | 2 | 5 | Features, Watching, Stories |
+
+Found on the way: `who use` added to Stories after q0534's "who uses it (a child, an artist, an office)" showed as not touched. q0874 and q0491 are tool questions (test levels, document shape), where the five angles fit loosely; they keep the box, since the title rule is the spec's and J1 changes no answer. No answer text was changed.

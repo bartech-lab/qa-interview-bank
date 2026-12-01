@@ -7,7 +7,9 @@ Fails (exit 1, naming file, line and id) when:
 - a **Source:** part holds a link that does not start with http:// or https://;
 - the Verified line (docs/phase11-spec.md, section 6) is not the question's last line, does not match its format, names a date
   that does not exist or lies after today, names a tool not in src/tool-versions.json or a version above the table's entry;
-- a question has no Verified line (gate 4 is met, so every topic file is a reviewed file).
+- a question has no Verified line (gate 4 is met, so every topic file is a reviewed file);
+- a key-points block (docs/phase18-spec.md) that is not right before the Verified line or does not match its format, has fewer
+  than 2 or more than 6 points or a term under 3 characters, or holds a point its own answer does not contain or its title does.
 Prints how many questions lack Trap, Full process, Follow-ups, Source and the Verified line, as information only.
 
 Usage: python3 tools/content_check.py [file.md ...]   (default: every topics/*.md)
@@ -86,6 +88,28 @@ def verified_problems(body: str, tools: dict) -> list[str]:
     return out
 
 
+def key_point_problems(title: str, body: str) -> list[str]:
+    """What is wrong with the question's key-points block (docs/phase18-spec.md, rules 1 to 4), or [] when it is fine or absent."""
+    text, _ = build.split_verified(body.rstrip())
+    text, lines = build.split_key_points(text)
+    if re.search(r"^\*\*Key points:\*\*", text, re.M):
+        return ["a key-points block that is not right before the Verified line (or the question's end)"]
+    if lines is None:
+        return []
+    points = build.parse_key_points(lines)
+    if points is None:
+        return ["a key-points line that does not match '- <text> {term | term}'"]
+    out = [] if 2 <= len(points) <= 6 else [f"{len(points)} key points; a block has 2 to 6"]
+    answer, head = build.words(build.answer_text(text)), build.words(title)
+    for p in points:
+        out += [f"key point {p['text']!r}: term {t!r} is shorter than 3 characters" for t in p["terms"] if len("".join(build.words(t))) < 3]
+        if not any(build.term_found(t, answer) for t in p["terms"]):
+            out.append(f"key point {p['text']!r} is not found in its own answer")
+        if any(build.term_found(t, head) for t in p["terms"]):
+            out.append(f"key point {p['text']!r} is found in the title alone")
+    return out
+
+
 def main(argv: list[str]) -> int:
     files = [Path(a) for a in argv] or sorted((ROOT / "topics").glob("*.md"))
     problems, titles, missing, total, unverified, tools = [], {}, {k: 0 for k in OPTIONAL}, 0, 0, build.tool_versions()
@@ -109,6 +133,7 @@ def main(argv: list[str]) -> int:
                 if not re.match(r"https?://", link):
                     problems.append(f"{where}: Source link does not start with http:// or https://: {link}")
             problems += [f"{where}: {p}" for p in verified_problems(body, tools)]
+            problems += [f"{where}: {p}" for p in key_point_problems(title, body)]
             unverified += not build.VERIFIED.search(body.rstrip())
             for k in OPTIONAL:
                 if not re.search(rf"^\*\*{re.escape(k)}:\*\*", body, re.M):
