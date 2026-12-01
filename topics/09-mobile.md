@@ -226,6 +226,12 @@ Topic: mobile-general | Standard | id: q0848
 
 **Source:** https://developer.android.com/training/app-links
 
+**Key points:**
+- Custom scheme links and verified links for your own domain {custom scheme | verified | own domain | intent filter}
+- Try installed or not, running or killed, logged in or out {not installed | kill | logged out | cold start}
+- Check target screen, data, and bad or expired links {expired | bad link | invalid | target screen}
+- Appium mobile deepLink beats typing the URL in a browser {appium | mobile deep | typing the url}
+
 Verified: 2026-12-01
 
 ### How do you test offline mode and bad network conditions?
@@ -277,6 +283,14 @@ Topic: mobile-general | Standard | id: q0850
 
 **Source:** https://developer.android.com/tools/adb
 
+**Key points:**
+- Install the previous store version, then update over it {previous build | previous store | install over | over it | upgrade | on top of}
+- Data, login and settings survive {survive | persist | preserv | kept | retain}
+- Database migration works {migration | schema | old data}
+- Skipping versions {skip | two versions back}
+- Forced update screen when too old {forced update | force update | minimum version | too old}
+- Clean reinstall {clean reinstall | clean install | fresh install | uninstall}
+
 Verified: 2026-12-01
 
 ### How do TestFlight and Play Console testing tracks work?
@@ -302,6 +316,13 @@ Topic: mobile-general | Standard | id: q0851
 
 **Source:** https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
 
+**Key points:**
+- Internal testers: up to 100 people from your team {100 internal | 100 tester | 100 people | hundred}
+- External testers: up to 10,000 {10 000 | 10000 | ten thousand | 10k}
+- The first external build goes through a light review {app review | beta review | light review | first build}
+- Google Play has closed and open tracks after internal {closed | open track | open testing}
+- Promote the same signed build, as in production {promot | same build | signed build | same signed}
+
 Verified: 2026-12-01
 
 ### How do you collect device logs and crash information when a mobile test fails?
@@ -325,6 +346,12 @@ Topic: mobile-general | Standard | id: q0852
 **Trap:** Attaching only a screenshot of the error toast.
 
 **Source:** https://developer.android.com/tools/logcat
+
+**Key points:**
+- Android: adb logcat, filtered by package or priority {logcat | adb}
+- iOS: Console app, Xcode device logs, TestFlight crash feedback {console app | xcode | testflight}
+- On failure save a screenshot, page source or recording {screenshot | page source | screen record | video}
+- Bug report states device model, OS version and build number {os version | build number | device model | app version}
 
 Verified: 2026-12-01
 
@@ -468,6 +495,14 @@ Topic: mobile-general | Standard | id: q0856
 
 **Source:** https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
 
+**Key points:**
+- Pyramid: most checks at unit and API level {pyramid | unit and api | api level | unit level}
+- Critical-path E2E on emulators and simulators per merge {critical path | emulator | simulator | virtual device}
+- Wider run on real devices before the weekly release {real device | real phone | physical device}
+- Device farm for smoke runs on the long-tail profiles {device farm | long tail | smoke | tier}
+- Beta build via TestFlight and the internal track first {testflight | internal track | beta}
+- Monitoring and crash reporting after release {crash report | monitor | rollback | hotfix}
+
 Verified: 2026-12-01
 
 ### How do you test mobile web, and what does device emulation in a browser miss?
@@ -503,6 +538,13 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/emulation
 
+**Key points:**
+- Desktop browser emulates viewport, user agent, touch and geolocation {viewport | user agent | descriptor | geolocation}
+- Playwright device descriptors in the project config {playwright | project config | iphone 13}
+- Fast and good for layout and responsive checks in CI {responsive | layout | breakpoint}
+- Confirm on real devices {real device | real phone | real iphone | physical device | actual device}
+- It misses the real mobile engine and hardware, such as the virtual keyboard {mobile engine | real engine | hardware | virtual keyboard | webkit}
+
 Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What would you check for mobile app performance?
@@ -527,6 +569,14 @@ Topic: mobile-general | Standard | id: q0858
 **Trap:** Testing performance only on a fast emulator on a fast laptop.
 
 **Source:** https://developer.android.com/topic/performance/issues/launch-time
+
+**Key points:**
+- Cold start and warm start times {cold start | warm start | startup | start up | launch time}
+- Frame drops while scrolling long lists {frame drop | dropped frame | frame rate | jank | scroll}
+- Memory growth over a long session points to a leak {memory | leak}
+- Battery use and drain {battery | drain}
+- Platform profilers: Android Studio Profiler, Xcode Instruments {profiler | instruments | android studio}
+- Measure on a real mid-range device, not a flagship {mid range | midrange | real device | flagship}
 
 Verified: 2026-12-01
 
