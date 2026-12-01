@@ -18,6 +18,8 @@ Topic: agile | Core | id: q0940
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What are the Scrum events, and how long is each one?
 
 Topic: agile | Core | id: q0941
@@ -40,6 +42,8 @@ Topic: agile | Core | id: q0941
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### Who is in a Scrum Team, and what is each person accountable for?
 
 Topic: agile | Core | id: q0942
@@ -55,6 +59,8 @@ Topic: agile | Core | id: q0942
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What are the Scrum artifacts, and what is the commitment behind each?
 
 Topic: agile | Core | id: q0943
@@ -68,6 +74,8 @@ Topic: agile | Core | id: q0943
 **Trap:** Saying "burndown chart" or "user stories" are artifacts. They are techniques some teams use, not Scrum artifacts.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### What is the Sprint Goal, and what happens when the scope changes mid-Sprint?
 
@@ -83,6 +91,8 @@ Topic: agile | Core | id: q0944
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What does a tester do in Sprint Planning, refinement and the Daily Scrum?
 
 Topic: agile | Standard | id: q0945
@@ -96,6 +106,8 @@ Topic: agile | Standard | id: q0945
 **Trap:** Describing QA as a phase after development inside the Sprint. That is a mini waterfall, and it produces a pile of untested items on the last day.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### How does testing fit into a Scrum sprint, from day one to the last day?
 
@@ -118,6 +130,8 @@ Topic: agile | Standard | id: q0946
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What is the Definition of Done, and who owns it?
 
 Topic: agile | Standard | id: q0947
@@ -131,6 +145,8 @@ Topic: agile | Standard | id: q0947
 **Trap:** Confusing the DoD with acceptance criteria. Acceptance criteria are specific to one story. The DoD applies to every item.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### Definition of Done, Definition of Ready and acceptance criteria: what is the difference?
 
@@ -147,6 +163,8 @@ Topic: agile | Standard | id: q0948
 
 **Source:** https://www.atlassian.com/agile/project-management/definition-of-done
 
+Verified: 2026-12-01
+
 ### What makes a good acceptance criterion, and how do you write one?
 
 Topic: agile | Standard | id: q0949
@@ -160,6 +178,8 @@ Topic: agile | Standard | id: q0949
 **Trap:** Writing criteria that describe the implementation ("uses a Redis cache"). Criteria say what the user or the system must do, so the team can pick the solution.
 
 **Source:** https://www.atlassian.com/work-management/project-management/acceptance-criteria
+
+Verified: 2026-12-01
 
 ### How do you estimate testing effort in a sprint or for a feature?
 
@@ -176,6 +196,8 @@ Topic: agile | Standard | id: q0950
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### How many tests, or automation stories, do you automate per sprint?
 
 Topic: agile | Standard | id: q0951
@@ -189,6 +211,8 @@ Topic: agile | Standard | id: q0951
 **Trap:** Answering with a figure such as "ten tests per sprint". It shows you optimise for count.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### What is the Sprint Retrospective for, and how do you make it useful?
 
@@ -204,6 +228,8 @@ Topic: agile | Standard | id: q0952
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What is the Product Backlog and what is refinement?
 
 Topic: agile | Standard | id: q0953
@@ -218,6 +244,8 @@ Topic: agile | Standard | id: q0953
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### How do you deal with bugs in an agile team?
 
 Topic: agile | Standard | id: q0954
@@ -231,6 +259,8 @@ Topic: agile | Standard | id: q0954
 **Trap:** Saying QA decides what gets fixed. QA informs. The Product Owner orders.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ## Kanban, and Scrum versus Kanban
 
@@ -250,6 +280,8 @@ Topic: agile | Standard | id: q0955
 
 **Source:** https://kanbanguides.org/english/
 
+Verified: 2026-12-01
+
 ### What is a WIP limit, and why use one?
 
 Topic: agile | Standard | id: q0956
@@ -263,6 +295,8 @@ Topic: agile | Standard | id: q0956
 **Trap:** Saying the limit is a target to fill. It is a ceiling. Staying below it is fine.
 
 **Source:** https://www.atlassian.com/agile/kanban/wip-limits
+
+Verified: 2026-12-01
 
 ### The Testing column has a WIP limit of 3 and holds 3 items. What should happen, and what happens to cycle time if the team raises the limit to clear the queue faster?
 
@@ -283,6 +317,8 @@ Topic: agile | Standard | id: q0957
 
 **Source:** https://kanbanguides.org/english/
 
+Verified: 2026-12-01
+
 ### What are lead time, cycle time, throughput and work item age?
 
 Topic: agile | Standard | id: q0958
@@ -298,6 +334,8 @@ Topic: agile | Standard | id: q0958
 
 **Source:** https://kanbanguides.org/english/
 
+Verified: 2026-12-01
+
 ### What is a Definition of Workflow, and what is a Kanban board?
 
 Topic: agile | Standard | id: q0959
@@ -312,6 +350,8 @@ Topic: agile | Standard | id: q0959
 
 **Source:** https://kanbanguides.org/english/
 
+Verified: 2026-12-01
+
 ### How does testing work in Kanban compared with Scrum?
 
 Topic: agile | Standard | id: q0960
@@ -325,6 +365,8 @@ Topic: agile | Standard | id: q0960
 **Trap:** Saying Kanban has no testing discipline because it has no events. Policies, not events, hold the quality bar.
 
 **Source:** https://kanbanguides.org/english/
+
+Verified: 2026-12-01
 
 ### What is the difference between Scrum and Kanban? (the clear comparison)
 
@@ -354,6 +396,8 @@ Topic: agile | Standard | id: q0961
 
 **Source:** https://www.atlassian.com/agile/kanban/kanban-vs-scrum
 
+Verified: 2026-12-01
+
 ### Can a team work in Scrum and Kanban at once, and what is Scrumban?
 
 Topic: agile | Standard | id: q0962
@@ -366,6 +410,8 @@ Topic: agile | Standard | id: q0962
 **Trap:** Calling any mix "Scrum". The Guide says the result of using only parts is not Scrum.
 
 **Source:** https://kanbanguides.org/english/
+
+Verified: 2026-12-01
 
 ## Scaling and SAFe at a concept level
 
@@ -384,6 +430,8 @@ Topic: agile | Standard | id: q0963
 
 **Source:** https://framework.scaledagile.com/agile-release-train
 
+Verified: 2026-12-01
+
 ### What is PI Planning, and what does it produce?
 
 Topic: agile | Standard | id: q0964
@@ -397,6 +445,8 @@ Topic: agile | Standard | id: q0964
 
 **Source:** https://framework.scaledagile.com/pi-planning
 
+Verified: 2026-12-01
+
 ### How do you test in a large multi-team program, where teams depend on each other?
 
 Topic: agile | Standard | id: q0965
@@ -409,6 +459,8 @@ Topic: agile | Standard | id: q0965
 **Trap:** Assuming that every team passing its own tests means the product works.
 
 **Source:** https://framework.scaledagile.com/agile-release-train
+
+Verified: 2026-12-01
 
 ## Release management, go/no-go, feature flags and rollback
 
@@ -435,6 +487,8 @@ Topic: release | Standard | id: q0966
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
+Verified: 2026-12-01
+
 ### Could a failing test block a release, and who can override it?
 
 Topic: release | Standard | id: q0967
@@ -447,6 +501,8 @@ Topic: release | Standard | id: q0967
 **Trap:** "We re-run until green". That teaches the team to ignore red.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ### A developer wants to skip a failing test and release. What do you do?
 
@@ -473,6 +529,8 @@ Topic: release | Standard | id: q0968
 
 **Source:** DORA metrics guide: https://dora.dev/guides/dora-metrics/ ; Martin Fowler, Feature Toggles: https://martinfowler.com/articles/feature-toggles.html
 
+Verified: 2026-12-01
+
 ### A feature lands on Friday for a Monday release. How do you decide what to test first?
 
 Topic: release | Standard | id: q0969
@@ -486,6 +544,8 @@ Topic: release | Standard | id: q0969
 **Trap:** Running all cases in a fixed order. With limited time, order is the strategy.
 
 **Source:** https://sre.google/sre-book/embracing-risk/
+
+Verified: 2026-12-01
 
 ### What is a feature flag, and how do you test with flags?
 
@@ -509,6 +569,8 @@ Topic: release | Standard | id: q0970
 
 **Source:** https://martinfowler.com/articles/feature-toggles.html
 
+Verified: 2026-12-01
+
 ### What is a canary release, and how is it different from blue-green and from A/B testing?
 
 Topic: release | Standard | id: q0971
@@ -524,6 +586,8 @@ Topic: release | Standard | id: q0971
 
 **Source:** https://martinfowler.com/bliki/CanaryRelease.html
 
+Verified: 2026-12-01
+
 ### How do you test an A/B test, and what do you check as QA?
 
 Topic: release | Standard | id: q0972
@@ -538,6 +602,8 @@ Topic: release | Standard | id: q0972
 
 **Source:** https://martinfowler.com/articles/feature-toggles.html
 
+Verified: 2026-12-01
+
 ### What is your rollback plan, and what makes a release safe to undo?
 
 Topic: release | Standard | id: q0973
@@ -551,6 +617,8 @@ Topic: release | Standard | id: q0973
 **Trap:** Assuming rollback is always free. Schema and data changes break it.
 
 **Source:** https://martinfowler.com/bliki/BlueGreenDeployment.html
+
+Verified: 2026-12-01
 
 ### How does a hotfix process work, and what does QA do in it?
 
@@ -574,6 +642,8 @@ Topic: release | Standard | id: q0974
 
 **Source:** https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow
 
+Verified: 2026-12-01
+
 ### Tell me about a time you found a critical bug late in the release cycle.
 
 Topic: release | Standard | id: q0975
@@ -586,6 +656,8 @@ Topic: release | Standard | id: q0975
 **Trap:** Telling a heroic story where QA alone saves the release. Seniors describe the team process.
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
+
+Verified: 2026-12-01
 
 ### Tell me about prioritising testing for a large release with many components and not enough time.
 
@@ -600,6 +672,8 @@ Topic: release | Standard | id: q0976
 
 **Source:** https://sre.google/sre-book/embracing-risk/
 
+Verified: 2026-12-01
+
 ### How do you alert the team about release and daily test runs?
 
 Topic: release | Standard | id: q0977
@@ -613,6 +687,8 @@ Topic: release | Standard | id: q0977
 
 **Source:** https://dora.dev/guides/dora-metrics/
 
+Verified: 2026-12-01
+
 ### What do you do when a release goes wrong in production?
 
 Topic: release | Standard | id: q0978
@@ -625,6 +701,8 @@ Topic: release | Standard | id: q0978
 **Trap:** Naming the developer who wrote the bug as the cause.
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
+
+Verified: 2026-12-01
 
 ## Quality metrics, DORA and OKRs
 
@@ -643,6 +721,8 @@ Topic: metrics | Standard | id: q0979
 
 **Source:** https://dora.dev/guides/dora-metrics/
 
+Verified: 2026-12-01
+
 ### What QA metrics would you report to management, and how do you present them?
 
 Topic: metrics | Standard | id: q0980
@@ -656,6 +736,8 @@ Topic: metrics | Standard | id: q0980
 **Trap:** Sending a dashboard with twenty numbers and no conclusion.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ### What are DORA metrics?
 
@@ -671,6 +753,8 @@ Topic: metrics | Standard | id: q0981
 
 **Source:** https://dora.dev/guides/dora-metrics/
 
+Verified: 2026-12-01
+
 ### What is an escaped defect, and how do you use the number?
 
 Topic: metrics | Standard | id: q0982
@@ -684,6 +768,8 @@ Topic: metrics | Standard | id: q0982
 **Trap:** Using escaped defects to rank testers.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ### What is flake rate, and how do you measure it?
 
@@ -699,6 +785,8 @@ Topic: metrics | Standard | id: q0983
 
 **Source:** https://dora.dev/guides/dora-metrics/
 
+Verified: 2026-12-01
+
 ### Is code coverage a good metric?
 
 Topic: metrics | Standard | id: q0984
@@ -711,6 +799,8 @@ Topic: metrics | Standard | id: q0984
 **Trap:** Defending a target such as 80%.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ### Have you worked with OKRs, and what do you think of them?
 
@@ -726,6 +816,8 @@ Topic: metrics | Standard | id: q0985
 
 **Source:** https://rework.withgoogle.com/en/guides/set-goals-with-okrs
 
+Verified: 2026-12-01
+
 ### The suite takes six hours and leadership wants it in thirty minutes. What do you do?
 
 Topic: metrics | Standard | id: q0986
@@ -738,6 +830,8 @@ Topic: metrics | Standard | id: q0986
 **Trap:** Promising 30 minutes before measuring.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ## Leading and mentoring
 
@@ -753,6 +847,8 @@ Topic: lead-mentor | Core | id: q0987
 **Trap:** Claiming seven years of leading. Name the real form: for example part-time lead duties plus code ownership.
 
 **Source:** None official: this is practice, not a documented standard.
+
+Verified: 2026-12-01
 
 ### How do you mentor junior and mid-level QA engineers?
 
@@ -775,6 +871,8 @@ Topic: lead-mentor | Core | id: q0988
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
 
+Verified: 2026-12-01
+
 ### How do you review other people's tests?
 
 Topic: lead-mentor | Core | id: q0989
@@ -788,6 +886,8 @@ Topic: lead-mentor | Core | id: q0989
 **Trap:** Reviewing style only. A pretty test that cannot fail is the worst case.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
+
+Verified: 2026-12-01
 
 ### How do you interview and hire QA engineers?
 
@@ -803,6 +903,8 @@ Topic: lead-mentor | Core | id: q0990
 
 **Source:** None official: this is practice, not a documented standard.
 
+Verified: 2026-12-01
+
 ### How do you onboard a new QA engineer into your framework?
 
 Topic: lead-mentor | Core | id: q0991
@@ -815,6 +917,8 @@ Topic: lead-mentor | Core | id: q0991
 **Trap:** Handing over a wiki link and no first task.
 
 **Source:** None official: this is practice, not a documented standard.
+
+Verified: 2026-12-01
 
 ### Tell me about leading a cross-functional effort to improve product quality. What changed?
 
@@ -829,6 +933,8 @@ Topic: lead-mentor | Standard | id: q0992
 
 **Source:** None official: this is practice, not a documented standard.
 
+Verified: 2026-12-01
+
 ### Tell me about leading a post-mortem after a significant quality issue.
 
 Topic: lead-mentor | Standard | id: q0993
@@ -842,6 +948,8 @@ Topic: lead-mentor | Standard | id: q0993
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
+Verified: 2026-12-01
+
 ### What do you do when a team member disagrees with your technical decision?
 
 Topic: lead-mentor | Standard | id: q0994
@@ -854,6 +962,8 @@ Topic: lead-mentor | Standard | id: q0994
 **Trap:** Winning the argument. The goal is the best decision.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
+
+Verified: 2026-12-01
 
 ## Stakeholders, managers, clients and pushing back
 
@@ -872,6 +982,8 @@ Topic: stakeholders | Core | id: q0995
 
 **Source:** https://sre.google/sre-book/embracing-risk/
 
+Verified: 2026-12-01
+
 ### Tell me about a time you pushed back on a decision. How did you do it?
 
 Topic: stakeholders | Core | id: q0996
@@ -886,6 +998,8 @@ Topic: stakeholders | Core | id: q0996
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### Tell me about a time you disagreed with a peer or stakeholder on a quality approach.
 
 Topic: stakeholders | Core | id: q0997
@@ -899,6 +1013,8 @@ Topic: stakeholders | Core | id: q0997
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
+Verified: 2026-12-01
+
 ### Tell me about a time you presented technical information to non-technical people.
 
 Topic: stakeholders | Core | id: q0998
@@ -911,6 +1027,8 @@ Topic: stakeholders | Core | id: q0998
 **Trap:** Showing the tooling. They care about the outcome.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### How do you work with product managers and business analysts?
 
@@ -926,6 +1044,8 @@ Topic: stakeholders | Core | id: q0999
 
 **Source:** https://www.atlassian.com/work-management/project-management/acceptance-criteria
 
+Verified: 2026-12-01
+
 ### How do you work with clients directly, including UAT?
 
 Topic: stakeholders | Standard | id: q1000
@@ -938,6 +1058,8 @@ Topic: stakeholders | Standard | id: q1000
 **Trap:** Treating every client remark as a bug.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ### How do you keep a distributed, international team aligned?
 
@@ -952,6 +1074,8 @@ Topic: stakeholders | Standard | id: q1001
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### How do you handle conflicting priorities from several stakeholders?
 
 Topic: stakeholders | Standard | id: q1002
@@ -964,6 +1088,8 @@ Topic: stakeholders | Standard | id: q1002
 **Trap:** Saying yes to everyone and missing every date.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+Verified: 2026-12-01
 
 ## Analytical thinking, independence and problem solving
 
@@ -988,6 +1114,8 @@ Topic: soft-skills | Core | id: q1003
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
+Verified: 2026-12-01
+
 ### How do you work independently, and how do you manage automation work with no one directing it?
 
 Topic: soft-skills | Core | id: q1004
@@ -1000,6 +1128,8 @@ Topic: soft-skills | Core | id: q1004
 **Trap:** Working alone for weeks without review.
 
 **Source:** None official: this is practice, not a documented standard.
+
+Verified: 2026-12-01
 
 ### Describe your role and responsibilities at your last job.
 
@@ -1014,6 +1144,8 @@ Topic: soft-skills | Core | id: q1005
 
 **Source:** None official: this is practice, not a documented standard.
 
+Verified: 2026-12-01
+
 ### How do you decide what to do first when everything seems urgent?
 
 Topic: soft-skills | Core | id: q1006
@@ -1027,6 +1159,8 @@ Topic: soft-skills | Core | id: q1006
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### What do you do when you realise you made a mistake?
 
 Topic: soft-skills | Core | id: q1007
@@ -1038,6 +1172,8 @@ Topic: soft-skills | Core | id: q1007
 **Trap:** Saying "I never make mistakes", or a fake weakness.
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
+
+Verified: 2026-12-01
 
 ### How do you keep quality high in a fast-paced agile environment?
 
@@ -1051,6 +1187,8 @@ Topic: soft-skills | Standard | id: q1008
 **Trap:** Saying "more manual testing".
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+Verified: 2026-12-01
 
 ## Documentation
 
@@ -1067,6 +1205,8 @@ Topic: docs | Standard | id: q1009
 
 **Source:** https://diataxis.fr/
 
+Verified: 2026-12-01
+
 ### How do you structure documentation so it is useful?
 
 Topic: docs | Standard | id: q1010
@@ -1079,6 +1219,8 @@ Topic: docs | Standard | id: q1010
 **Trap:** One giant page with everything.
 
 **Source:** https://diataxis.fr/
+
+Verified: 2026-12-01
 
 ### How do you document a bug so a developer can act on it?
 
@@ -1093,6 +1235,8 @@ Topic: docs | Standard | id: q1011
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+Verified: 2026-12-01
+
 ### How do you document the test strategy for a new feature or product?
 
 Topic: docs | Standard | id: q1012
@@ -1105,3 +1249,5 @@ Topic: docs | Standard | id: q1012
 **Trap:** A 40-page template filled out once and never opened.
 
 **Source:** https://sre.google/sre-book/embracing-risk/
+
+Verified: 2026-12-01
