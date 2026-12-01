@@ -152,6 +152,13 @@ Topic: ai-tools | Standard | id: q0781
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (see LLM09:2025 Misinformation: overreliance on unverified output)
 
+**Key points:**
+- AI does not know the product's intent, so it cannot decide what correct means {intent | what correct | oracle | requirement}
+- It cannot see what is outside its context: a business rule, a past incident, a data quirk {context | business rule | incident}
+- It can be confidently wrong, so every output needs a check {confident | hallucinat | overconfiden}
+- It gives different answers on different runs, so it is a poor checker {different answer | nondetermin | non determin | inconsisten}
+- It can leak private data if you paste it in {leak | private | sensitive}
+
 Verified: 2026-11-30
 
 ### How do you use AI to analyse and migrate existing tests?
@@ -175,6 +182,13 @@ Topic: ai-tools | Standard | id: q0782
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Work on a small slice, one file at a time {one file | small slice | file by file | incremental}
+- Ask the agent what each test really asserts, and compare with what its name claims {assert | really check | name claim}
+- Run old and new tests side by side {side by side | old and new | in parallel}
+- A migrated test counts only if it fails on a deliberate break {mutat | deliberate break | seeded bug | planted bug}
+- Keep diffs small and commit per file so a wrong migration is easy to revert {revert | small diff | commit}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you use AI to find out why a test failed?
@@ -197,6 +211,12 @@ Topic: ai-tools | Standard | id: q0783
 
 **Source:** https://playwright.dev/docs/trace-viewer
 
+**Key points:**
+- Give the AI the evidence: trace, error and test code {trace | error message | screenshot}
+- Ask it to classify the failure: race, locator, overlay, data, environment or product bug {classif | categor | triage}
+- Treat the answer as a hypothesis, not the judge {hypothes | second pair | not the judge}
+- Reproduce it yourself with repeated runs to get a failure rate {repeat | reproduc | rerun | failure rate}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Generate a test strategy with an AI tool. Where does the AI's answer fail at scale?
@@ -212,6 +232,13 @@ Topic: ai-tools | Standard | id: q0784
 **Trap:** Handing in the AI strategy unchanged. A strategy is a set of choices, and an AI draft makes none.
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**Key points:**
+- The AI plan is generic and does not rank by risk {risk | rank | prioriti}
+- It does not know customer data, incidents or release cadence {incident | cadence | customer | context}
+- It ignores cost and proposes end-to-end tests where unit or API tests are faster {cost | end to end | e2e | unit}
+- Use it only to list candidates, then cut and rank them {candidate | brainstorm | draft}
+- Give every item an owner and an exit criterion {owner | exit criteri | acceptance criteri}
 
 Verified: 2026-11-30
 
@@ -262,6 +289,13 @@ Topic: ai-tools | Standard | id: q0787
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM02 Sensitive Information Disclosure)
 
+**Key points:**
+- Secrets: API keys, tokens, credentials {secret | api key | token | credential | password}
+- Customer and personal data {customer | personal | pii | private}
+- Use synthetic or scrubbed data {synthetic | scrub | anonymi | redact | fake}
+- Scrub real data with rules, then a model detector, then manual sampling {detector | rule based | by hand | sample}
+- Keep credentials outside the project folder and add permission deny rules {deny rule | outside the project | project folder | permission}
+
 Verified: 2026-11-30
 
 ### What is your honest experience with Cursor and Copilot?
@@ -276,6 +310,13 @@ Topic: ai-tools | Standard | id: q0788
 **Trap:** Saying Cursor is your daily driver. It is not, and the interviewer may ask a follow-up that exposes it.
 
 **Source:** https://docs.github.com/en/copilot
+
+**Key points:**
+- Copilot gives quick inline completion, Cursor an agent in the editor {inline | completion | autocomplet | editor}
+- Claude Code is a terminal agent that runs tests and reads failures {terminal | claude code | command line}
+- Be honest about how recent and how deep your use was {recen | daily | few months | working knowledge}
+- The principle stays the same: context, plan, a check that can fail, diff review {principle | tool agnostic | diff review}
+- No long ramp-up if the team uses them {ramp | learning curve}
 
 Verified: 2026-11-30
 
@@ -1231,6 +1272,13 @@ Topic: ai-tools | Standard | id: q0836
 
 **Source:** https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
 
+**Key points:**
+- Ask the model for varied, realistic values (accents, long strings, odd addresses) {realistic | varied | variety | accent | unicode}
+- Fix the output format and validate it with a schema {schema | json schema | fixed format | validat}
+- Add the boundary values yourself, as the model gives typical data {boundary | boundaries | edge case | edge value}
+- Keep generated data in a stored file so runs stay repeatable and call no model {repeatable | reproduc | deterministic | fixture | commit}
+- Never put personal data in {personal | pii | privacy | gdpr | sensitive | anonymi}
+
 Verified: 2026-11-30
 
 ### What is the difference between evaluating a model and testing an application that uses one?
@@ -1260,6 +1308,13 @@ Topic: ai-tools | Standard | id: q0838
 **Trap:** Trusting the model to remember the rule.
 
 **Source:** https://code.claude.com/docs/en/hooks-guide
+
+**Key points:**
+- Least privilege: read-only where read is enough {least privilege | read only | readonly | sandbox}
+- Approval for anything that leaves the machine (push, post, message) {approv | confirm | ask before | human in the loop}
+- Hooks: deterministic scripts that block a tool call for rules that must never break {hook | deterministic | pre tool}
+- Separate work trees or branches for risky changes {branch | work tree | worktree | isolat}
+- A log of what ran {logs | logged | logging | audit | log of}
 
 Verified: 2026-11-30
 
