@@ -106,6 +106,12 @@ Topic: ci-cd | Core | id: q0694
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
+**Key points:**
+- Stages are ordered by cost; cheap checks (lint, type check) run first {lint | cost | type check}
+- One image is built per commit and the same tag is promoted, never rebuilt {image | same tag | promot | rebuild}
+- API tests and an E2E smoke set run against the deployed environment {smoke | api test | test environment}
+- The full E2E suite runs sharded after merge and nightly, with one merged report {shard | nightly | merged report | single report | one report}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Walk me through your CI/CD strategy from commit to deployment.
@@ -1644,6 +1650,13 @@ Topic: linux-observability | Core | id: q0766
 
 **Source:** https://www.gnu.org/software/grep/manual/grep.html
 
+**Key points:**
+- Follow a log live with tail -f {tail f | tail | follow | live}
+- Page through a big log and search it {page through | pager | paging | scroll | less command | less f}
+- Filter lines with grep {grep | filter | search for}
+- Read systemd service logs with journalctl {journalctl | systemd | service logs}
+- Parse JSON logs with jq {json | jq command}
+
 Verified: 2026-11-30
 
 ### A test failed. How do you use logs to find the cause?
@@ -1691,6 +1704,13 @@ Topic: linux-observability | Core | id: q0769
 
 **Source:** https://www.elastic.co/docs/explore-analyze/discover
 
+**Key points:**
+- Kibana is the search interface for logs stored in Elasticsearch {elasticsearch | elastic search | search interface | elk}
+- In Discover, filter by time range, service, level and request id {discover | time range | request id}
+- Add columns for the fields you read {columns | add column}
+- Use it to find the server side half of a failing test {server side | backend | back end | server half}
+- Check whether an error is new or recurring {recur | new error | seen before}
+
 Verified: 2026-11-30
 
 ### Have you used Grafana or monitoring dashboards?
@@ -1705,6 +1725,13 @@ Topic: linux-observability | Core | id: q0770
 **Trap:** Reading a dashboard without checking the aggregation and time range. An averaged graph hides short spikes, so look at a high percentile such as p95, and compare with the deploy time.
 
 **Source:** https://grafana.com/docs/grafana/latest/fundamentals/
+
+**Key points:**
+- Grafana shows metrics over time as graphs, so a regression after a release shows {metric | graph | over time}
+- Alerts fire on thresholds {alert | threshold}
+- Reading dashboards is not the same as building dashboards {create dashboard | creating dashboard | building dashboard | build dashboard}
+- Metrics tell you that something changed; logs tell you why {logs | logging | tell you why}
+- Check aggregation and time range; averages hide spikes, so look at p95 {averag | p95 | spike | aggregat | percentile}
 
 Verified: 2026-11-30
 
