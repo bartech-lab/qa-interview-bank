@@ -146,3 +146,12 @@ Other topic files (02, 03, 04, 05, 06, 07, 08, 10, 11), 2026-12-01: 158 Core que
 - Applied: 66 (02: 6, 03: 7, 04: 3, 05: 18, 06: 9, 07: 4, 08: 3, 10: 4, 11: 12). The other 92 wait; the judges' reasons are in the follow-up's working files, not kept in the repository.
 - Proof: origin/main and the working tree built side by side give equal fields for all 1,060 questions except `keyPoints` (83 changed: 66 added, 10 rewritten, 5 removed, 2 with word forms).
 
+Second follow-up, 2026-12-01 (maintainer's go on four more ideas):
+
+- Matcher: a term of several words is also found written together at a word start (`set up` in "setup"); see "Words used here" and FM131 joined. The title rule got stricter with it: q0236 lost `micro task` and `macro task`.
+- The 98 waiting Core lists, written again by `sonnet` from the last judge's reason and judged by fresh `sonnet` judges: 40 agreed and applied, 2 got no verdict, 56 disagreed; all 58 wait.
+- Standard tier, 01-playwright: 96 lists written by `sonnet` (no cheap first draft: it had 10 of 158 agreed), all passed the content rules, fresh judges agreed with 38, applied; 58 wait.
+- Steps around the model calls are a script now: `tools-local/kp-pipeline.py` (bundle, check, apply) with the writer and judge briefs in `tools-local/kp-briefs/` (local tooling, agents repo).
+- Counts after it: 214 questions with key points (Core 176 of 270, Standard 38 of 635). Side-by-side build against the pushed main: only `keyPoints` differ (79 questions).
+- Not done in this run, to stay under the weekly usage limit: Standard questions of the other topic files (539).
+
