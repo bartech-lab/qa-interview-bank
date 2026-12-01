@@ -491,12 +491,6 @@ type Session = Awaited<ReturnType<typeof loginViaApi>>; // { token: string; user
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#awaitedtype
 
-**Key points:**
-- Awaited unwraps a promise to its resolved value {unwrap | promise | resolv}
-- It works through nested promises {nested | recursive | deeply}
-- Gets the result type of an async helper with ReturnType, without writing the interface twice {return type | async | helper | interface twice}
-- Type-only helper, erased at runtime; it waits for nothing {runtime | run time | erased | type only | compile}
-
 Verified: 2026-11-30
 
 ### What are `Exclude`, `Extract` and `NonNullable`?
@@ -871,13 +865,6 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
 
-**Key points:**
-- Describe the data with an object type: field names and the kind of each value {field | interface | object type}
-- A factory function returns a valid object by default {factory | factories | builder}
-- Partial of the type as overrides, so a test states only its own field {partial | override}
-- Generate unique values, such as the email, so parallel tests do not collide {uniq | uuid | random | parallel | collision}
-- Keep field types wide (plain number or string) because invalid values must be sent too {wide | invalid | broad}
-
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should the types of your test data implement business rules, for example a value from 0 to 18?
@@ -1160,13 +1147,6 @@ void raw; void unsafe; void safe;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-
 
-**Key points:**
-- ! tells the compiler the value is not null or undefined {compiler | undefined | silence}
-- It adds no runtime check, so a wrong guess crashes {runtime | crash}
-- Avoid it in production code {production | avoid}
-- Acceptable in tests only where failure is loud anyway, such as an environment variable set by CI {environment variable | env var | loud}
-- Prefer a small helper that throws a clear message {helper | throw | require env | clear message}
-
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What does `strict` mode turn on, and why use it?
@@ -1206,6 +1186,12 @@ Topic: ts-core | Standard | id: q0196
 **Trap:** claiming strict is optional "because tests are not production". Tests that lie about types fail in confusing ways.
 
 **Source:** https://www.typescriptlang.org/tsconfig/#strict
+
+**Key points:**
+- strictNullChecks: null and undefined become separate types {strictnullchecks | null check | nullable}
+- noImplicitAny: no silent any on untyped parameters {noimplicitany | implicit any | untyped | silent any}
+- Since TypeScript 6.0 it is on by default, so a new project gets it {typescript 6 | ts 6 | tsc 6 | new project | on by default}
+- For an old suite, turn it on and fix the errors gradually {gradual | incremental | by folder | ts expect error | count the errors}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -1250,13 +1236,6 @@ Topic: ts-core | Standard | id: q0197
 **Trap:** adding `"types"` entries by trial and error. Since 6.0 the default is empty, so an omitted `node` entry makes `process` and `Buffer` disappear.
 
 **Source:** https://www.typescriptlang.org/tsconfig/
-
-**Key points:**
-- target says which JavaScript features exist {target | javascript feature | es2022}
-- module and moduleResolution set how imports resolve: nodenext for Node, bundler for bundled apps {moduleresolution | module resolution | nodenext | bundler}
-- noEmit, because tests run through Playwright, not compiled output {noemit | no emit | compiled output}
-- types lists the global typings, such as node {typing | global type}
-- paths can alias imports, and Playwright honours it {paths | alias}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -1660,6 +1639,13 @@ Topic: ts-core | Standard | id: q0207
 
 **Source:** https://nodejs.org/api/typescript.html
 
+**Key points:**
+- A type import is erased when compiled {erase | disappear | removed | strip}
+- Newer Node runs .ts files with no compile step {no compil | without compil | native | node 22 | 22 18}
+- It works for erasable syntax only, so no enums or parameter properties {erasable | enum | parameter propert}
+- It does not type-check, so tsc --noEmit is still needed {tsc | noemit | type check | type error}
+- Tools that transform each file alone cannot tell types from values {esbuild | babel | each file | one file}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What are template literal types and `Record`-based lookups, at a reading level?
@@ -1841,6 +1827,11 @@ test('shows todos from a mocked API', async ({ page }) => {
 **Trap:** Thinking a typed mock proves the real API matches. It proves the mock matches your interface. If a person wrote the interface by hand, it can drift from the server, so generate it from the OpenAPI spec or check the real response in an API test.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Reuse the same interface or contract the API helper returns {interface | contract | helper | openapi}
+- Check the mock object with satisfies {satisf}
+- If the real type changes, the mock stops compiling instead of silently drifting {compil | type error | drift}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2199,11 +2190,6 @@ console.log(child.greet());                                          // hi, via 
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
 
-**Key points:**
-- Every object has a link to its prototype, and a read looks up the chain until null {look up | looks up | looking up | link | lookup | walk up | walks up | null}
-- Methods are shared through the prototype {share | prototype method | not copied}
-- The class keyword is only syntax on top of prototypes {syntax | sugar | syntactic | cleaner way | on top of}
-
 Verified: 2026-11-30
 
 ### Which array methods do you use daily, and which ones mutate?
@@ -2429,12 +2415,6 @@ Topic: js-core | Standard | id: q0227
 
 **Source:** https://docs.npmjs.com/cli/v11/commands/npm-ci and https://docs.npmjs.com/cli/v11/using-npm/scripts
 
-**Key points:**
-- The lockfile `package-lock.json` records the exact version of every dependency {package lock | exact version | same version | same tree | pinned}
-- `npm ci` deletes node_modules, installs exactly the lockfile and fails when the two disagree {node modules | out of sync | disagree | mismatch | clean install}
-- CI should use `npm ci`, not `npm install` {in ci | on ci | ci pipeline | ci should | ci run | continuous integration}
-- npm scripts are named commands run with `npm run` {npm run | named command | npm test | pretest}
-
 Verified: 2026-11-30
 
 ### How do you copy objects and arrays safely? What is a shallow vs deep copy?
@@ -2598,13 +2578,6 @@ test('orders have unique ids', async ({ request }) => {
 - *What is hoisting?* Declarations move to the top of their scope before the code runs: `var` reads as `undefined` early, `let` and `const` throw (temporal dead zone).
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
-
-**Key points:**
-- A Set holds only unique values and ignores duplicates {unique | duplicate | distinct}
-- `has` on a Set is close to constant time, while array `includes` scans every item {lookup | look up | membership | constant time | includes}
-- Both keep insertion order, and a new value goes at the end {insertion order | at the end | append | push | goes last}
-- Sort with a comparator, because the default sorts as strings; `sort` mutates and `toSorted` does not {comparator | compare function | tosorted | as strings | alphabetical | mutat | in place}
-- Which is faster depends on the operation: arrays for index access {index | depends on the operation}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -3035,12 +3008,6 @@ The timer keeps running after the race ends, so in real code clear it, or use `A
 **Trap:** Using `Promise.all` for cleanup and assuming the rest stop after the first failure. The other promises keep running, because a promise cannot be cancelled. The test may move on while cleanup is still in progress.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
-
-**Key points:**
-- `all` rejects on the first failure {first failure | first reject | first error | fail fast | one fails}
-- `allSettled` never rejects and waits for every outcome {outcome | each result | every result | never reject | wait for all | wait for everything}
-- `race` settles with the first promise to settle, which suits a timeout {first to settle | first settled | first to finish | first one to finish | timeout | time out}
-- `any` resolves with the first success and rejects with `AggregateError` only if all fail {aggregate | first success | first fulfil | first to succeed | first successful}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -3494,14 +3461,6 @@ new ConsoleReporter().report(String(client.calls));
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
-**Key points:**
-- private and protected limit access in the type system, public is open {private | protected | public}
-- A readonly field can be assigned only once, in the constructor {assign | immutab | only once | reassign}
-- An abstract class cannot be instantiated and forces subclasses to implement methods {instantiat | subclass | base class | child class | parent class}
-- implements is a promise to match an interface {interface | contract | promise}
-- A #field is private at runtime, enforced by JavaScript itself {runtime | hash | ecmascript}
-- A constructor parameter with a modifier declares the field in one step {constructor parameter | parameter propert | shorthand}
-
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### Composition vs inheritance: which do you prefer in test code?
@@ -3535,6 +3494,12 @@ void DashboardPage;
 - *Why does deep inheritance hurt?* A change to the base class has unknown reach, and a subclass inherits methods it does not need.
 
 **Source:** https://playwright.dev/docs/pom
+
+**Key points:**
+- Build pages from small parts such as a page object holding components {page object | component | small part | pieces}
+- Deep inheritance hurts: a base class change touches every page {base class | basepage | deep | three level | ripple | every page}
+- Inheritance is fine for one shallow level {shallow | one level | baseapiclient | auth handling}
+- Playwright fixtures are composition: each test asks for the parts it needs {fixture | playwright fixture | asks for}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3646,13 +3611,6 @@ console.log(order);
 - *Why return `this`?* It enables chaining and keeps the subclass type.
 
 **Source:** https://refactoring.guru/design-patterns/builder
-
-**Key points:**
-- It creates the object step by step with chained methods {step by step | chain | fluent}
-- The last call validates and returns the finished object {validat | invalid | final object | finished object}
-- Use it when there are many optional parts and combinations {optional | combination | order matter | many parts}
-- A factory gives a ready object in one call {one call | ready object | single call | ready made | in one step}
-- For simple data, a factory with Partial overrides is enough {partial | overrid}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4156,6 +4114,11 @@ export function UserList() {
 
 **Source:** https://react.dev/learn/passing-props-to-a-component
 
+**Key points:**
+- A component is a function that takes props and returns UI {return ui | returns ui | jsx | render}
+- Props flow from parent to child and are read only {parent | child | read only | readonly | immutable | one way | flow down}
+- TypeScript interface for props gives a compile error and autocomplete {interface | compile | type check | autocomplet}
+
 Verified: 2026-11-30, TypeScript 7.0.2, React 19.3.1
 
 ### What is state, and why does a component re-render?
@@ -4541,6 +4504,11 @@ Topic: python | Standard | id: q0280
 
 **Source:** https://docs.python.org/3/tutorial/index.html
 
+**Key points:**
+- Use it for scripting: files, APIs, small command line tools, glue {script | command line | glue | transform}
+- Knows the basics, virtual environments and pytest {pytest | virtual environment | venv | basics}
+- Productive after a short ramp-up because the concepts transfer {ramp up | transfer | carry over | productive}
+
 Verified: 2026-11-30
 
 ### Show a small Python script that reads JSON, calls an API and fails with an exit code.
@@ -4670,6 +4638,12 @@ Topic: python | Standard | id: q0283
 - *Why not install globally?* Two projects needing different versions of the same package would break each other.
 
 **Source:** https://docs.python.org/3/library/venv.html
+
+**Key points:**
+- It is an isolated folder with its own packages so projects do not clash {isolat | clash | conflict | own packages}
+- Create it with python -m venv and activate it {venv | activate}
+- Pin exact versions in a requirements file or lock file {pinned | pinning | requirements | lock file | lockfile | pyproject | freeze}
+- Install packages with pip install or a tool such as Poetry {pip install | poetry | pipenv | package manager}
 
 Verified: 2026-11-30
 
@@ -4824,12 +4798,6 @@ Output: `var 3` three times, then `let 0`, `let 1`, `let 2`.
 **Trap:** Printing `0 1 2` for the `var` loop. The callbacks run after the loop ended, when the one shared `i` is `3`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
-
-**Key points:**
-- The var callbacks all share one i {share | same variable | one variable | single variable}
-- When the timers fire that i is 3, so var prints 3 three times {three | is 3 | prints 3 | 3 times}
-- Each let iteration has its own j {its own | block scop | own copy | per iteration | each iteration | new binding}
-- Callbacks run after the loops as macrotasks, in the order they were queued {macrotask | macro task | queued | after the loop | event loop}
 
 Verified: 2026-11-30
 
@@ -5060,12 +5028,6 @@ Output: `hi Ann`, then `hi undefined`.
 **Trap:** Expecting `hi Ann` because the function is written inside the object. For a regular function `this` depends on how it is called, not where it is defined.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
-
-**Key points:**
-- A method call sets this to the object it was called on {method call | owner | how it is called | call it on the object}
-- Copying the method into a variable and calling it plainly loses this {copy | detach | plain call | plainly | unbound | standalone}
-- In strict code this is undefined, and without ?. it would throw a TypeError {strict | typeerror | type error}
-- Fix it by binding or using an arrow function {bind | arrow function | arrow}
 
 Verified: 2026-11-30
 
@@ -5425,6 +5387,14 @@ Output: `all five type checks compile`. Types: `A` is `{ id: number; email?: str
 **Trap:** Expecting `Omit<User, 'emial'>` to error on a typo. `Omit` accepts any key name, so a misspelt key silently removes nothing. `Pick` rejects it.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html
+
+**Key points:**
+- Pick keeps only the listed keys {pick | listed keys | selected keys}
+- Omit removes keys from the object type {omit}
+- Required removes the optional flag, so email becomes string {required | optional | question mark}
+- keyof gives the union of the keys {keyof | union of | key union}
+- Awaited unwraps the promise returned by the function {awaited | unwrap | return type}
+- An Equal helper makes a wrong claim a compile error {equal helper | compile error | compilation error | static assert}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
