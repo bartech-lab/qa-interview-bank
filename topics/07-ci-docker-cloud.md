@@ -610,7 +610,7 @@ Verified: 2026-11-30
 
 Topic: ci-gitlab | Standard | id: q0717
 
-**Say:** A runner is the agent that picks up jobs and runs them. The executor is how it runs them: shell on the host, Docker containers, Kubernetes pods, and others. With the Docker executor, each job runs in the image given by `image:`, which is why the Playwright image works well. Shared runners are offered by the instance; project runners are self-managed.
+**Say:** A runner is the agent that picks up jobs and runs them. The executor is how it runs them: shell on the host, Docker containers, Kubernetes pods, and others. With the Docker executor, each job runs in the image given by `image:`, which is why the Playwright image works well. Instance runners (shared runners) are available to every project on the instance; project runners are self-managed.
 
 **Follow-ups:**
 - *Job waits as pending. Why?* No free runner with the right tags, or the concurrency limit is reached. Many `parallel` jobs queue behind the limit.
@@ -620,7 +620,7 @@ Topic: ci-gitlab | Standard | id: q0717
 
 **Source:** https://docs.gitlab.com/ci/runners/
 
-Verified: 2026-11-30
+Verified: 2026-12-01
 
 ### How do `rules`, `needs` and `stages` control the order and conditions of jobs?
 
