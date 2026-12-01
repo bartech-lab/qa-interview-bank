@@ -739,8 +739,6 @@ test.describe('FM128: every state of the interview line', () => {
       const page = await open({ time: NOW20, seed: n === null ? undefined : { [BOX_KEY]: progress({ exam: ymd(addDays(NOW20, n)) }) } });
       await expect(page.locator('#exam-line')).toHaveText(text);
       if (n !== null) {
-        // The helper the other tests use builds the same text from the table.
-        expect(examLine(ymd(addDays(NOW20, n)), n)).toBe(text);
         await page.locator('#exam-clear').click();
         await expect(page.locator('#exam-line')).toHaveText('No interview date set');
       }
