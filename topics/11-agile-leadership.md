@@ -186,6 +186,13 @@ Topic: agile | Standard | id: q0947
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- A formal description of the Increment when it meets the quality measures {increment | quality measure}
+- A commitment the Developers must follow {developer | commitment}
+- An item that does not meet it cannot be released or shown {releas | not shown}
+- A standard from the organisation is the minimum; otherwise the team writes its own {organisation | organization | minimum}
+- For QA it says what testing counts {automated test | regression | critical bug}
+
 Verified: 2026-12-01
 
 ### Definition of Done, Definition of Ready and acceptance criteria: what is the difference?
@@ -202,6 +209,12 @@ Topic: agile | Standard | id: q0948
 **Trap:** Treating a long Definition of Ready as a gate that stops all work. Atlassian describes DoD as high-level criteria for increments and DoR as low-level criteria for backlog items. Use DoR to prevent unclear items, not to block the team.
 
 **Source:** https://www.atlassian.com/agile/project-management/definition-of-done
+
+**Key points:**
+- Acceptance criteria belong to one story {one story | per story | single story | each story}
+- DoD is the same quality list for every item {dod | every item | all item | same list | quality condition}
+- DoR is a team agreement that an item is clear enough to start {dor | clear enough | before start | ready for | open dependency}
+- The Scrum Guide has Done but not Ready {scrum guide | not in scrum | not part of scrum}
 
 Verified: 2026-12-01
 
@@ -343,6 +356,13 @@ Topic: agile | Standard | id: q0956
 
 **Source:** https://www.atlassian.com/agile/kanban/wip-limits
 
+**Key points:**
+- A cap on items in progress, a ceiling and not a target {cap on | ceiling | maximum}
+- It forces the team to finish before starting new work {finish | stop starting | start finishing}
+- It makes bottlenecks visible {bottleneck | bottle neck | blocker}
+- It cuts context switching {context switch | multitask | multi task}
+- It creates a pull system {pull}
+
 Verified: 2026-12-01
 
 ### The Testing column has a WIP limit of 3 and holds 3 items. What should happen, and what happens to cycle time if the team raises the limit to clear the queue faster?
@@ -403,6 +423,14 @@ Topic: agile | Standard | id: q0959
 
 **Source:** https://kanbanguides.org/english/
 
+**Key points:**
+- An explicit, shared understanding of the flow {explicit | shared understanding}
+- It has six parts {six part | six element | six thing | 6 part | 6 element | 6 thing | six}
+- It says how WIP is controlled {wip | work in progress}
+- It has policies for how items move through states {polic | rule}
+- It includes a service level expectation {service level | expectation}
+- The board makes it visible so the team can improve it {visualis | visualiz | visib}
+
 Verified: 2026-12-01
 
 ### How does testing work in Kanban compared with Scrum?
@@ -455,6 +483,14 @@ Topic: agile | Standard | id: q0961
 **Trap:** Saying Kanban has no rules. It has three practices, a mandatory WIP control, policies and four flow metrics. It simply has no roles or timeboxed events. Another trap is saying "burndown" or "velocity" are Scrum requirements: the Scrum Guide does not mention velocity.
 
 **Source:** https://www.atlassian.com/agile/kanban/kanban-vs-scrum
+
+**Key points:**
+- Fixed-length iterations versus continuous flow {fixed length | timebox | iteration | continuous}
+- Defined accountabilities versus no required roles {role | product owner | scrum master | accountabilit}
+- Kanban controls WIP {wip | work in progress}
+- Kanban uses flow metrics such as cycle time and throughput {cycle time | throughput | flow metric}
+- Changes are judged against the Sprint Goal in Scrum {sprint goal | commit}
+- Kanban priorities can change when an item is pulled {pull | priorit | replenish}
 
 Verified: 2026-12-01
 
@@ -616,6 +652,13 @@ Topic: release | Standard | id: q0968
 
 **Source:** DORA metrics guide: https://dora.dev/guides/dora-metrics/ ; Martin Fowler, Feature Toggles: https://martinfowler.com/articles/feature-toggles.html
 
+**Key points:**
+- Find out why it fails by looking at the trace {trace | cause | triage | investigat}
+- Environment problem or real bug {environment | staging | real bug}
+- Weigh urgency, such as a hotfix for an incident {urgen | hotfix | hot fix | incident}
+- Offer options: flag off, manual check, quarantine {flag | quarantin | manual check | rollback}
+- The release owner decides and it is written down {owner | written}
+
 Verified: 2026-12-01
 
 ### A feature lands on Friday for a Monday release. How do you decide what to test first?
@@ -680,6 +723,13 @@ Topic: release | Standard | id: q0971
 **Trap:** Using canary and A/B as the same thing. One looks for breakage, the other measures preference.
 
 **Source:** https://martinfowler.com/bliki/CanaryRelease.html
+
+**Key points:**
+- Canary sends the new version to a small share first and ramps up {small share | small percent | small subset | ramp | gradual}
+- It watches metrics such as error rate {metric | monitor | error rate}
+- Rollback is routing users back to the old version {rollback | roll back | rolled back | route users back | route back | switching back | switch back}
+- Blue-green keeps two production environments and switches all traffic {two environment | 2 environment | two production | 2 production | all traffic | router}
+- A/B testing compares variants to test a hypothesis {hypothes | statistical | significance | experiment | variant}
 
 Verified: 2026-12-01
 
@@ -781,6 +831,13 @@ Topic: release | Standard | id: q0976
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Rank components by risk: change size, customer impact, past defects {customer impact | past defect | prior defect | change size | rank | risk based}
+- Smoke check the core flows first {smoke | core flow | critical flow | sanity check}
+- Automate the stable, repeated parts so manual time goes to new or risky areas {automat | stable part | manual time}
+- Keep a visible list of what is not tested {not tested | untested | not covered | uncovered | known gap}
+- Report coverage by risk and open risks daily, so the owner sees the trade-off early {coverage by risk | open risk | remaining risk | trade off | tradeoff}
+
 Verified: 2026-12-01
 
 ### How do you alert the team about release and daily test runs?
@@ -866,6 +923,14 @@ Topic: metrics | Standard | id: q0980
 
 **Source:** https://dora.dev/guides/dora-metrics/
 
+**Key points:**
+- Escaped defects and their causes {escaped defect | escape | defect leak | production bug}
+- Time to feedback from CI {time to feedback | feedback time | feedback speed | ci feedback | lead time}
+- Flake rate {flak | unstable test}
+- Show the trend, not one number, with what it means and the next step {trend | not one number | single number}
+- Risk status of the coming release: is it safe to ship {safe to ship | risk status | release risk | release readiness | ready to ship | go no go}
+- Pair a gameable number with a counter-metric, e.g. speed with change failure rate {counter metric | gamed | gaming | gameable | game the | change failure rate | change fail rate}
+
 Verified: 2026-12-01
 
 ### What are DORA metrics?
@@ -881,6 +946,13 @@ Topic: metrics | Standard | id: q0981
 **Trap:** Quoting the four keys as the current list. The current model has five metrics.
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+**Key points:**
+- Five metrics split into throughput and instability {throughput | instability | five metric | 5 metric}
+- Throughput: change lead time and deployment frequency {lead time | deployment frequency | deploy frequency}
+- Instability and recovery: change fail rate, failed deployment recovery time, rework rate {change fail | failed deploy | rework | mttr | recover}
+- Speed and stability are not a trade-off; top teams are good at both {speed and stability | stability | trade off | tradeoff}
+- The older four keys had mean time to restore and no rework rate {four key | 4 key}
 
 Verified: 2026-12-01
 
@@ -952,6 +1024,12 @@ Topic: metrics | Standard | id: q0985
 
 **Source:** https://rework.withgoogle.com/en/guides/set-goals-with-okrs
 
+**Key points:**
+- The idea is fine: an ambitious objective with measurable key results {ambitious | key result | objective | measurable}
+- Key results often measure output, not outcome {output | outcome}
+- People optimise the number, as with any metric used as a target {optimis | optimiz | gaming | game the | goodhart | gamed}
+- Write key results as outcomes (flake rate, time to feedback) and keep them out of personal evaluation {personal evaluation | performance review | employee evaluation | appraisal | individual evaluation | flake rate | time to feedback}
+
 Verified: 2026-12-01
 
 ### The suite takes six hours and leadership wants it in thirty minutes. What do you do?
@@ -991,6 +1069,11 @@ Topic: lead-mentor | Core | id: q0987
 **Trap:** Claiming seven years of leading. Name the real form: for example part-time lead duties plus code ownership.
 
 **Source:** None official: this is practice, not a documented standard.
+
+**Key points:**
+- State your real years and the real form of the role; do not round up {real year | honest | round up | rounded}
+- Name the lead duties you really did, such as mentoring juniors, merge request review, risk analysis {mentor | junior | merge request | risk analysis | test plan}
+- Lead by example and by standards {standard | by example | line manag}
 
 Verified: 2026-12-01
 
@@ -1118,6 +1201,13 @@ Topic: lead-mentor | Standard | id: q0993
 
 **Source:** https://sre.google/sre-book/postmortem-culture/
 
+**Key points:**
+- Run it blameless: focus on systems and process, not people {blame | not people}
+- Prepare a timeline from logs and chat {timeline | from logs | chat logs}
+- In the meeting cover what happened, how we found it, root causes {root cause | what happened | how we found | contributing factor | five whys | 5 whys}
+- Actions with owners and dates {action item | owner | due date | assignee}
+- Follow the actions up in the next retro {retro | track the action | follow the action}
+
 Verified: 2026-12-01
 
 ### What do you do when a team member disagrees with your technical decision?
@@ -1132,6 +1222,13 @@ Topic: lead-mentor | Standard | id: q0994
 **Trap:** Winning the argument. The goal is the best decision.
 
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
+
+**Key points:**
+- Ask for their reasoning and the evidence behind it {reasoning | evidence | rationale | their argument | why they}
+- If data decides, follow the data even if it proves me wrong {follow the data | data decide | proves me wrong | prove me wrong | data driven}
+- On a judgement call, explain my view and the trade-off; the area owner decides {judgement call | judgment call | trade off | tradeoff | owner of the area | area owner}
+- Say what would make me change my mind {change my mind | change mind | change the plan | say so plainly}
+- Once decided, commit and review the result later {disagree and commit | review the result | revisit | look back | review later}
 
 Verified: 2026-12-01
 
@@ -1339,6 +1436,12 @@ Topic: soft-skills | Core | id: q1004
 
 **Source:** None official: this is practice, not a documented standard.
 
+**Key points:**
+- Turn a vague goal into a short plan with a first deliverable {plan | deliverable | roadmap | milestone}
+- Share the plan and ask for review early so people can correct you {review | feedback | correct}
+- Pick work by value, priority and the riskiest flows {priorit | riskiest | value | highest risk}
+- Keep a visible list and report outcomes with numbers {visible | metric | number | outcome}
+
 Verified: 2026-12-01
 
 ### Describe your role and responsibilities at your last job.
@@ -1375,6 +1478,13 @@ Topic: soft-skills | Core | id: q1006
 **Trap:** Doing the loudest request first.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+**Key points:**
+- Sort by impact on users and the team's ability to ship, then by cost {impact | cost | ship | severity}
+- Things that block others come first {block | dependenc | unblock}
+- Then the risky changes, then the improvements {risk | improvement}
+- Say what you will not do and who agreed {agree | stakeholder | not do | say no | push back}
+- Re-check when something changes {re check | recheck | re assess | reassess | re prioriti | re prioritis | revisit}
 
 Verified: 2026-12-01
 
@@ -1429,6 +1539,14 @@ Topic: docs | Standard | id: q1009
 
 **Source:** ISTQB CTFL 4.0.1 syllabus: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Google eng-practices, what to look for in a review (Documentation): https://google.github.io/eng-practices/review/reviewer/looking-for.html
 
+**Key points:**
+- How to run and debug the suite {runbook | how to run | debug}
+- Test strategy and risk areas {strategy | risk area}
+- Release checklist {release checklist | checklist}
+- Bug reports {bug report | defect report}
+- Kept close to the code, in a README beside the tool {readme | close to the code | next to the code | beside the code}
+- Update in the same change and delete what is stale {stale | same change | out of date | outdated}
+
 Verified: 2026-12-01
 
 ### How do you structure documentation so it is useful?
@@ -1480,5 +1598,13 @@ Topic: docs | Standard | id: q1012
 **Trap:** A 40-page template filled out once and never opened.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Short, one to two pages {one to two page | two page | 2 page | brief | concise}
+- Scope, including what is out of scope {scope}
+- Risks ranked {risk}
+- Which layer tests what {layer | pyramid | e2e | end to end}
+- Entry and exit criteria {exit criteria | entry and exit | entry criteria}
+- A living document that changes with the situation {living | evolv | changes when | updated when | revisit}
 
 Verified: 2026-12-01
