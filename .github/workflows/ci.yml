@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: ['**']  # every branch, so a session branch (j1-grading) gets the same checks; Pages deploys only main's runs
   pull_request:
 jobs:
   # One job per browser, side by side: one job for all three took up to 29.2 of its 30 minutes (run 46127813922).
