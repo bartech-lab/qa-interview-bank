@@ -403,6 +403,13 @@ ROLLBACK;
 
 **Source:** https://www.postgresql.org/docs/16/using-explain.html and https://www.postgresql.org/docs/16/pgstatstatements.html
 
+**Key points:**
+- Start with EXPLAIN to see the plan without running the query {explain | query plan | execution plan}
+- EXPLAIN ANALYZE really runs it and shows actual time and rows, so wrap a write in a transaction and roll back {analyze | analyse | actual time | actual row | rollback | roll back}
+- Spot a sequential scan on a big table and compare estimated rows with actual rows {seq scan | sequential scan | full table scan | estimated row}
+- Find slow queries across the database with pg_stat_statements or the slow query log {pg stat statements | slow quer | slow log | log min duration}
+- Measure on realistic data volume and repeat the run, because a small table or warm cache gives a false good result {realistic | warm cache | cold cache | cache | repeat | large table}
+
 Verified: 2026-11-30, PostgreSQL 16.15
 
 ### How do you optimize a slow query?
@@ -479,13 +486,6 @@ Output: `106, 107, 108`.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html and https://www.postgresql.org/docs/16/indexes-opclass.html
 
-**Key points:**
-- Read the query plan (EXPLAIN) first instead of guessing {explain | execution plan | query plan | plan first | seq scan}
-- Add an index on the WHERE, JOIN and ORDER BY columns, knowing every index slows writes {index | indices}
-- Do not wrap an indexed column in a function; the plain index is not used {function | sargab | expression}
-- Replace the N+1 loop of one query per row with a single join {n 1 problem | n 1 issue | n 1 select | n 1 quer | n plus 1 | one query per | loop | single join}
-- Page deep results with a keyset (seek) filter instead of a big OFFSET {keyset | seek | offset | pagination | last id}
-
 Verified: 2026-11-30, PostgreSQL 16.15
 
 ## SQL fundamentals
@@ -522,6 +522,13 @@ MySQL difference: MySQL also allows aliases in `GROUP BY` and `HAVING`, and in `
 **Trap:** Believing the database runs the query top to bottom as written. A tester who knows the logical order finds the cause of "alias not found" and "aggregate not allowed in WHERE" errors quickly.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+**Key points:**
+- Logically the query starts with FROM and the joins, not with SELECT {from first | from clause | logical | starts with from | start with from | begins with from | begin with from}
+- WHERE filters rows before grouping, HAVING filters groups and aggregates {having | aggregat | filter group}
+- A column alias from SELECT cannot be used in WHERE but can be used in ORDER BY {alias}
+- Window functions, DISTINCT, ORDER BY and LIMIT come after the grouping steps {limit | offset | distinct | window function}
+- The written order is not the processing order {not the order | written order | top to bottom | as written | execution order | processing order}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -662,14 +669,6 @@ MySQL differences: MySQL has no `FULL JOIN`. Emulate it with a `LEFT JOIN` plus 
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
-**Key points:**
-- INNER JOIN keeps only rows that match on both sides {inner | only match | match on both | matching on both}
-- LEFT JOIN keeps every left row with NULL where nothing matches; RIGHT JOIN is its mirror {left join | left outer | right join | right outer | mirror}
-- FULL JOIN keeps unmatched rows from both sides {full join | full outer | unmatched rows from both | both sides | all rows from both}
-- CROSS JOIN pairs every row with every row {cross | cartesian | all combination | every row with every}
-- A self join joins a table to itself {self join | itself | same table | referred}
-- LEFT JOIN plus IS NULL finds rows with no match {is null | anti join | no match | not match | customers with no}
-
 Verified: 2026-11-30
 
 ### What is the difference between a condition in ON and in WHERE on a LEFT JOIN?
@@ -712,11 +711,6 @@ Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 a
 **Trap:** A query that "has a LEFT JOIN" but filters the right table in `WHERE`. It returns the same rows as an inner join, and the author thinks it keeps unmatched rows.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
-
-**Key points:**
-- A condition in ON only decides which right rows match, so left rows are kept with NULL {keep | kept | surviv | null}
-- A condition on the right table in WHERE runs after the join and removes the NULL rows {remov | after the join | filter out | filters out | eliminat | throws away}
-- That turns the LEFT JOIN into an inner join by accident {inner | turns into | turn into | becomes | acciden}
 
 Verified: 2026-11-30
 
@@ -797,6 +791,11 @@ SELECT * FROM a WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.id = a.id);    -- (1, 
 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
 
+**Key points:**
+- A single NULL in the list makes the condition unknown for every row {null | unknown | three valued | 3 valued | tri state}
+- Use NOT EXISTS (an anti join) instead {not exist | anti join | left join}
+- It is a silent bug that passes on data without NULLs {silent | classic bug | quiet bug}
+
 Verified: 2026-11-30
 
 ### What are the rules for GROUP BY, and why does "must appear in the GROUP BY clause" happen?
@@ -842,12 +841,6 @@ Note `COUNT(o.id)` and not `COUNT(*)`: with the `LEFT JOIN`, `COUNT(*)` gives 1 
 **Trap:** Using `COUNT(*)` after a `LEFT JOIN` and reporting 1 order for a customer with none.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
-
-**Key points:**
-- Every SELECT column must be grouped or inside an aggregate function {aggregat | not grouped | ungrouped}
-- One row per group, so a plain column has many values and the database cannot pick one {which value | pick | choose | which one | one row per | many value}
-- Grouping by the primary key lets PostgreSQL accept the other columns of that table {primary key | determin | functionally depend}
-- Old MySQL returned an arbitrary value; ONLY_FULL_GROUP_BY is on by default since 5.7 {mysql | only full group by | arbitrary}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1135,12 +1128,6 @@ MySQL: `INTERSECT` and `EXCEPT` exist from 8.0.31. Oracle calls `EXCEPT` `MINUS`
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
-**Key points:**
-- INTERSECT returns the rows that appear in both queries {in both | both queries | overlap | intersection}
-- EXCEPT returns rows in the first query that are not in the second {not in the second | in the first | first query | minus}
-- Run EXCEPT in both directions to compare two tables, since one direction misses extra rows {both direction | both ways | each way | each direction | two way | two direction | reverse | opposite}
-- Typical use is comparing tables before and after a migration {migrat | before and after | before after}
-
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ## Window functions, duplicates and ranking
@@ -1362,6 +1349,11 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
+**Key points:**
+- LAG reads an earlier row, LEAD reads the next row {prior | preceding | earlier | next row | following row | later row}
+- PARTITION BY keeps it inside one group and ORDER BY gives a direction {partition | order by | per customer}
+- The first row has nothing before it, so the result is NULL or the third argument {null | third argument | 3rd argument | default value | first row}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you find duplicate rows, and how do you delete them safely?
@@ -1447,6 +1439,12 @@ PostgreSQL runs every statement in an implicit transaction (autocommit) when you
 **Trap:** Saying "consistency" means the same as in the CAP theorem. In ACID it means the data obeys the rules (constraints), which is different from the consistency of replicas in distributed systems.
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-transactions.html
+
+**Key points:**
+- Atomicity: all or nothing, a failure undoes the whole group {atomic | all or nothing | all or none | undo | roll back | rollback}
+- Consistency: the data obeys all constraints {consisten | constraint | integrity}
+- Isolation: concurrent work does not see half-finished changes {isolat | concurren | half finished}
+- Durability: once saved, it survives a crash {durab | surviv | crash | persist | permanent | power loss}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1571,6 +1569,12 @@ The check for a tester: after two parallel saves, exactly one succeeds and the o
 **Trap:** Thinking `SELECT` then `UPDATE` in the same transaction is safe at the default isolation level. Two sessions can both read and then both write.
 
 **Source:** https://www.postgresql.org/docs/16/explicit-locking.html
+
+**Key points:**
+- Pessimistic locks the row on read with SELECT FOR UPDATE {for update | nobody else | block | exclusive}
+- Optimistic adds a version number or timestamp to the row {version | timestamp | etag}
+- A stale version updates 0 rows, so the app retries or shows a conflict message {affects 0 | 0 rows | zero rows | no rows updated | retry | retries | retried}
+- Optimistic fits rare conflicts, pessimistic fits likely and expensive ones {rare | frequent | expensive | contention}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1699,14 +1703,6 @@ To prove the planner could use an index, temporarily run `SET enable_seqscan = o
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html
 
-**Key points:**
-- The query returns most of the table, or the table is small, so a scan is cheaper {small | tiny | most rows | full table | seq scan | sequential scan | large part | most of the table}
-- A function or cast wraps the column, or the types do not match {function | cast | wrap | type mismatch | types do not match | mismatch}
-- The pattern starts with a wildcard {wildcard | wild card | percent sign | leading percent}
-- The filter is on a non-leading column of a composite index {composite | non leading | leading column | leftmost | multi column | multicolumn}
-- The statistics are old {statistic | stale | analyze | analyse | outdated}
-- Confirm it with EXPLAIN, never by guessing {explain | planner}
-
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you read the output of EXPLAIN and EXPLAIN ANALYZE?
@@ -1813,12 +1809,6 @@ In application code the driver does this for you: pass values as parameters, nev
 **Trap:** Believing that escaping quotes by hand is as good as parameters.
 
 **Source:** https://www.postgresql.org/docs/16/sql-prepare.html
-
-**Key points:**
-- The SQL text is separated from the values, with placeholders {prepare | placeholder | bind | separate | never parsed}
-- It is the main defence against SQL injection {inject | attack | malicious | hack}
-- The database can reuse the parsed query {reus | re use | parsed once | parse once}
-- Gluing user input into SQL strings is the dangerous way {concatenat | glue | gluing | interpolat | string build | build sql}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3314,6 +3304,11 @@ SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_item
 
 **Source:** https://www.postgresql.org/docs/16/tutorial-fk.html
 
+**Key points:**
+- Deleting the order also deletes its items through ON DELETE CASCADE {item | child row | on delete | related row | dependent}
+- Inside the transaction the counts go down {count drop | counts drop | go down | goes down | decreas | fewer | nine order | 9 order}
+- After ROLLBACK the counts are back {rollback | roll back | restor | revert}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Task 25: Verify the newest order of ben@example.com with its items, as a test would after a UI action.
@@ -3446,6 +3441,14 @@ SELECT id, COUNT(*) FROM orders GROUP BY id HAVING COUNT(*) > 1;
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
+**Key points:**
+- ETL: extract, then load, versus ELT {extract | elt}
+- Transformation rules give expected values on known inputs {transformation rule | known input | expected value | hand calculated | edge case}
+- Completeness: row counts in source and target {row count | completeness | record count}
+- Reconcile with aggregates and checksums {reconcil | aggregat | checksum | row diff | full diff}
+- Rerun to prove idempotency {idempot | rerun | re run | run twice | run it twice}
+- Integrity in the target: orphans, duplicates, NOT NULL {orphan | primary key | duplicate | not null}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### Which data quality checks do you run on a dataset?
@@ -3491,6 +3494,13 @@ Topic: data-testing | Standard | id: q0494
 
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
+**Key points:**
+- Define the mapping first {mapping | map | transformation rule}
+- Counts and aggregates {row count | record count | counts | aggregat | checksum}
+- Full diff of the mapped rows {full diff | row by row | field by field | reconcil | every row}
+- Orphans and duplicates in the new data {orphan | duplicat}
+- Manual sample of real records, including the ugly ones {sample | edge case | unusual value | real record | long text | special character}
+
 Verified: 2026-11-30
 
 ### What is a data warehouse, and how does it differ from a transactional database?
@@ -3505,6 +3515,12 @@ Topic: data-testing | Standard | id: q0495
 **Trap:** Claiming warehouse experience from SQL skills. The query language is the same, the architecture and tools differ.
 
 **Source:** https://aws.amazon.com/compare/the-difference-between-olap-and-oltp/
+
+**Key points:**
+- OLTP: many small reads and writes, normalized tables {oltp | normaliz | normalis | small read | small write}
+- OLAP: large analytic reads over history {olap | analytic | histor | large read}
+- Star schema: fact table and dimension tables, denormalized {star schema | fact table | dimension | denormaliz | denormalis}
+- Fed by ETL or ELT pipelines {etl | elt | pipeline}
 
 Verified: 2026-11-30
 
