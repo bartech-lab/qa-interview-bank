@@ -334,6 +334,25 @@ test('FM132 the marks follow the typed text, not the model answer: other words g
   await expect(page.locator('#mock-keys li.found')).toHaveCount(3);
 });
 
+// A box set flush against the block under it reads as one block with the short answer (seen on the live page, 2026-12-01).
+for (const [how, o, typed] of [
+  ['key points, typed', { keyPoints: POINTS }, TYPED_2_OF_3],
+  ['key points, nothing typed', { keyPoints: POINTS }, undefined],
+  ['key points and the five angles, typed', { keyPoints: POINTS, title: 'How would you test a login page?' }, TYPED_2_OF_3],
+] as const) {
+  test(`FM132 gap (${how}): each box stands at least 8 px apart from the block under it`, async ({ open }) => {
+    const page = await mockWith(open, o);
+    await showWith(page, typed);
+    const boxes = page.locator('#mock-keys, #mock-angles');
+    await expect(boxes).toHaveCount('title' in o ? 2 : 1);
+    for (const box of await boxes.all()) {
+      const below = box.locator('xpath=following-sibling::*[1]');
+      const gap = (await below.boundingBox())!.y - ((await box.boundingBox())!.y + (await box.boundingBox())!.height);
+      expect(gap, `${await box.getAttribute('id')} to the next block`).toBeGreaterThanOrEqual(8);
+    }
+  });
+}
+
 for (const [how, typed] of [['nothing typed', undefined], ['only spaces typed', '   ']] as const) {
   test(`FM133 ${how}: "Key points" heading, 3 items, no marks, no count`, async ({ open }) => {
     const page = await mockWith(open, { keyPoints: POINTS });

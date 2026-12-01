@@ -79,6 +79,7 @@ The terms are checked against the bank's own "How would you test" answers (secti
 |---|---|---|
 | FM131 | Matching table: `retr` in "it retries"; `wait` in "await"; `auto wait` in "auto-waiting"; `web first` in "`web-first`"; `5 s` in "5 seconds"; `5 s` in "15 s"; `toBeVisible` in "tobevisible()"; `Ü` terms (`überprüf` in "Überprüfung") | found, not found, found, found, found, not found, found, found |
 | FM132 | Mock, a question given 3 key points, typed text matching 2 | `Key points: 2 of 3 found in your answer`; 2 items `found`, 1 `missing`, each with its words |
+| FM132 gap | Key points typed, key points with nothing typed, and both boxes on a "How would you test" question | each box ends at least 8 px above the block under it, so it does not read as one block with the short answer (added 2026-12-01 after the live screenshot) |
 | FM133 | Mock, the same question, nothing typed (and only spaces) | `Key points` heading, 3 items, no marks, no count |
 | FM134 | Mock, a question with no key points | no `#mock-keys` |
 | FM135 | Mock, a "How would you test" question, typed text touching inputs and edge cases | `#mock-angles` shows `2 of 5 touched`, the two items marked; the link opens the 2010 post |

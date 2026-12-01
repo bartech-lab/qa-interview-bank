@@ -419,6 +419,7 @@
   .mock-guide-row { margin-top:var(--sp-14); }
   .mock-guide-box ol { margin:var(--sp-6) 0 0; padding-left:var(--sp-20); }
   #mock-mine .mine-text { white-space:pre-wrap; margin:0; }
+  .mock-points { margin-bottom:var(--sp-14); }  /* the same gap as the answer blocks (.say), so a box does not merge with the short answer under it */
   .mock-times { margin:var(--sp-20) auto 0; max-width:100%; }
   .mock-times td:nth-child(n+2) { white-space:nowrap; font-variant-numeric:tabular-nums; }
   #mock-copy-out .field { text-align:left; }
