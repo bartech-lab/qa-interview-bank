@@ -288,6 +288,12 @@ Topic: agile | Standard | id: q0952
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- Purpose: improve quality and effectiveness {improve | improving | improvement | effectiveness}
+- End with a small number of changes that someone owns {owner | small number | action item}
+- Changes show up in the next Sprint or Sprint Backlog {sprint backlog | next sprint | backlog}
+- Bring evidence, not opinions {evidence | opinion | flak}
+
 Verified: 2026-12-01
 
 ### What is the Product Backlog and what is refinement?
@@ -421,6 +427,13 @@ Topic: agile | Standard | id: q0958
 
 **Source:** https://kanbanguides.org/english/
 
+**Key points:**
+- Cycle time is the elapsed time from start to finish {elapsed | start to finish | start to end | begin}
+- Lead time runs from request arrival to delivery, including waiting {request arrives | delivered | delivery | waiting | queue | customer asks}
+- Throughput is the count of items finished in a period {finished in a period | in a period | per week | per period | how many | number of item}
+- Work item age is how long an unfinished item is still open {unfinished | stuck | not finished | aging | ageing}
+- The Kanban Guide makes four metrics mandatory but does not define lead time, so say which definition {kanban guide | four metric | 4 metric | wip | mandatory | which definition | not define}
+
 Verified: 2026-12-01
 
 ### What is a Definition of Workflow, and what is a Kanban board?
@@ -498,6 +511,13 @@ Topic: agile | Standard | id: q0961
 
 **Source:** https://www.atlassian.com/agile/kanban/kanban-vs-scrum
 
+**Key points:**
+- Fixed-length iterations versus continuous flow {fixed length | continuous flow | continuous | iteration | timebox | time box | cadence}
+- Roles: Product Owner, Scrum Master, Developers versus none required {product owner | scrum master | role | accountabilit}
+- Control WIP, with items pulled when capacity frees up {wip | work in progress | pulled | replenish}
+- Flow metrics: cycle time, throughput, work item age {cycle time | throughput | work item age | velocity | burndown | flow metric}
+- Changes are judged against the Sprint Goal; priorities can change {sprint goal | priorit}
+
 Verified: 2026-12-01
 
 ### Can a team work in Scrum and Kanban at once, and what is Scrumban?
@@ -512,6 +532,12 @@ Topic: agile | Standard | id: q0962
 **Trap:** Calling any mix "Scrum". The Guide says the result of using only parts is not Scrum.
 
 **Source:** https://kanbanguides.org/english/
+
+**Key points:**
+- Yes, teams combine or mix them {combine | hybrid | mix | blend}
+- Keep Sprints and add a WIP limit and flow metrics {wip | work in progress | flow metric}
+- Only the whole of Scrum is Scrum, so a mix is not Scrum {only the whole | whole of scrum | not scrum | only parts}
+- Do not call it Scrum; name what you actually do {call it | label | honest | name it}
 
 Verified: 2026-12-01
 
@@ -773,6 +799,14 @@ Topic: release | Standard | id: q0973
 **Trap:** Assuming rollback is always free. Schema and data changes break it.
 
 **Source:** https://martinfowler.com/bliki/BlueGreenDeployment.html
+
+**Key points:**
+- Know the fast options: feature flag off, switch to the old version, redeploy the previous build {feature flag | toggle | redeploy | previous build | previous version | old version | blue green}
+- Data is the hard part: an irreversible migration makes rollback unsafe {migration | schema | revers | irrevers | database}
+- Fix forward may be the plan instead {fix forward | roll forward | forward fix | hotfix}
+- Monitoring that tells you quickly {monitor | alert | dashboard | error rate | health check}
+- A named owner who can trigger the rollback {named person | owner | on call | responsible | accountable | decision maker}
+- Try the rollback path at least once {rehears | dry run | practi | try it | tested at least | test the rollback}
 
 Verified: 2026-12-01
 
@@ -1345,6 +1379,13 @@ Topic: stakeholders | Standard | id: q1000
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Agree scope and acceptance before UAT {acceptance | scope | sign off | criteria}
+- Give clear scenarios and an environment with stable data {scenario | stable data | test data | environment | test case}
+- Explain how to report issues {report issue | reporting issue | how to report | report bug | report defect | issue tracker | jira}
+- Triage what they find: defect, change request or misunderstanding {triage | change request | misunderstanding | misunderstood | enhancement | classify}
+- Clients test different things than the plan, so watch what they try {observe | watch what | different things | every remark | unscripted}
+
 Verified: 2026-12-01
 
 ### How do you keep a distributed, international team aligned?
@@ -1381,6 +1422,13 @@ Topic: stakeholders | Standard | id: q1002
 **Trap:** Saying yes to everyone and missing every date.
 
 **Source:** https://scrumguides.org/scrum-guide.html
+
+**Key points:**
+- Do not decide between them, make the conflict visible {don t decide | not decide | visible | escalat | not my call | surface the conflict}
+- Send it to whoever owns priority: Product Owner or manager {who owns | product owner | manager | decision maker}
+- Bring effort, risk and deadline for each request {effort | deadline | estimate | trade off | tradeoff}
+- In Scrum, stakeholders convince the Product Owner who orders the backlog {backlog | scrum | convince}
+- Keep everyone informed of the result {informed | keep everyone | communicate the result | notify}
 
 Verified: 2026-12-01
 
@@ -1595,5 +1643,13 @@ Topic: docs | Standard | id: q1012
 **Trap:** A 40-page template filled out once and never opened.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Scope, including what is out of scope {scope | out of scope}
+- Risks ranked {risk | ranked | rank}
+- Which layer tests what: unit, API, end to end {unit | api | e2e | end to end | layer}
+- Entry and exit criteria {entry | exit | criteria}
+- What is automated and what is manual {automat | manual}
+- Written with the team, shared and living {shared | living | collaborat}
 
 Verified: 2026-12-01
