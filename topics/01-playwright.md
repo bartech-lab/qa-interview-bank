@@ -684,6 +684,12 @@ await expect(page.getByRole('row')).toHaveCount(11);
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-load-state
 
+**Key points:**
+- Idle means no network connections for 500 ms {500 ms | half a second | half second | no connection | no network connection}
+- Polling, streaming, analytics or a WebSocket keep the network busy, so it can arrive late or never {poll | websocket | web socket | analytic | tracker | stream | never arriv}
+- Instead assert on the narrowest observable fact, such as a heading, row or landmark {heading | landmark | row | visible | tobevisible | assert}
+- After navigating, check the URL {waitforurl | wait for url | tohaveurl | to have url | url}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between a failing and a flaky test in the Playwright report?
@@ -2191,6 +2197,12 @@ test('date uses German format', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/test-use-options
 
+**Key points:**
+- It holds context options such as baseURL, viewport, locale, timezone, storageState and trace {baseurl | base url | viewport | locale | timezone | time zone | geolocation | storage state | color scheme | colour scheme | headless}
+- It can be set globally in the config, per project, or per file and describe {project | global | per file | describe | test use}
+- The narrowest level wins {narrow | most specific | overrid | closest | innermost}
+- Do not pin time zone or locale globally, because it hides real bugs like DST {dst | daylight | pin | hide | hid | product bug}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What do `--repeat-each`, `--last-failed`, `--only-changed`, `--max-failures` and `--list` do?
@@ -3149,6 +3161,14 @@ Topic: pw-general | Standard | id: q0074
 **Trap:** "I would rerun it" or "I would add a retry".
 
 **Source:** https://playwright.dev/docs/test-retries
+
+**Key points:**
+- Read the failure first from the CI artifacts: error, screenshot and trace {trace | screenshot | artifact | call log | show trace | error message}
+- Classify it as a race, ambiguity, overlay, environment or product problem {classif | categor | race | overlay | strict mode | ambigu | intercepts pointer}
+- Reproduce in CI-like conditions: same container image, fewer CPUs, one worker {reproduc | docker | container | image | cpu | one worker | single worker}
+- Compare with the base branch in the same window {base branch | main branch | baseline | same window | not my change}
+- Check the environment gap such as version, test data, time zone, viewport {environment | time zone | timezone | viewport | font | test data | deployed}
+- Fix the root cause and prove it with many repeated runs, not a retry {root cause | repeat | prove | many runs | 200 run}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5030,6 +5050,11 @@ test('fixed: route before goto', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/network
 
+**Key points:**
+- Register the route before goto; after navigation it is too late {goto | register | before the route | after the navigation | after navigation | too late}
+- A service worker can answer requests so the route never sees them {service worker}
+- Log the requests and compare with the glob, query string and host {log request | glob | query string | host}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why does `page.route` not see requests when the app uses a service worker (for example MSW)?
@@ -6628,6 +6653,12 @@ Topic: pw-browsers | Standard | id: q0155
 
 **Source:** https://playwright.dev/docs/browsers
 
+**Key points:**
+- Playwright's engine is close to Safari but not identical to the Safari app {safari | apple}
+- Rendering, fonts and pixels differ from other browsers and from the real thing {font | render | pixel}
+- Some details behave differently, for example fulfilling with a 3xx redirect is rejected {redirect | fulfill | 3xx}
+- Confirm a high-stakes bug on a real Mac or device {real mac | mac os | mac runner | real device | device cloud | physical device | real phone}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why and when would you use BrowserStack with Playwright?
@@ -7050,6 +7081,12 @@ Topic: pw-general | Standard | id: q0165
 
 **Source:** https://playwright.dev/docs/test-agents
 
+**Key points:**
+- A person stays responsible for what is merged and reviews the diff like code {review | human | person}
+- Never let the agent fix a test by deleting an assertion, adding a sleep or skipping {delet | assertion | sleep | skip | weaken}
+- Do not assert on AI output text, which changes each run; assert on UI that always renders {llm | ai output | output text | non deterministic | nondeterministic | always render | mock}
+- Give the agent a seed test, project rules and a narrow task {seed | project rules | narrow | rules file}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ## Playwright overall (`pw-general`)
@@ -7107,6 +7144,12 @@ export class LoginPage {
 **Trap:** Upgrading the package and leaving the CI image on the old browsers.
 
 **Source:** https://playwright.dev/docs/release-notes
+
+**Key points:**
+- Read the release notes first, especially breaking changes {release note | changelog | breaking change}
+- Browsers, library, Docker image and CI must be on the same version {docker | same version | matching | match | in sync}
+- Upgrade in its own merge request so a failure points to the upgrade {merge request | pull request | separate | dedicated | on its own | own mr}
+- Re-record screenshot baselines only if pixels moved, and review that diff {baselin | pixel | snapshot | re record}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -7225,6 +7268,14 @@ export { expect } from '@playwright/test';
 
 **Source:** https://playwright.dev/docs/pom
 
+**Key points:**
+- Tests grouped by feature {feature | group}
+- Page objects for shared flows hold locators and actions, with component objects for headers and modals {page object | pom | component object}
+- Fixtures provide the page objects, API clients and test data {fixture}
+- Assertions live in the tests, not in the page objects {assertions live | assertions in the test | assertion in the test | keep assertions | not in the page}
+- A setup step for auth and separate browser runs {set up | auth | storage state}
+- CI uses shards with a merged report {shard | merged report | merge report | blob}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What would you not test in Playwright?
@@ -7270,5 +7321,12 @@ Topic: pw-general | Standard | id: q0172
 **Trap:** Adding more machines to a flaky suite. You get faster flakiness.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- Measure first: split time by test and by cause {measur | duration | profil}
+- Cheaper setup: auth with storage state, data created through the API {storage state | via api | through the api | setup project}
+- Shard on CI and tune workers instead of pushing them to the maximum {shard | worker | parallel | blob}
+- Fix flaky tests at the root; no global retries {flake | flaki | root cause | the root | repeat each | shuffl}
+- Remove tests that duplicate lower-level tests {duplicat | lower level | unit test | api level}
 
 Verified: 2026-11-30, Playwright 1.65.1
