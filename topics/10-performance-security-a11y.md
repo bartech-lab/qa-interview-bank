@@ -663,6 +663,14 @@ Topic: security | Standard | id: q0906
 
 **Source:** https://gdpr-info.eu/art-5-gdpr/
 
+**Key points:**
+- Data minimisation: limited to what is necessary, kept no longer than needed {minimis | minimiz | limited to what | no longer than}
+- Prefer synthetic data {synthetic | fake data | generated data}
+- Scrub production data before it reaches a test system {scrub | anonymis | anonymiz | mask | redact}
+- Two passes: rules first, then an LLM detector {llm | rule based | regex | second pass | detector}
+- Review a sample by hand {by hand | human review | manual review | sample}
+- Retention date and limited access in the dev environment {retention | limit access | restrict access | limited access | access limited}
+
 Verified: 2026-12-01
 
 ### How do you handle secrets and credentials in test code?
