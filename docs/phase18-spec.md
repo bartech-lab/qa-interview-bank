@@ -170,3 +170,4 @@ Standard pass, 2026-12-01 (maintainer's go to use spare quota):
 - `apply` now reads a verdict id written as `Q0478`.
 - Counts: 585 questions with key points (Core 200 of 270, Standard 385 of 635). Side-by-side build against the pushed main before the pass: only `keyPoints` differ. 275 wait, with reasons, in the maintainer's notes.
 
+Row KPR, 2026-12-02: the 275 waiting lists written again from each reason; 93 agreed by a first judge, 38 of them also by a second, so 38 applied. Counts: 623 questions with key points (Core 201, Standard 422); 237 wait.
