@@ -80,7 +80,7 @@ await page.getByRole('button', { name: 'Save', exact: true }).click();
 **Source:** https://playwright.dev/docs/actionability
 
 **Key points:**
-- Playwright waits for actionability checks before acting, up to timeout {actionability | timeout}
+- Playwright waits for actionability checks before acting, up to timeout {actionability}
 - Click checks: one matching element, visible, stable, receives events, enabled {visible | stable | receives events | enabled | strict}
 - Blocked clicks fail with TimeoutError; the call log names the blocking element {timeouterror | timeout error | intercepts | overlay | call log}
 - Waits are per element and action, not for the whole page to load {one element}
@@ -224,7 +224,7 @@ expect((await saved).ok()).toBeTruthy();
 
 **Key points:**
 - Fixed sleep is wrong both ways: too short when slow, wasted time when fast {sleep | fixed}
-- Wait for the state the test needs instead, like a visible effect or a response {web-first | assertion | expect | waitForResponse | waitForURL}
+- Wait for the state the test needs instead, like a visible effect or a response {web-first | assertion | expect | waitForURL}
 - Start the response wait before the click so the request is not missed {before the click | start it before | waitForResponse}
 - Avoid networkidle, since pages with polling never go idle {networkidle | idle}
 - Repeat the test many times with repeat-each to prove the fix is stable {repeat-each | repeat | stable | many times}
@@ -814,7 +814,7 @@ await expect(page.getByText('Order placed', { exact: true })).toBeVisible();
 **Source:** https://playwright.dev/docs/locators
 
 **Key points:**
-- Prefer getByRole first, since it matches what users and assistive tech perceive {getbyrole | role | user-facing | accessibility}
+- Prefer getByRole first, since it matches what users and assistive tech perceive {getbyrole | accessibility}
 - Role and text locators survive markup changes, unlike DOM-tied selectors {survive | markup | role and text | surviv}
 - CSS and XPath are tied to DOM structure and break on refactors {css | xpath | dom structure | refactor}
 - Test ids are stable but not user-facing, so they are a fallback {test id | testid | not user-facing}
@@ -850,7 +850,7 @@ await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveAcce
 **Source:** https://playwright.dev/docs/locators
 
 **Key points:**
-- getByRole matches elements by their ARIA role, explicit or implicit {role | implicit | aria}
+- getByRole matches elements by their ARIA role, explicit or implicit {role | implicit}
 - The accessible name comes from content, aria-label, or aria-labelledby {content | aria-label | aria-labelledby}
 - Use exact: true, since the default name match is a case-insensitive substring {exact | substring | case-insensitive}
 - Find the name via codegen, the Inspector, or an ariaSnapshot {codegen | inspector | ariaSnapshot | snapshot}
@@ -1279,8 +1279,8 @@ await browser.close();
 **Source:** https://playwright.dev/docs/library
 
 **Key points:**
-- The library is the automation API you drive yourself, with no built-in assertions {automation api | launch | you manage | no assertions}
-- Playwright Test is a full test runner built on top of the library {test runner | runner | built on | on top}
+- The library is the automation API you drive yourself, with no built-in assertions {automation api | launch | you manage}
+- Playwright Test is a full test runner built on top of the library {test runner | built on | on top}
 - The runner gives an isolated context and page per test, plus parallel workers {isolated | per test | parallel | workers}
 - The runner adds fixtures, retries, reporters, projects and web-first assertions {fixtures | retr | reporters | assertions}
 - Use Playwright Test for E2E, the library for scraping, scripts or a custom runner {e2e | scraping | scripts | own runner}
@@ -1373,7 +1373,7 @@ Topic: pw-general | Core | id: q0034
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
 **Key points:**
-- Latest release is 1.65, with test locks and shuffle for suite stability {1.65 | test lock | shuffle | lock}
+- Latest release is 1.65, with test locks and shuffle for suite stability {1.65}
 - Test locks stop tests sharing a resource from running concurrently {lock | shared resource | concurrent | same time}
 - Shuffle randomizes test order to expose hidden dependencies between tests {shuffle | random | order | dependenc}
 - Class-field change in 1.65 breaks page objects using constructor parameter properties {class field | useDefineForClassFields | page object | constructor}
@@ -1471,7 +1471,7 @@ test('adds an item', async ({ todoPage, page }) => {
 
 **Key points:**
 - Fixtures are named setups a test requests by listing them as arguments {named setup | argument | destructure | listing}
-- Playwright builds only the fixtures a test uses, then tears them down {only the fixtures | on demand | tears them down | teardown}
+- Playwright builds only the fixtures a test uses, then tears them down {only the fixtures | on demand | tears them down}
 - Setup and teardown live together in one place, split by await use {one place | in one place | await use | setup and teardown}
 - Fixtures are reusable across files and compose by depending on each other {reusable | across files | compose | depend on}
 
@@ -2273,9 +2273,9 @@ export default defineConfig({
 
 **Key points:**
 - Log in once in a setup project and save the browser state to a file {storageState | setup project | login once | saved state}
-- Browser projects list the setup project as a dependency and load the saved file {dependencies | dependency | depends on | storageState}
+- Browser projects list the setup project as a dependency and load the saved file {dependencies | dependency | depends on}
 - Wait for the final URL so redirect cookies are stored before saving {waitForURL | redirect | cookies | final URL}
-- Keep the state file out of git because it holds session cookies {gitignore | .gitignore | ignore | session cookies}
+- Keep the state file out of git because it holds session cookies {gitignore | .gitignore | ignore}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2399,7 +2399,7 @@ Topic: pw-auth | Core | id: q0057
 - Parallel workers that change shared state need separate accounts {parallel | race | shared account | collide}
 - Read-only tests can safely share one account {read-only | read only}
 - Give each worker one login via a worker-scoped fixture {worker-scoped | worker fixture | fixture | logs in once}
-- Key account selection to the worker index, from a unique pool {parallelindex | pool}
+- Key account selection to the worker index, from a unique pool {pool}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2427,7 +2427,7 @@ Topic: pw-auth | Core | id: q0058
 **Key points:**
 - Refresh or re-login when a token could expire mid-run {refresh | re-login | sign in again | 401}
 - Regenerate the state file each run so it is never stale {state file | regenerate | outputDir | cache}
-- Compare token lifetime against the longest run time {lifetime | p95 | run time | expires}
+- Compare token lifetime against the longest run time {lifetime | p95 | run time}
 - Warn early with a clear message for scheduled credential expiry {rotation | expires in | clear message | fail early}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -2705,7 +2705,7 @@ Topic: pw-parallel | Core | id: q0064
 **Source:** https://playwright.dev/docs/test-parallel
 
 **Key points:**
-- A lock stops tests sharing its name from running together, others run in parallel {named lock | share | parallel}
+- A lock stops tests sharing its name from running together, others run in parallel {named lock | parallel}
 - Use it when a few tests touch a shared resource that cannot handle concurrency {shared resource | concurrency | global setting | external service}
 - Added in version 1.63; the built-in exclusive lock arrives in 1.65 {1.63 | 1.65 | exclusive}
 - Apply the lock to a single test or a describe group, or several locks at once {describe | configure | several locks}
@@ -3820,7 +3820,7 @@ test('wrong password shows an error', async ({ page }) => {
 - Assertions inside the page object hide the test's contract {expect | contract | hides}
 - One method per click instead of user-level actions {per click | user action | one method | signIn | actions}
 - Field initializer reads constructor param, throws TypeError in 1.65 {TypeError | initializer | useDefineForClassFields | parameter property}
-- Fix: hold Locators, initialize in constructor, keep assertions in test {Locator | constructor | initialize | keep assertions}
+- Fix: hold Locators, initialize in constructor, keep assertions in test {Locator | constructor | keep assertions}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3901,7 +3901,7 @@ Topic: pw-network | Core | id: q0090
 
 **Key points:**
 - HAR is HTTP Archive, a JSON file of recorded network traffic {http archive | json | network traffic}
-- A Playwright trace is a separate trace.zip archive, not a HAR {trace.zip | archive | zip}
+- A Playwright trace is a separate trace.zip archive, not a HAR {trace.zip | zip}
 - The trace Network tab shows similar info, which causes confusion {network tab | network tab | show-trace}
 - A HAR can be replayed with routeFromHAR to mock responses {routefromhar | replay | mock}
 - A trace is for diagnosis after a run; a HAR is test input {diagnos | after the run | test input}
@@ -3956,11 +3956,11 @@ Verified by running it on Playwright 1.65.0 (2026-11-06, local test server, Chro
 **Source:** https://playwright.dev/docs/mock
 
 **Key points:**
-- Record once against a real backend, saving responses to a HAR file {record | update | real api | routefromhar}
-- Filter the URL so only the API is captured and replayed {url filter | url | filter | api}
+- Record once against a real backend, saving responses to a HAR file {record | real api | routefromhar}
+- Filter the URL so only the API is captured and replayed {url filter | url | filter}
 - Review and sanitise the HAR, then commit it with the body files {review | sanitis | secret | commit}
 - Replay with update off so the backend is not called {replay | update off | serve | not called}
-- Unmatched requests abort by default; re-record when the API changes {abort | notfound | re-record | api changes}
+- Unmatched requests abort by default; re-record when the API changes {abort | notfound | api changes}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -4064,7 +4064,7 @@ test('HAR for the list, a handler for the volatile endpoint', async ({ page }) =
 **Key points:**
 - Matching requires same URL, method, and POST data {url | method | post data}
 - If several entries match, the one with most matching headers wins {several | headers | most matching}
-- The routeFromHAR url option only filters which requests use the HAR {url option | filter | routeFromHAR}
+- The routeFromHAR url option only filters which requests use the HAR {filter | routeFromHAR}
 - Unmatched requests inside the filter are aborted unless notFound is fallback {aborted | abort | notFound | fallback}
 - Volatile data like timestamps breaks matching; fix with deterministic data or a page.route handler {timestamp | random | page.route | fulfill}
 
@@ -4103,10 +4103,10 @@ test('freeze only the pricing call, the rest hits the real backend', async ({ pa
 
 **Key points:**
 - abort is the default and fails when a request has no HAR entry {default | fail}
-- Abort surfaces an unrecorded call, so the test proves the app made it {unrecorded | aborted | loudly | isolation}
+- Abort surfaces an unrecorded call, so the test proves the app made it {unrecorded | aborted | loudly}
 - fallback passes missing requests to the real network or next handler {real network | live}
 - Use fallback for partial mocks with a narrow url filter {partial | narrow | url filter | mostly real}
-- fallback can silently hide missing entries and break isolation {silent | isolation | live api | hides}
+- fallback can silently hide missing entries and break isolation {silent | isolation | hides}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -5169,7 +5169,7 @@ setup('api login', async ({ request }) => {
 
 **Key points:**
 - Log in once via API and save session state to a file {storageState | storage state | save the state | user.json}
-- Browser context starts pre-authenticated by loading that saved state file {create the browser context | context | pre-logged | starts already logged in}
+- Browser context starts pre-authenticated by loading that saved state file {create the browser context | pre-logged | starts already logged in}
 - API request context shares cookies with the browser, so Set-Cookie reaches the page {context.request | page.request | shares cookies | Set-Cookie}
 - Standalone newContext is isolated with its own cookies, so keep it separate {newContext | isolated | own cookies | separate}
 - Never commit the saved auth file, since it holds live session cookies {gitignore | .gitignore | live session | committing}
@@ -5704,7 +5704,7 @@ test('pricing page looks right', async ({ page }) => {
 
 **Key points:**
 - Takes a screenshot and compares it to a saved baseline image {baseline | compares | saved | screenshot}
-- First run has no baseline, so it is written and the run fails; commit the file {first run | no baseline | writes | commit}
+- First run has no baseline, so it is written and the run fails; commit the file {first run | writes | commit}
 - Captures until two consecutive screenshots match, then compares, using a threshold and max diff pixels {stable | consecutive | threshold | maxdiffpixels | pixelmatch}
 - Update baselines on purpose with --update-snapshots after reviewing the diff {update-snapshots | update | intended | diff}
 
@@ -5737,9 +5737,9 @@ docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwr
 **Key points:**
 - Baselines differ by platform and browser, so file names include the platform {linux | chromium | file name}
 - Rendering depends on OS, fonts, hardware and headless mode {rendering | fonts | headless}
-- Generate and run baselines in the same environment {same environment | same container | environment}
+- Generate and run baselines in the same environment {same environment | environment}
 - Use the official Playwright Docker image locally and in CI {docker | mcr.microsoft.com | container}
-- Commit only baselines created inside the container, with pinned version {commit | pin | version | container}
+- Commit only baselines created inside the container, with pinned version {commit | pin | version}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -6101,7 +6101,7 @@ export default defineConfig({
 
 **Key points:**
 - A flaky test shows as a plain pass by default {default | plain pass | hides | passed on retry}
-- includeRetries writes each failed attempt as flakyFailure {includeRetries | flakyFailure | each attempt | attempt}
+- includeRetries writes each failed attempt as flakyFailure {includeRetries | each attempt | attempt}
 - onlyFailures keeps only failed and flaky tests in the report {onlyFailures | drops stable | only failures | problems}
 - The failures reporter prints failures and retries in the terminal {failures reporter | terminal | console | as they happen}
 - A flaky test still counts as passed, so tools must read flakyFailure {still passed | counts as passed | read the element | flakyfailure}
@@ -6344,7 +6344,7 @@ test('drag and drop', async ({ page, browserName }) => {
 **Source:** https://playwright.dev/docs/test-projects
 
 **Key points:**
-- Tag tests and select a subset with grep or testMatch {tag | grep | testMatch | @cross-browser}
+- Tag tests and select a subset with grep or testMatch {tag | grep | testMatch}
 - Give a browser project its own grep so only some tests run there {cross-browser subset}
 - Use test.fixme with a browser-name condition for a known engine failure {fixme | browserName}
 - Known-failure skips keep a reason and owner, so the gap stays visible {reason | owner}
@@ -6563,7 +6563,7 @@ test('the server sends a typing event', async ({ page }) => {
 
 **Key points:**
 - Register the websocket listener before the page opens the socket {create the promise | before goto | missing the connection | waitforevent('websocket')}
-- Frames arrive as framesent and framereceived events on the socket {framereceived | framesent | frame events | payload}
+- Frames arrive as framesent and framereceived events on the socket {framereceived | framesent | frame events}
 - Wait for a specific frame by passing a predicate on its payload {predicate | payload | substring | includes}
 - Still assert the visible UI, since a frame arriving does not mean the screen is right {dom | getbytext | tobevisible | visible}
 
@@ -6615,11 +6615,11 @@ test('rewrite one message to the server', async ({ page }) => {
 **Source:** https://playwright.dev/docs/mock
 
 **Key points:**
-- Intercepts WebSocket connections the page makes after the call {intercepts | intercept | intercepting | mock | connections}
+- Intercepts WebSocket connections the page makes after the call {intercepts | intercept | intercepting | connections}
 - Handler without connectToServer fully mocks the socket, replying via send {fully mocked | mocked | no server | ws.send | answer}
 - connectToServer gives a real server socket to forward, change or block messages {connecttoserver | forward | real server | server socket | block}
 - Use for deterministic realtime tests and simulating server messages, closes or reconnects {deterministic | simulate | reconnect | realtime | close}
-- Must register before navigation; onMessage requires manual forwarding with send {before navigation | before goto | manually | forward | onmessage}
+- Must register before navigation; onMessage requires manual forwarding with send {before navigation | before goto | manually | onmessage}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -6669,7 +6669,7 @@ test('client reconnects after the server closes the socket', async ({ page }) =>
 
 **Key points:**
 - Force the socket to close server-side with ws.close() {routeWebSocket | ws.close | server side}
-- Offline mode does not close an open socket, so it is no shortcut {setOffline | blocks new connections | offline}
+- Offline mode does not close an open socket, so it is no shortcut {setOffline | offline}
 - Assert the UI shows reconnecting, then recovers to connected {connected state | reconnecting}
 - Check messages are neither lost nor doubled after reconnect {doubled | lost | replay}
 - Count connections in the route handler to prove one reconnect {connections | route handler}

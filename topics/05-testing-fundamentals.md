@@ -309,8 +309,8 @@ Topic: test-design | Core | id: q0509
 
 **Key points:**
 - Pick tests by risk: failure cost, breakage history, and change impact {risk | cost | impact}
-- Rank by risk-based, coverage-based or requirements-based ordering {risk-based | coverage-based | requirements-based}
-- Run smoke tests, high-risk tests near the change, and recent bug tests first {smoke | high-risk | recent bug}
+- Rank by risk-based, coverage-based or requirements-based ordering {coverage-based | requirements-based}
+- Run smoke tests, high-risk tests near the change, and recent bug tests first {smoke | recent bug}
 - Run the rest later in nightly or pre-release runs {nightly | pre-release}
 - Review the suite regularly, rotate tests, and delete those that no longer pay {rotate | delete | review}
 
