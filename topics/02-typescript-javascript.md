@@ -3336,7 +3336,7 @@ console.log(await retry(async () => 'ok', 3, 10));
 1. `worker` shares the counter `next`. Reading and incrementing happen in one synchronous step, so two workers never take the same index.
 2. Results are written by index, so the output keeps the input order.
 3. `retry` rethrows the last error after the last attempt, so a real failure still fails.
-4. The last three lines use top-level `await`, so save the file as `.mts` or put `"type": "module"` in `package.json`.
+4. The calls at the bottom use top-level `await`, so save the file as `.mts` or put `"type": "module"` in `package.json`.
 
 **Follow-ups:**
 - *Why exponential backoff?* Waiting longer after each failure gives the server time to recover.
