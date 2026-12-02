@@ -58,11 +58,10 @@ Topic: performance | Core | id: q0886
 **Source:** https://jmeter.apache.org/usermanual/generating-dashboard.html
 
 **Key points:**
-- Response time is reported as percentiles, because the slow tail hides in an average {percentile | p50 | p99 | 95th | 95 percent | tail | slowest}
-- Response time or latency as a main measure {response time | latenc}
-- How many requests the system handles per second {per second | requests per | transactions | tps | rps | a second}
-- Error rate: the share of failed requests {error rate | failed request | failure rate | error percentage | 5xx}
-- Resource use on the servers: CPU, memory, disk, connections {cpu | memory | resource | disk | connection}
+- Response time is reported as percentiles, because the slow tail hides in an average {percentile | slow tail | tail latency | 95th}
+- Resource use: CPU, memory, connections and disk {cpu | memory | disk | resource use | utilis | utiliz}
+- How many requests the system handles per second {per second | per sec | a second | rps | tps | requests sec | request sec | transactions per | requests per}
+- Error rate: the share of failed requests {error | fail | 5xx | timeouts}
 
 Verified: 2026-12-01
 
@@ -782,11 +781,11 @@ Topic: security | Standard | id: q0910
 **Source:** https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
 
 **Key points:**
-- Unsafe settings such as default accounts, debug mode and directory listing {default account | default credential | debug | directory listing}
-- Verbose error pages that show stack traces {stack trace | error page | verbose | file path}
-- Open admin pages {admin}
-- Missing security headers and version leaks {header | version leak}
-- Compare the environments {compare environment | between environment | environment differ | compare staging}
+- Unsafe settings such as default accounts, debug mode and directory listing {default account | default credential | default password | default login | debug | directory listing | insecure default | public bucket | public storage | unsafe setting | insecure setting}
+- Verbose error pages that show stack traces {stack trace | stacktrace | verbose | error page | error message | detailed error | generic message | file path}
+- Open admin pages {admin page | admin path | admin panel | admin console | admin interface | admin url | open admin | exposed admin}
+- Missing security headers and version leaks {security header | response header | hsts | content security | csp | server version | version leak | banner | xframe}
+- Compare the environments {staging | production | environment | live system | uat}
 
 Verified: 2026-12-01
 
@@ -843,12 +842,11 @@ Topic: security | Standard | id: q0912
 **Source:** https://wstg.owasp.org/latest/03-The_OWASP_Testing_Framework/0-The_Web_Security_Testing_Framework/
 
 **Key points:**
-- Start early, from the design {early | from the start | shift left | beginning}
-- Refinement: ask security questions and add acceptance criteria {refinement | acceptance criteria | who can see | grooming}
-- Run dependency and static checks in the pipeline {pipeline | dependenc | static | audit}
-- Run a scanner against staging before release {scanner | scan | baseline}
-- After a security bug add a regression test {regression | cannot return | after a fix}
-- Specialists do the deep penetration testing {penetration | pentest | specialist | pen test}
+- Start as early as design, because a design flaw costs far more later {early | shift left | design stage | design phase | design flaw | cost more | costs more | cheaper | from the start}
+- Refinement: ask security questions and add acceptance criteria {refinement | grooming | acceptance criteria | who can see | who can change | threat model}
+- In development add permission and bad input cases and run dependency and static checks {dependenc | static analysis | static check | sast | npm audit | secret scanning | permission case | bad input | negative input | invalid input}
+- Before release run a scanner against staging {scanner | zap | dast | burp | staging | vulnerability scan}
+- After a security bug add a regression test so it cannot return {regression test | cannot return | come back | reappear | recur | never return | not return}
 
 Verified: 2026-12-01
 
