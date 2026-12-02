@@ -411,6 +411,13 @@ Topic: ci-cd | Standard | id: q0706
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
+**Key points:**
+- Look at what differs between tested setup and production {differ | mismatch | drift | parity}
+- Config, feature flags, infrastructure and secrets {config | flag | infrastructure | secret}
+- Check the deployed artifact is the one that was tested {artifact | same build | same image | same version}
+- Check tests cover the deploy and migration step {migration | deploy step | deployment step | upgrade}
+- Check whether monitoring caught the failure {monitor | alert | observab}
+
 Verified: 2026-11-30
 
 ### How do you integrate security testing into CI/CD?
@@ -466,6 +473,13 @@ Topic: ci-cd | Standard | id: q0709
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Each run creates its own data with unique names {unique | uuid | random | create the data | creates the data | creates its own | create its own}
+- Remove the data afterwards, also when a test fails halfway {clean | delete | teardown | tear down | remove | halfway}
+- Runs are independent so parallel jobs do not collide {collid | collision | clash | parallel | independen | isolat}
+- Avoid long-lived shared accounts {shared account | long lived | shared user | shared login | accumulat}
+- Set up through API calls, not UI clicks {api | http call}
+
 Verified: 2026-11-30
 
 ### How do you manage secrets in CI?
@@ -488,6 +502,13 @@ Topic: ci-cd | Standard | id: q0710
 **Trap:** Committing a `.env` file "for tests" or echoing the variable to debug.
 
 **Source:** https://docs.gitlab.com/ci/variables/
+
+**Key points:**
+- Keep secrets in the CI secret store as variables, not in the repository {variable | vault | not committed | secret store | secrets store | not in the repository | not in git}
+- Masked in logs, never printed {mask | not print | do not print | never print | echo}
+- Limit them: protected variables, scoped per environment, least permission {protected | scope | least privilege | least permission | minimal permission}
+- Prefer short-lived credentials such as OIDC {short lived | oidc | temporary | id token}
+- Rotate anything that leaks {rotat | revok | leak}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1030,6 +1051,11 @@ Topic: ci-github | Standard | id: q0728
 
 **Source:** https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
 
+**Key points:**
+- A reusable workflow called with workflow_call, so logic exists once {workflow call | reusable | exists once | one place}
+- concurrency groups queue or cancel runs {concurrency | concurrent | cancel | queue}
+- Prevents two runs changing the same environment {same test environment | same environment | collid | clash | interfer}
+
 Verified: 2026-11-30
 
 ## Jenkins
@@ -1113,6 +1139,11 @@ Topic: ci-jenkins | Standard | id: q0731
 - *How does a pipeline use a shared library?* `@Library('qa-steps') _` at the top of the Jenkinsfile. Custom steps live in the library's `vars/` folder, for example `runPlaywright()`.
 
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
+
+**Key points:**
+- Credentials store, injected with credentials() or withCredentials {credentials store | credential store | withcredentials | with credentials | vault}
+- Masked in logs {mask}
+- Shared library that pipelines import {shared librar | librar | vars}
 
 Verified: 2026-11-30
 
@@ -1342,6 +1373,12 @@ Topic: docker-k8s | Standard | id: q0741
 - *Pod pending or crash-looping?* `kubectl describe pod` shows events, such as unschedulable resources or an image pull error; `kubectl logs --previous` shows why it crashed.
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/pods/
+
+**Key points:**
+- Pod is the smallest unit, sharing a network and storage {smallest | shared network | sharing a network | share a network | same network}
+- Deployment keeps a set number of identical Pods and rolls updates {replica | identical | rolling | desired state}
+- Service gives a stable name and routes traffic by label selector {stable | selector | label | load balanc | traffic}
+- Namespace separates groups of resources {namespace | isolat}
 
 Verified: 2026-11-30
 
@@ -1738,6 +1775,12 @@ Topic: git | Standard | id: q0758
 
 **Source:** https://git-scm.com/docs/git-bisect
 
+**Key points:**
+- Binary search over history, checking the middle commit each step {binary | middle | halv}
+- Mark a known good older commit and a bad one {known good | older commit | good commit | good and bad | good or bad}
+- Automate with a script or a failing test, git bisect run {bisect run | script | automat | failing test}
+- Skip a commit that cannot be built or tested {skip | 125}
+
 Verified: 2026-11-30
 
 ### What branching strategies do you know?
@@ -1754,6 +1797,11 @@ Topic: git | Standard | id: q0759
 
 **Source:** https://trunkbaseddevelopment.com/
 
+**Key points:**
+- Trunk-based: short-lived branches, feature flags, merged many times a day {trunk | feature flag | feature toggle | short lived}
+- GitHub flow: a branch, pull request, review, merge to main {github flow | pull request}
+- GitFlow: develop, release and hotfix branches for scheduled releases {gitflow | git flow | hotfix | release branch}
+
 Verified: 2026-11-30
 
 ### What is the difference between `git fetch` and `git pull`?
@@ -1769,6 +1817,12 @@ Topic: git | Standard | id: q0760
 **Trap:** Thinking `git pull` only downloads. It also updates my branch, and with merge or rebase chosen it can create a merge commit or stop on a conflict. `git pull --ff-only` refuses anything that is not a fast-forward.
 
 **Source:** https://git-scm.com/docs/git-fetch
+
+**Key points:**
+- Fetch downloads and updates remote-tracking branches without touching the working copy {download | remote tracking | working copy | working tree | origin main}
+- Pull is fetch plus an integration step (merge or rebase) {fetch plus | fetch then | fetch and merge | fetch and rebase | integrat | fetch merge}
+- When branches have diverged, pull stops until you choose merge or rebase {diverg | fast forward | pull rebase | ff only}
+- Fetch first and look, then integrate on purpose {fetch first | on purpose | look first}
 
 Verified: 2026-11-30
 
