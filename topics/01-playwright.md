@@ -81,7 +81,7 @@ await page.getByRole('button', { name: 'Save', exact: true }).click();
 
 **Key points:**
 - Playwright waits for actionability checks before acting, up to timeout {actionability}
-- Click checks: one matching element, visible, stable, receives events, enabled {visible | stable | receives events | enabled | strict}
+- Click checks: one matching element, visible, stable, receives events, enabled {stable | receives events | enabled | strict}
 - Blocked clicks fail with TimeoutError; the call log names the blocking element {timeouterror | timeout error | intercepts | overlay | call log}
 - Waits are per element and action, not for the whole page to load {one element}
 - Actions check different subsets; force true skips the checks {force | fill | hover | subset}
@@ -179,9 +179,9 @@ Run on Playwright 1.65.1 as written: the first test fails, the other two pass.
 **Key points:**
 - Retrying matchers such as toHaveText and toBeVisible re-check the locator until they pass {auto-retrying | retries | retrying matcher}
 - Generic matchers such as toEqual and toContain check a value only once {non-retrying | generic matcher}
-- Retrying matchers must be awaited, or the test passes before the assertion runs {await | missing await | floating promise}
+- Retrying matchers must be awaited, or the test passes before the assertion runs {missing await | floating promise}
 - Values outside the page need expect.poll to be retried {expect.poll | not in the page | api result}
-- A method returning a string is read once, so return the locator instead {returns a string | return the locator | textContent}
+- A method returning a string is read once, so return the locator instead {returns a string | return the locator}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -225,7 +225,7 @@ expect((await saved).ok()).toBeTruthy();
 **Key points:**
 - Fixed sleep is wrong both ways: too short when slow, wasted time when fast {sleep | fixed}
 - Wait for the state the test needs instead, like a visible effect or a response {web-first | assertion | expect | waitForURL}
-- Start the response wait before the click so the request is not missed {before the click | start it before | waitForResponse}
+- Start the response wait before the click so the request is not missed {before the click | start it before}
 - Avoid networkidle, since pages with polling never go idle {networkidle | idle}
 - Repeat the test many times with repeat-each to prove the fix is stable {repeat-each | repeat | stable | many times}
 
@@ -628,7 +628,7 @@ expect(response.status()).toBe(201);
 **Key points:**
 - Start listening before the click: create the promise first, then act, then await {promise | listener | listen | before the click | before i click | before the action | before triggering}
 - Otherwise a fast response can come back before the listener exists {fast response | arrive before | arrives before | came back | comes back | missed}
-- Use waitForResponse with a predicate on URL and method {waitforresponse | wait for response | predicate}
+- Use waitForResponse with a predicate on URL and method {wait for response | predicate}
 - The same pattern works for popup, download and filechooser events {popup | pop up | download | filechooser | file chooser}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
@@ -655,7 +655,7 @@ Topic: pw-waits-assertions | Standard | id: q0013
 
 **Key points:**
 - timeout 0 means no timeout: it waits until the test timeout {no timeout | forever | unbounded | infinite | no limit | test timeout}
-- It does not make the check immediate or run it once {check once | immediate | instant}
+- It does not make the check immediate or run it once {check once | instant}
 - For one read of the current value use locator.count() and a plain matcher {count | plain matcher | single read}
 - Only when the value is final, because that read does not retry {does not retry | doesn t retry | not retrying | no retry}
 
@@ -963,11 +963,11 @@ Topic: pw-locators | Core | id: q0022
 **Source:** https://playwright.dev/docs/release-notes
 
 **Key points:**
-- Combines two existing locators into one scoped query {combine | combines | two locators | scoped}
+- Combines two existing locators into one scoped query {combines | two locators | scoped}
 - Relative locators like nth() resolve inside each parent separately {nth | each parent | resolved inside | inside each}
 - Version 1.64 added within(); 1.63 added visible() and frameLocator() {1.64 | 1.63 | visible() | frameLocator}
 - 1.64 made elements in hidden iframes count as hidden {hidden iframes | iframes | hidden}
-- Use within when both locators are held, otherwise keep chaining {when both | keep chaining | chaining | chain}
+- Use within when both locators are held, otherwise keep chaining {when both | keep chaining}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1066,7 +1066,7 @@ export default defineConfig({ use: { testIdAttribute: 'data-test-id' } });
 **Key points:**
 - Use it when there is no user-facing handle: a canvas, or a wrapper with no role or name {user facing | canvas | no role | wrapper}
 - It says nothing about what the user sees and never reveals a missing accessible name {accessib | invisible to user}
-- testIdAttribute in the config maps Playwright to the team's attribute name {testidattribute | test id attribute | data testid | data test id}
+- testIdAttribute in the config maps Playwright to the team's attribute name {testidattribute | test id attribute | data test id}
 - Try semantic locators first; use an existing id only as a last resort {semantic | last resort | role label text}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
@@ -1197,8 +1197,8 @@ Topic: pw-general | Core | id: q0029
 
 **Key points:**
 - A test script talks to a Playwright driver through a JSON channel {json | driver}
-- Chromium is controlled via the Chrome DevTools Protocol over a pipe {chrome devtools | cdp | devtools protocol}
-- Firefox and WebKit are Playwright-patched builds, not branded browsers {patched | firefox and webkit}
+- Chromium is controlled via the Chrome DevTools Protocol over a pipe {chrome devtools | cdp}
+- Firefox and WebKit are Playwright-patched builds, not branded browsers {patched}
 - Out-of-process control lets tests handle several tabs and contexts {out of process | out-of-process | several tabs}
 - Each Playwright release pins its own browser builds {pinned | pins | playwright install | browser builds}
 
@@ -1383,9 +1383,9 @@ Topic: pw-general | Core | id: q0034
 **Key points:**
 - Latest release is 1.65, with test locks and shuffle for suite stability {1.65}
 - Test locks stop tests sharing a resource from running concurrently {lock | shared resource | concurrent | same time}
-- Shuffle randomizes test order to expose hidden dependencies between tests {shuffle | random | order | dependenc}
+- Shuffle randomizes test order to expose hidden dependencies between tests {shuffle | random | order}
 - Class-field change in 1.65 breaks page objects using constructor parameter properties {class field | useDefineForClassFields | page object | constructor}
-- Read release notes and upgrade in a branch, comparing suite runs before merging {release notes | breaking | upgrade | branch}
+- Read release notes and upgrade in a branch, comparing suite runs before merging {breaking | upgrade | branch}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2081,7 +2081,7 @@ export default defineConfig({
 - It starts a command before the tests and shuts it down at the end {before the test | before tests | launch | spin up | dev server}
 - The URL tells Playwright the server is ready; it waits until the URL responds {url | ready | respond | answers | 2xx}
 - reuseExistingServer reuses a running server locally and starts a fresh one in CI {reuseexistingserver | reuse | existing server | already running | running server}
-- The startup timeout is 60 seconds by default and can be raised for a slow build {timeout | time out | timed out | 60 second | sixty second | slow build}
+- The startup timeout is 60 seconds by default and can be raised for a slow build {timed out | 60 second | sixty second | slow build}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2108,7 +2108,7 @@ Topic: pw-config | Standard | id: q0050
 **Source:** https://playwright.dev/docs/test-retries
 
 **Key points:**
-- A failed test is run again; fail then pass is reported as flaky {flak | run again | rerun | re run | attempt}
+- A failed test is run again; fail then pass is reported as flaky {run again | rerun | re run | attempt}
 - Set it from the config, the CLI, or for one describe group {cli | command line | describe}
 - It is a policy for noise, not a fix, and the cause must be removed {noise | policy | not a fix | hide | root cause}
 - Keep traces on the first retry {trace | first retry}
@@ -2153,7 +2153,7 @@ test('export on firefox', async ({ browserName }) => {
 
 **Key points:**
 - A tag is a label starting with @, added with the tag option {label | tag option | at sign}
-- grep runs a subset (smoke) and grep-invert excludes {grep invert | exclude | subset | smoke | nightly}
+- grep runs a subset (smoke) and grep-invert excludes {grep invert | exclude | subset | nightly}
 - Annotations such as skip and fixme are metadata and behaviour {skip | fixme | metadata}
 - Custom annotations carry a type and a description {custom annotation | annotation type | type and description | type and a description | custom ones}
 
@@ -3038,7 +3038,7 @@ test('logs out after 5 minutes of inactivity', async ({ page }) => {
 **Source:** https://playwright.dev/docs/clock
 
 **Key points:**
-- page.clock fakes Date, timers, requestAnimationFrame and performance {fak | mock | timer | date | requestanimationframe | performance}
+- page.clock fakes Date, timers, requestAnimationFrame and performance {mock | timer | requestanimationframe | performance}
 - setFixedTime fixes what Date.now() returns while timers still run {fixed time | setfixedtime | freez | froze}
 - install takes control so I can pauseAt, fastForward or runFor {install | pause | fast forward | run for | tick}
 - Call install before goto, before anything else that uses the clock {before goto | before page goto | before navigat | before opening}
@@ -3181,7 +3181,7 @@ Topic: pw-waits-assertions | Standard | id: q0075
 - Find the common cause: race, ambiguity, shared data, environment {race | ambigu | shared data | root cause | common thread}
 - Fix it with a deterministic wait for the actual condition {determinis | observable | actual condition | web first | auto wait}
 - Prove it with the same volume run, not one green run {one green | single green | compar | prove | proof}
-- Do not hide it with a retry, a longer timeout, or a sleep {retr | timeout | sleep | hide}
+- Do not hide it with a retry, a longer timeout, or a sleep {timeout | sleep | hide}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3279,7 +3279,7 @@ Topic: pw-general | Standard | id: q0078
 - Use TypeScript and a config with baseURL and traces on retry, with CI from day one {typescript | baseurl | base url | init playwright | on first retry | day one | continuous integration}
 - Write the first test with role-based locators {role based | role locator | getbyrole | semantic locator | user facing}
 - A setup project for login with storage state {storage state | storagestate | setup project | log in | login | authentic}
-- Fixtures only for repeated setup and page objects when screens repeat {fixture | page object}
+- Fixtures only for repeated setup and page objects when screens repeat {fixture}
 - Agree rules early and enforce them with lint, with no sleeps {lint | eslint | no sleeps}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -3724,7 +3724,7 @@ export default defineConfig({
 - workers: 20 can overload the CI machine and the app under test {worker | overload}
 - forbidOnly is off, so a stray test.only skips the rest of the suite and CI stays green {forbid only | test only | skips the rest | skip the rest}
 - Trace always on is heavy; use a lighter trace mode {trace on | trace always | always on | heavy | on failure}
-- The password is hard-coded in the file {password | credential | hardcod | hard cod | secret}
+- The password is hard-coded in the file {password | credential | hardcod | secret}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3994,7 +3994,7 @@ test('wrong password shows an error', async ({ page }) => {
 **Key points:**
 - Stored handle from page.$ goes stale on re-render {stale | re-render}
 - Assertions inside the page object hide the test's contract {expect | contract | hides}
-- One method per click instead of user-level actions {per click | user action | one method | signIn | actions}
+- One method per click instead of user-level actions {per click | user action | one method | signIn}
 - Field initializer reads constructor param, throws TypeError in 1.65 {TypeError | initializer | useDefineForClassFields | parameter property}
 - Fix: hold Locators, initialize in constructor, keep assertions in test {Locator | constructor | keep assertions}
 
@@ -4055,7 +4055,7 @@ test.describe('around the spring DST change in Warsaw', () => {
 **Source:** https://playwright.dev/docs/clock
 
 **Key points:**
-- Global timezone pin hides the DST bug {pinned | timezoneId | global | hides}
+- Global timezone pin hides the DST bug {pinned | global | hides}
 - Leave suite unpinned; set zone on the one test {unpinned | leave | one test | per test}
 - Test the DST transition date in a DST zone {transition | dst zone | warsaw | spring}
 - Expected value built from the same zone {expected | same zone | local wall-clock | wall-clock}
@@ -4248,8 +4248,8 @@ test('HAR for the list, a handler for the volatile endpoint', async ({ page }) =
 **Source:** https://playwright.dev/docs/mock
 
 **Key points:**
-- Matching requires same URL, method, and POST data {url | method | post data}
-- If several entries match, the one with most matching headers wins {several | headers | most matching}
+- Matching requires same URL, method, and POST data {method | post data}
+- If several entries match, the one with most matching headers wins {several | most matching}
 - The routeFromHAR url option only filters which requests use the HAR {filter | routeFromHAR}
 - Unmatched requests inside the filter are aborted unless notFound is fallback {aborted | abort | notFound | fallback}
 - Volatile data like timestamps breaks matching; fix with deterministic data or a page.route handler {timestamp | random | page.route | fulfill}
@@ -4717,7 +4717,7 @@ test('retry after one 503 succeeds', async ({ page }) => {
 
 **Key points:**
 - Use the times option of page.route {times option | times 1 | times one}
-- The route is removed after that many hits {removes the route | remove the route | route is gone | unroute | after one hit}
+- The route is removed after that many hits {removes the route | route is gone | unroute | after one hit}
 - For more control keep a counter in the handler and call route.fallback {fallback | fall back | counter}
 - After the first hit the request falls through to the next handler or the real backend {fall through | falls through | next handler | real backend}
 - Use it to test retry logic: first call fails with 503, second succeeds {retry | retries | 503}
@@ -4978,7 +4978,7 @@ test('fixed: wait started before the click', async ({ page }) => {
 **Key points:**
 - The wait is started after the click {after click | after the click | starts after}
 - Fix: create the wait before the action and await it after {before click | before the click | before the action | promise}
-- It is a race: the response can arrive before the wait exists, so the wait never sees it and times out {race | never sees | time out | times out}
+- It is a race: the response can arrive before the wait exists, so the wait never sees it and times out {race | never sees | times out}
 - It passes locally and fails in CI on a loaded machine {under load | loaded machine | passes locally | fails in ci}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
@@ -6057,7 +6057,7 @@ test('todo page structure', async ({ page }) => {
 **Key points:**
 - An aria snapshot is a YAML description of the accessibility tree, with no pixels {yaml | accessibility tree | pixels}
 - toMatchAriaSnapshot compares a page or locator with no font or platform noise {tomatchariasnapshot | toMatchAriaSnapshot | platform noise}
-- It checks what a screen reader user gets, built from roles and accessible names {screen reader | accessible name | roles}
+- It checks what a screen reader user gets, built from roles and accessible names {screen reader | accessible name}
 - Better than screenshots for structure and text, such as menus, forms or tables {structure and text | structure}
 - Screenshots are still needed for colors and layout, which snapshots cannot see {colour | layout | color}
 
@@ -6115,7 +6115,7 @@ Topic: pw-visual | Standard | id: q0141
 
 **Key points:**
 - Open the diff images in the report {diff image | expected actual | image diff}
-- A whole-page difference is the environment {environment | browser version}
+- A whole-page difference is the environment {browser version}
 - Reproduce in the CI Docker image {docker | ci image}
 - Regenerate the baseline in the CI image {regenerat | update snapshot | baseline}
 - One differing component may be intended, so decide with the team {intend | intention | real change}
@@ -6155,9 +6155,9 @@ test('click should expand', async ({ mount }) => {
 
 **Key points:**
 - Runs the component in a real browser via Playwright, not jsdom {real browser | jsdom | in a real browser}
-- Old experimental packages exist but are no longer updated {experimental | no longer updated}
+- Old experimental packages exist but are no longer updated {no longer updated}
 - New model uses stories rendered on a gallery page {stories | gallery page}
-- The built-in mount fixture opens the gallery and returns a locator {mount fixture | locator | mount(}
+- The built-in mount fixture opens the gallery and returns a locator {mount fixture | locator}
 - Gallery is served by your own dev server, using your build pipeline {dev server | own pipeline | webServer}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
@@ -6213,7 +6213,7 @@ Topic: pw-component | Core | id: q0144
 - Both are normal Playwright tests sharing runner and tooling {same runner | locators | assertions | traces}
 - E2E visits the real app while component tests render a gallery story {real app | gallery | story | page.goto}
 - Component tests use fixed props, mock data and providers inside the story {fixed props | mock data | providers | props}
-- Component tests are faster and isolated, so they cannot catch integration bugs {faster | isolated | integration | cannot catch}
+- Component tests are faster and isolated, so they cannot catch integration bugs {isolated | integration | cannot catch}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -6252,7 +6252,7 @@ export default defineConfig({
 - Use html for people reading results {html | show report | trace viewer}
 - Use blob for sharded runs so the reports can be merged later {blob | shard | merge | merging}
 - Use junit or json for tools that read the results {junit | json | xml | tools that read | tools read}
-- Use github for annotations in pull requests {github | annotation}
+- Use github for annotations in pull requests {annotation}
 - Several reporters can run at once, and add-reporter adds one {at once | several | multiple | more than one | add reporter}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -6402,7 +6402,7 @@ Topic: pw-reporting | Core | id: q0149
 - Allure writes result files with steps and attachments; a separate step builds the report {result file | attachment | build the report}
 - ReportPortal sends results to a server for dashboards, flaky analysis and triage {server | dashboard | triage | flaky}
 - Keep the ReportPortal API key in an environment variable, never in the repo {environment variable | env var | api key}
-- History and trends need a persistent store between runs {history | trend | persistent}
+- History and trends need a persistent store between runs {persistent}
 
 Verified: 2026-11-30
 
@@ -6564,7 +6564,7 @@ test('drag and drop', async ({ page, browserName }) => {
 **Key points:**
 - Tag tests and select a subset with grep or testMatch {tag | grep | testMatch}
 - Give a browser project its own grep so only some tests run there {cross-browser subset}
-- Use test.fixme with a browser-name condition for a known engine failure {fixme | browserName}
+- Use test.fixme with a browser-name condition for a known engine failure {fixme}
 - Known-failure skips keep a reason and owner, so the gap stays visible {reason | owner}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -6604,7 +6604,7 @@ test('shows the German locale and the Berlin store', async ({ page }) => {
 
 **Key points:**
 - It does not run the real mobile browser or operating system {mobile browser | operating system}
-- Real touch hardware and gestures are not covered {touch | gesture | hardware}
+- Real touch hardware and gestures are not covered {gesture | hardware}
 - Native pickers, share sheets, address bar and keyboard {native | picker | address bar | keyboard}
 - Real performance on a slow phone {performance | slow phone}
 - Real network conditions {network}
@@ -6835,7 +6835,7 @@ test('rewrite one message to the server', async ({ page }) => {
 **Key points:**
 - Intercepts WebSocket connections the page makes after the call {intercepts | intercept | intercepting | connections}
 - Handler without connectToServer fully mocks the socket, replying via send {fully mocked | mocked | no server | ws.send | answer}
-- connectToServer gives a real server socket to forward, change or block messages {connecttoserver | forward | real server | server socket | block}
+- connectToServer gives a real server socket to forward, change or block messages {connecttoserver | forward | server socket | block}
 - Use for deterministic realtime tests and simulating server messages, closes or reconnects {deterministic | simulate | reconnect | realtime | close}
 - Must register before navigation; onMessage requires manual forwarding with send {before navigation | before goto | manually | onmessage}
 
@@ -7175,7 +7175,7 @@ Topic: pw-general | Standard | id: q0169
 
 **Key points:**
 - Do not migrate everything at once: start with a pilot of the most valuable and most flaky tests {pilot | most valuable | incremental | gradual | slice | in phases | all at once | step by step}
-- Rewrite the tests rather than translating them line by line, because the models differ {rewrite | line by line | translat | rewriting}
+- Rewrite the tests rather than translating them line by line, because the models differ {line by line | translat | rewriting}
 - Run both suites side by side until Playwright covers the critical paths, then retire the old tests {side by side | both suite | retire | critical path | run both | delete the old}
 - Set the rules for the new suite first: locators, fixtures, auth by storage state, data isolation {fixture | storage state | conventions | rules first | skeleton | auth setup}
 - Do not copy the old waits and sleeps; Playwright auto-waits {sleep | auto wait | explicit wait | cy intercept | page route | cy session | copy the wait}

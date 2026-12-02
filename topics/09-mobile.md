@@ -60,7 +60,7 @@ Topic: mobile-general | Standard | id: q0842
 **Key points:**
 - Android has a system back button, iOS uses a swipe-back gesture {back button | swipe back | back gesture}
 - Android fragmentation: many makers with their own skins and battery savers {fragment | vendor | manufacturer | skin | maker}
-- Permissions: iOS prompts appear once, so the app sends the user to Settings {permission | prompt | settings | re prompt}
+- Permissions: iOS prompts appear once, so the app sends the user to Settings {prompt | settings | re prompt}
 - Push goes through APNs on iOS and FCM on Android {apns | fcm | push}
 - Links: universal links on iOS, App Links on Android {universal link | app link | deep link}
 
@@ -177,10 +177,10 @@ Topic: mobile-general | Standard | id: q0846
 **Source:** https://developer.android.com/training/permissions/requesting
 
 **Key points:**
-- Four states: not asked yet, granted, denied, revoked later {grant | deny | denied | denial | revok}
+- Four states: not asked yet, granted, denied, revoked later {grant | denied | denial | revok}
 - Ask in context when the feature starts, not at launch {in context | at launch}
 - On denial the feature degrades gracefully and explains how to enable it {graceful | degrad | explain}
-- iOS cannot prompt again after denial, so link to Settings {settings | ask again | prompt again | re prompt}
+- iOS cannot prompt again after denial, so link to Settings {ask again | prompt again | re prompt}
 - Automation grants or resets permissions through the driver, not the dialog {appium | autograntpermissions | auto accept | xcuitest | capabilit | changepermissions}
 
 Verified: 2026-12-01
@@ -209,7 +209,7 @@ Topic: mobile-general | Standard | id: q0847
 **Source:** https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/execute-methods.md
 
 **Key points:**
-- Push has three parts: the backend, the push service and the app {apns | fcm | push service | backend}
+- Push has three parts: the backend, the push service and the app {apns | fcm | push service}
 - Test foreground, background and killed app states {foreground | background | killed | cold start}
 - Tapping it opens the correct screen through the deep link {deep link | correct screen | right screen | tap}
 - With permission off nothing visible is sent {permission}
@@ -576,7 +576,7 @@ Topic: mobile-general | Standard | id: q0858
 **Key points:**
 - Cold start and warm start times {cold start | warm start | startup | start up | launch time}
 - Frame drops while scrolling long lists {frame drop | dropped frame | frame rate | jank | scroll}
-- Memory growth over a long session points to a leak {memory | leak}
+- Memory growth over a long session points to a leak {leak}
 - Battery use and drain {battery | drain}
 - Platform profilers: Android Studio Profiler, Xcode Instruments {profiler | instruments | android studio}
 - Measure on a real mid-range device, not a flagship {mid range | midrange | real device | flagship}

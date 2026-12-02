@@ -116,7 +116,7 @@ Topic: ci-cd | Core | id: q0694
 **Key points:**
 - Stages are ordered by cost; cheap checks (lint, type check) run first {lint | cost | type check}
 - One image is built per commit and the same tag is promoted, never rebuilt {image | same tag | promot | rebuild}
-- API tests and an E2E smoke set run against the deployed environment {smoke | api test | test environment}
+- API tests and an E2E smoke set run against the deployed environment {smoke | test environment}
 - The full E2E suite runs sharded after merge and nightly, with one merged report {shard | nightly | merged report | single report | one report}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -152,9 +152,9 @@ Topic: ci-cd | Standard | id: q0696
 **Source:** https://playwright.dev/docs/ci
 
 **Key points:**
-- GitLab CI with Playwright: parallel jobs, sharding, artifacts for traces, videos, reports {gitlab | parallel job | shard}
-- GitHub Actions with a shard matrix and merged reports {github action | matrix | merge report | merged report}
-- Be honest about the tools you have not used (Jenkins, Azure DevOps) {jenkins | azure devops | azure | plainly | honest}
+- GitLab CI with Playwright: parallel jobs, sharding, artifacts for traces, videos, reports {parallel job | shard}
+- GitHub Actions with a shard matrix and merged reports {matrix | merge report | merged report}
+- Be honest about the tools you have not used (Jenkins, Azure DevOps) {azure devops | azure | plainly | honest}
 - The integration is the same everywhere: one command with an exit code, reporters writing files {exit code | reporter | one command}
 
 Verified: 2026-11-30
@@ -843,7 +843,7 @@ e2e-chromium:
 **Key points:**
 - extends reuses a shared job template inside a file {extends | extend | inherit}
 - include pulls in YAML from other files or projects {include | includes | import}
-- Hidden jobs starting with a dot serve as templates {hidden | template}
+- Hidden jobs starting with a dot serve as templates {hidden}
 
 Verified: 2026-11-30
 
@@ -861,7 +861,7 @@ Topic: ci-gitlab | Standard | id: q0722
 **Key points:**
 - The job writes a JUnit XML file declared under artifacts:reports:junit {junit | xml}
 - GitLab shows a test summary with failed tests in the merge request {summary | failed test}
-- The HTML report and traces are kept as normal artifacts people can browse or download {html | trace | artifact | browse}
+- The HTML report and traces are kept as normal artifacts people can browse or download {html | trace | browse}
 - Both need artifacts:when always, or a failed run uploads nothing {when always | always | failed run | on failure}
 
 Verified: 2026-11-30
@@ -1102,7 +1102,7 @@ pipeline {
 **Source:** https://www.jenkins.io/doc/book/pipeline/syntax/
 
 **Key points:**
-- Jenkins has a controller that schedules and agents that run the work {controller | agent | self hosted}
+- Jenkins has a controller that schedules and agents that run the work {controller | self hosted}
 - The pipeline is a Jenkinsfile in the repository with stages and steps {jenkinsfile | declarative | stage | step}
 - A Docker agent runs the Playwright image {docker | image}
 - credentials() injects secrets from the credentials store, masked in logs {credentials | secret | mask}
@@ -1537,7 +1537,7 @@ Topic: cloud-aws | Standard | id: q0748
 
 **Key points:**
 - Authenticate with a short-lived token from the AWS CLI {authenticat | login | log in | token | aws cli | short lived | expire}
-- Tag the image with the commit SHA {tag | commit sha | commit hash | git sha | commit id}
+- Tag the image with the commit SHA {commit sha | commit hash | git sha | commit id}
 - Push it to the registry {push | registry}
 - CI pulls that exact immutable tag {immutab | pull | same image | exact image}
 
@@ -1566,7 +1566,7 @@ Then run `npx playwright test`. If the secret holds JSON, parse a field with `jq
 
 **Key points:**
 - The job's role may read only that one secret {iam | role | least privilege | permission}
-- The pipeline reads it with the AWS CLI at job start {aws cli | get secret value | secretsmanager | command line}
+- The pipeline reads it with the AWS CLI at job start {aws cli | secretsmanager | command line}
 - Export it as an environment variable so tests read process.env {environment variable | env var | process env | export}
 - Never commit or print the value {never commit | not commit | never print | not print | do not commit | do not print | don t commit | don t print | hardcode | hard code}
 - Rotate it in the secret store, not in code {rotat}
@@ -1800,7 +1800,7 @@ Topic: git | Standard | id: q0759
 **Source:** https://trunkbaseddevelopment.com/
 
 **Key points:**
-- Trunk-based: short-lived branches, feature flags, merged many times a day {trunk | feature flag | feature toggle | short lived}
+- Trunk-based: short-lived branches, feature flags, merged many times a day {feature flag | feature toggle | short lived}
 - GitHub flow: a branch, pull request, review, merge to main {github flow | pull request}
 - GitFlow: develop, release and hotfix branches for scheduled releases {gitflow | git flow | hotfix | release branch}
 

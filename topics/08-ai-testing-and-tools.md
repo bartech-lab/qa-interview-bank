@@ -52,7 +52,7 @@ Topic: ai-tools | Core | id: q0777
 - Claude Code is the daily one: a terminal agent that reads the repo and runs commands {claude code | claude | terminal | mcp}
 - CodeRabbit is an AI reviewer that comments on merge requests {coderabbit | code rabbit | merge request | pull request | reviewer}
 - ChatGPT is for quick questions and explanations {chatgpt | chat gpt | quick question | explanation}
-- Cursor and Copilot were used about 3 to 4 months ago, not current {cursor | copilot | three to four month | 3 to 4 month | 3 4 month}
+- Cursor and Copilot were used about 3 to 4 months ago, not current {cursor | three to four month | 3 to 4 month | 3 4 month}
 - Codex has not been used {codex}
 
 Verified: 2026-11-30
@@ -184,7 +184,7 @@ Topic: ai-tools | Standard | id: q0782
 
 **Key points:**
 - Work on a small slice, one file at a time {one file | small slice | file by file | incremental}
-- Ask the agent what each test really asserts, and compare with what its name claims {assert | really check | name claim}
+- Ask the agent what each test really asserts, and compare with what its name claims {really check | name claim}
 - Run old and new tests side by side {side by side | old and new | in parallel}
 - A migrated test counts only if it fails on a deliberate break {mutat | deliberate break | seeded bug | planted bug}
 - Keep diffs small and commit per file so a wrong migration is easy to revert {revert | small diff | commit}
@@ -1289,7 +1289,7 @@ Topic: ai-tools | Standard | id: q0836
 **Key points:**
 - Ask the model for varied, realistic values (accents, long strings, odd addresses) {realistic | varied | variety | accent | unicode}
 - Fix the output format and validate it with a schema {schema | json schema | fixed format | validat}
-- Add the boundary values yourself, as the model gives typical data {boundary | boundaries | edge case | edge value}
+- Add the boundary values yourself, as the model gives typical data {boundary | boundaries | edge value}
 - Keep generated data in a stored file so runs stay repeatable and call no model {repeatable | reproduc | deterministic | fixture | commit}
 - Never put personal data in {personal | pii | privacy | gdpr | sensitive | anonymi}
 

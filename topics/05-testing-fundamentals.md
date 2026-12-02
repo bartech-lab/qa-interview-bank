@@ -57,7 +57,7 @@ Topic: test-strategy | Core | id: q0500
 **Key points:**
 - Start with questions about users, business risk, release rhythm, and architecture before choosing tools {start with question | architecture | release rhythm | context interview}
 - Rank product risks by likelihood and impact, then choose the cheapest test layer per risk {likelihood | rank | cheapest | risk list}
-- Automate fast checks on every merge, keep a small E2E smoke suite, and run wider regression nightly {smoke | merge request | pull request | nightly | regression}
+- Automate fast checks on every merge, keep a small E2E smoke suite, and run wider regression nightly {smoke | merge request | pull request | nightly}
 - Define exit criteria, bug severity process, and a few meaningful reporting numbers for stakeholders {exit criteria | severity | stakeholder | defect process | dashboard}
 - Put a thin working slice in CI in week one, then review the strategy after the first release {thin slice | first week | week one | week 1 | first release}
 
@@ -465,7 +465,7 @@ Topic: test-strategy | Standard | id: q0516
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- A summary and an evaluation of quality against objectives and exit criteria {summary | exit criteria | objective | quality evaluation}
+- A summary and an evaluation of quality against objectives and exit criteria {exit criteria | objective | quality evaluation}
 - Deviations from the plan, impediments and workarounds {deviation | impediment | workaround | blocker}
 - Unmitigated risks and defects not fixed: the residual risk {residual | unmitigated | remaining risk | not fixed | unfixed | known defects}
 - Lessons learned, discussed in a short retrospective {lesson | retrospective}
@@ -502,7 +502,7 @@ With multiple fields, "each choice" coverage means each partition of each field 
 **Key points:**
 - Partitions split inputs into groups the system treats the same way {group | same way | same behaviour | same behavior | split}
 - One representative test per group is enough to find its bugs {one test | representative | one value | any other value}
-- Groups must not overlap and must not be empty {overlap | empty}
+- Groups must not overlap and must not be empty {overlap}
 - Include invalid groups, not only valid ones {invalid | below 0 | above 120 | negative}
 
 Verified: 2026-11-30
@@ -790,7 +790,7 @@ The URLs, header and the cap of 100 are my assumptions for this example. I read 
 **Key points:**
 - Authentication and authorisation: missing or expired token gives 401, no permission gives 403 {401 | 403 | token | authenticat | authoris | authoriz | unauthor | permission}
 - A resource that does not exist gives 404 {404 | not exist | unknown id | nonexist | non exist}
-- A bad ID format or bad query parameter gives 400 or 422 {400 | 422 | bad id | malformed | invalid | validation | query parameter}
+- A bad ID format or bad query parameter gives 400 or 422 {400 | 422 | bad id | malformed | validation | query parameter}
 - Large page sizes, negative offsets and SQL or script characters must be handled safely {page size | offset | limit | injection | sql | script}
 - A wrong method gives 405 {405 | wrong method | method not allowed}
 - The error body is consistent and does not leak internals such as a stack trace {stack trace | leak | internals | consistent | error body}
@@ -1158,7 +1158,7 @@ Topic: test-levels | Core | id: q0539
 - Functional testing checks what the system does, correctly and completely {what the system does | what it does | behaviour | behavior | its functions}
 - Non-functional testing checks how well the system performs its functions {nonfunctional | how well}
 - Non-functional types include performance, security, usability, compatibility and accessibility {performance | security | usability | compatibilit | accessib}
-- A working login is functional, while slow login under load is non-functional {login | under load | slow}
+- A working login is functional, while slow login under load is non-functional {under load | slow}
 - Non-functional testing should start early, since late discovery can threaten a project {early | threaten | late discovery}
 
 Verified: 2026-11-30
@@ -1453,7 +1453,7 @@ Topic: test-risk | Standard | id: q0552
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1.3 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- In writing, before testing starts and again before release {in writing | written | write it down | write down | email | in the ticket | release thread | before the release | before release | before testing}
+- In writing, before testing starts and again before release {in writing | written | write down | in the ticket | release thread | before the release | before release | before testing}
 - The test plan lists the out-of-scope areas and the reason {out of scope | not in scope | excluded | test plan | exclusion}
 - The completion report lists unmitigated risks and defects not fixed {completion report | test report | known issue | unfixed | not fixed | open defect | unmitigated | residual}
 - The product owner or release manager accepts the residual risk by name {product owner | release manager | sign off | by name | business owner | decision maker | approv}
@@ -1521,7 +1521,7 @@ Topic: test-manual | Core | id: q0555
 
 **Key points:**
 - Exploratory testing designs, runs and evaluates tests simultaneously, learning from each {simultaneous | at the same time | evaluat | learn}
-- Exploratory testing is a skilled, goal-driven activity, not random clicking {skilled | random | clicking | goal}
+- Exploratory testing is a skilled, goal-driven activity, not random clicking {skilled | clicking | goal}
 - Ad hoc testing is informal, with no test analysis or design behind it {informal | no test analysis | test design}
 - Exploratory sessions are time-boxed with a charter, notes and bug logs {time box | timebox | charter | session}
 - Most useful when specifications are thin and as a complement to scripted tests {specifications are thin | thin spec | complement | script | time is short}
@@ -1773,7 +1773,7 @@ The numbers and names are an invented example. ISTQB lists these elements: ident
 - A good report lets a developer reproduce and fix the bug without asking questions {reproduc | without ask}
 - Give a short title stating the failure, plus environment and build {short title | environment | build}
 - Exact steps, expected result, and actual result are mandatory {steps | expected | actual}
-- Attach evidence and state impact, severity, and priority {evidence | screenshot | impact | severity | priority}
+- Attach evidence and state impact, severity, and priority {evidence | impact | severity | priority}
 
 Verified: 2026-11-30
 
@@ -2267,7 +2267,7 @@ project = SHOP AND issuetype = Bug AND fixVersion = "4.2" AND statusCategory != 
 **Source:** Atlassian, work item statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/ ; Atlassian, advanced search with JQL: https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/
 
 **Key points:**
-- Files bugs, defects and test tasks, linked to the story {bug | defect | ticket | test task}
+- Files bugs, defects and test tasks, linked to the story {defect | ticket | test task}
 - Sets priority and a custom severity {priorit | severity}
 - Moves work through the workflow; status and resolution are separate {workflow | status | resolution | in progress}
 - Uses JQL for searches and dashboards {jql | dashboard | filter}
@@ -2365,8 +2365,8 @@ Each project runs the same tests under another browser or device profile. The `g
 **Key points:**
 - Decides from usage data and analytics, covering most users {analytic | usage | traffic | most users | majority | share of users}
 - Splits browsers into tiers or grades {tier | grade | defensive | mdn}
-- Mobile: at least one real iPhone and one Android, emulation misses things {iphone | android | emulat | real phone | real device | hardware}
-- Safari and WebKit matter on iOS {safari | webkit | ios}
+- Mobile: at least one real iPhone and one Android, emulation misses things {emulat | real phone | real device | hardware}
+- Safari and WebKit matter on iOS {webkit | ios}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2731,7 +2731,7 @@ Topic: istqb | Core | id: q0604
 
 **Key points:**
 - Older certificate does not expire and stays valid {not expire | never expire | stay valid | stays valid | still valid | no expir | valid for life | lifetime}
-- You hold the older Foundation Level, passed in 2016 on the 2011 syllabus {2016 | 2011 | foundation level | older certificate | older one}
+- You hold the older Foundation Level, passed in 2016 on the 2011 syllabus {2016 | 2011 | older certificate | older one}
 - The current syllabus is v4.0.1, September 2024 {version 4 | v4 0 | ctfl 4 | 4 0 1 | 2024}
 - New content: shift left, whole team, test pyramid, quadrants, ATDD {shift left | whole team | pyramid | quadrant | atdd | acceptance criteria | user stor | collaborat}
 
@@ -2764,7 +2764,7 @@ Topic: istqb | Core | id: q0606
 
 **Key points:**
 - Testing triggers failures or finds defects {failure | defect | trigger | bug}
-- Debugging finds the cause, analyses it and removes it {cause | analys | analyz | diagnos | reproduc | fix | remov}
+- Debugging finds the cause, analyses it and removes it {cause | analys | analyz | diagnos | reproduc | remov}
 - Confirmation testing checks the fix, regression testing checks side effects {confirmation | regression | side effect | retest | re test}
 
 Verified: 2026-11-30
@@ -2783,7 +2783,7 @@ Topic: istqb | Core | id: q0607
 **Key points:**
 - The test basis is what tests are derived from: requirements, stories, designs {requirement | stories | story | design | derive}
 - A condition is a testable aspect identified from the basis {aspect | testable | identif}
-- A case holds inputs, preconditions and expected results {input | precondition | expected result}
+- A case holds inputs, preconditions and expected results {input | precondition}
 - Procedures put cases in sequence and they are grouped into suites {group | sequence | execution order | collection}
 - Testware is every work product of the process: plans, scripts, reports {work product | plan | script | report}
 

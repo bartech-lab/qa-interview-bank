@@ -557,7 +557,7 @@ Topic: agile | Standard | id: q0964
 - It is a cadence-based event that aligns teams on a shared mission and vision {align | mission | vision | cadence}
 - Two days, every 8 to 12 weeks, led by the Release Train Engineer {release train engineer | rte | two day | 2 day | 8 to 12 | 12 week}
 - It produces committed objectives from each team {objective | commit}
-- It produces a planning board with feature delivery dates and dependencies {board | delivery date | dependenc}
+- It produces a planning board with feature delivery dates and dependencies {board | delivery date}
 - As a tester I raise needs like shared test environment and test data {test environment | test data | tester}
 
 Verified: 2026-12-01
@@ -627,8 +627,8 @@ Topic: release | Standard | id: q0967
 **Key points:**
 - Triage first: product bug, test problem or environment problem {triage | environment problem | three outcomes}
 - A real bug in a high-risk flow blocks {real bug | product bug | genuine bug | high risk}
-- A flaky or broken test needs fixing, not waving through {flak | quarantin | broken test}
-- Only the release owner can override, with the reason written down and a ticket {owner | written | in writing | ticket | document}
+- A flaky or broken test needs fixing, not waving through {quarantin | broken test}
+- Only the release owner can override, with the reason written down and a ticket {written | in writing | ticket | document}
 - Never hide a bug with a retry, a skip or a weakened assertion {retry | retries | retrying | skip | weaken | assertion}
 
 Verified: 2026-12-01
@@ -733,7 +733,7 @@ Topic: release | Standard | id: q0971
 **Key points:**
 - Canary sends the new version to a small share first and ramps up {small share | small percent | small subset | ramp | gradual}
 - It watches metrics such as error rate {metric | monitor | error rate}
-- Rollback is routing users back to the old version {rollback | roll back | rolled back | route users back | route back | switching back | switch back}
+- Rollback is routing users back to the old version {roll back | rolled back | route users back | route back | switching back | switch back}
 - Blue-green keeps two production environments and switches all traffic {two environment | 2 environment | two production | 2 production | all traffic | router}
 - A/B testing compares variants to test a hypothesis {hypothes | statistical | significance | experiment | variant}
 
@@ -840,7 +840,7 @@ Topic: release | Standard | id: q0976
 **Key points:**
 - Rank components by risk: change size, customer impact, past defects {customer impact | past defect | prior defect | change size | rank | risk based}
 - Smoke check the core flows first {smoke | core flow | critical flow | sanity check}
-- Automate the stable, repeated parts so manual time goes to new or risky areas {automat | stable part | manual time}
+- Automate the stable, repeated parts so manual time goes to new or risky areas {stable part | manual time}
 - Keep a visible list of what is not tested {not tested | untested | not covered | uncovered | known gap}
 - Report coverage by risk and open risks daily, so the owner sees the trade-off early {coverage by risk | open risk | remaining risk | trade off | tradeoff}
 
@@ -911,7 +911,7 @@ Topic: metrics | Standard | id: q0979
 - Escaped defects found in production, by severity and area {escape | production bug}
 - Change failure rate and recovery time {change failure | recovery | dora | mttr}
 - Mutation score shows whether tests can fail at all {mutation | stryker | mutant}
-- Distrust raw coverage and pass rate, which are easy to inflate {coverage | pass rate | goodhart | inflate | vanity}
+- Distrust raw coverage and pass rate, which are easy to inflate {coverage | goodhart | inflate | vanity}
 
 Verified: 2026-12-01
 
@@ -956,7 +956,7 @@ Topic: metrics | Standard | id: q0981
 **Key points:**
 - Five metrics split into throughput and instability {throughput | instability | five metric | 5 metric}
 - Throughput: change lead time and deployment frequency {lead time | deployment frequency | deploy frequency}
-- Instability and recovery: change fail rate, failed deployment recovery time, rework rate {change fail | failed deploy | rework | mttr | recover}
+- Instability and recovery: change fail rate, failed deployment recovery time, rework rate {failed deploy | rework | mttr}
 - Speed and stability are not a trade-off; top teams are good at both {speed and stability | stability | trade off | tradeoff}
 - The older four keys had mean time to restore and no rework rate {four key | 4 key}
 
@@ -1247,7 +1247,7 @@ Topic: stakeholders | Core | id: q0995
 - Speak in the manager's language, quantifying impact and likelihood {impact | likelihood | language}
 - Give a clear recommendation with options, costs, and unknowns {recommend | option | cost | unknown}
 - Raise risks directly, early, and in writing so they are on record {writing | written | on record | early}
-- State the decision deadline so the choice is timely {deadline | date | decision}
+- State the decision deadline so the choice is timely {deadline | date}
 
 Verified: 2026-12-01
 
@@ -1365,7 +1365,7 @@ Topic: stakeholders | Standard | id: q1001
 **Key points:**
 - Write things down and be explicit {write down | write things down | written down | document | wiki | confluence | shared place}
 - Overlap on a few hours a day {overlap | core hours}
-- Record the context in tickets and merge requests {ticket | merge request | pull request | jira}
+- Record the context in tickets and merge requests {ticket | merge request | pull request}
 - Use short async updates {async | asynchronous | short update}
 - Avoid idioms and check understanding {idiom | plain language | simple english | check understanding | confirm understanding}
 
@@ -1448,7 +1448,7 @@ Topic: soft-skills | Core | id: q1005
 
 **Key points:**
 - Owned the Playwright and TypeScript suite as code owner {playwright | typescript | code owner}
-- Fixed flaky tests at the root and proved it with repeat runs {flak | at the root | repeat run | proved}
+- Fixed flaky tests at the root and proved it with repeat runs {at the root | repeat run | proved}
 - Made accessibility the locator contract {accessib | locator contract | a11y}
 - Built a feature flag drift guard and reviewed 321 merge requests {feature flag | drift | merge request | pull request | 321}
 - Fixed causes in product code, across React, a PHP API and CI {react | php | product code}

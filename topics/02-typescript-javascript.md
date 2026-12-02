@@ -699,7 +699,7 @@ function when(input: string | Date): number {
 - Truthiness, equality and null checks {truthy | truthi | equal | null}
 - A discriminant property {discriminant | discriminated | tag | literal property}
 - Your own type guard functions {guard | predicate | user defined}
-- It makes a union usable and an API response safe to read {union | api response | safe to read}
+- It makes a union usable and an API response safe to read {api response | safe to read}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -1402,7 +1402,7 @@ export class CartPage {
 
 **Key points:**
 - The constructor takes Page, ideally as a parameter property {constructor | parameter property}
-- Locator fields are readonly and created once {locator | readonly | read only}
+- Locator fields are readonly and created once {readonly | read only}
 - Methods return Promise<void> or the next page object {promise void | return type}
 - Assertions stay in the tests, not in the page object {assertion | assert}
 - Locators are built from role and name {getbyrole | get by role | role}
@@ -1649,7 +1649,7 @@ Topic: ts-core | Standard | id: q0207
 - A type import is erased when compiled {erase | disappear | removed | strip}
 - Newer Node runs .ts files with no compile step {no compil | without compil | native | node 22 | 22 18}
 - It works for erasable syntax only, so no enums or parameter properties {erasable | enum | parameter propert}
-- It does not type-check, so tsc --noEmit is still needed {tsc | noemit | type check | type error}
+- It does not type-check, so tsc --noEmit is still needed {noemit | type check | type error}
 - Tools that transform each file alone cannot tell types from values {esbuild | babel | each file | one file}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
@@ -1835,7 +1835,7 @@ test('shows todos from a mocked API', async ({ page }) => {
 **Source:** https://playwright.dev/docs/mock
 
 **Key points:**
-- Reuse the same interface or contract the API helper returns {interface | contract | helper | openapi}
+- Reuse the same interface or contract the API helper returns {contract | helper | openapi}
 - Check the mock object with satisfies {satisf}
 - If the real type changes, the mock stops compiling instead of silently drifting {compil | type error | drift}
 
@@ -1944,7 +1944,7 @@ Topic: ts-core | Standard | id: q0215
 **Key points:**
 - Migrate in small steps, not in one big-bang rename {small step | incremental | gradual | big bang | one folder | folder by folder | green}
 - tsconfig with allowJs on and checkJs off {allowjs | allow js | checkjs | check js}
-- Add a tsc --noEmit step to CI {noemit | no emit | tsc | type check | typecheck | ci step}
+- Add a tsc --noEmit step to CI {noemit | no emit | type check | typecheck | ci step}
 - Start with shared helpers and page objects {page object | shared helper | helpers first}
 - Keep strict off at first and turn it on later {strict | error count}
 
@@ -2234,8 +2234,8 @@ In Playwright, `await locator.allTextContents()` returns `string[]`, then compar
 
 **Key points:**
 - filter, flatMap, reduce, includes and find shape data {filter | flatmap | reduce | includes}
-- slice and concat return new arrays {slice | concat | new array}
-- push, pop, shift, unshift, splice, sort and reverse change the array in place {splice | unshift | in place | push}
+- slice and concat return new arrays {slice | concat}
+- push, pop, shift, unshift, splice, sort and reverse change the array in place {splice | unshift | in place}
 - toSorted, toReversed and toSpliced are the non-mutating versions {tosorted | toreversed | tospliced}
 
 Verified: 2026-11-30, TypeScript 7.0.2
@@ -2497,7 +2497,7 @@ console.log(next.toISOString());            // fine in UTC; local-day logic can 
 
 **Key points:**
 - Floating point: 0.1 + 0.2 is not 0.3 {floating point | float | binary}
-- parseInt('08abc') gives 8, while Number('08abc') gives NaN {parseint | nan}
+- parseInt('08abc') gives 8, while Number('08abc') gives NaN {parseint}
 - Time zone, UTC parsing and daylight saving shifts make days 23 or 25 hours {time zone | utc | dst | daylight}
 - Number formatting depends on the locale, so build the expected text with Intl.NumberFormat {locale | intl}
 
@@ -2672,7 +2672,7 @@ console.log(JSON.stringify({ a: 1, b: undefined, d: new Date(0) }));
 - Map holds key-value pairs of any key type and keeps insertion order {key value | any key | key type | insertion order}
 - Set holds unique values, used to remove duplicates and check uniqueness {unique | duplicat | dedup | distinct}
 - for...of iterates values of an iterable; for...in gives enumerable string keys, avoided on arrays {iterable | iterat | enumerable | string key | inherit}
-- stringify and parse convert to and from text; stringify drops undefined and functions {stringify | parse | parsing | undefined}
+- stringify and parse convert to and from text; stringify drops undefined and functions {parsing | undefined}
 
 Verified: 2026-11-30
 
@@ -2743,7 +2743,7 @@ console.log('D');
 - Slow work (timers, network, disk) is handed to the runtime {web api | browser | offload | background | runtime | hand off | handed}
 - The loop takes the next queued job only when the call stack is empty {call stack | stack is empty | empty stack | stack empty}
 - Promise callbacks go to the microtask queue, which is emptied first {microtask | micro task | promise callback | promise then}
-- Timers and I/O run from the macrotask queue, after resolved promises {macrotask | macro task | settimeout | set timeout}
+- Timers and I/O run from the macrotask queue, after resolved promises {macrotask | macro task | set timeout}
 
 Verified: 2026-11-30, Node 26.13.1
 
@@ -3646,7 +3646,7 @@ Topic: oop-patterns | Standard | id: q0255
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- Repetition is acceptable in tests, because a reader must understand one test without opening many helpers {repeat | repetition | duplicat}
+- Repetition is acceptable in tests, because a reader must understand one test without opening many helpers {repetition | duplicat}
 - Extract repeated setup and low-level actions into helpers, page objects and fixtures {helper | page object | fixture | extract}
 - Keep the steps and assertions that show intent visible, and do not hide them in a shared function {hide | hiding | hidden | intent | contract}
 - This style is called DAMP: descriptive and meaningful phrases {damp | descriptive and meaningful}
@@ -4082,7 +4082,7 @@ export function Counter({ label, start = 0 }: CounterProps) {
 **Source:** https://react.dev/learn
 
 **Key points:**
-- A component is a function that returns UI {jsx | returns ui | return ui | function that returns | functional component | function component}
+- A component is a function that returns UI {returns ui | return ui | function that returns | functional component | function component}
 - Props are inputs from the parent and read-only {props | read only | readonly | from the parent}
 - State belongs to the component, and a change makes React render it again {usestate | re render | rerender | render again | state changes}
 - Hooks like useState and useEffect add state and side effects {hook | useeffect | side effect}
@@ -4137,7 +4137,7 @@ export function UserList() {
 
 **Key points:**
 - A component is a function that takes props and returns UI {return ui | returns ui | jsx | render}
-- Props flow from parent to child and are read only {parent | child | read only | readonly | immutable | one way | flow down}
+- Props flow from parent to child and are read only {child | read only | readonly | immutable | one way | flow down}
 - TypeScript interface for props gives a compile error and autocomplete {interface | compile | type check | autocomplet}
 
 Verified: 2026-11-30, TypeScript 7.0.2, React 19.3.1
@@ -4272,7 +4272,7 @@ Topic: react-frontend | Standard | id: q0272
 - useMemo remembers a calculated value and recalculates it only when its dependencies change {memoi | cache | remember | recalculat | calculat}
 - useCallback keeps the same function so a child does not get a new one each render {child | same function | new function}
 - useContext shares data such as the user or theme without passing props through every level {props | prop drilling | theme | provider | share}
-- The first two avoid needless work and should not change what the user sees {needless | unnecessary | performance | optimi}
+- The first two avoid needless work and should not change what the user sees {needless | unnecessary | optimi}
 
 Verified: 2026-11-30, React 19.3.1
 
@@ -4442,7 +4442,7 @@ export function Good({ onSave }: { onSave: () => void }) {
 
 **Key points:**
 - Semantic elements say what they are: button, headings, native elements {button | heading | native element}
-- Browsers and screen readers turn them into roles and names in the accessibility tree {accessib | screen reader | ariasnapshot | aria snapshot}
+- Browsers and screen readers turn them into roles and names in the accessibility tree {screen reader | ariasnapshot | aria snapshot}
 - getByRole and getByLabel use that tree, giving stable locators {getbyrole | getbylabel | locator | stable}
 - A div with a click handler has no role, no keyboard support and no name {div with | div element | div tag | keyboard | focusable}
 
@@ -4663,7 +4663,7 @@ Topic: python | Standard | id: q0283
 **Key points:**
 - It is an isolated folder with its own packages so projects do not clash {isolat | clash | conflict | own packages}
 - Create it with python -m venv and activate it {venv | activate}
-- Pin exact versions in a requirements file or lock file {pinned | pinning | requirements | lock file | lockfile | pyproject | freeze}
+- Pin exact versions in a requirements file or lock file {pinned | pinning | lock file | lockfile | pyproject | freeze}
 - Install packages with pip install or a tool such as Poetry {pip install | poetry | pipenv | package manager}
 
 Verified: 2026-11-30
@@ -4742,7 +4742,7 @@ Topic: java-dotnet | Core | id: q0286
 - Setup and teardown get their own annotations, and assertions come from a library {setup | set up | teardown | tear down | assert}
 - Dependency injection and parameterised tests exist in these frameworks too {injection | parameteris | parameteriz}
 - Java and C# use threads rather than an event loop, with async/await in C# {thread | async await | event loop}
-- Fixtures map to setup methods or constructor injection, and test.each maps to parameterised tests {fixture | constructor | test each}
+- Fixtures map to setup methods or constructor injection, and test.each maps to parameterised tests {constructor | test each}
 
 Verified: 2026-11-30
 
@@ -5221,7 +5221,7 @@ Output: `[ [ 1, 2 ], [ 3, 4 ], [ 5 ] ]`, then `[]`.
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
 
 **Key points:**
-- Loop in steps of `size` and take a `slice` {slice | step | increment | loop}
+- Loop in steps of `size` and take a `slice` {slice | step | increment}
 - Guard against a size below 1 or a non-integer, or it loops forever {infinite | forever | guard | positive | integer | validat}
 - An empty array gives an empty result {empty | no group}
 
@@ -5262,7 +5262,7 @@ Output: `[ 1, 2, 3, 4, 5 ]` for both.
 
 **Key points:**
 - Recurse when an item is an array {recurs | call itself | calls itself}
-- Test each item with `Array.isArray` {isarray | is array}
+- Test each item with `Array.isArray` {isarray}
 - The built-in is `flat(Infinity)`, because the default depth is 1 {infinity | depth}
 - Very deep input is limited by the stack {stack | overflow}
 
@@ -5302,7 +5302,7 @@ Output: `cba true false`.
 **Key points:**
 - Walk with `for...of`, which iterates code points {for of | code point | codepoint | iterat | character by character}
 - Prepend each character to the output {prepend | accumulat | concatenat | front of}
-- For the palindrome, lowercase and strip non-alphanumerics {lowercase | lower case | alphanumeric | punctuation}
+- For the palindrome, lowercase and strip non-alphanumerics {lowercase | alphanumeric | punctuation}
 - Mention emoji and combining marks as an edge case {emoji | combining | grapheme | surrogate | unicode | utf 16}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
@@ -5417,7 +5417,7 @@ Output: `all five type checks compile`. Types: `A` is `{ id: number; email?: str
 **Key points:**
 - Pick keeps only the listed keys {pick | listed keys | selected keys}
 - Omit removes keys from the object type {omit}
-- Required removes the optional flag, so email becomes string {required | optional | question mark}
+- Required removes the optional flag, so email becomes string {required | question mark}
 - keyof gives the union of the keys {keyof | union of | key union}
 - Awaited unwraps the promise returned by the function {awaited | unwrap | return type}
 - An Equal helper makes a wrong claim a compile error {equal helper | compile error | compilation error | static assert}

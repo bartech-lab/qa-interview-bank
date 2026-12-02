@@ -121,11 +121,11 @@ Output: a run prints per-test results, writes `blob-report/` on CI or `playwrigh
 **Source:** https://playwright.dev/docs/api/class-testconfig
 
 **Key points:**
-- Retries are off by default so a failure shows as a failure {retry | retries | retrying}
-- Flaky tests fail the run (failOnFlakyTests) {flak | fail on flaky}
+- Retries are off by default so a failure shows as a failure {retry | retrying}
+- Flaky tests fail the run (failOnFlakyTests) {fail on flaky}
 - Trace retained on failure {trace | retain on failure | tracing}
 - A setup project logs in once and browser projects depend on it {setup project | set up project | log in once | login once | dependenc | depends on | storage state}
-- Base URL and credentials come from environment variables, not the config file {env var | environment var | base url | baseurl | secret | credential}
+- Base URL and credentials come from environment variables, not the config file {env var | environment var | secret | credential}
 - Parallel tests, workers matched to CI, forbidOnly, blob reports with shards {parallel | worker | forbid only | test only | blob | shard}
 
 Verified: 2026-11-30, Playwright 1.65.1
@@ -332,7 +332,7 @@ export const env = { ...targets[name], name };
 **Key points:**
 - One suite, many targets, chosen by one variable (TARGET_ENV) {target env | environment variable | env var | one variable | one suite}
 - The config maps the target to base URL and API URL and fails at start if a value is missing {base url | baseurl | api url | fail fast | fail at start | fails at start}
-- Secrets come from the CI secret store, never the repo {secret | credential | vault}
+- Secrets come from the CI secret store, never the repo {secret | vault}
 - Full suite on a controlled environment, a small read-only smoke subset on live {smoke | read only | subset}
 - Check the test environment matches live: feature flags and data shape {feature flag | data shape | drift | parity}
 
@@ -861,7 +861,7 @@ Topic: fw-test-data | Core | id: q0637
 - Unique per test so parallel tests never touch the same record {unique | parallel | uuid | independen | isolat}
 - Avoid long-lived shared accounts that collect state {long lived | shared account}
 - Read-only reference data comes from a seeded baseline {baseline | seed | read only}
-- Inputs are varied, not one fixed sample {varied | vary | random | faker | factory}
+- Inputs are varied, not one fixed sample {varied | vary | faker | factory}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -1103,10 +1103,10 @@ Topic: fw-test-data | Standard | id: q0645
 **Source:** https://playwright.dev/docs/test-configuration
 
 **Key points:**
-- Few environments, each with a clear purpose {preview | staging | ephemeral | smoke}
+- Few environments, each with a clear purpose {preview | staging | ephemeral}
 - Infrastructure created from code so it can be rebuilt {terraform | ansible | kubernetes | infrastructure as code | rebuil}
 - One variable selects the config, secrets come from a secret store {secret | env var | vault | variable}
-- Each environment reports its version and health, matching a failure to a commit {version | commit | health}
+- Each environment reports its version and health, matching a failure to a commit {version | commit}
 - Drift guard keeps it behaving like production {drift | parity | like production}
 - Each environment has a data baseline, tests create the rest {baseline | seed}
 
@@ -1137,7 +1137,7 @@ Topic: fw-test-data | Standard | id: q0646
 - Test the receiving side: signature check and response codes {signature | response code | receiver | endpoint}
 - Use the provider's sandbox for the happy path {sandbox | provider environment}
 - Mock the states you cannot trigger {mock | page route | canned | stub}
-- Credentials from the secret store, only where needed {secret | environment variable | fixture | scoped}
+- Credentials from the secret store, only where needed {secret | fixture | scoped}
 - Automate renewal of expiring credentials {expir | renew | rotat}
 - Send the same event twice and assert one effect {idempot | twice | duplicate | replay}
 
@@ -1444,7 +1444,7 @@ Topic: fw-flaky | Standard | id: q0655
 
 **Key points:**
 - Measure first: repeat the run many times on the base branch {measur | repeat | base branch | 7 failure | seven failure}
-- Trace the failures to a navigation race in lazy route loading {race | navigation | lazy | trace}
+- Trace the failures to a navigation race in lazy route loading {race | navigation | lazy}
 - The fix belonged in the product because a real user on a slow network could hit it {real user | slow network | product bug | product code}
 - Waiting longer in the test would only hide the bug {waiting longer | wait longer | longer wait | longer timeout | add a wait | sleep}
 - After the fix, it passed every run with zero retries {200 | two hundred | zero retr | no retr | without retr}
@@ -1575,7 +1575,7 @@ Topic: fw-flaky | Standard | id: q0659
 
 **Key points:**
 - Remove differences until you can reproduce: same image, command and workers {same image | same container | docker | same command | same worker | reproduc}
-- CI is slower with fewer cores, so slow the local run down {slower | throttl | fewer core | cpu | slow it down}
+- CI is slower with fewer cores, so slow the local run down {throttl | fewer core | cpu | slow it down}
 - Read the CI trace next to the local trace {trace | trace viewer | trace zip}
 - Check time zone, locale and clock differences, including DST {time zone | locale | clock | dst | daylight}
 - Do not pin settings in the config to make it pass, it hides real bugs {pin the | pinned | pinning | hides real | hide real | hides bug | hide bug}
@@ -1687,7 +1687,7 @@ Topic: fw-flaky | Standard | id: q0661
 
 **Key points:**
 - Lint rules that ban the common causes {eslint | lint | plugin playwright}
-- Ban sleeps, network idle waits and similar {sleep | networkidle | network idle | hard wait | waitfortimeout | wait for timeout}
+- Ban sleeps, network idle waits and similar {networkidle | network idle | hard wait | waitfortimeout | wait for timeout}
 - Run new and changed tests repeatedly before merge {burn in | repeat | multiple times | several times}
 - A regular flake report that ranks the worst tests {flake report | flaky report | weekly | rank | dashboard}
 - Record the class of cause and turn repeated review comments into a rule {class of cause | review comment | add a rule | add rule}
@@ -1909,7 +1909,7 @@ Topic: fw-automation | Standard | id: q0667
 **Key points:**
 - Remove a test that protects nothing: a duplicate, a dead feature, no assertion {duplicat | redundan | no assertion | protects nothing | obsolete}
 - Rewrite a test when the behaviour matters but the test is brittle {brittle | fragile}
-- Never delete a test only because it is flaky or hard to fix {flaky | flake | flakiness | pass rate | hard to fix}
+- Never delete a test only because it is flaky or hard to fix {flake | flakiness | pass rate | hard to fix}
 - Never weaken an assertion to make it pass; a test is a contract {weaken | contract | intent | loosen}
 - Explain the removal in the merge request with evidence of what covers it {merge request | pull request | evidence | covered by}
 
@@ -1945,7 +1945,7 @@ test.fixme(
 **Source:** https://playwright.dev/docs/test-annotations
 
 **Key points:**
-- A skip needs a reason, an owner, a ticket and a date {owner | ticket | due date}
+- A skip needs a reason, an owner, a ticket and a date {owner | due date}
 - Lint fails a conditional skip with no reason {lint | eslint | require annotation reason}
 - Report and review regularly: how many, how old {how old | monthly | weekly | cadence}
 - Quarantine by tag and run in a non-blocking job to still get data {quarantine | tag | non blocking}
@@ -2195,7 +2195,7 @@ button.click();
 
 **Key points:**
 - Implicit wait is a global timeout for finding elements {implicit wait | implicitly | global timeout | finding elements}
-- Explicit wait waits for a condition you name {webdriverwait | expected condition | condition | clickable | explicit wait}
+- Explicit wait waits for a condition you name {webdriverwait | expected condition | condition | clickable}
 - Fluent wait sets the polling interval and exceptions to ignore {poll | ignor | fluentwait}
 - Do not mix implicit and explicit waits {mix | unpredictable}
 - Selenium does not auto-wait like Playwright {auto wait | autowait | does not wait automatically}
@@ -2256,7 +2256,7 @@ Topic: tools-other-e2e | Core | id: q0678
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
 **Key points:**
-- Commands go over HTTP through WebDriver to a browser driver {webdriver | w3c | chromedriver | driver | http request}
+- Commands go over HTTP through WebDriver to a browser driver {webdriver | w3c | chromedriver | http request}
 - Grid runs sessions in parallel across machines, browsers and systems {parallel | across machines | many machines | multiple machines | operating system}
 - Grid routes a session request to a matching machine {hub | router | distributor | session queue | session map}
 - Playwright keeps a persistent connection to its own browsers {websocket | persistent connection | own browser | cdp}
@@ -2315,7 +2315,7 @@ Topic: tools-other-e2e | Standard | id: q0680
 **Key points:**
 - A Node.js framework with its own runner and plugins {node | runner | plugin | javascript}
 - Built on WebDriver and used with Appium for mobile {appium | mobile | protocol | selenium}
-- The same concepts apply: locators, waits, isolated tests {locator | wait | isolat}
+- The same concepts apply: locators, waits, isolated tests {locator | isolat}
 - Read the docs and the existing suite; be honest about experience {honest | plainly | existing suite | docs | documentation}
 
 Verified: 2026-11-30

@@ -31,7 +31,7 @@ Topic: performance | Core | id: q0885
 - Load testing applies normal expected traffic and checks it against targets {target | normal traffic | expected traffic}
 - Stress testing goes above the expected load to find where it breaks {above | beyond | over the expected | break}
 - Soak testing runs normal load for hours to reveal slow degradation, such as a memory leak {endurance | hour | leak | degrad}
-- Spike testing adds a sudden jump and checks the system survives and recovers {sudden | recover | surviv | jump}
+- Spike testing adds a sudden jump and checks the system survives and recovers {recover | surviv | jump}
 
 Verified: 2026-12-01
 
@@ -364,7 +364,7 @@ Topic: performance | Standard | id: q0896
 
 **Key points:**
 - Agree goals and criteria: critical flows, expected load, pass targets {goal | criteria | critical flow | target | workload}
-- Prepare scripts, data and an environment that looks like production {environment | looks like production | realistic data | production like | script}
+- Prepare scripts, data and an environment that looks like production {environment | looks like production | realistic data | production like}
 - Run a smoke test first, then the real test while monitoring servers {smoke | monitor | cpu | memory}
 - Analyse percentiles, errors and resource use to find the cause {analys | analyz | percentile | p95 | knee point | bottleneck | resource use}
 - Give a verdict with numbers and a recommendation, and keep a baseline {baseline | verdict | recommend}
@@ -816,7 +816,7 @@ Topic: security | Standard | id: q0911
 - Make it a pipeline step, not a one-off {pipeline | ci stage | ci job | ci step}
 - Judge by severity and reachability, including dev-only packages {severity | reachable | critical | exploitab | dev dependenc | development only | dev only}
 - A bot opens update pull requests {dependabot | renovate | bot opens | pull request | small pr}
-- A clean audit is not proof: it knows only published vulnerabilities {known vulnerabilit | published vulnerabilit | zero day | cve}
+- A clean audit is not proof: it knows only published vulnerabilities {published vulnerabilit | zero day}
 - Commit the lock file so builds use known versions {lock file | lockfile | package lock | yarn lock}
 
 Verified: 2026-12-01

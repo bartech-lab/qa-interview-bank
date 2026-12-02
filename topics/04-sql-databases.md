@@ -233,7 +233,7 @@ MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled bac
 **Key points:**
 - DELETE removes the rows you choose, row by row {row by row | each row | chosen row}
 - TRUNCATE empties the whole table at once and is much faster {whole table | all rows | at once | faster | empties | empty the}
-- Foreign keys: DELETE follows RESTRICT, CASCADE or SET NULL {restrict | cascade | set null | foreign key}
+- Foreign keys: DELETE follows RESTRICT, CASCADE or SET NULL {restrict | cascade | set null}
 - TRUNCATE refuses when another table references it, unless both are truncated together or CASCADE is used {refus | referenc | same command}
 - Rollback differs: PostgreSQL can roll back TRUNCATE, MySQL cannot because it commits implicitly {rolled back | roll back | rolls back | rollback | implicit}
 
@@ -800,7 +800,7 @@ SELECT * FROM a WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.id = a.id);    -- (1, 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
 
 **Key points:**
-- A single NULL in the list makes the condition unknown for every row {null | unknown | three valued | 3 valued | tri state}
+- A single NULL in the list makes the condition unknown for every row {unknown | three valued | 3 valued | tri state}
 - Use NOT EXISTS (an anti join) instead {not exist | anti join | left join}
 - It is a silent bug that passes on data without NULLs {silent | classic bug | quiet bug}
 
@@ -931,7 +931,7 @@ To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME\_10' ESCAPE '
 
 **Key points:**
 - % and _ are wildcards: any number of characters and exactly one {wildcard | pattern | percent | underscore | any character}
-- LIKE is case sensitive in PostgreSQL (ILIKE is not); MySQL is case insensitive by default collation {ilike | case sensitiv | case insensitiv | collation}
+- LIKE is case sensitive in PostgreSQL (ILIKE is not); MySQL is case insensitive by default collation {ilike | case insensitiv | collation}
 - A leading wildcard cannot use a normal B-tree index, so it scans the whole table {leading | index | full scan | whole table | table scan}
 - For contains search on big tables use a trigram index or full-text search {trigram | pg trgm | full text | fulltext}
 
@@ -1103,7 +1103,7 @@ MySQL differences: `NOW()`, `CURDATE()`, `DATEDIFF(a, b)`, `DATE_ADD(ts, INTERVA
 
 **Key points:**
 - Half-open range: >= start and < next start, no off-by-one at midnight {half open | next start | exclusive}
-- Avoid BETWEEN on timestamps because its upper bound is inclusive {between | inclusive}
+- Avoid BETWEEN on timestamps because its upper bound is inclusive {inclusive}
 - Store timestamps in UTC with time zone and convert on display {utc | timestamptz | time zone | timezone}
 - No function on the column, it blocks the index {index | cast}
 
@@ -1275,7 +1275,7 @@ Customers 5 and 6 have no orders, so they do not appear.
 **Key points:**
 - Number rows with ROW_NUMBER and PARTITION BY, then keep row 1 {row number | partition | window}
 - PostgreSQL shortcut: DISTINCT ON {distinct on}
-- Old join to MAX returns two rows when timestamps are the same {max | same timestamp | tie}
+- Old join to MAX returns two rows when timestamps are the same {same timestamp | tie}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -1320,7 +1320,7 @@ MySQL: `LIMIT 1 OFFSET 1`, or `LIMIT 1, 1`, with the same `DISTINCT`.
 
 **Key points:**
 - Use DENSE_RANK over the totals and filter on rank N, which handles ties {dense | rank | window function}
-- Simpler form: SELECT DISTINCT with ORDER BY DESC, OFFSET N-1, LIMIT 1 {distinct | offset | limit}
+- Simpler form: SELECT DISTINCT with ORDER BY DESC, OFFSET N-1, LIMIT 1 {distinct}
 - Plain LIMIT 1 OFFSET 1 without DISTINCT returns the top value again when the top value is duplicated {tie | duplicate | repeat | same value}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
@@ -1365,7 +1365,7 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 
 **Key points:**
 - LAG reads an earlier row, LEAD reads the next row {prior | preceding | earlier | next row | following row | later row}
-- PARTITION BY keeps it inside one group and ORDER BY gives a direction {partition | order by | per customer}
+- PARTITION BY keeps it inside one group and ORDER BY gives a direction {partition | per customer}
 - The first row has nothing before it, so the result is NULL or the third argument {null | third argument | 3rd argument | default value | first row}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
@@ -1456,7 +1456,7 @@ PostgreSQL runs every statement in an implicit transaction (autocommit) when you
 
 **Key points:**
 - Atomicity: all or nothing, a failure undoes the whole group {atomic | all or nothing | all or none | undo | roll back | rollback}
-- Consistency: the data obeys all constraints {consisten | constraint | integrity}
+- Consistency: the data obeys all constraints {constraint | integrity}
 - Isolation: concurrent work does not see half-finished changes {isolat | concurren | half finished}
 - Durability: once saved, it survives a crash {durab | surviv | crash | persist | permanent | power loss}
 
@@ -1507,7 +1507,7 @@ MySQL InnoDB: Repeatable Read is the default, and it uses next-key locks to bloc
 
 **Key points:**
 - Read Uncommitted allows dirty reads of uncommitted data {dirty read | read uncommitted | uncommitted}
-- Read Committed allows non-repeatable reads: the same row read twice differs {non repeatable | read committed | same row twice}
+- Read Committed allows non-repeatable reads: the same row read twice differs {non repeatable | same row twice}
 - Repeatable Read prevents that, and the standard still allows phantom reads of new rows {phantom | new row}
 - Serializable behaves as if transactions ran one after another {serializab | one after another | sequentially | one by one}
 
@@ -1552,7 +1552,7 @@ MySQL InnoDB also detects deadlocks and rolls back one transaction (error 1213).
 
 **Key points:**
 - Row-level locks via SELECT FOR UPDATE protect changed rows {row level | for update}
-- Table-level locks are exclusive, e.g. TRUNCATE or ALTER TABLE {table level | truncate | alter table | exclusive}
+- Table-level locks are exclusive, e.g. TRUNCATE or ALTER TABLE {table level | truncate | alter table}
 - Two transactions each hold a lock the other needs, neither can continue {neither | waits for | waiting for | wait for | circular}
 - The database detects it, aborts one transaction, the other proceeds, retry {detect | abort | retr | rolled back | roll back | rollback}
 - Prevent by taking locks in the same order and keeping transactions short {same order | consistent order | short transaction}
@@ -1767,7 +1767,7 @@ MySQL: `EXPLAIN` shows a table with `type` (`ALL` is a full scan, `ref`, `range`
 - Check the scan type: Seq Scan, Index Scan, Bitmap Heap Scan, Index Only Scan {seq scan | index scan | bitmap | scan type | index only}
 - Check the join type: Nested Loop, Hash Join, Merge Join {nested loop | hash join | merge join | join type}
 - Compare estimated rows with actual rows; a big gap means bad statistics {estimat | actual | statistic | gap}
-- Cost numbers are the planner's own units, not milliseconds {cost | milliseconds | units}
+- Cost numbers are the planner's own units, not milliseconds {milliseconds | units}
 - Also check Rows Removed by Filter and loops {loops | rows removed | buffers}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
@@ -2241,9 +2241,9 @@ ROLLBACK;
 - Each test creates its own data with unique values, independent of other tests {unique | own data | owns its data | independent | isolat}
 - Create data through the API or a seed script, not the UI {api | seed}
 - Delete only your own rows by an owner key, children first or by cascade {children first | child first | foreign key | cascad | owner key}
-- Do not truncate or wipe a shared environment {truncat | shared environment | wipe | broad filter}
+- Do not truncate or wipe a shared environment {shared environment | wipe | broad filter}
 - For fast isolation, roll back a transaction or restore a template database {rollback | roll back | rolled back | template}
-- Cleanup belongs in a fixture teardown that also runs after a failure {teardown | tear down | fixture | after each | on failure}
+- Cleanup belongs in a fixture teardown that also runs after a failure {teardown | tear down | after each | on failure}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2346,7 +2346,7 @@ MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and 
 - Same or different only, then locate with EXCEPT or key ranges {except | key range | bucket}
 - Fixed order by key so both sides give the same string {order by | sort | fixed order}
 - Handle NULL explicitly so it differs from an empty string {null | coalesce | empty string}
-- Cheap aggregates catch many errors too {aggregate | distinct}
+- Cheap aggregates catch many errors too {distinct}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3476,7 +3476,7 @@ SELECT id, COUNT(*) FROM orders GROUP BY id HAVING COUNT(*) > 1;
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
 **Key points:**
-- ETL: extract, then load, versus ELT {extract | elt}
+- ETL: extract, then load, versus ELT {elt}
 - Transformation rules give expected values on known inputs {transformation rule | known input | expected value | hand calculated | edge case}
 - Completeness: row counts in source and target {row count | completeness | record count}
 - Reconcile with aggregates and checksums {reconcil | aggregat | checksum | row diff | full diff}
@@ -3539,7 +3539,7 @@ Topic: data-testing | Standard | id: q0494
 **Key points:**
 - Define the mapping first {mapping | map | transformation rule}
 - Counts and aggregates {row count | record count | counts | aggregat | checksum}
-- Full diff of the mapped rows {full diff | row by row | field by field | reconcil | every row}
+- Full diff of the mapped rows {full diff | row by row | reconcil | every row}
 - Orphans and duplicates in the new data {orphan | duplicat}
 - Manual sample of real records, including the ugly ones {sample | edge case | unusual value | real record | long text | special character}
 

@@ -116,7 +116,7 @@ What it produces: one POST, then a series of GETs spaced 0.5 s, 1 s and then 2 s
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202
 
 **Key points:**
-- The 201 response means the resource already exists, so it can be read right away {created | exist | right away}
+- The 201 response means the resource already exists, so it can be read right away {exist | right away}
 - The 202 response means the request was accepted but processing may still fail later {accepted | process later | processed later | may fail | may still fail}
 - After a 202, the test must poll a status URL until the job reaches a final state {poll | status url | final state}
 - Asserting the final result straight after a 202 causes a race condition {race | straight after}
@@ -581,7 +581,7 @@ What it produces: a raw `Buffer` body with an explicit JSON content type, so the
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422
 
 **Key points:**
-- Bad request: the request is malformed, such as broken JSON {malform | bad request | broken json | syntax}
+- Bad request: the request is malformed, such as broken JSON {malform | broken json | syntax}
 - Unprocessable: well-formed but breaks a business rule {business rule | well formed | unprocessable | semantic}
 - APIs differ, so follow the contract {contract | promis | specification | openapi | swagger}
 - The error message or body names the field {error message | error bod | field name | problem field}
@@ -633,7 +633,7 @@ What it produces: proof that the second writer cannot overwrite the first. It on
 
 **Key points:**
 - Conflict means the request clashes with the current state {conflict | duplicate | already taken}
-- Precondition failed: If-Match with a stale ETag {if match | etag | precondition}
+- Precondition failed: If-Match with a stale ETag {if match | etag}
 - Optimistic locking stops silent overwriting {optimistic | overwrit | last write wins}
 - Use two clients on the same resource at once {two clients | concurrent | parallel | simultaneous | race condition}
 
@@ -670,7 +670,7 @@ What it produces: Playwright does not follow the redirect, so I see the 301 itse
 - 302 and 307 are temporary redirects {temporary | 302 | 307}
 - 307 and 308 keep the method and body, 303 See Other switches to GET {keep the method | same method | see other | 303}
 - 304 Not Modified answers a conditional GET: the cached copy is valid, no body {not modified | conditional | cach | if none match | if modified since}
-- Test with redirects off and assert the Location header {location | max redirects | redirect chain}
+- Test with redirects off and assert the Location header {max redirects | redirect chain}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -697,10 +697,10 @@ Topic: api-rest | Standard | id: q0324
 
 **Key points:**
 - Unexpected server error, usually a bug {unexpected | bug | internal server}
-- Bad gateway: invalid answer from the service behind a proxy {bad gateway | proxy | upstream | invalid response}
+- Bad gateway: invalid answer from the service behind a proxy {proxy | upstream | invalid response}
 - Service unavailable: maintenance or overload {unavailable | maintenance | overload}
 - Gateway timeout: waited too long for the service {gateway timeout | timed out | too long}
-- Retry only safe requests, with back off {retry | retries | back off | backoff | idempotent}
+- Retry only safe requests, with back off {retries | back off | backoff | idempotent}
 
 Verified: 2026-11-30
 
@@ -772,7 +772,7 @@ What it produces: lower-case header names. `res.headers()` lower-cases every nam
 
 **Key points:**
 - Request headers I check: Authorization, Idempotency-Key, If-Match, correlation ID {authorization | idempotency | if match | if none match | correlation}
-- Response headers that are part of the contract: Location, ETag, Retry-After, WWW-Authenticate, Allow {location | etag | retry after | www authenticate | cache control | set cookie}
+- Response headers that are part of the contract: Location, ETag, Retry-After, WWW-Authenticate, Allow {location | etag | retry after | www authenticate | set cookie}
 - Security headers and CORS {strict transport | x content type | security | cors}
 - Headers that must be absent because they leak information {leak | server version | x powered | absent | absence}
 
@@ -921,8 +921,8 @@ expect(session?.secure).toBe(true);
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
 
 **Key points:**
-- HttpOnly hides the cookie from JavaScript {http only | javascript}
-- Secure sends it only over HTTPS {secure | https}
+- HttpOnly hides the cookie from JavaScript {javascript}
+- Secure sends it only over HTTPS {https}
 - SameSite controls cross-site sending {same site | strict | lax | cross site | csrf}
 - Domain and Path set the scope {domain | scope}
 - Expires or Max-Age set the lifetime, else a session cookie {expir | max age | session cookie | lifetime}
@@ -1458,7 +1458,7 @@ What it produces: one UI action, and three API calls around it. The `request` fi
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Business rules and data validation go through the API: faster, stable, precise {business rule | validat | precise | stable | faster}
+- Business rules and data validation go through the API: faster, stable, precise {business rule | validat | precise | stable}
 - Use the UI for what only it does: rendering, navigation, forms, accessibility, user flow {render | navigation | accessib | user flow | layout | visual}
 - Use the API inside UI tests for setup and preconditions, and to check the result {set up | pre condition | post condition | seed | test data | create the data}
 - This keeps UI tests short and less flaky {flak | flake | brittle}
@@ -2897,8 +2897,8 @@ What it produces: the UI works against my stub, and the test verifies both the U
 
 **Key points:**
 - A stub returns canned answers {stub | canned}
-- A mock verifies how it was called, and a spy records calls {mock | spy | how it was called | records call}
-- A fake is a simplified working version, a dummy only fills a parameter {fake | in memory | dummy | simplified}
+- A mock verifies how it was called, and a spy records calls {spy | how it was called | records call}
+- A fake is a simplified working version, a dummy only fills a parameter {in memory | dummy | simplified}
 - In browser tests, use Playwright page.route or HAR replay for stubs {page route | har replay | har file | routefromhar | playwright}
 - A small local HTTP server or WireMock can act as the service {wiremock | http server | local server}
 
@@ -2957,7 +2957,7 @@ What it produces: the page sees a network failure for that call only.
 - Simulate the failure instead of waiting: page.route returns 500, 429, broken JSON or a delay {simulat | page route | route abort | route fulfill | 429 | 500 | broken json | mock}
 - Check timeouts and retry with backoff {timeout | time out | timedout | retry | retries | backoff | back off}
 - Circuit breaker: stop calling a failing service for a while {circuit | fail fast}
-- The user sees a clear error and nothing is half-saved {clear error | error message | half saved | saved twice | data state}
+- The user sees a clear error and nothing is half-saved {clear error | half saved | saved twice | data state}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3000,7 +3000,7 @@ Topic: api-integration | Standard | id: q1058
 - Routing rule: each order goes to exactly one partner, nothing sent twice or lost {routing | route | duplicate | sent twice | double shipment | nothing lost}
 - Have a rollback path for the cutover {rollback | roll back | revert}
 - Reconcile orders sent against orders confirmed, per partner {reconcil | orders confirmed | count orders}
-- After the switch, nothing is still sent to the old partner and its order history still shows {old partner | still sent | history | legacy}
+- After the switch, nothing is still sent to the old partner and its order history still shows {still sent | history | legacy}
 - Edge cases in the overlap: split orders, stock from each partner, cancellations of old orders {split order | stock | cancel | refund}
 
 Verified: 2026-11-30
@@ -3348,7 +3348,7 @@ Topic: api-rest | Standard | id: q0406
 **Key points:**
 - Postman skips CORS, so the browser blocks a server that does not allow the page's origin {cors | cross origin | same origin}
 - The page may not send a cookie or token, may use a different Content-Type, or may hit mixed content {cookie | token | content type | mixed content | https page}
-- Copy the real request from DevTools as cURL, run it and compare with Postman {curl | devtools | dev tools | network tab}
+- Copy the real request from DevTools as cURL, run it and compare with Postman {curl | devtools}
 - Check whether the preflight OPTIONS request failed and read the Access-Control headers {preflight | options request | access control}
 
 Verified: 2026-11-30
