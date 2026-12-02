@@ -15,7 +15,8 @@ Accepted, because the package, file or name lives outside the block; such a bloc
 An error on a line whose comment names it (`// error TS2322: ...`) is the example's point and is accepted. TypeScript
 itself checks `// @ts-expect-error`. A block in EXPECTED must still fail, so the list stays honest. Any other error
 fails the check.
-Run from anywhere: python3 tools/types_check.py  (needs npm ci)
+Run from anywhere: python3 tools/types_check.py
+(needs npm ci, and npm ci --ignore-scripts --prefix tools/example-types)
 """
 import json
 import re
@@ -29,7 +30,9 @@ from example_check import units  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS = sorted(p for p in (ROOT / "topics").glob("*.md") if p.name[:2] <= "10")
-OUT = ROOT / ".example-check-types"
+# Inside tools/example-types, so the files find the extra packages there (its own package.json, for the libraries
+# the examples import besides Playwright) and then the repository's own packages one level further up.
+OUT = ROOT / "tools" / "example-types" / ".check"
 BLOCK = re.compile(r"^```(tsx|ts)\b[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 COMPLETE = re.compile(r"^(import |declare global)", re.M)
 ELIDED = re.compile(r"^\s*\.\.\.\s*$", re.M)
