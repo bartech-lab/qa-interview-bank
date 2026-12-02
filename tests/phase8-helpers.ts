@@ -71,7 +71,8 @@ export const scopeOf = (file: string) => bankQ.filter(q => q.file === file && q.
 export const topicWord = (file: string) => file.replace(/^\d+-/, '');       // 04-sql-databases -> sql-databases
 export const knownExcept = (keep: string[]) => marks(ALL.filter(i => !keep.includes(i)));
 // What Learn's search looks in: the title and the shown answer, not the hidden Topic line.
-export const searchText = (q: PQ) => `${q.title}\n${q.body.replace(/^Topic: .*$/m, '')}`.toLowerCase();
+// The page searches the shown text: the key-point block is not shown in Learn, so it is not searched (docs/phase18-spec.md).
+export const searchText = (q: PQ) => `${q.title}\n${q.body.replace(/^Topic: .*$/m, '').replace(/^\*\*Key points:\*\*\n(?:- .*\n?)+/m, '')}`.toLowerCase();
 // A question whose three follow-ups can be told apart on the page by plain text. Chosen from the bank, not by id.
 const chainable = (q: PQ) => q.followUps.length === 3 && q.followUps.every(f => prefixOf(f.a, 60).length >= 15 && !/[[\\<&|]/.test(f.q) && !q.followUps.some(g => plain(g.q).includes(prefixOf(f.a, 60))));
 export const CHAIN3 = bankQ.filter(q => q.file === '01-playwright' && q.tier === 'Core' && chainable(q)).slice(0, 3);   // q0004, q0018, q0019 today
