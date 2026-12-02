@@ -346,6 +346,11 @@ Topic: test-strategy | Standard | id: q0511
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (plan adheres to the strategy): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Written rules: which layer a test goes to, what runs on every merge request or nightly, what is out of scope {which layer | nightly | every merge request | out of scope | flaky definition | what counts as flaky}
+- Make the rules checkable, for example turn review comments into ESLint rules {eslint | lint | review comment | enforce | static analysis | fails automatically}
+- Review the suite on a schedule: remove duplicates and dead helpers, map each test to a risk {duplicate | dead helper | dead code | prune | review the suite | suite review | maps to a risk | mapped to a risk | map to risk | mapped to risk}
+
 Verified: 2026-11-30
 
 ### How did you know your test strategy was working?
@@ -1308,6 +1313,12 @@ Topic: test-levels | Standard | id: q0546
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Big bang combines everything at once and is hard to debug {at once | hard to debug | anywhere | all together}
+- Top-down starts from the top module and replaces lower ones with stubs {stub | top module | from the top}
+- Bottom-up starts from the lowest modules and uses drivers {driver | lowest | low level}
+- Today most teams integrate continuously in small steps, a build on each merge {continuous | small steps | each merge | every merge | incremental | build on each}
+
 Verified: 2026-11-30
 
 ### What is maintenance testing, and how do you test a hotfix?
@@ -1440,6 +1451,13 @@ Topic: test-risk | Standard | id: q0552
 **Trap:** Keeping the risk in your head, or treating a release sign-off as your own decision when it is the business's.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 5.1.3 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- In writing, before testing starts and again before release {in writing | written | write it down | write down | email | in the ticket | release thread | before the release | before release | before testing}
+- The test plan lists the out-of-scope areas and the reason {out of scope | not in scope | excluded | test plan | exclusion}
+- The completion report lists unmitigated risks and defects not fixed {completion report | test report | known issue | unfixed | not fixed | open defect | unmitigated | residual}
+- The product owner or release manager accepts the residual risk by name {product owner | release manager | sign off | by name | business owner | decision maker | approv}
+- A recommendation with the evidence: go, go with conditions, no go {go no go | go with conditions | recommend | with the evidence | with evidence}
 
 Verified: 2026-11-30
 
@@ -2426,6 +2444,14 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 
 **Source:** OWASP Top 10:2025: https://owasp.org/Top10/2025/ ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
+**Key points:**
+- Access control: user A reaching user B's data or an admin endpoint {access control | idor | privilege | admin endpoint | authoriz | authoris}
+- Input handling: script and SQL injection {injection | sql | xss | input handling}
+- Session handling: cookie flags, logout, expiry {session | cookie flag | expir | logout}
+- Authentication: lockout, reset flows, generic error messages {authenticat | lockout | reset flow | brute force | error message}
+- Transport and data exposure: HTTPS, nothing sensitive in logs {https | tls | ssl | sensitive}
+- Use OWASP Top 10 as the risk list {owasp | top 10 | top ten}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test accessibility on a web application?
@@ -2600,6 +2626,13 @@ Topic: shift-left | Standard | id: q0599
 **Trap:** Acting as the quality police.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.2 (whole team approach): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Use evidence from real incidents and metrics {evidence | incident | escaped bug | metric | real example}
+- Small wins, not arguments {small win | argument | persuas}
+- Make testing cheap for developers: fast feedback and clear failure output {fast feedback | failure output | locally | helper | cheap}
+- Join their rituals and review their code to earn trust {refinement | ritual | trust | review their code | code review}
+- Put rules into tools: lint rules, merge request checks, quality gates {lint | quality gate | merge request | pull request | rules into tools}
 
 Verified: 2026-11-30
 
