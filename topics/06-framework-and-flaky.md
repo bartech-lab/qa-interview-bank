@@ -225,6 +225,11 @@ export async function createAccount(request: APIRequestContext): Promise<Account
   await expect(response).toBeOK();      // check status before parsing the body
   return await response.json();
 }
+
+export async function deleteAccount(request: APIRequestContext, id: string): Promise<void> {
+  const response = await request.delete(`/api/accounts/${id}`);
+  await expect(response).toBeOK();
+}
 ```
 1. The `account` fixture is test-scoped (the default), so every test gets its own account.
 2. Fixtures are lazy: a fixture runs only if a test or another fixture asks for it.
@@ -246,7 +251,7 @@ export async function createAccount(request: APIRequestContext): Promise<Account
 - Cleanup after await use runs even when the test fails {cleanup | clean up | even if the test fail | even when the test fail | pass or fail | await use}
 - Merge small fixture files with mergeTests {merge | combine}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-02, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you handle authentication in the framework?
 
