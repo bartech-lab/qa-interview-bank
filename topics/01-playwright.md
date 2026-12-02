@@ -3244,6 +3244,14 @@ Topic: pw-general | Standard | id: q0078
 
 **Source:** https://playwright.dev/docs/intro
 
+**Key points:**
+- Start from a risk list and a few critical flows, not a framework {risk | critical flow | valuable flow | not a framework}
+- Use TypeScript and a config with baseURL and traces on retry, with CI from day one {typescript | baseurl | base url | init playwright | on first retry | day one | continuous integration}
+- Write the first test with role-based locators {role based | role locator | getbyrole | semantic locator | user facing}
+- A setup project for login with storage state {storage state | storagestate | setup project | log in | login | authentic}
+- Fixtures only for repeated setup and page objects when screens repeat {fixture | page object}
+- Agree rules early and enforce them with lint, with no sleeps {lint | eslint | no sleeps}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### The tests pass but the product has a bug. Why might that happen with Playwright tests?
@@ -3411,6 +3419,11 @@ test('deletes an invoice', async ({ page }) => {
 **Trap:** Replacing `.first()` with `.nth(0)`. It is the same problem.
 
 **Source:** https://playwright.dev/docs/locators
+
+**Key points:**
+- The locator is a CSS chain tied to the DOM structure and class names {css | dom structure | class name | styling | refactor}
+- It matches many buttons, so it throws a violation that first() silenced {violation | many buttons | multiple elements | several buttons | more than one | silenc}
+- The fix is a semantic locator by role and name, scoped to the row {by role | getbyrole | role and name | semantic | scoped | row | filter}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -6236,6 +6249,11 @@ console.log(`passed ${expected}, failed ${unexpected}, flaky ${flaky}, skipped $
 
 **Source:** https://playwright.dev/docs/test-reporters
 
+**Key points:**
+- Use the json or junit reporter, or a custom reporter, to get a machine-readable form {json | junit | reporter | machine readable | custom reporter}
+- A CI step posts a summary with the counts and a link to the report {summary | ci step | webhook | web hook | curl | link to the report}
+- For history and trends use ReportPortal or Allure {reportportal | report portal | allure | trend | history}
+
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 ## Cross-browser and devices (`pw-browsers`)
@@ -6746,6 +6764,12 @@ test('seed', async ({ page }) => {
 **Trap:** Believing the agents are a separate paid product. They are definitions you generate into your repo, and they run in your own AI tool.
 
 **Source:** https://playwright.dev/docs/test-agents
+
+**Key points:**
+- The first one explores the app and writes a Markdown plan {explore | markdown}
+- The second turns the plan into test files, checking locators and assertions live in a browser {into test | from the plan | turns the plan | test files | live in a browser}
+- The third runs failing tests, inspects the page, patches a locator or wait, and re-runs until a guardrail stops it {failing tests | patch | guardrail | locator update | wait change | re run}
+- Treat the output as a draft I review, because it can pass a test by weakening it {draft | review | weaken | weakening}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
