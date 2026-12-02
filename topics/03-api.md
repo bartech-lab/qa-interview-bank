@@ -61,11 +61,11 @@ What it produces: three requests that prove the difference, and a cleanup call a
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH
 
 **Key points:**
-- PUT replaces the whole resource, so the full object is sent {replace | whole resource | full object | full resource | entire | overwrite}
-- With PUT a field that is left out is cleared, reset or rejected {omit | left out | leave out | missing field | cleared | reset | reject}
-- PATCH changes only the fields sent and the rest stays as it was {only the fields | only fields | unchanged | keep their values | stays as | partial}
-- PUT is idempotent: sending it twice leaves the same state {idempotent | idempotency | idempotence | same state}
-- PATCH is not guaranteed to be idempotent, for example increment or append {not idempoten | non idempoten | isn t idempoten | not guaranteed | append | increment}
+- PUT replaces the whole resource, so the full object is sent {replac | overwrit | whole | entire | full object | full resource | full payload | complete resource}
+- With PUT a field that is left out is cleared, reset or rejected {omit | left out | leave out | leaves out | missing field | cleared | wiped | reset | reject | disappear | dropped}
+- PATCH changes only the fields sent and the rest stays as it was {partial | unchanged | untouched | only the field | only those field | just the field | changes only | updates only | only change | keeps | remain | stay}
+- PUT is idempotent: sending it twice leaves the same state {idempoten | twice | same state | same result | repeated | safe to retry}
+- PATCH is not guaranteed to be idempotent, for example increment or append {not guaranteed | increment | append | counter | add 1 | depends on the current state}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -116,10 +116,10 @@ What it produces: one POST, then a series of GETs spaced 0.5 s, 1 s and then 2 s
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202
 
 **Key points:**
-- The 201 response means the resource already exists, so it can be read right away {exist | right away}
-- The 202 response means the request was accepted but processing may still fail later {accepted | process later | processed later | may fail | may still fail}
-- After a 202, the test must poll a status URL until the job reaches a final state {poll | status url | final state}
-- Asserting the final result straight after a 202 causes a race condition {race | straight after}
+- 201 means the work is done and the resource exists now {creat | exist | synchronous | right away | immediately}
+- 202 means accepted for later processing, so it may still fail {asynchron | async | queue | background | process later | processed later | handle later | not finished | in progress | pending | still fail | eventually}
+- After a 202 the test polls a status URL until the job reaches a final state {poll | status url | status endpoint | location | job id | statusurl | jobid | final state | check status}
+- Asserting the final result straight after a 202 is a race {race | flak | straight after | right after | too early | too soon | just after | before it finish | before the job}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1379,10 +1379,10 @@ What it produces: an exact match on the full set of fields. If the API adds a fi
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Assert stable fields exactly by value {stable | exact | toequal | to equal | strict}
-- Use matchers for dynamic fields, such as expect.any and stringMatching {expect any | string matching | matcher | regex | pattern}
-- Use toMatchObject so extra fields do not break the test {to match object | extra field}
-- Do not compare to a saved JSON file or hard-coded values; remove dynamic fields before comparing two responses {saved json | snapshot | delete | remove | strip | hard cod}
+- Assert the stable fields exactly {stable | static | unchanging | exactly | toequal | to equal}
+- Use matchers for dynamic fields, such as expect.any and stringMatching {matcher | expect any | stringmatching | string matching | regex | regular expression | by type}
+- toMatchObject lets extra fields not break the test {tomatchobject | to match object | extra field | subset | partial}
+- Do not compare to a saved JSON file or hard-coded values; remove dynamic fields before comparing two responses {remove | strip | omit | exclud | ignor | saved json | hard cod | hardcod | whole body | snapshot}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -1458,11 +1458,11 @@ What it produces: one UI action, and three API calls around it. The `request` fi
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Business rules and data validation go through the API: faster, stable, precise {business rule | validat | precise | stable}
-- Use the UI for what only it does: rendering, navigation, forms, accessibility, user flow {render | navigation | accessib | user flow | layout | visual}
-- Use the API inside UI tests for setup and preconditions, and to check the result {set up | pre condition | post condition | seed | test data | create the data}
-- This keeps UI tests short and less flaky {flak | flake | brittle}
-- A few end-to-end tests prove the UI and backend work together {end to end | e2e | integrat | work together}
+- Business rules and data validation go through the API: faster, more precise {business rule | business logic | validat | precise | precision}
+- Use the UI for what only it does: rendering, navigation, forms, accessibility, user flow {render | navigation | forms | accessib | a11y | layout | visual | usability | user sees | user flow}
+- Use the API inside UI tests for setup and to check the result {set up | precondition | pre condition | postcondition | prerequisite | seed | create the data | create data | cleanup | clean up}
+- This keeps UI tests short and less flaky {flak | brittle | unstable | shorter}
+- A few end-to-end tests prove the UI and backend work together {end to end | e2e | integrat | work together | full flow}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1742,10 +1742,11 @@ What it produces: a test report with the request and response failure details. B
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Use the built-in request fixture (APIRequestContext) {request fixture | apirequestcontext | request get | request post}
-- It needs no browser, so these tests are fast {no browser | without a browser | without browser | not need a browser | headless}
-- Assert with expect and toBeOK for a 2xx status {tobeok | to be ok | 2xx}
-- It does not throw on 4xx or 5xx by default, so my assertions decide {not throw | fail on status | 4xx | 5xx}
+- Use the built-in request fixture (APIRequestContext) {apirequestcontext | api request context | request fixture | request context | request get | request post | request object | built in}
+- It respects baseURL and extraHTTPHeaders from the config {base url | baseurl | extrahttpheaders | extra http | default headers}
+- Assert with expect and toBeOK for a 2xx status {tobeok | to be ok | 2xx | status code | check the status | response status}
+- It needs no browser, so it is fast {no browser | without a browser | without browser | does not need a browser | doesn t need a browser | browserless}
+- By default it does not throw on 4xx or 5xx; failOnStatusCode changes that {failonstatuscode | fail on status | not throw | does not throw | doesn t throw}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2746,12 +2747,10 @@ Topic: api-integration | Core | id: q0382
 **Source:** https://docs.stripe.com/webhooks
 
 **Key points:**
-- Providers deliver at least once, so the same event can arrive twice {at least once | arrive twice | arrives twice | delivered twice | same event twice | redeliver | retried delivery}
-- The receiver is idempotent: it stores processed event IDs and skips a repeat {idempoten | event id | processed event | unique constraint | dedup}
-- Do not rely on arrival time; use the event timestamp or fetch the current state from the provider {arrival time | arrival order | event timestamp | event s own timestamp | event s timestamp | current state | sequence number | version number}
-- Send the same event twice and assert one effect {one effect | single effect | one payment | one row | exactly once | only once | assert one}
-- Send updated before created and assert the system ends in the right state {reverse | updated before created | final state | right state | newest event | latest event}
-- Send two copies at the same moment with Promise.all to test the race {promise all | race | concurrent | same moment | simultaneous | at the same time}
+- Providers deliver at least once, so the same event can arrive again {at least once | deliver | redeliver | repeat | retr}
+- The receiver is idempotent: it stores processed event IDs and skips a repeat {idempotent | idempotency | event id | unique constraint | dedup | de dup | skip}
+- Do not rely on arrival time; use the event timestamp or version, or fetch the current state from the provider {timestamp | version | fetch | current state | arrival time | newest}
+- Send the same event twice and assert one effect; send events in reverse order and check the final state {twice | two times | one effect | single effect | race | promise all | reverse | two copies | same time}
 
 Verified: 2026-11-30
 
@@ -2853,10 +2852,10 @@ Topic: api-integration | Core | id: q0384
 **Source:** https://docs.stripe.com/webhooks
 
 **Key points:**
-- Test your own logic against a fake of the third party, fast and deterministic {double | fake | mock}
-- Check real behaviour in the provider's sandbox or dev store {sandbox | dev store | development store}
-- Validate the contract against the provider's published schema {schema | contract}
-- Test failure cases: 429, 5xx, timeouts, expired credentials {429 | 5xx | timeout | expir}
+- Test your own logic against a fake of the third party, so tests are deterministic {double | mock | stub | fake | wiremock | msw | deterministic | component}
+- Check real behaviour in the provider's sandbox or development store, with a small end-to-end smoke set {sandbox | development store | dev store | staging | smoke | end to end | e2e}
+- Validate against the provider's published contract or schema {contract | schema | pact | openapi | swagger}
+- Test failure cases: 429, 5xx, timeouts, malformed body, expired credentials {429 | 5xx | timeout | time out | malformed | expired | revoked | rate limit | fail}
 
 Verified: 2026-11-30
 
@@ -3262,10 +3261,10 @@ Topic: messaging | Core | id: q0401
 **Source:** https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
 
 **Key points:**
-- A poison message can never be processed, e.g. malformed payload {malformed | never process | unprocessable | corrupt}
-- Retrying it forever blocks the queue {retr | block | holds up | stuck}
-- After a set number of attempts the broker moves it to the dead-letter queue {attempt | max receive | dlq | redrive}
-- People inspect it, and an alert or replay is needed {inspect | alert | replay | investigat}
+- A poison message can never be processed, for example a malformed payload {malformed | never process | cannot process | can t process | bad message | invalid | corrupt | unprocess}
+- Retrying it forever blocks the queue {block | retry | retries | retrying | stuck | holds up | endless | forever | infinite}
+- After a set number of attempts the broker moves it to the dead-letter queue {attempt | max receive count | redrive | set number | tries}
+- People inspect it, and an alert or replay is needed {inspect | alert | replay | monitor | investigat}
 
 Verified: 2026-11-30
 
