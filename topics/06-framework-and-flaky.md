@@ -553,11 +553,11 @@ Topic: fw-pom | Core | id: q0630
 **Source:** https://playwright.dev/docs/test-fixtures
 
 **Key points:**
-- Fixtures handle setup, teardown, and giving tests what they need {setup | set up | teardown | tear down | cleanup | clean up}
-- Page objects hold UI locators and actions in one place, removing duplication {locator | duplicat | ui knowledge}
-- Screenplay models tests as actors with abilities performing tasks {actor | abilit}
-- Preferred approach: fixtures for setup, thin page objects for shared UI, plain functions otherwise {plain function | thin page | thin component}
-- Screenplay only suits large teams needing strict vocabulary; it adds overhead for small teams {overhead | large team | big team | strict vocab}
+- Fixtures handle setup, teardown, and giving tests what they need {setup | set up | teardown | tear down | clean up | cleanup}
+- Page objects hold UI locators and actions in one place, removing duplication {locator | duplicat | selector | encapsulat | ui knowledge}
+- Screenplay models tests as actors with abilities who perform tasks {actor | abilit | serenity | attempts to}
+- Preferred approach: fixtures for setup, thin page and component objects for shared UI, plain functions otherwise {thin | plain function | helper | component object | combin}
+- Screenplay only suits large teams needing strict vocabulary; it is overhead for small teams {large team | big team | overhead | vocabulary | extra structure | over engineer | overkill}
 
 Verified: 2026-11-30
 
@@ -916,10 +916,10 @@ test('support can cancel an order', async ({ page, order }) => {
 **Source:** https://playwright.dev/docs/test-fixtures
 
 **Key points:**
-- Playwright's built-in request fixture, using request.post {request fixture | request post | built in}
-- The fixture deletes the record after the test {delet | clean | remov | tear down}
-- The fixture checks that the response status is OK {tobeok | to be ok | status code | status is ok | check the status}
-- The API call has its own entry in the trace, so setup failures are easy to tell apart {trace}
+- Playwright has a built-in request fixture for API calls {request fixture | request | apirequestcontext | built in}
+- The fixture creates the record before the test and deletes it afterwards {delete | clean up | cleanup | teardown | tear down | remove}
+- The fixture checks that the response status is OK {tobeok | to be ok | status | 200 | 201 | response ok}
+- The API call has its own entry in the trace, so setup failures are easy to tell apart {trace | own entry | tell apart | tell from | distinguish}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -975,11 +975,11 @@ Topic: fw-test-data | Core | id: q0640
 **Source:** https://playwright.dev/docs/test-parallel
 
 **Key points:**
-- Each test creates its own uniquely named data to avoid collisions {unique | uuid | randomuuid | random uuid}
-- Assert only on your own rows, never on global counts or totals {global count | row | 3 items | three items}
-- Per-worker accounts via worker-scoped fixture and parallelIndex {parallelindex | parallel index | per worker | worker scoped}
-- Shared global resources serialised behind a named lock, kept minimal {lock | serial | mutex}
-- Run with shuffle to surface hidden order dependencies {shuffl | order depend | random order}
+- Each test creates its own uniquely named data to avoid collisions {unique | uuid | randomuuid | own data | isolat}
+- Per-worker accounts via a worker-scoped fixture and parallelIndex {worker | one account per | own account | parallel index | parallelindex}
+- Shared global resources are serialised behind a named lock, kept minimal {lock | serial | singleton | mutex | global setting}
+- Run with --shuffle to find hidden order dependencies {shuffl | random order | order depend | hidden depend}
+- Do not assert on global counts; find your own row {global count | row count | number of rows | number of items}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1292,12 +1292,12 @@ Topic: fw-flaky | Core | id: q0650
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- Race: the test acts or asserts before the app is ready {race | unawaited | not ready | too early}
-- Ambiguity: a locator matches the wrong element {ambigu | wrong element | strict mode | locator matches}
-- Overlay: a modal, toast or animation covers the target {overlay | modal | toast | animation | pointer events}
-- Shared state: tests or workers affect each other {shared state | shared data | shuffl | depend on each other | affect each other | test isolation}
-- Environment: slow or down services, rate limits, different data {environment | rate limit | service is down | services down | infrastructure}
-- Product: the app really is inconsistent {product bug | real bug | product issue | app is inconsistent | inconsisten}
+- Race: the test acts or asserts before the app is ready {race | timing | too early | not ready | synchroni | asynchron}
+- Ambiguity: a locator matches the wrong element {ambigu | strict mode | wrong element | multiple element | more than one element}
+- Overlay: a modal, toast or animation covers the target {overlay | modal | toast | animation | covers | intercept | popup | pop up}
+- Shared state: tests or workers affect each other {shared state | shared data | shared | parallel | worker | isolat | independen}
+- Environment: slow or down services, rate limits, different data {environment | infrastructure | rate limit | third party | staging}
+- Product: the app really is inconsistent {product | real bug | actual bug | genuine bug | real defect | inconsistent}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1875,12 +1875,12 @@ Topic: fw-automation | Core | id: q0666
 **Source:** https://playwright.dev/docs/test-retries
 
 **Key points:**
-- First week: listen and measure, change nothing {listen | measure | interview | change nothing}
-- Quarantine the worst offenders visibly so the gate is trustworthy {quarantin | non blocking | expiry date | trustworthy | green only when it is true}
-- Fix root causes in order of pipeline impact {root cause | by impact | pipeline impact | triage | repeat each}
-- Add guardrails so the suite does not decay again {guardrail | guard rail | forbidonly | failonflakytests | eslint}
-- Show numbers at the end {pass rate | flake count | run time | metric | before and after}
-- Do not rewrite the suite in the first month {rewrit | rebuild | from scratch}
+- First week: listen and measure, change nothing {listen | measure | baseline | interview | stakeholder | observe | first week | week one | week 1}
+- Quarantine the worst offenders visibly and make the gate trustworthy {quarantin | bleeding | worst offender | trustworth | non blocking}
+- Fix root causes in order of pipeline impact {root cause | impact | prioriti | triage | classif}
+- Add guardrails so the suite does not decay again {guardrail | guard rail | eslint | lint | prevent | decay | forbid only | fail on flaky | come back}
+- Show numbers at the end: pass rate, flake count, run time {pass rate | number | metric | flake count | run time | before and after | kpi}
+- Do not rewrite the suite in the first month {from scratch | start over | not rewrite | don t rewrite | dont rewrite | no rewrite | rewrite the suite | rewrite the whole | rewrite everything}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2003,10 +2003,11 @@ Topic: fw-automation | Standard | id: q0670
 **Source:** https://playwright.dev/docs/test-sharding
 
 **Key points:**
-- A check that must pass before code can merge or deploy {must pass | before merg | required | branch protection | allow failure}
-- Keep it quick and trusted, or people bypass it {bypass | ten minute | 10 minute | time budget | slow}
-- Different checks at each stage {lint | type check | unit | smoke | full regression | release candidate}
-- A flaky test leaves the gate and goes to quarantine {flak | quarantine}
+- A check that must pass before code can merge or deploy {must pass | before merg | cannot merg | block merg | block deploy | prevent merg | checkpoint}
+- Keep it trusted and meaningful, or people bypass it {bypass | slow | trust | reliab | quick | meaningful | time budget | ten minute | 10 minute}
+- Different checks at each stage {stage | lint | type check | smoke | unit test | release candidate | full suite | changed only}
+- A flaky test leaves the gate and goes to quarantine {quarantin | leaves the gate | out of the gate | removed from the gate | proven stable}
+- The gate is required, not allowed to fail {required | mandatory | branch protection | allow failure}
 
 Verified: 2026-11-30
 
@@ -2226,11 +2227,11 @@ Topic: tools-other-e2e | Core | id: q0677
 **Source:** https://docs.cypress.io/app/core-concepts/retry-ability
 
 **Key points:**
-- Cypress runs inside the browser; Playwright drives it from outside {in the browser | in browser | inside the browser | inside browser | from outside | node process}
-- Cypress has retry-ability and a command queue {retry | retries | retried | command queue}
-- Playwright handles multiple tabs, contexts, users and browsers {multi tab | multiple tab | multi user | cross browser | webkit | browser context}
-- Playwright tests are plain async/await, Cypress commands are chained and not promises {async await | await | promise | chained}
-- Cypress has a very good interactive runner {interactive runner | friendly runner | interactive}
+- Cypress runs inside the browser; Playwright drives it from outside through a protocol {inside the browser | in browser process | outside | protocol | alongside | node process}
+- Cypress has retry-ability: queries and assertions retry together in a command queue {retry abil | command queue | queue | chain | auto retry | automatic retr}
+- Cypress has a very good interactive runner {interactive | friendly | time travel | gui | runner}
+- Playwright handles multiple tabs, contexts and browsers including WebKit {tabs | multi tab | multiple tab | context | webkit | cross browser | multi user | multiple user}
+- Playwright tests are plain async/await; Cypress commands are queued, not promises {async | await | promise}
 
 Verified: 2026-11-30
 
