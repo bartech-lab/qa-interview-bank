@@ -389,11 +389,11 @@ Topic: ci-cd | Standard | id: q0705
 **Source:** https://playwright.dev/docs/ci
 
 **Key points:**
-- Measure first: duration of each job and test, and queue waits {measure | duration | queue | baseline}
-- Shard the E2E suite {shard}
-- Run independent jobs in parallel {parallel | independent job | concurrent}
-- Use the official image and cache dependencies so browsers do not install each time {official image | image | cache | docker}
-- Remove duplicate E2E tests that a unit test already covers {duplicate | overlap | unit test}
+- Measure first: duration of each job and test, and queue waits {measur | queue | duration | baseline | profil | timing | metric}
+- Shard the E2E suite {shard | split the e2e | split e2e}
+- Run independent jobs in parallel {independent job | jobs in parallel | parallel job | concurrent job | at the same time}
+- Use the official image and cache dependencies so browsers do not install each time {official image | docker image | playwright image | cache | caching | dependenc}
+- Remove duplicate E2E tests that a unit test already covers {duplicat | redundan | overlap | already covered | covered by a unit | prune}
 
 Verified: 2026-11-30
 
@@ -724,10 +724,10 @@ Topic: ci-gitlab | Standard | id: q0717
 **Source:** https://docs.gitlab.com/ci/runners/
 
 **Key points:**
-- A runner is the agent that picks up jobs {agent | picks up | pick up | polls}
-- The executor is how it runs them: shell, Docker, Kubernetes {shell | docker | kubernetes | k8s | pods}
-- The Docker executor runs each job in the image given by image: {image | container}
-- Instance (shared) runners versus self-managed project runners {instance | shared | project runner | self managed}
+- A runner is the agent that picks up jobs and runs them {agent | pick up | picks up | picks jobs | takes job | take job | runs job | run job | runs the job | run the job | executes job | execute job | application}
+- The executor is how it runs them: shell, Docker, Kubernetes {shell | kubernetes | k8s | virtualbox | ssh | how it runs | how the job runs | how jobs run}
+- The Docker executor runs each job in the image given by image: {image | own container | fresh container | clean container | container per job | isolated container}
+- Instance (shared) runners serve every project; project runners are self-managed {shared | instance | project runner | self managed | self hosted | every project | all project}
 
 Verified: 2026-12-01
 
@@ -767,9 +767,9 @@ lint:
 **Source:** https://docs.gitlab.com/ci/yaml/#needs
 
 **Key points:**
-- Stages give a simple sequence: jobs in a stage run in parallel, the next stage waits for the previous one {parallel | next stage | previous stage | simple order}
-- needs builds a graph: a job starts as soon as the jobs it needs finish, which can shorten the pipeline {as soon as | graph | dag | directed acyclic | shorten}
-- rules decide whether a job exists, for example on merge requests, changed files or schedules {merge request | schedul | pipeline source | files changed | changed file}
+- Stages give a simple sequence: jobs in a stage run in parallel, the next waits for the previous {sequen | previous | one after another | in parallel | waits for | wait for}
+- needs builds a graph: a job starts as soon as the jobs it needs finish, which can shorten the pipeline {graph | dag | as soon as | dependenc | without waiting | start early | start immediately | shorten}
+- rules decide whether a job exists, for example on merge requests, changed files or schedules {exist | whether | merge request | changed file | file change | schedul | pipeline source | only when | only on}
 
 Verified: 2026-11-30
 
@@ -1143,9 +1143,9 @@ Topic: ci-jenkins | Standard | id: q0731
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
 
 **Key points:**
-- Credentials store, injected with credentials() or withCredentials {credentials store | credential store | withcredentials | with credentials | vault}
-- Masked in logs {mask}
-- Shared library that pipelines import {shared librar | librar | vars}
+- Credentials store, injected with credentials() or withCredentials {withcredentials | with credentials | store | inject | secret | token | password | binding}
+- Secrets are masked in logs {mask | asterisk | stars | hidden | hide | obscur | redact}
+- Reusable steps live in a shared library that pipelines import {librar | vars}
 
 Verified: 2026-11-30
 
@@ -1323,11 +1323,11 @@ Topic: docker-k8s | Standard | id: q0738
 **Source:** https://docs.docker.com/engine/storage/volumes/
 
 **Key points:**
-- Containers on a user-defined network find each other by service name {service name | user defined | resolve | dns}
-- Only ports you publish are reachable from the host {publish | expose | port mapping}
-- Volumes keep data outside the container's life {persist | outside the container | survive | outlive}
-- A bind mount maps a host folder, used to get reports out {mount | host folder}
-- Skip volumes for the database so each run starts clean {throwaway | throw away | start clean | starts clean | clean state | fresh | ephemeral | disposable}
+- Containers on the same user-defined network resolve each other by service name {service name | dns | user defined | resolve | bridge}
+- Only ports you publish with -p are reachable from the host {publish | expos | ports | reachable | forward | map a port}
+- Volumes keep data outside the container's life {persist | outlive | outside | survive | lifecycle | lifetime | keep data | keeps data | after the container | deleted | destroyed}
+- A bind mount maps a host folder, used to get reports out {bind | host folder | host directory | host path | report}
+- Skip volumes for the database so each run starts clean {throwaway | ephemeral | disposable | fresh | clean | leftover | stale state | without volume | no volume | avoid volume | skip volume}
 
 Verified: 2026-11-30
 
@@ -1536,10 +1536,10 @@ Topic: cloud-aws | Standard | id: q0748
 **Source:** https://docs.aws.amazon.com/AmazonECR/latest/userguide/registry_auth.html
 
 **Key points:**
-- Authenticate with a short-lived token from the AWS CLI {authenticat | login | log in | token | aws cli | short lived | expire}
-- Tag the image with the commit SHA {commit sha | commit hash | git sha | commit id}
-- Push it to the registry {push | registry}
-- CI pulls that exact immutable tag {immutab | pull | same image | exact image}
+- Authenticate Docker to the registry with a short-lived token from the AWS CLI {authenticat | log in | token | get login password | credential | short lived}
+- Build the image tagged with the commit SHA {commit sha | commit hash | commit id | tagged | version}
+- Push the image to the registry {push | pushed | pushing | registry | repository}
+- CI pulls that exact immutable tag, not latest {exact tag | same tag | immutable | pinned | moving tag | avoid latest | not latest | never latest}
 
 Verified: 2026-12-01
 
@@ -1666,9 +1666,9 @@ Topic: cloud-aws | Standard | id: q0754
 **Source:** https://www.browserstack.com/docs/automate/playwright
 
 **Key points:**
-- BrowserStack gives browser and device coverage not possible locally {browserstack | sauce labs | lambdatest | coverage | real device | cross browser}
-- Use it for specific gaps, not as the main run {gap | main run | not the main}
-- Cloud sessions are slower and cost money {slow | cost | expensive | pric | money}
+- BrowserStack gives browser and device coverage that cannot be run locally {browser stack | sauce labs | lambdatest | coverage | safari | android | ios | mobile | locally}
+- Use it for specific gaps, not as the main run {gap | not the main | not main | supplement | complement | selective | small set | matrix | sparingly}
+- Cloud sessions are slower and the plans cost money {slow | cost | expensive | money | pric | paid | licens | budget | subscription}
 
 Verified: 2026-12-01
 
@@ -1821,10 +1821,10 @@ Topic: git | Standard | id: q0760
 **Source:** https://git-scm.com/docs/git-fetch
 
 **Key points:**
-- Fetch downloads and updates remote-tracking branches without touching the working copy {download | remote tracking | working copy | working tree | origin main}
-- Pull is fetch plus an integration step (merge or rebase) {fetch plus | fetch then | fetch and merge | fetch and rebase | integrat | fetch merge}
-- When branches have diverged, pull stops until you choose merge or rebase {diverg | fast forward | pull rebase | ff only}
-- Fetch first and look, then integrate on purpose {fetch first | on purpose | look first}
+- Fetch downloads new commits and updates remote-tracking branches without touching the working copy {download | remote tracking | origin main | working copy | working tree | working directory | does not touch | doesn t touch | does not change | doesn t change}
+- Pull is fetch plus an integration step, merge or rebase {fetch plus | fetch and merge | fetch then merge | fetch and rebase | fetch followed | integrat | shortcut | combin | merge | rebase}
+- When the branches have diverged, pull stops until you choose merge or rebase {diverg | fast forward | ff only | refus | stops until}
+- Fetch first and look, then integrate on purpose {fetch first | look first | inspect | preview | on purpose | deliberate | before merging | review the changes}
 
 Verified: 2026-11-30
 
@@ -1843,10 +1843,10 @@ Topic: git | Standard | id: q0761
 **Source:** https://git-scm.com/docs/git-revert
 
 **Key points:**
-- A revert makes a new commit that undoes the earlier one {new commit | undoes | inverse commit | opposite commit}
-- Revert is safe on shared or pushed history, so colleagues are not affected {shared | safe | pushed | published | colleague | teammate}
-- Reset moves the branch pointer back, so it rewrites history {pointer | moves back | move the branch | rewind | rewrite}
-- Reset has soft, mixed and hard modes that keep or discard the changes {mixed | soft reset | reset soft | hard reset | reset hard | unstaged | discard}
+- Revert makes a new commit that undoes an earlier one, so it is safe on shared history {new commit | undo | inverse | opposite commit | shared history | pushed | published | public history | colleagues | teammates | non destructive}
+- Reset moves the branch pointer back, so it rewrites history {pointer | rewrit | rewind | roll back | rolls back | move back | moves back | moving back | go back | goes back | going back | previous commit | earlier commit | moves head | move head | removes commits | deletes commits}
+- Reset has soft, mixed and hard modes that keep or discard the changes {mixed | unstaged | soft reset | reset soft | hard reset | reset hard}
+- Use reset only on local, unpublished commits {unpublished | local commits | local only | only local | force push | before pushing}
 
 Verified: 2026-11-30
 
