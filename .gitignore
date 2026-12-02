@@ -9,3 +9,4 @@ probes/
 *-local
 *-local.*
 safari-results.json
+.example-check/
