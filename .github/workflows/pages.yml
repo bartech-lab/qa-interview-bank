@@ -33,7 +33,7 @@ jobs:
       sha: ${{ steps.built.outputs.sha }}
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}  # the commit CI tested, not whatever main holds now
           fetch-depth: 0  # the data version carries the date of the last topics/ change; the app version needs the tags
