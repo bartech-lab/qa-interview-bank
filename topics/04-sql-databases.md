@@ -485,6 +485,14 @@ Output: `106, 107, 108`.
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html and https://www.postgresql.org/docs/16/indexes-opclass.html
 
+**Key points:**
+- Read the execution plan first and fix what it shows {explain analyze | execution plan | query plan | seq scan | read the plan}
+- Add an index on the columns used to filter, join and sort {index | b tree | composite}
+- Select only the columns needed, not SELECT * {select star | only the column | needed column | necessary column | fewer column | required column}
+- Do not wrap an indexed column in a function, because the plain index cannot be used {wrap | sargab | expression | lower email | upper email}
+- Replace the N+1 loop of one query per row with one join {n 1 quer | n 1 problem | n plus 1 | n plus one | one join | single join}
+- Use keyset (seek) paging instead of a big OFFSET {seek | keyset | offset | paginat | deep page}
+
 Verified: 2026-11-30, PostgreSQL 16.15
 
 ## SQL fundamentals
@@ -718,6 +726,11 @@ Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 a
 **Trap:** A query that "has a LEFT JOIN" but filters the right table in `WHERE`. It returns the same rows as an inner join, and the author thinks it keeps unmatched rows.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+**Key points:**
+- A condition in ON filters while joining, so unmatched left rows stay with NULL {null | before the join | during the join | stay | still kept | surviv | preserv}
+- A condition on the right table in WHERE runs after the join and removes those rows {after the join | after joining | afterwards | filters out | filtered out | remov}
+- That turns the LEFT JOIN into an inner join by accident {inner | by accident}
 
 Verified: 2026-11-30
 
@@ -1140,6 +1153,13 @@ MySQL: `INTERSECT` and `EXCEPT` exist from 8.0.31. Oracle calls `EXCEPT` `MINUS`
 **Trap:** Running `EXCEPT` in one direction only. It shows rows missing in the second table but not extra rows there.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
+
+**Key points:**
+- INTERSECT returns the rows that appear in both queries {appear in both | in both quer | overlap | intersection | present in both | exist in both | common row}
+- EXCEPT returns the rows in the first query that are not in the second {not in the second | only in the first | first query but not | minus}
+- Use it to compare two tables, for example before and after a migration {compar | migration | two tables | 2 tables | before and after}
+- Run EXCEPT in both directions, because one direction misses extra rows {both direction | each direction | both ways | other direction | symmetric | run twice}
+- Both remove duplicates unless you add ALL {duplicat | dedup | distinct}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1724,6 +1744,14 @@ To prove the planner could use an index, temporarily run `SET enable_seqscan = o
 
 **Source:** https://www.postgresql.org/docs/16/indexes-expressional.html
 
+**Key points:**
+- The query returns a large part of the table (or the table is small), so a scan is cheaper {large part | most of the table | most of the rows | seq scan | sequential scan | full scan | scan is cheaper | cheaper to scan | small table | tiny table | few rows}
+- A function or cast wraps the indexed column {wrap | cast | function on the column | function call}
+- The pattern starts with a wildcard {wildcard | leading percent | percent sign}
+- The filter is on a non-leading column of a composite index {composite | non leading | leading column | multi column | multicolumn | leftmost | left most}
+- The types do not match, so the column is cast {mismatch | do not match | don t match | different type | implicit}
+- The statistics are old, so ANALYZE them and run EXPLAIN again {statistic | stale | outdated | out of date | analyse | analyze}
+
 Verified: 2026-11-30, PostgreSQL 16.16
 
 ### How do you read the output of EXPLAIN and EXPLAIN ANALYZE?
@@ -2071,6 +2099,13 @@ MySQL: `CREATE PROCEDURE ... BEGIN ... END` with `DELIMITER` in the client, `CAL
 **Trap:** Forgetting that triggers fire inside the same transaction. If the trigger fails, the original statement fails.
 
 **Source:** https://www.postgresql.org/docs/16/sql-createprocedure.html and https://www.postgresql.org/docs/16/sql-createtrigger.html
+
+**Key points:**
+- A procedure is a named block of SQL that you run with CALL {with call | call statement | using call | call keyword | named block}
+- A function returns a value and can be used inside a query {return a value | returns a value | return value | returns value | inside a query | in a query | in a select}
+- A procedure can control transactions (commit inside), a function cannot {commit | control transaction | transaction control | manage transaction | manages transaction}
+- A trigger runs by itself on an event such as INSERT, UPDATE or DELETE {by itself | automatic | on an event | on event | on insert | on update | on delete | fires | fired}
+- Triggers hide behaviour, so look for them when data changes unexpectedly {hide | hidden | audit | side effect | derived data | unexpected}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2823,6 +2858,10 @@ FROM customers GROUP BY name HAVING COUNT(*) > 1;
 **Trap:** Deleting by name alone merges two different people.
 
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
+
+**Key points:**
+- Group by name and keep groups with more than one row {group by | having count | having clause | more than one | more than once | more than 1}
+- Show the ids so a human can decide which row is the real one {ids | human | array agg | min id | keep id | decide}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
