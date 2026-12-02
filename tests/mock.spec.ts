@@ -1,8 +1,13 @@
 // Phase 6, section 4: mock interview (docs/phase6-spec.md, idea 61). Written from the spec only; "FMn" is failure mode n.
 import { test, expect, bankData, ratingButton, saved } from './fixtures';
 import { NOW, openSetup, modeBtn, chip, sizeBtn, startBtn, seconds } from './phase6-helpers';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import fs from 'node:fs';
+
+// The rating bar is fixed to the bottom of the window, so a long question (a code block under "What you receive")
+// puts the answer boxes below it on screen. "Above the rating buttons" therefore means earlier in reading order.
+const readsBefore = async (a: Locator, b: Locator) =>
+  a.evaluate((el, other) => !!(el.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING), await b.elementHandle());
 
 const GUIDE = ['Direct answer in one sentence.', 'How it works, or the technique.', 'An example from your own work.', 'The trade-off, or when not to use it.'];
 const norm = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
@@ -169,9 +174,7 @@ test('FM21 typed answer: shown above the answer in #mock-mine under the label "Y
   await expect(mine).toBeVisible();
   await expect(mine).toContainText('Your answer');
   await expect(mine).toContainText(TYPED);
-  const at = await mine.boundingBox();
-  const rating = await ratingButton(page, 'known').boundingBox();
-  expect(at!.y, 'typed text above the rating buttons').toBeLessThan(rating!.y);
+  expect(await readsBefore(mine, ratingButton(page, 'known')), 'typed text above the rating buttons').toBe(true);
   const id = await askedId(page);
   const q = (await bankData(page)).find(x => x.id === id)!;
   const say = norm(/\*\*Say:\*\*\s*([^\n]+)/.exec(q.body)![1]).slice(0, 30);
@@ -324,7 +327,7 @@ test('FM132 3 key points, typed text matching 2 by word start: "2 of 3 found in 
   await expect(keys).toContainText('Matched by words, not judged: a found point can still be wrong, and a point said in other words shows as not found.');
   const at = await keys.boundingBox();
   expect(at!.y, 'under "Your answer"').toBeGreaterThan((await page.locator('#mock-mine').boundingBox())!.y);
-  expect(at!.y, 'above the rating buttons').toBeLessThan((await ratingButton(page, 'known').boundingBox())!.y);
+  expect(await readsBefore(keys, ratingButton(page, 'known')), 'above the rating buttons').toBe(true);
 });
 
 test('FM132 the marks follow the typed text, not the model answer: other words give other marks', async ({ open }) => {
