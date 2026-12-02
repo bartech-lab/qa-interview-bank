@@ -53,15 +53,18 @@ class Layout(unittest.TestCase):
             "01-x:q1:1": ("ts", "// pages/login.page.ts\nexport class B {}\n", False),
             "01-x:q1:2": ("ts", "import './price';\n", False),
             "01-x:q2:0": ("tsx", "await page.goto('/');\n", True),
+            "01-x:q2:1": ("ts", "type T = U;\n", True),
         }
         got = types_check.layout(blocks, paths={"01-x:q1:2": "tests/a.spec.ts"},
                                  extra={"01-x:q2": {"Copy.ts": "block:01-x:q1:0", "db.ts": "stand-in\n"}})
         self.assertEqual({p: k for p, (k, _) in got.items()}, {
             "01-x_q1/pages/login.page.ts": "01-x:q1:0", "01-x_q1/b1.ts": "01-x:q1:1",
             "01-x_q1/tests/a.spec.ts": "01-x:q1:2", "01-x_q2/b0.tsx": "01-x:q2:0",
-            "01-x_q2/Copy.ts": None, "01-x_q2/db.ts": None})
+            "01-x_q2/b1.ts": "01-x:q2:1", "01-x_q2/Copy.ts": None, "01-x_q2/db.ts": None})
         self.assertEqual(got["01-x_q2/Copy.ts"][1], blocks["01-x:q1:0"][1])
-        self.assertTrue(got["01-x_q2/b0.tsx"][1].startswith(types_check.PRELUDE))
+        self.assertEqual(got["01-x_q2/b0.tsx"][1], types_check.PRELUDE + "await page.goto('/');\n")
+        self.assertEqual(got["01-x_q2/b1.ts"][1], types_check.PRELUDE + "await page.goto('/');\ntype T = U;\n",
+                         "a fragment sees the earlier fragments of its answer, and only those")
 
 
 class Judge(unittest.TestCase):

@@ -7,7 +7,8 @@ its packages), one folder per answer, so a block can import another block of the
 EXTRA_FILES). TypeScript then checks them all in strict mode.
 - A block with an `import` or a `declare global` line is checked as it is.
 - A fragment (no import) gets PRELUDE in front: the Playwright imports and the fixtures `page`, `context`, `request`,
-  `browser` and `testInfo`. A fragment with a `...` line stands for elided code and is not checked.
+  `browser` and `testInfo`, then the earlier fragments of its answer and its DECLARE entry. A fragment with a `...`
+  line stands for elided code and is not checked.
 
 Accepted, because the package, file or name lives outside the block; such a block is reported as partly checked:
 - TS2307 (cannot find module);
@@ -86,6 +87,13 @@ EXTRA_FILES = {
                        "  loginPage: async ({ page }, use) => use(new LoginPage(page)),\n});\n"
                        "export { expect } from '@playwright/test';\n"},
 }
+# Names a fragment uses but no block of its answer defines: stand-in declarations.
+DECLARE = {
+    "03-api:q0319:0": "declare const id: string;\n",
+    "08-ai-testing-and-tools:q0809:0": "declare const testCase: { id: string; input: string; minPassRate: number };\n"
+                                       "declare function callModel(input: string): Promise<string>;\n"
+                                       "declare function checkReply(reply: string): string[];\n",
+}
 # Answers whose test runner declares globals (Jest's describe, Detox's device) are checked in their own run, so those
 # globals cannot hide a missing import in another answer.
 OWN_TYPES = {"09-mobile:q0871": ["node", "jest", "detox/globals"]}
@@ -114,14 +122,19 @@ def blocks(path):
 
 def layout(all_blocks, paths=PATHS, extra=EXTRA_FILES):
     """{relative path: (block key, or None for a stand-in, text)}: one folder per answer."""
-    res = {}
+    res, earlier = {}, {}  # earlier: {answer: [fragment code]}
     for key, (lang, code, fragment) in all_blocks.items():
         folder = re.sub(r"[^\w.-]", "_", key.rsplit(":", 1)[0])
         named = NAMED.match(code)
         rel = paths.get(key) or (named.group(1) if named else "")
         if not rel or f"{folder}/{rel}" in res:
             rel = f"b{key.rsplit(':', 1)[1]}.{lang}"
-        res[f"{folder}/{rel}"] = (key, (PRELUDE if fragment else "") + code)
+        answer = key.rsplit(":", 1)[0]
+        if fragment:
+            # A fragment sees the earlier fragments of its answer (an interface in block 0, used in block 1).
+            context = DECLARE.get(key, "") + "".join(earlier.get(answer, []))
+            earlier.setdefault(answer, []).append(code)
+        res[f"{folder}/{rel}"] = (key, (PRELUDE + context if fragment else "") + code)
     for answer, files in extra.items():
         folder = re.sub(r"[^\w.-]", "_", answer)
         for rel, text in files.items():
