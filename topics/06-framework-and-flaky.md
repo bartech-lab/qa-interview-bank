@@ -708,6 +708,12 @@ Each class has three parts: the fields (locators and components), the constructo
 
 **Source:** https://playwright.dev/docs/pom
 
+**Key points:**
+- The page object grows into a huge mirror of the whole UI, with hundreds of methods {mirror | huge | bloated | too many method | god class | hundreds | thousand | 1500 line}
+- Split into component objects and use composition instead of inheritance or a BasePage {component | compos | inherit | basepage | base page}
+- Move setup into fixtures so page objects only wrap the UI {fixture | setup | set up}
+- Make the product accessible and prefer role and label locators, which are short and stable {getbyrole | role | accessib | aria | getbylabel | user facing}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should assertions be inside page objects?
@@ -1005,6 +1011,12 @@ Topic: fw-test-data | Standard | id: q0641
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- Cleanup is part of the fixture, in teardown after the test, so it runs even on failure {fixture | teardown | tear down | finally}
+- Delete through the same API that created the data {api | endpoint | delete via | deletes via}
+- A scheduled sweep job deletes leftovers with the test prefix older than a day {sweep | scheduled job | nightly | prefix | cron | safety net | housekeeping}
+- Design the data so leftovers are harmless: unique names, test-only domain {unique | harmless | test only | reserved domain}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Why is deterministic test data preferred over fully random data?
@@ -1028,6 +1040,11 @@ Topic: fw-test-data | Standard | id: q0642
 **Trap:** "Random is better because it finds more bugs." It also finds bugs nobody can reproduce.
 
 **Source:** https://playwright.dev/docs/api/class-testinfo
+
+**Key points:**
+- The test must know the expected answer; computing it can copy a bug from the product {expected | oracle | copy a bug | copy the bug | copies the bug}
+- A failure with varying input may not reproduce, so log the seed or values to replay it {reproduc | replay | seed | repeatab}
+- Fixed values where the result matters, generated values where uniqueness is the point {fixed | hardcod | unique | faker | collide}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -1391,6 +1408,12 @@ or tag it `@quarantine` and run the tag in a separate non-blocking job with `--g
 **Trap:** `test.skip` with no comment. In six months nobody knows why.
 
 **Source:** https://playwright.dev/docs/test-annotations
+
+**Key points:**
+- First check whether it is a real bug or a race users could hit {real bug | product bug | triage | investigat | race}
+- Quarantine it instead of deleting; run it non-blocking with a reason {quarantin | non blocking | fixme | separate job | isolate}
+- A person who knows the risk signs off, and I name what the test protected {risk accept | accept the risk | sign off | signoff | stakeholder | protect}
+- Give the quarantine a ticket, owner and expiry with a weekly review {expir | deadline | due date | review by | weekly review | time box | timebox}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
