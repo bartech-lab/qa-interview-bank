@@ -42,6 +42,12 @@ Topic: ci-cd | Core | id: q0691
 
 **Source:** https://martinfowler.com/bliki/ContinuousDelivery.html
 
+**Key points:**
+- Integration: merge small changes often, verified by an automatic build and tests {merg | small change | automatic build}
+- Ready to release, and a person presses the button {button | a person decides | ready to release | human decides}
+- Every passing change goes to production automatically {removes that person | automatically to production | goes to production | straight to production | no human}
+- The only difference is the manual approval before production {manual approval | human approval | approval before production | one word test}
+
 Verified: 2026-11-30
 
 ### Where do the tests sit in a pipeline?
@@ -434,6 +440,12 @@ Topic: ci-cd | Standard | id: q0707
 
 **Source:** https://docs.gitlab.com/user/application_security/
 
+**Key points:**
+- Cheap automatic checks: dependency audit, secret scanning, static analysis, fail on high severity {dependency | secret scan | static analysis | sast | high severity}
+- Dynamic scan against the test environment, nightly {dynamic scan | dast | nightly | owasp zap}
+- Role and permission checks, automated as API tests {permission | role | authoriz | authoris}
+- Do not claim penetration testing {penetration | pen test}
+
 Verified: 2026-11-30
 
 ### How do you control CI versus local execution?
@@ -524,6 +536,12 @@ Topic: ci-cd | Standard | id: q0711
 **Trap:** Thinking it only means "YAML".
 
 **Source:** https://docs.gitlab.com/ci/yaml/
+
+**Key points:**
+- The pipeline is defined in a file in the repository {repository | jenkinsfile | gitlab ci | workflows | yaml file}
+- It is reviewed like code {review | pull request}
+- It is versioned with the change it tests {version}
+- It can be rebuilt on any machine, unlike clicking it together in a UI {reproduc | rebuilt | any machine | clicking}
 
 Verified: 2026-11-30
 
@@ -685,6 +703,14 @@ What each part does:
 **Trap:** A report job without `when: always`. Then the report appears only when everything passed, which is when you need it least.
 
 **Source:** https://playwright.dev/docs/ci#gitlab-ci
+
+**Key points:**
+- The official image already has browsers and OS dependencies {browsers installed | has the browsers | docker | already there | browsers included | os dependencies}
+- parallel: 4 creates four jobs, each using the node index and total {parallel | ci node index | node total | four jobs}
+- Each shard uploads its blob report, also on failure {blob | on failure | even when tests fail | even on failure}
+- A separate later job merges blobs into one HTML report {html | merge reports | later stage | report job}
+- JUnit shows results inside the merge request {junit | test summary | results inside}
+- The report job runs with when always, so it runs after failed shards {when always | always run | runs after failed}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1037,6 +1063,11 @@ Use this only without the Playwright container. The official docs say caching br
 - *Cache versus artifact?* The same as GitLab: cache speeds repeated inputs, artifacts carry outputs.
 
 **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+
+**Key points:**
+- Use actions/cache or the cache option of setup-node {actions cache | setup node | cache npm}
+- The key includes the hash of the lock file, so it refreshes when dependencies change {lock file | hash | package lock}
+- Cache is best effort, a miss only costs time {best effort | cache miss | cache misses}
 
 Verified: 2026-11-30
 
@@ -1442,6 +1473,13 @@ spec:
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/controllers/job/
 
+**Key points:**
+- A Job runs a Pod to completion {to completion | run to completion | runs once | one off}
+- restartPolicy Never so a failed test is not restarted inside the Pod {restart}
+- Low backoffLimit {backoff | retry | retries}
+- ttlSecondsAfterFinished so finished Jobs clean themselves up {ttl | clean up | auto delete | delete finished}
+- Read the result with kubectl wait and kubectl logs {kubectl wait | kubectl logs | for condition}
+
 Verified: 2026-11-30
 
 ### Why are containers useful for parallel and repeatable test execution?
@@ -1627,6 +1665,13 @@ Topic: cloud-aws | Standard | id: q0752
 **Trap:** Cutting cost by removing test coverage or parallel workers without measuring. The pipeline gets slower and the cost may not change. Find the spend first, per tag or per environment, and fix the largest part.
 
 **Source:** https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html
+
+**Key points:**
+- Environments off at night and weekends {night | weekend | shut down | turn off | switch off}
+- Short retention for artifacts {retention | artifact}
+- Right-sized runners {right size | runner}
+- Remove duplicate tests {duplicate | redundant}
+- Delete old per-branch environments, using expiry dates {delete old | branch environment | per branch | expir}
 
 Verified: 2026-12-01
 
@@ -1864,6 +1909,14 @@ Topic: git | Standard | id: q0762
 
 **Source:** https://git-scm.com/docs/git-log
 
+**Key points:**
+- git log --oneline --graph shows the shape of history {oneline | one line log | graph}
+- git blame shows who last touched each line {blame | annotate}
+- Find when a string appeared with the pickaxe {pickaxe | when a string | string appeared}
+- git bisect finds the commit that broke something {bisect | binary search | bad commit | good commit}
+- git diff main...HEAD shows what the branch adds {diff main | three dot | branch adds}
+- git log -p shows the changes to a file {changes to a file | changes to the file | file history}
+
 Verified: 2026-11-30
 
 ### How do you save unfinished work, or work on two branches at once?
@@ -1895,6 +1948,11 @@ Topic: git | Standard | id: q0764
 **Trap:** Running `git add .` without looking, or force-pushing a shared branch. Check the staged diff first. Use `--force-with-lease` and only on a branch that is mine.
 
 **Source:** https://git-scm.com/docs/git-diff
+
+**Key points:**
+- Daily commands: status, add, commit, diff, log, fetch, rebase, push {fetch | rebase | git status | switch c}
+- Check the staged diff before committing {stag | check the diff | review the diff}
+- The commit title starts with the ticket id from the branch name {ticket | jira | branch name | issue key}
 
 Verified: 2026-11-30
 
@@ -2085,6 +2143,14 @@ Topic: linux-observability | Standard | id: q0773
 **Trap:** Not knowing that `grep` exits with 1 when nothing matches. In a script with `set -e` that stops the job, even though "no match" can be the expected result.
 
 **Source:** https://man7.org/linux/man-pages/man1/tail.1.html
+
+**Key points:**
+- Navigate and search files with find and grep {grep | find}
+- Check processes and ports {port | process | lsof | ss ltnp}
+- Check disk and memory {disk | memory | df h | free h}
+- File permissions with chmod {permission | chmod | chown}
+- curl to call an API {curl | call an api | http request}
+- Shell exit codes, since CI decides pass or fail from them {exit code | exit status | return code}
 
 Verified: 2026-11-30
 
