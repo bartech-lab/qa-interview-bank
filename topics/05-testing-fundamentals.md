@@ -374,6 +374,14 @@ Output: one weekly line, with a trend.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.3.1 (test metrics): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
 
+**Key points:**
+- Escaped defects per release go down {escap | production bug | production defect | bugs in production | defects in production}
+- The pipeline stays fast and trusted, so red is not ignored {trust | feedback | pipeline time | ignore red | fast pipeline | pipeline fast}
+- The flaky rate is measured and low {flak | intermittent | retries}
+- People are not afraid to change code {afraid | fear | scared | nervous | hesitat}
+- Releases need no long manual freeze {freeze | manual regression | long manual}
+- Every top risk has a test or review at the right layer {top risk | risk covered | risk coverage}
+
 Verified: 2026-11-30
 
 ### How do you estimate the effort to test a feature or automate a set of scenarios?
@@ -418,6 +426,14 @@ Topic: test-levels | Core | id: q0514
 **Trap:** Presenting it as a process. It is a way to talk to developers and business people about test types.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.7: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Two axes: business-facing or technology-facing {business facing | technology facing | tech facing | two axes | two questions}
+- The other axis: supports the team or critiques the product {critique | support the team | supports the team}
+- Q1 is unit and component tests {unit | component}
+- Q2 is functional, API and story tests {functional test | api test | story test}
+- Q3 is exploratory, usability and user acceptance {exploratory | usability | user acceptance | uat}
+- Q4 is smoke and non-functional tests {smoke | non functional | performance | security}
 
 Verified: 2026-11-30
 
@@ -572,6 +588,13 @@ Topic: test-design | Core | id: q0519
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- It suits rules where several conditions combine into different outcomes {condition | combine | combining}
+- Conditions and actions are rows, each column is one combination {column | rows and columns}
+- You run every feasible column, so no combination is forgotten {every combination | all combinations | each combination | every feasible | feasible | exhaustive}
+- It exposes gaps and contradictions in the requirements {gap | contradict | ambigu}
+- Columns double with each condition, so minimise or pick by risk {double | exponential | minimise | minimize | reduce the table | collaps}
+
 Verified: 2026-11-30
 
 ### What is state transition testing? Show a worked example.
@@ -632,6 +655,14 @@ Topic: test-design | Standard | id: q0521
 **Trap:** Saying pairwise "tests everything". It cuts tests by assumption about how failures happen.
 
 **Source:** NIST, Combinatorial Testing: https://www.nist.gov/programs-projects/combinatorial-testing ; NIST CSRC, Interactions involved in software failures: https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures
+
+**Key points:**
+- Covers every pair of values of any two parameters {every pair | all pairs | each pair | pairs of values}
+- Avoids the explosion of the full matrix {full matrix | full combination | all combinations | explod | fewer tests}
+- NIST found most failures come from one or two parameters {nist | one or two parameters | one or two factors | few parameters}
+- A tool generates the set {acts | pict tool | generator | generate | tool generates}
+- Fits configuration inputs like browser, OS and language {browser | operating system | configuration | language}
+- Does not cover rules needing three or more values, so use a decision table {decision table | three or more | business rule}
 
 Verified: 2026-11-30
 
@@ -1059,6 +1090,14 @@ Topic: test-design | Standard | id: q0535
 
 **Source:** OWASP Web Security Testing Guide, business logic and authorization testing: https://owasp.org/www-project-web-security-testing-guide/ ; OWASP Top 10:2025 (A01 Broken Access Control): https://owasp.org/Top10/2025/
 
+**Key points:**
+- Name the risks first: wrong price, a double charge, a lost order {double charg | wrong price | lost order | highest risk | risks first}
+- Price rules as a decision table, fields by partitions and boundaries {decision table | partition | boundar | equivalence}
+- Failure paths: declined card, timeout, Back or refresh, late webhook {declin | time out | timed out | timeout | webhook | back button}
+- Idempotency: a double click or resend gives one charge only {idempoten | double click | one charge | charged twice}
+- Most checks at API level, one E2E per payment method {api | e2e | end to end}
+- Exploratory sessions on money flows, plus accessibility and mobile {explor | accessib | keyboard | mobile}
+
 Verified: 2026-11-30
 
 ### How would you test a search box?
@@ -1298,6 +1337,12 @@ Topic: test-levels | Standard | id: q0545
 **Trap:** Mocking the backend in an "end-to-end" test and calling it E2E.
 
 **Source:** Kent C. Dodds, Static vs Unit vs Integration vs E2E (mock as little as possible): http://kentcdodds.com/blog/static-vs-unit-vs-integration-vs-e2e-tests ; Playwright, Mock APIs: https://playwright.dev/docs/mock
+
+**Key points:**
+- Mock only what you do not own or cannot control {third party | third parties | payment | provider | external | don t own | do not own | cannot control | can t control}
+- Trigger failures on demand, such as a server error or timeout {timeout | time out | timed out | server error | on demand}
+- Mocks make tests faster and deterministic {faster | deterministic | determinism | speed | predictable}
+- Each mock lowers confidence, so keep real integration checks and contract tests {contract | confidence | integration | wiring}
 
 Verified: 2026-11-30
 
@@ -1841,6 +1886,13 @@ Topic: test-bugs | Standard | id: q0567
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.1 (communication skills): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Bring evidence about impact, not opinion {evidence | impact | workaround | how many users | opinion}
+- Ask what the other side knows, such as a rare path or cheap fix {rare path | cheap fix | what they see | their view | perspective | listen}
+- Take it to triage; the product owner decides {triage | product owner | decides | decision | final say | escalat}
+- Accept the decision, record it, stay friendly {accept | record | friendly | document}
+- Repeated clashes mean the scale is unclear, so propose a clearer definition {unclear scale | severity scale | clearer definition | clear definition | clear criteria | priority scale}
+
 Verified: 2026-11-30
 
 ### How do you handle a bug you cannot reproduce, or one that happens intermittently?
@@ -1892,6 +1944,13 @@ Topic: test-bugs | Standard | id: q0569
 **Trap:** Stopping at "human error".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Ask why repeatedly {five whys | 5 whys | why | repeatedly | keep asking}
+- Separate the immediate cause from the underlying one {immediate | symptom | underlying | deeper | surface}
+- Choose the fix at the right level: code, test, process, monitoring {right level | monitoring | fix the code | process}
+- Stop at something the team can change {can change | actionable | someone can change | in our control}
+- Write the findings in the ticket {ticket | findings | write up | lessons learned | postmortem}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1967,6 +2026,12 @@ Topic: test-bugs | Standard | id: q1059
 **Trap:** Assigning the defect to the side that shows the error. The symptom often appears downstream of the cause.
 
 **Source:** https://www.w3.org/TR/trace-context/
+
+**Key points:**
+- Follow one event through both sides by its id {by its id | trace id | correlation id | follow one event | trace the event | trace context}
+- Compare each step with the agreed contract {contract | api spec | schema | openapi}
+- If what we sent breaks it, it is ours; if their reply breaks it, theirs; if both match, the product owner decides {ours | theirs | product owner | their reply}
+- File it once in the agreed tracker with ids and timestamps as evidence {tracker | timestamp | evidence}
 
 Verified: 2026-11-30
 
@@ -2301,6 +2366,13 @@ Topic: test-mgmt-tools | Core | id: q0586
 
 **Source:** TestRail, Test management webinar recap (API endpoints for automation): https://www.testrail.com/blog/test-management-webinar-recap/ ; Atlassian, Xray test types and test executions: https://www.atlassian.com/devops/testing-tutorials/jira-xray-integration-manage-test-cases
 
+**Key points:**
+- CI publishes the results to the tool through its API or CLI {api | cli | push | upload | publish | post step}
+- Result files such as JUnit XML or JSON go in through a reporter {junit | xml | json | reporter | result file}
+- Each automated test carries a case ID or tag that maps it to a case {case id | tag | annotation | map | c1234}
+- Keep the report with traces and screenshots so one click reaches the evidence {screenshot | trace | evidence | video}
+- The run appears in the test execution, plan or milestone {test execution | test run | test plan | milestone}
+
 Verified: 2026-11-30
 
 ## Web application testing
@@ -2619,6 +2691,12 @@ Topic: shift-left | Standard | id: q0598
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.5.2 and 1.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Quality means meeting the needs of users and the business within time and cost {user needs | needs of | meets the needs | meeting the needs | meet the needs | fit for purpose | constraint}
+- It covers speed, usability, accessibility, security and reliability {usability | accessib | reliab | non functional | security}
+- The whole team is responsible {whole team | everyone | everybody | entire team | all of us}
+- Developers own their code, product owners own clarity, testers bring risk view and the user's voice {developers own | product owner | risk view | voice}
+
 Verified: 2026-11-30
 
 ### How do you advocate for testing in a developer-dominated culture?
@@ -2679,6 +2757,13 @@ Topic: shift-left | Standard | id: q0601
 **Trap:** A Definition of Done that nobody checks.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Ready is the entry criterion: clear, estimated, with acceptance criteria {entry criteri | estimat | acceptance criteri | clear story}
+- Done is the exit criterion: the story is deployable {exit criteri | deployable | releasable | shippable}
+- Done items: code reviewed and merged, tests pass, no open critical bugs {code review | merged | critical bug | tests pass}
+- The team owns Done as a commitment for the Increment {commitment | increment | scrum guide | agreed together}
+- Ready is not part of Scrum, only a working agreement {not part of scrum | not in scrum | working agreement | refinement}
 
 Verified: 2026-11-30
 
@@ -2822,6 +2907,11 @@ Topic: istqb | Standard | id: q0609
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.1 and 4.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Equivalence partitioning cuts the number of tests: one value per group of inputs {reduc | fewer | one value | representative | same way}
+- Black-box techniques come from specifications and models {specification | requirements | models | the spec}
+- Experience-based techniques come from skill, intuition and knowing how software fails {intuition | error guessing | exploratory | how software fails | gut feel | hunch}
+
 Verified: 2026-11-30
 
 ## BDD, TDD, ATDD and Gherkin
@@ -2940,6 +3030,13 @@ Topic: bdd | Standard | id: q0615
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Write a failing test first {failing test | fails first | test fails | fail first | test first}
+- Write the minimum code to make it pass {minimum code | minimal code | simplest code | just enough | make it pass | make the test pass}
+- Refactor, in short loops {refactor | short loop | small step}
+- A QA engineer does not have to do it, but should understand it {does not need | doesn t need | don t need | not required | not necessary | understand}
+- It shapes the unit tests we review and avoids repeating them at higher layers {higher layer | higher level | upper layer | avoid duplicat | not repeat}
+
 Verified: 2026-11-30
 
 ### How does Given-When-Then relate to Arrange-Act-Assert?
@@ -2949,5 +3046,11 @@ Topic: bdd | Standard | id: q0616
 **Say:** They are the same idea in two vocabularies. Given is the setup (arrange), When is the exercised behaviour (act), Then is the verification (assert). Martin Fowler also links it to the Four-Phase Test pattern. I use the shape in any test, with or without Cucumber.
 
 **Source:** Martin Fowler, Given When Then: https://martinfowler.com/bliki/GivenWhenThen.html
+
+**Key points:**
+- They are the same idea in two vocabularies {same | equivalent | synonym | two vocabular | different words | maps to}
+- The first is the setup {set up | prepare | precondition | initial state}
+- The second is the exercised behaviour {exercis | behaviour | behavior | invoke}
+- The third is the verification {verification | expected result | outcome | check the result}
 
 Verified: 2026-11-30
