@@ -308,11 +308,11 @@ Topic: test-design | Core | id: q0509
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.5 (test case prioritization): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Pick tests by risk: failure cost, breakage history, and change impact {risk | cost | impact}
-- Rank by risk-based, coverage-based or requirements-based ordering {coverage-based | requirements-based}
-- Run smoke tests, high-risk tests near the change, and recent bug tests first {smoke | recent bug}
-- Run the rest later in nightly or pre-release runs {nightly | pre-release}
-- Review the suite regularly, rotate tests, and delete those that no longer pay {rotate | delete | review}
+- Pick tests by risk: what a failure would cost and what the change touches {risk | impact | cost | money | regulated}
+- Rank by the ISTQB orderings: risk-based, coverage-based, requirements-based {coverage based | requirements based | requirement based | istqb | prioriti}
+- Take the smoke path, tests close to the change, and areas with a bug history {smoke | close to the change | near the change | defect histor | bug histor | past bug | previous bug | last bugs}
+- Run the rest later, in the nightly or pre-release run {nightly | night | overnight | pre release | before release | later}
+- Review the suite regularly, rotate tests, and delete those that no longer pay {delete | remov | prune | rotat | retire | pesticide | clean up | cleanup | review the suite}
 
 Verified: 2026-11-30
 
@@ -397,11 +397,11 @@ Topic: test-strategy | Standard | id: q0513
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Break the work into small tasks {small task | break down | break into | decompos}
-- Use the team's history and ratio of test to development effort {histor | ratio}
-- Three-point estimate: optimistic, most likely, pessimistic {three point | 3 point | optimistic | pessimistic}
-- State the assumptions the estimate rests on {assum}
-- Add the forgotten automation work: setup, data, flake hardening, upkeep {upkeep | maintenance | hardening}
+- Break the work into small tasks {break | small | task | split | divid | decompos | chunk | granular}
+- Use the team's history and the ratio of test to development effort {histor | ratio | past | similar | previous | extrapolat | percentage}
+- Use a three-point estimate for unknown parts {three point | 3 point | pert | optimistic | pessimistic | most likely | weighted average}
+- State that the estimate rests on assumptions and give a range {assumption | range | plus or minus | buffer | uncertain | confidence | margin | caveat}
+- For automation add setup, data, flake hardening and upkeep {maintenance | maintain | upkeep | flak | harden | set up | test data}
 
 Verified: 2026-11-30
 
@@ -443,10 +443,11 @@ Topic: test-strategy | Standard | id: q0515
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Entry criteria are preconditions to start: build deployed, smoke tests pass {precondition | smoke}
-- Exit criteria are what must be true to finish: planned tests run, no open critical or major defects {critical | major defect | known issue}
-- Done means exit met, or stakeholders saw the risk and accepted it, not no bugs left {accepted | stakeholder | product owner | absence of defect}
-- In agile these become Definition of Done and Definition of Ready {definition of done | dod | definition of ready}
+- Entry criteria are the preconditions to start: build deployed, smoke tests pass, data and environment ready {precondition | prerequisite | start | smoke | deployed | environment}
+- Exit criteria say what must be true to finish: planned tests run, coverage reached, no open critical or major defects {coverage | critical | major | open defect | open bug | finish | planned | known issue}
+- Testing is never done in the sense of no bugs left {absence | no bug | no more bug | bug free | defect free | prove | presence | exhaustive}
+- It is also done when time or budget runs out and stakeholders accept the risk {budget | stakeholder | accept | deadline | risk | product owner | sign off}
+- In agile, exit criteria become the Definition of Done and entry criteria the Definition of Ready {definition of done | definition of ready | dod}
 
 Verified: 2026-11-30
 
@@ -604,10 +605,11 @@ Topic: test-design | Core | id: q0520
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- The next state depends on history and the event, not the event alone {history | event | next state}
-- Draw states and transitions, or use a state table with empty cells marking invalid transitions {table | empty cell | invalid}
-- A test is a sequence of events; bugs hide in sequences, not single steps {sequence | bad bad good}
-- Coverage levels run from all states, to all valid transitions, to invalid attempts too {all states | all transitions | valid transitions}
+- The next state depends on the history and the event, not the event alone {history | previous | past | remember | depends on | depend on | memory}
+- Draw states and transitions, or use a state table whose empty cells show invalid transitions {diagram | table | empty cell | blank | draw | matrix | grid}
+- A test is a sequence of events, and bugs hide in sequences {sequence | series | chain | path | in a row | one after the other}
+- Coverage levels: all states, all valid transitions (0-switch), all transitions with invalid attempts {0 switch | zero switch | all state | all valid | all transition | coverage level}
+- Worked example: login with lockout after three bad passwords {lockout | lock out | locked | login | counter | order lifecycle | subscription}
 
 Verified: 2026-11-30
 
@@ -867,11 +869,10 @@ The endpoint is invented for the example. The rows are the boundary values from 
 **Source:** Playwright, Test parameterization: https://playwright.dev/docs/test-parameterize
 
 **Key points:**
-- Separate the test logic from the data {separate | decouple | parameteris | parameteriz | parametr}
-- Pick representative rows by technique instead of running every one {equivalence | boundar | partition | representative}
-- Keep the rows in a typed list or a CSV or JSON file {csv | json | typed list | spreadsheet}
-- Generate one test per row so a failure names the row {per row | each row | row name | own name | generate | loop | dynamic}
-- Run a sample on every merge and the whole thing nightly {nightly | every merge | sample | schedule | full run}
+- Separate the test logic from the data, kept in a typed list, CSV or JSON file {separat | decoupl | csv | json | parameteri | parametri | data file | data table | external file | typed list}
+- Choose which rows are worth running by technique: equivalence classes, boundaries, known problem records {equivalence | boundar | pick | select | problem record | known problem | representative | prioriti | not every | not all}
+- Generate one test per row, so a failure names the row {test per | per row | generate | loop | test name | name the row | names the row | own test | individual test | pinpoint}
+- Run a sample on every merge and the whole set nightly {sample | nightly | overnight | merge | pull request | full set | whole set}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -988,12 +989,12 @@ Topic: test-design | Standard | id: q0533
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.2.3 and 4.2.4 (decision tables, state transitions): https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Start by asking what is being tested and the scope {clarif | scope | control software}
-- Safety first: door sensor, overload, emergency stop {safety | door sensor | overload | emergency stop}
-- Usability, accessibility, waiting time and performance {usability | accessib | waiting time | performance}
-- Failure handling: power loss, sensor fault {power loss | power cut | sensor fault | communication loss | failure handling}
-- Model the behaviour as a state machine {state machine | state transition | state model | transition}
-- Test the dispatch logic with a decision table: which one answers, never the same call {dispatch | decision table | same call | out of service}
+- Start by asking what is being tested and its scope {scope | clarif | ask | question | requirement | control software | whole elevator | user experience}
+- Safety first: door sensor, overload, emergency stop {safety | door | overload | emergency | alarm | brake | blocked | trapped | weight}
+- Usability, accessibility, waiting time and performance {usab | accessib | wheelchair | blind | braille | waiting time | wait time | performance | many request | concurren | at once}
+- Failure handling: power loss, sensor fault, communication loss {power | sensor fault | fault | failure handling | communication loss | outage | recover | restart | out of service}
+- Model the dispatch logic as a state machine {state machine | state model | state transition | state table | finite state | states | transition}
+- Use a decision table for which lift answers a call, never two for the same call {decision table | dispatch | nearest | closest | same call | duplicate | which elevator | which lift | assign | group control | algorithm}
 
 Verified: 2026-11-30
 
@@ -1132,11 +1133,12 @@ Topic: test-levels | Core | id: q0538
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Five test levels: component, integration, system, acceptance {component | five | 5 level | 5 test level}
-- Component testing checks single pieces in isolation, usually by developers {isolat | developer}
-- Integration checks interfaces and interaction between components {interface | interact}
-- System testing covers the whole product end to end {system test | whole product | end to end}
-- Acceptance checks the system meets the business need {business | intended user}
+- ISTQB names five test levels {five | istqb}
+- Component testing checks one piece in isolation, usually by developers {component | isolation | isolated | developer | single piece}
+- Integration checks the interfaces and interaction between components {interface | interact | communicat | modules}
+- Whole product tested end to end, often by an independent test team {end to end | e2e | whole | independent}
+- Checks interfaces to other systems and external services in a production-like environment {external | other system | production like | third party | close to production}
+- Acceptance checks that the system meets the business need, ideally with real users {business | intended user | end user | customer | stakeholder}
 
 Verified: 2026-11-30
 
@@ -1314,10 +1316,10 @@ Topic: test-levels | Standard | id: q0546
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Big bang combines everything at once and is hard to debug {at once | hard to debug | anywhere | all together}
-- Top-down starts from the top module and replaces lower ones with stubs {stub | top module | from the top}
-- Bottom-up starts from the lowest modules and uses drivers {driver | lowest | low level}
-- Today most teams integrate continuously in small steps, a build on each merge {continuous | small steps | each merge | every merge | incremental | build on each}
+- Big bang combines everything at once and is hard to debug {all at once | debug | combines all | everything at once | whole system at once | anywhere}
+- Top-down starts from the top module and uses stubs for lower ones {stub | top module | highest level | start from the top}
+- Bottom-up starts from the lowest modules and uses drivers for the callers {driver | lowest | lower level | low level}
+- Today most teams integrate continuously in small steps, a build on each merge {continuous | merge | small step | pipeline}
 
 Verified: 2026-11-30
 
@@ -1476,9 +1478,9 @@ Topic: test-risk | Standard | id: q0553
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- A product risk is about the quality of the software: wrong calculations, security holes, poor experience {quality | calculation | security | usability | user experience}
-- A project risk is about running the project and hits schedule, budget or scope: late delivery, estimates, supplier failure {schedule | budget | scope | late deliver | estimate | supplier}
-- Tests mitigate product risks directly, while a test manager handles both kinds {mitigat | test manager}
+- A product risk is about the quality of the software: wrong calculations, security holes, poor experience {quality | calculation | security | slow | user experience | performance}
+- A project risk is about running the project and hits schedule, budget or scope {schedule | budget | scope | estimat | supplier | delay | deadline}
+- Tests mitigate product risks directly, while a test manager handles both kinds {mitigat | directly | test manager | handles both | manager}
 
 Verified: 2026-11-30
 
@@ -1579,10 +1581,11 @@ Topic: test-manual | Core | id: q0557
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Build the picture yourself by exploring the app and taking notes {recon | explor | discover}
-- Gather knowledge from people who know the app, tickets and code {developer | support | ticket | old ticket}
-- Confirm the draft map with someone before trusting it {confirm | product owner}
-- Write down confirmed rules and automate stable behaviour, recording open questions {living documentation | open question | automat}
+- Build the picture yourself: recon, click through the app, list the features {recon | click through | mind map | discover | list the features | notes}
+- Talk to people who know it and read old tickets and code {talk to | developer | support | old ticket | read the code | interview | colleague | long time user}
+- Draft a map of main flows and risks and confirm it with someone {draft | confirm | main flows | risks | validate with | verify with}
+- Run exploratory sessions with charters on the riskiest flows {exploratory | charter | session | riskiest}
+- Confirmed findings become living documentation, automated checks, and recorded open questions {living | acceptance criteria | automat | open question | feature note | write down | regression suite}
 
 Verified: 2026-11-30
 
@@ -1793,11 +1796,12 @@ Topic: test-bugs | Core | id: q0565
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.2.3 and 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf ; Atlassian, Problem management vs incident management: https://www.atlassian.com/incident-management/devops/incident-vs-problem-management
 
 **Key points:**
-- The person making the mistake is the error, a human action {mistake | human}
-- Errors produce defects, also called faults or bugs, in work products {fault | work product}
-- A defect that is executed may cause a failure, differing from expected behaviour {execut | unexpected | expected}
-- Not every defect causes a failure, and failures can come from the environment {environment | not every}
-- An incident is an unplanned service interruption or quality reduction affecting users {interrupt | unplanned | outage}
+- A person makes a mistake {mistake | human | person | people | slip}
+- The mistake produces a fault in a work product such as code or a requirement {fault | work product | in code | requirement | introduced}
+- A defect that is executed may cause behaviour that differs from what is expected {execut | expected | behaviour | behavior | differs | symptom}
+- Bug is the everyday word for a defect {everyday | informal | slang | colloquial | synonym | same as | same thing}
+- An incident is an unplanned interruption or quality reduction of a service {unplanned | interrupt | outage | itil | disruption | downtime | reduction in quality}
+- Incident has two meanings: ITIL operations and ISO 29119-3 test documentation {two meaning | 29119 | itsm | two sense | two usage | two definition}
 
 Verified: 2026-11-30
 
@@ -1942,11 +1946,11 @@ Topic: test-bugs | Standard | id: q0572
 **Source:** WebKit, Bug Life Cycle (confirming bugs): https://webkit.org/bug-life-cycle/
 
 **Key points:**
-- Tester, developer lead and product owner attend {product owner | developer lead | dev lead | tester | attend}
-- Confirm the bug is real and reproducible {confirm | reproduc | is real}
-- Set or adjust severity and priority {severity | priorit}
-- Decide the target release and who fixes it, so every bug has a next step {target release | assign | who fixes | next step | milestone}
-- Mark duplicates, invalid reports and won't fix {duplicate | invalid | won t fix | wontfix}
+- Tester, developer lead and product owner attend {product owner | dev lead | developer lead | lead developer | tech lead | team lead | product manager}
+- Confirm the bug is real and reproducible {confirm | reproduc | replicate | real bug | valid}
+- Set or adjust severity and priority {severity | priorit | severe}
+- Decide the target release and who fixes it, so every bug has a next step {target release | next release | release | fix version | next step | assign | who fix | responsible | deadline}
+- Mark duplicates, invalid reports and won't fix {duplicat | dupe | invalid | won t fix | wont fix | will not fix | reject}
 
 Verified: 2026-11-30
 
@@ -2128,9 +2132,11 @@ Topic: test-uat | Standard | id: q0579
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Done by the business users or their representatives {business user | end user | customer | stakeholder}
+- Done by the business users or their representatives {represent | end user | customer | client | stakeholder | business user}
 - It is validation: did we build the right thing, meeting business needs {validat | right thing | business need}
-- Comes last, after system testing, in a production-like environment with realistic data {system test | production | realistic}
+- Comes last, after system testing, before release {system test | final | go live | before release}
+- Production-like environment with realistic data {production | realistic | staging | pre prod | preprod}
+- QA helps and supports, the business users judge {judge | sign off | approv | qa support | qa help}
 - Forms: operational, contractual, regulatory, alpha and beta {alpha | beta | operational | contractual | regulatory}
 
 Verified: 2026-11-30
@@ -2171,12 +2177,12 @@ Topic: test-uat | Standard | id: q0581
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.1 and 5.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Each one has a purpose, an owner and a data rule {purpose | owner | data rule | ownership}
-- QA or dev: fast feedback with fakes {fakes | mocks | stubs | fast feedback}
-- Staging is close to production, for release candidates {close to production | production like | prod like | release candidate | sandbox}
-- UAT: stable builds and realistic data for the business {realistic data | stable build | for the business}
-- Move the same build artefact through them {same build | artefact | artifact | promote}
-- Note which build and config each test ran on; watch for drift {drift | feature flag | which build | config}
+- Each environment has a purpose, an owner and a data rule {purpose | owner | ownership | data rule}
+- QA or dev: fast feedback with test data and fakes {fake | mock | stub | feedback}
+- Staging is close to production, for release candidates {production | release candidate | pre production | preprod | sandbox | third party | non functional}
+- UAT: stable builds and realistic data for the business {business | realistic | stable | acceptance | real data}
+- Same build artefact moves through them {artefact | artifact | same build | promot | same version | same package | same image}
+- Note which build and configuration each test ran on; watch for drift {drift | feature flag | configuration | which build | out of sync | differences between | mismatch}
 
 Verified: 2026-11-30
 
@@ -2267,11 +2273,12 @@ project = SHOP AND issuetype = Bug AND fixVersion = "4.2" AND statusCategory != 
 **Source:** Atlassian, work item statuses, priorities and resolutions: https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/ ; Atlassian, advanced search with JQL: https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/
 
 **Key points:**
-- Files bugs, defects and test tasks, linked to the story {defect | ticket | test task}
-- Sets priority and a custom severity {priorit | severity}
-- Moves work through the workflow; status and resolution are separate {workflow | status | resolution | in progress}
-- Uses JQL for searches and dashboards {jql | dashboard | filter}
-- Uses labels, components and the board {label | component | board}
+- Files bugs with a template, linked to the story {template | file bug | file a bug | raise a bug | create a bug | link to the story | linked to the story | test task}
+- Sets priority and a custom severity {severity | custom field | custom severity | priority field | set priority | set the priority}
+- Moves work through the workflow; status and resolution are separate {workflow | resolution | in progress | in review | transition | status}
+- JQL for searches and dashboards {jql | dashboard | saved filter | filter | advanced search}
+- Labels or components to find regression tickets {label | component | regression | tag}
+- Reads the board to see what is ready to test {board | kanban | ready to test | ready for test | ready for qa | sprint board}
 
 Verified: 2026-11-30
 
@@ -2445,12 +2452,12 @@ The route and the token variables are placeholders. 403 or 404 are both safe ans
 **Source:** OWASP Top 10:2025: https://owasp.org/Top10/2025/ ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
 
 **Key points:**
-- Access control: user A reaching user B's data or an admin endpoint {access control | idor | privilege | admin endpoint | authoriz | authoris}
-- Input handling: script and SQL injection {injection | sql | xss | input handling}
-- Session handling: cookie flags, logout, expiry {session | cookie flag | expir | logout}
-- Authentication: lockout, reset flows, generic error messages {authenticat | lockout | reset flow | brute force | error message}
-- Transport and data exposure: HTTPS, nothing sensitive in logs {https | tls | ssl | sensitive}
-- Use OWASP Top 10 as the risk list {owasp | top 10 | top ten}
+- Access control: user A reaching user B's data or an admin endpoint {access control | idor | admin | permission | privilege | another user | other user}
+- Input handling: script and SQL characters must not execute {sql | injection | xss | cross site | script | sanitis | sanitiz}
+- Session handling: cookie flags, logout, expiry, no tokens in URLs {session | cookie | logout | expir | token | jwt}
+- Authentication: lockout, reset flows, generic error messages {authenticat | lockout | lock out | brute force | password reset | reset flow | enumerat | rate limit}
+- Transport and data: HTTPS, nothing sensitive in logs or storage {https | tls | ssl | encrypt | sensitive | local storage | transport | certificate}
+- Use OWASP Top 10 as the risk list {owasp | top 10 | top ten | testing guide | wstg}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2781,11 +2788,11 @@ Topic: istqb | Core | id: q0607
 **Source:** ISTQB Glossary (test condition, testware), Foundation V4.1: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf
 
 **Key points:**
-- The test basis is what tests are derived from: requirements, stories, designs {requirement | stories | story | design | derive}
-- A condition is a testable aspect identified from the basis {aspect | testable | identif}
-- A case holds inputs, preconditions and expected results {input | precondition}
-- Procedures put cases in sequence and they are grouped into suites {group | sequence | execution order | collection}
-- Testware is every work product of the process: plans, scripts, reports {work product | plan | script | report}
+- The basis is what we derive tests from: requirements, stories, designs {requirement | stories | story | design | derive | specification}
+- A condition is a testable aspect identified from the basis {testable | aspect | what to test | something to test | thing to test}
+- A case is inputs, preconditions and expected results {input | precondition | expected}
+- Procedures put cases in an execution order and they are grouped into suites {execution order | order of execution | grouped | sequence of}
+- Testware is every work product of the process: plans, scripts, reports {work product | artifact | artefact | script | report}
 
 Verified: 2026-11-30
 
