@@ -3321,6 +3321,18 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-waits-assertions | Standard | id: q0080
 
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('saves the profile', async ({ page }) => {
+  await page.goto('/profile');
+  page.getByRole('button', { name: 'Save', exact: true }).click();
+  expect(page.getByRole('status')).toHaveText('Saved');
+});
+```
+
 **Say:** Two things. The assertion has no `await`, so the test function ends before it finishes. The test then fails with a "Test ended" error instead of the real text difference, even when the text is right. Second, `click()` is not awaited either, so the next line can run before the click, and nothing reports it. The fix is to await every Playwright call and every async matcher. I also turn on the lint rule for floating promises so the compiler catches it.
 
 **Full process:**
@@ -3367,6 +3379,19 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 ### What is wrong with this test? (one-shot check and sleep)
 
 Topic: pw-waits-assertions | Standard | id: q0081
+
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('shows the confirmation', async ({ page }) => {
+  await page.goto('/checkout');
+  await page.getByRole('button', { name: 'Pay', exact: true }).click();
+  await page.waitForTimeout(3000);
+  expect(await page.getByText('Payment received', { exact: true }).isVisible()).toBe(true);
+});
+```
 
 **Say:** It sleeps for a fixed time and then reads the state once. On a slow CI machine three seconds is not enough, and on a fast one it wastes three seconds every run. `isVisible()` also does not wait, and `toBe(true)` is a plain matcher with no retry, so the failure message says only "Expected: true, Received: false". The fix is to remove the sleep and assert with a web-first matcher, which waits as long as needed up to the expect timeout.
 
@@ -3417,6 +3442,18 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-locators | Standard | id: q0082
 
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('deletes an invoice', async ({ page }) => {
+  await page.goto('/invoices');
+  await page.locator('div.table > div:nth-child(2) .btn.btn-danger').first().click();
+  await expect(page.locator('.toast')).toBeVisible();
+});
+```
+
 **Say:** The locator is a CSS chain tied to the DOM structure and class names, so any styling refactor breaks it. It also matches many buttons, so it would throw a strict mode violation, and the author silenced that with `first()`, which clicks whatever is first today. The fix is a semantic locator scoped to the item the test means: find the row by its content, then the button by role and name inside it.
 
 **Full process:**
@@ -3466,6 +3503,20 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-waits-assertions | Standard | id: q0083
 
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('saves settings', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('switch', { name: 'Auto-assign chats', exact: true }).click();
+  const response = await page.waitForResponse('**/api/settings/**');
+  expect(response.ok()).toBeTruthy();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+});
+```
+
 **Say:** The test clicks first and then starts waiting for the response. If the response arrives before `waitForResponse` is called, the listener misses it and the test times out, so it passes on a laptop and fails on CI. The fix is to create the wait first and then click, in the same `Promise.all`. A cleaner fix is to assert the visible effect and skip the response wait if the UI shows it.
 
 **Full process:**
@@ -3513,6 +3564,27 @@ Verified: 2026-11-30, Playwright 1.65.1
 ### What is wrong with this fixture and test? (shared state and teardown)
 
 Topic: pw-fixtures | Standard | id: q0084
+
+**What you receive:**
+
+```ts
+import { test, expect, type APIRequestContext } from '@playwright/test';
+
+let projectId: string;
+
+test.beforeAll(async ({ request }: { request: APIRequestContext }) => {
+  const res = await request.post('/api/projects', { data: { name: 'My project' } });
+  projectId = (await res.json()).id;
+});
+
+test('renames the project', async ({ page, request }) => {
+  await page.goto(`/projects/${projectId}`);
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Renamed', exact: true })).toBeVisible();
+  await request.delete(`/api/projects/${projectId}`);
+});
+```
 
 **Say:** Three problems. The `project` is created in `beforeAll`, so every test in the file shares one project and the second test that edits it fails or passes depending on order. The cleanup is at the end of the test body, so a failing assertion skips it and leaves data behind. And the project name is fixed, so a parallel run on the same account collides. The fix is a test-scoped fixture with a unique name that creates the project before `use` and deletes it after.
 
@@ -3583,6 +3655,22 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-config | Standard | id: q0085
 
+**What you receive:**
+
+```ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: 5,
+  workers: 20,
+  use: {
+    baseURL: 'https://staging.example.com',
+    trace: 'on',
+    httpCredentials: { username: 'qa', password: 'hunter2' },
+  },
+});
+```
+
 **Say:** Several things. `retries: 5` for the whole suite hides flaky tests and slows CI. `workers: 20` can overload both the CI machine and the app under test, which creates the flakiness the retries then hide. `forbidOnly` is off, so a stray `test.only` skips the rest of the suite and CI is green. The trace is always on, which is heavy, where `on-first-retry` is enough. And the password is in the file. I would fix each and keep one environment-driven config.
 
 **Full process:**
@@ -3643,6 +3731,25 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 ### What is wrong with this test? (auth in every test and a leaked state)
 
 Topic: pw-auth | Standard | id: q0086
+
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill('admin@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('admin-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+});
+
+test('turns on dark mode', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('switch', { name: 'Dark mode', exact: true }).check();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});
+```
 
 **Say:** Every test logs in through the UI, which is slow and makes each login a failure point. The test also uses one shared admin account and changes a setting, so a parallel test that reads the same setting will see it change. The fix is a setup project that signs in once and saves the state, per-role state files, and a separate account per worker when tests change shared server state.
 
@@ -3731,6 +3838,20 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-locators | Standard | id: q0087
 
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('closes the widget', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const handle = await page.$('iframe#widget');
+  const frame = await handle!.contentFrame();
+  await frame!.click('text=Close');
+  await expect(page.locator('#dialog')).toBeHidden();
+});
+```
+
 **Say:** It waits for `networkidle`, which can take long or never arrive on a page with polling. It handles the iframe through an element handle and `contentFrame()`, which is timing sensitive. And it asserts the dialog is hidden without ever proving it opened, so it would pass if the click did nothing. The fix is `frameLocator`, an assertion on the element I need instead of network quiet, and a visible-then-hidden pair.
 
 **Full process:**
@@ -3777,6 +3898,26 @@ Verified: 2026-11-30, Playwright 1.65.1
 ### What is wrong with this page object and test? (assertions in the page object, handles, class fields)
 
 Topic: fw-pom | Core | id: q0088
+
+**What you receive:**
+
+```ts
+import { expect, type Page } from '@playwright/test';
+
+export class LoginPage {
+  readonly submit = this.page.getByRole('button', { name: 'Sign in', exact: true });
+
+  constructor(private readonly page: Page) {}
+
+  async clickEmail() { await this.page.getByLabel('Email', { exact: true }).click(); }
+  async typeEmail(v: string) { await this.page.keyboard.type(v); }
+  async clickSubmit() {
+    const handle = await this.page.$('button[type=submit]');
+    await handle!.click();
+    await expect(this.page.getByRole('alert')).toBeVisible();
+  }
+}
+```
 
 **Say:** The page object stores a handle from `page.$`, which goes stale on a re-render. It also asserts inside the object, so the test hides its own contract, and it exposes one method per click. In 1.65 there is a fourth problem: the field initializer reads a constructor parameter property, which now throws a TypeError because TypeScript class fields follow `useDefineForClassFields`. The fix is to hold `Locator`s, initialize them in the constructor, expose user actions, and keep the assertions in the test.
 
@@ -3862,6 +4003,16 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 ### What is wrong with this time-zone and date test?
 
 Topic: pw-browsers | Core | id: q0089
+
+**What you receive:**
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+export default defineConfig({
+  use: { timezoneId: 'UTC', locale: 'en-US' },
+});
+```
 
 **Say:** The config pins `timezoneId` and `locale` for the whole suite so that a date assertion passes, which hides the real problem. If the product has a bug at a DST change, a pinned zone never sees it. The fix is to leave the suite unpinned, and put the zone and the date on the one test that needs them, ideally on the DST transition date in a zone that observes DST, with an expected value built from the same zone.
 
@@ -4776,6 +4927,19 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-network | Standard | id: q0111
 
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('saves settings', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const response = await page.waitForResponse('**/api/settings');
+  expect(response.ok()).toBeTruthy();
+});
+```
+
 **Say:** The wait starts after the click. If the response arrives between the click and the line that creates the wait, the wait never sees it and times out. The fix is to create the wait before the action. It is a race that only shows up on a loaded machine, so it passes locally and fails in CI.
 
 **Full process:** Buggy:
@@ -4822,6 +4986,18 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 ### Code reading: the mock never fires and the real API gets called. Why?
 
 Topic: pw-network | Standard | id: q0112
+
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('shows the empty offers state', async ({ page }) => {
+  await page.goto('/offers');
+  await page.route('**/api/offers', route => route.fulfill({ json: [] }));
+  await expect(page.getByText('No offers', { exact: true })).toBeVisible();
+});
+```
 
 **Say:** In this code the route is registered after the navigation. The page already fired its API call during `goto`, before the route existed, so the real request went out. Routes only affect requests made after they are registered. The fix is to register the route before `page.goto`. The second thing to check is service workers, because a service worker can answer requests so that the route never sees them.
 
@@ -6721,6 +6897,23 @@ Verified: 2026-12-01, Playwright 1.65.1
 ### Code reading: this realtime test is flaky. Find the bug.
 
 Topic: pw-websockets | Core | id: q0162
+
+**What you receive:**
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('the other user sees the message', async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  await a.goto('/room');
+  await b.goto('/room');
+  await a.getByRole('textbox', { name: 'Message', exact: true }).fill('hi');
+  await a.getByRole('button', { name: 'Send', exact: true }).click();
+  await a.waitForTimeout(2000);
+  expect(await b.getByText('hi').count()).toBe(1);
+});
+```
 
 **Say:** The test sends a message and sleeps for two seconds before it checks the other page. A fixed sleep is a guess. On a slow CI the message needs longer, and on a fast machine the test wastes time. The count is also read once and does not retry. The fix is a web-first assertion on the receiving page, which retries until the message shows or the timeout ends.
 
