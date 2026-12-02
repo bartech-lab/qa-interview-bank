@@ -171,3 +171,12 @@ Standard pass, 2026-12-01 (maintainer's go to use spare quota):
 - Counts: 585 questions with key points (Core 200 of 270, Standard 385 of 635). Side-by-side build against the pushed main before the pass: only `keyPoints` differ. 275 wait, with reasons, in the maintainer's notes.
 
 Row KPR, 2026-12-02: the 275 waiting lists written again from each reason; 93 agreed by a first judge, 38 of them also by a second, so 38 applied. Counts: 623 questions with key points (Core 201, Standard 422); 237 wait.
+
+Calibration, 2026-12-02 (maintainer's go): do the judges' verdicts say how well a list works?
+
+- Sample: 24 live lists, drawn with a fixed seed: 12 of the 38 kept in row KPR (two judges agreed), 12 of the other 585 (most agreed by one judge).
+- Simulated learners: two `sonnet` agents saw only the titles, never the answers or the key points, and wrote a good answer (70 to 140 words) and a weak one (30 to 60 words) per question. A separate `sonnet` grader, shown the point texts without terms, marked which ideas each answer states. Then `build.term_found` matched the terms. This is a simulation, not a person typing.
+- Result: the lists mark 84% of the ideas an answer states as found (90 of 107) and 21% of the ideas it does not state as found (22 of 107). KPR lists: 84% and 20%; the others: 85% and 21%.
+- A third fresh `sonnet` judge with the same brief agreed with only 12 of the 24 (8 of the 12 KPR lists, 4 of the other 12), although every one had been agreed before. The lists it rejected did no worse: 87% found and 21% false hits, against 81% and 20% for the lists it agreed with.
+- Reading: on this sample a judge's verdict does not predict how a list works, and a second judge adds nothing measurable. So a waiting list is not shown to be worse than a live one. Row KPR2 (the 237 waiting lists again, two judges each) is dropped. Sample of 24, one run of each agent.
+- Found on the way: 25 live lists, 24 of them in 01-playwright, break the rule that two points never share a term, checked by `kp-pipeline.py` but not by `tools/content_check.py` (for example q0002: `timeout` in one point, `timeouterror` in another). Not changed here.
