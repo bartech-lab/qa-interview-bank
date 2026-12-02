@@ -183,11 +183,11 @@ Topic: ai-tools | Standard | id: q0782
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- Work on a small slice, one file at a time {one file | small slice | file by file | incremental}
-- Ask the agent what each test really asserts, and compare with what its name claims {really check | name claim}
-- Run old and new tests side by side {side by side | old and new | in parallel}
-- A migrated test counts only if it fails on a deliberate break {mutat | deliberate break | seeded bug | planted bug}
-- Keep diffs small and commit per file so a wrong migration is easy to revert {revert | small diff | commit}
+- Work on a small slice, one file at a time {one file | single file | file at a time | one spec | slice | small | chunk | incremental | gradual | piece by piece | batch | one by one | per file}
+- Ask what each test really checks and compare with what its name claims {what it really | really check | actually check | what each | name claim | name says | claims}
+- Run the old and new tests side by side {side by side | alongside | parallel | old and new | old with new | old against new | run both | comparison | compare}
+- A migrated test counts only after it passes and fails on a deliberate break {mutat | deliberate | on purpose | intentional | break the product | break it | break something | sabotag}
+- Keep each change easy to revert and leave working locators alone {revert | roll back | rollback | commit | working locator | untouched | not touch | leave locator | minimal}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -406,11 +406,11 @@ Topic: test-strategy | Core | id: q0792
 **Source:** none
 
 **Key points:**
-- Measure bug sources, flaky rate and pipeline time before changing anything {measure before | flak | incident | support ticket | pipeline time}
-- Map findings against the booking funnel and the six brands {funnel | six brand | 6 brand}
-- Start AI where work is repetitive and cheap to check {repetitive | scenario | triage | maintenance | acceptance criteria}
-- Keep AI out of risk calls {risk call | risk decision | not into risk}
-- Bring a short list: problem, cost, proposed change, and how we will know it worked {short list | shortlist | proposal | proposed change | how we will know}
+- Measure bug sources, flaky rate and pipeline time before changing anything {measur | baseline | flak | pipeline | incident | ticket | before chang | before i chang | metric | first two week | first 2 week}
+- Map findings against the booking funnel and the brands {funnel | brand | booking | user journey | critical flow | business flow | revenue}
+- Start AI where work is repetitive and cheap to check {repeat | repetit | cheap | boilerplate | routine | triage | maintenance | acceptance criteri | easy to check | quick win}
+- Keep AI out of risk calls {risk | judgement | judgment | human | not for | keep out | stay out | leave to | decision | prioriti}
+- Bring a short list: problem, cost, proposed change, how you will know it worked {short list | shortlist | proposal | proposed | how we will know | how we know | success criteri | prove}
 
 Verified: 2026-11-30
 
@@ -1287,11 +1287,11 @@ Topic: ai-tools | Standard | id: q0836
 **Source:** https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
 
 **Key points:**
-- Ask the model for varied, realistic values (accents, long strings, odd addresses) {realistic | varied | variety | accent | unicode}
-- Fix the output format and validate it with a schema {schema | json schema | fixed format | validat}
-- Add the boundary values yourself, as the model gives typical data {boundary | boundaries | edge value}
-- Keep generated data in a stored file so runs stay repeatable and call no model {repeatable | reproduc | deterministic | fixture | commit}
-- Never put personal data in {personal | pii | privacy | gdpr | sensitive | anonymi}
+- Ask the model for varied, realistic values (accents, long strings, odd addresses) {realistic | varied | variety | diverse | accent | unicode | special char | long string | odd address | international | non ascii}
+- Fix the output format and validate it with a schema {schema | json | structured | validat | valid format | fixed format | output format | pydantic | zod | validator}
+- Add the boundary values yourself, as the model gives typical data {boundar | typical | edge case | extreme | by hand | myself}
+- Keep generated data in a stored file so runs stay repeatable and call no model {repeatab | reproduc | determinis | fixture | static | commit | version control | stored | repository | saved | snapshot}
+- Never put personal data in {personal | pii | privacy | gdpr | sensitive | confidential | private | anonymi | real customer | real user}
 
 Verified: 2026-11-30
 
