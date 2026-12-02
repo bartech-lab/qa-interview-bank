@@ -177,11 +177,11 @@ Topic: mobile-general | Standard | id: q0846
 **Source:** https://developer.android.com/training/permissions/requesting
 
 **Key points:**
-- Four states: not asked yet, granted, denied, revoked later {grant | denied | denial | revok}
-- Ask in context when the feature starts, not at launch {in context | at launch}
-- On denial the feature degrades gracefully and explains how to enable it {graceful | degrad | explain}
-- iOS cannot prompt again after denial, so link to Settings {ask again | prompt again | re prompt}
-- Automation grants or resets permissions through the driver, not the dialog {appium | autograntpermissions | auto accept | xcuitest | capabilit | changepermissions}
+- Four states: not asked yet, granted, denied, revoked later {denied | revok | granted | not asked | never asked | undetermined | not determined | four state}
+- Ask in context when the feature starts, not at launch {in context | launch | startup | start up | just in time | right moment | when needed | when the feature | first use | explanation | rationale | on demand}
+- On denial the feature degrades gracefully and explains how to enable it {graceful | degrade | fallback | no crash | not crash | explain | message | enable | turn on | switch on | instructions | friendly}
+- iOS cannot prompt again after denial, so link to Settings {ask again | prompt again | only once | once only | deep link | cannot ask | can t ask | open settings | link to settings}
+- Automation grants or resets permissions through the driver, not the dialog {driver | appium | capabilit | adb | simctl | auto grant | pre grant | programmatic | skip the dialog | not click}
 
 Verified: 2026-12-01
 
@@ -209,11 +209,11 @@ Topic: mobile-general | Standard | id: q0847
 **Source:** https://github.com/appium/appium-xcuitest-driver/blob/master/docs/reference/execute-methods.md
 
 **Key points:**
-- Push has three parts: the backend, the push service and the app {apns | fcm | push service}
-- Test foreground, background and killed app states {foreground | background | killed | cold start}
-- Tapping it opens the correct screen through the deep link {deep link | correct screen | right screen | tap}
-- With permission off nothing visible is sent {permission}
-- Use real devices, they prove the signed production setup {real device | physical device | real ios | real android}
+- Push has three parts: the backend, the push service and the app {apns | fcm | push service | push provider | three parts}
+- Check all three app states: foreground, background and killed {foreground | background | killed | kill | cold start | swipe}
+- Tapping the notification opens the correct screen through the deep link {deep link | correct screen | right screen | correct page | right page}
+- With permission off nothing visible is sent {permission off | permission denied | permission revoked | notifications off | opted out | opt out}
+- Use real devices because only they prove the signed production setup {real device | physical device | real phone | real ios | signed production | production setup}
 
 Verified: 2026-12-01
 
@@ -293,12 +293,12 @@ Topic: mobile-general | Standard | id: q0850
 **Source:** https://developer.android.com/tools/adb
 
 **Key points:**
-- Install the previous store version, then update over it {previous build | previous store | install over | over it | upgrade | on top of}
-- Data, login and settings survive {survive | persist | preserv | kept | retain}
-- Database migration works {migration | schema | old data}
-- Skipping versions {skip | two versions back}
-- Forced update screen when too old {forced update | force update | minimum version | too old}
-- Clean reinstall {clean reinstall | clean install | fresh install | uninstall}
+- Install the previous store version, then update over it without uninstalling {previous build | previous production | previous store | previous release | older build | old build | adb install | newer build}
+- Data, login and settings survive the update {logged in | stay logged | stays logged | data survive | data preserved | data present | settings kept | settings survive | no logout | not logged out | data loss | lose data | lost data | persist}
+- Any database migration works {migrat | schema}
+- Test skipping versions {skip | two versions back | several versions | multiple versions}
+- A forced update screen appears when the version is too old {forced update | force update | forcing update | forced upgrade | force upgrade | minimum version | mandatory update | update required}
+- Clean reinstall gives a clean state {uninstall | clean install | fresh install | delete the app | remove the app | restor}
 
 Verified: 2026-12-01
 
@@ -474,11 +474,11 @@ export class LoginPage {
 **Source:** WebdriverIO selectors: https://webdriver.io/docs/selectors ; WebdriverIO page object pattern: https://webdriver.io/docs/pageobjects
 
 **Key points:**
-- Both apps expose the same accessibility identifiers {accessibility id | identifier | content description}
-- Do not share XPath locators, they differ per platform and are slow {xpath | x path}
-- A page object hides the platform differences {page object | pageobject}
-- One locator per platform, chosen by platformName {platformname | platform name | per platform}
-- Choose the platform with an environment variable and run the same spec per platform in CI {environment variable | env var | capabilit | twice}
+- Both apps expose the same accessibility identifiers and the test locates by accessibility id {accessibility id | content description | shared id | same id | same identifiers}
+- A page object hides the platform differences {page object | abstraction | wrapper layer}
+- Do not use XPath as the shared locator {xpath | class names}
+- Where identifiers differ, keep one locator per platform, chosen by platformName {platformname | locator per platform | separate locator | different locator | platform specific | each platform | uiselector | predicate string}
+- Choose the platform with an environment variable and run the same spec in CI {environment variable | env var | same spec | capability set}
 
 Verified: 2026-12-01
 
