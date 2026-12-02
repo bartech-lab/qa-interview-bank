@@ -39,9 +39,12 @@ npm ci                          # once: installs Playwright (needs Node.js 20 or
 npx playwright install          # once: downloads Chromium, Firefox and WebKit
 npm test                        # builds the page and runs the browser tests
 python3 tools/example_check.py  # the code examples of topics/13-live-coding.md run (after a change there)
+python3 tools/types_check.py    # the code examples of topics 01 to 10 type-check (after a change there)
 ```
 
 `example_check.py` lists every code block of `13-live-coding.md` in its MANIFEST, with a file path or a reason to skip it. A new block there needs an entry, or the check fails.
+
+`types_check.py` checks every `ts` or `tsx` block in topics 01 to 10 that has an `import` line. It accepts a missing package or file, but no other type error. A block that is wrong on purpose (a buggy example the question asks to fix) goes into its EXPECTED list with the reason.
 
 `npm test` runs every test in three browsers at desktop and phone width. WebKit needs system libraries that Ubuntu and macOS have; on other Linux systems it may not start. Then run only the others: `npx playwright test --project 'chromium-*' --project 'firefox-*'`.
 

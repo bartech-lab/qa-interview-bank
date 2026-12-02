@@ -53,6 +53,9 @@ jobs:
       - name: Code examples of topics/13-live-coding.md run (Playwright in Chromium, scripts in Node)
         if: matrix.browser == 'chromium' && matrix.shard == '1/2'
         run: python3 tools/example_check.py
+      - name: Code examples of topics 01 to 10 type-check (TypeScript, strict)
+        if: matrix.browser == 'chromium' && matrix.shard == '1/2'
+        run: python3 tools/types_check.py
       - name: Build and browser tests
         run: npm test -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-mobile --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v7

@@ -64,14 +64,15 @@ MANIFEST = {
 BLOCK = re.compile(r"^```ts[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 
 
-def units(text):
-    """(key, ts blocks outside a Starter) for each section intro and each question, in file order."""
+def units(text, block=BLOCK):
+    """(key, code blocks matched by `block` outside a Starter) for each section intro and each question, in file
+    order."""
     res = []
     for sec in re.split(r"^(?=## )", text, flags=re.M):
         head, _, rest = sec.partition("\n")
         parts = re.split(r"^(?=### )", sec, flags=re.M)
         if head.startswith("## "):
-            res.append((head.strip(), BLOCK.findall(parts[0])))
+            res.append((head.strip(), block.findall(parts[0])))
         for q in parts[1:]:
             m = re.search(r"\bid: (q\d{4})", q)
             if not m:
@@ -79,7 +80,7 @@ def units(text):
             starter = re.search(r"^\*\*Starter:\*\*.*?(?=^\*\*(?:In the slot|Say|Full process):\*\*)", q, re.M | re.S)
             if starter:
                 q = q[:starter.start()] + q[starter.end():]
-            res.append((m.group(1), BLOCK.findall(q)))
+            res.append((m.group(1), block.findall(q)))
     return [(k, b) for k, b in res if b]
 
 
