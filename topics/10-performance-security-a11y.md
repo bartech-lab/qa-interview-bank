@@ -229,6 +229,12 @@ Topic: performance | Standard | id: q0891
 
 **Source:** https://developer.chrome.com/docs/lighthouse/overview
 
+**Key points:**
+- Google tool that audits a page for performance, SEO and best practices {audit | seo | best practices | performance}
+- Run it in DevTools, command line or Node {dev tool | devtools | command line | cli | node module}
+- A lab run on one page, so scores vary and miss real users {lab run | lab data | lab test | field data | real user | synthetic | vary | varies | variab}
+- Accessibility score covers only automatic checks, not compliance {automatic | manual | compliance | not accessible}
+
 Verified: 2026-12-01
 
 ### How do you handle dynamic values such as tokens and test data in a load test?
@@ -306,6 +312,13 @@ Topic: performance | Standard | id: q0894
 **Trap:** Putting precise timing assertions on a shared CI runner.
 
 **Source:** https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md
+
+**Key points:**
+- Front-end performance is what one user feels: load time and layout {load time | layout | web vital | lcp | cls | user feel}
+- Collect page timings and fail on a budget {budget | navigation timing | page timing | threshold}
+- Run Lighthouse on key pages {lighthouse | key page | audit}
+- CI timing is noisy, so keep checks few with margin {nois | flaky | unstable | variab | vary | margin | tolerant}
+- Compare trends, not a single slow run {trend | baseline | over time | drift | history}
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -423,6 +436,14 @@ Topic: security | Standard | id: q0898
 
 **Source:** https://owasp.org/Top10/2025/
 
+**Key points:**
+- A standard awareness list of critical security risks {awareness | consensus | security risk | critical}
+- Broken access control: roles and permissions {access control | role | permission | privilege}
+- Injection and input handling {injection | xss | input handling | special character}
+- Authentication, session, headers and error messages {authentication | session | password | logout | login | header | error message | misconfig}
+- Not penetration testing: turn the list into test ideas {pen test | pentest | penetration | checklist | test idea}
+- Current edition is 2025, my level is basic {2025 | edition | basic}
+
 Verified: 2026-12-01
 
 ### What is the difference between QA security testing and penetration testing?
@@ -517,6 +538,13 @@ test('comment text is shown literally', async ({ page }) => {
 
 **Source:** https://owasp.org/www-community/attacks/xss/
 
+**Key points:**
+- Unencoded input lets an attacker's script run in the victim's session {cross site scripting | attacker | victim | malicious | inject | steal}
+- Three kinds: reflected, stored, DOM-based {reflected | stored | dom based}
+- Enter a harmless marker with HTML characters {marker | html char | special character | payload | alert | script tag}
+- Check whether it shows as plain text or as markup {markup | render | plain text | literally | bold}
+- Defence: output encoding and Content Security Policy {encod | content security policy | csp | escap}
+
 Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is CSRF, and how do you test for it?
@@ -539,6 +567,13 @@ Topic: security | Standard | id: q0902
 **Trap:** Mixing up CSRF and XSS.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
+
+**Key points:**
+- Cross-site request forgery: the browser sends the user's cookies automatically on a forged request {cross site request | forger | forged | tricks | automatically}
+- Defence: anti-CSRF tokens {anti csrf | csrf token | synchronizer token}
+- Defence: SameSite cookies {samesite | same site}
+- Defence: check the request origin or referrer {request origin | origin header | origin check | referrer | referer}
+- Test: replay a state-changing request without a valid token and expect a rejection {without a valid token | without the token | without token | without a token | missing token | no token | wrong token | state changing}
 
 Verified: 2026-12-01
 
@@ -703,6 +738,14 @@ export function requireEnv(name: string): string {
 
 **Source:** https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
+**Key points:**
+- Never in the repository; keep it out of git {repository | gitignore | git ignore | commit}
+- Use CI secret store or environment variables, read at runtime {secret store | ci variable | environment variable | env var | process env | vault | masked}
+- Test accounts with least permission, not personal or admin {least permission | least privilege | test account | limited role | separate account}
+- Fail fast with a clear message when a variable is missing {fail fast | clear message | missing variable | requireenv | throw}
+- Do not print secrets in logs, traces or HAR files {logs | logging | not log secret | trace | har file | not print}
+- If leaked, revoke and rotate {rotat | revok | leaked | leak}
+
 Verified: 2026-12-01
 
 ### How do you test API security as a QA?
@@ -726,6 +769,13 @@ Topic: security | Standard | id: q0908
 **Trap:** Testing only with the admin token you used to build the test.
 
 **Source:** https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
+
+**Key points:**
+- Try each endpoint with no token, an expired or wrong token, another user's or another role's token {no token | without a token | without token | expired token | wrong token | another role | wrong role | other role | another user | other user}
+- Send unexpected input: wrong types, long values, extra fields, mass assignment {wrong type | long value | extra field | bad input | unexpected input | invalid input | negative | mass assignment | isadmin}
+- Errors must not leak internal details such as stack traces {stack trace | sql error | internal detail | internal error | internal path | leak}
+- Check rate limiting on login {rate limit | 429 | lockout | brute force | throttl}
+- Responses must not contain more data than the client needs {more data than | password hash | too much data | excessive data}
 
 Verified: 2026-12-01
 
