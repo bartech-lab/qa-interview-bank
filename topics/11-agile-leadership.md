@@ -19,11 +19,11 @@ Topic: agile | Core | id: q0940
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- Scrum is a lightweight framework for complex work {lightweight | complex work}
-- Product Owner orders work in a Product Backlog {product owner | backlog | orders}
-- Team builds a usable Increment during a fixed-length Sprint {sprint | increment | fixed}
-- Team and stakeholders inspect results and adjust at the end {inspect | adjust | stakeholder}
-- Scrum rests on empiricism: transparency, inspection, adaptation {empiric | transparen | adaptation}
+- A lightweight framework for complex work {lightweight | light weight | framework | complex}
+- The Product Owner orders the work {prioriti | orders the work | order the work | ordered list | ordering}
+- The team builds a usable Increment in a fixed-length Sprint {increment | timebox | time box | fixed length | month or less | one month | usable | potentially releasable}
+- It rests on empiricism: transparency, inspection and adaptation {empiric | transparen | inspect | adapt}
+- Short feedback loops with a fixed rhythm {feedback | rhythm | cadence}
 
 Verified: 2026-12-01
 
@@ -187,11 +187,11 @@ Topic: agile | Standard | id: q0947
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- A formal description of the Increment when it meets the quality measures {increment | quality measure}
-- A commitment the Developers must follow {developer | commitment}
-- An item that does not meet it cannot be released or shown {releas | not shown}
-- A standard from the organisation is the minimum; otherwise the team writes its own {organisation | organization | minimum}
-- For QA it says what testing counts {automated test | regression | critical bug}
+- A formal description of the Increment when it meets the quality measures {increment | formal description | quality measure | quality criteria}
+- It is a commitment that the Developers must follow {commitment | developers must | developers follow | must follow}
+- An item that does not meet it cannot be released or shown {release | sprint review | demo | not meet | does not meet}
+- A standard from the organisation is the minimum; otherwise the team writes its own {organisation | organization | company wide | minimum | company standard}
+- For QA it says what testing counts {automated test | regression | critical bug | testing count}
 
 Verified: 2026-12-01
 
@@ -211,10 +211,10 @@ Topic: agile | Standard | id: q0948
 **Source:** https://www.atlassian.com/agile/project-management/definition-of-done
 
 **Key points:**
-- Acceptance criteria belong to one story {one story | per story | single story | each story}
-- DoD is the same quality list for every item {dod | every item | all item | same list | quality condition}
-- DoR is a team agreement that an item is clear enough to start {dor | clear enough | before start | ready for | open dependency}
-- The Scrum Guide has Done but not Ready {scrum guide | not in scrum | not part of scrum}
+- Acceptance criteria belong to one story {one story | single story | each story | per story | that story | individual story | testable condition}
+- DoD is the same quality list for every item {every item | every backlog item | all items | each item | same list | same checklist | every story | all stories | quality condition}
+- DoR is a team agreement that an item is clear enough to start {clear enough | agreement | to start | before start | begin | pick up | pulled into}
+- The Scrum Guide has Done but not Ready {scrum guide | not part of scrum | not in scrum | not mentioned | does not have}
 
 Verified: 2026-12-01
 
@@ -348,11 +348,11 @@ Topic: agile | Standard | id: q0955
 **Source:** https://kanbanguides.org/english/
 
 **Key points:**
-- Kanban optimises the flow of value through a process {flow of value | optimis | optimiz}
-- Three practices: visualise the workflow, manage the items, improve it {visualis | visualiz | workflow | three practices}
-- A limit on work in progress stops overloading {wip | work in progress | work in process}
-- The team pulls new work only when there is capacity {pull new | pulls new | pulled | capacity | pull system}
-- No fixed iterations, no required roles, no required meetings {iteration | required role | no role | timebox}
+- It optimises the flow of value through a process {flow | value | optimis | optimiz | efficien | predictab}
+- Three practices: visualise the workflow, manage the items, improve {three practices | 3 practices | three core practices | visualis | visualiz | actively manag | improve}
+- A limit on work in progress stops overloading {wip | in progress | overload | limit | at once | simultaneous}
+- New work is pulled only when there is capacity {pull | capacity | free slot | take new | take on new | start new | pick up}
+- No fixed iterations, no required roles, no required meetings {iteration | sprint | role | meeting | ceremon | timebox | time box | scrum master | product owner | no fixed | no required}
 
 Verified: 2026-12-01
 
@@ -399,10 +399,10 @@ Topic: agile | Standard | id: q0957
 **Source:** https://prokanban.org/blog/the-kanban-pocket-guide-chapter-1-the-single-most-important-part-of-kanban
 
 **Key points:**
-- Swarm: help finish the items in Testing and do not start a fourth {swarm | help finish | helps finish | fourth}
-- Raising the limit makes items wait longer and cycle time goes up {longer | goes up | go up | increase}
-- Little's Law: average cycle time is WIP divided by throughput {little s law | littles law | little law | throughput}
-- The queue signals a bottleneck and a bigger limit hides it {bottleneck | hides | hide | hidden}
+- Swarm: help finish the items in Testing and do not start a fourth {swarm | fourth | nothing new | no new | stop starting | start finishing | pitch in}
+- Raising the limit makes items wait longer and cycle time goes up {little s law | littles law | little law | longer | slower | goes up | go up | increas}
+- Cycle time is WIP divided by throughput {throughput | divided by | divide | output}
+- The queue signals a bottleneck and a bigger limit hides it {bottleneck | bottle neck | hide | hidden | mask | constraint}
 
 Verified: 2026-12-01
 
@@ -462,11 +462,11 @@ Topic: agile | Standard | id: q0960
 **Source:** https://kanbanguides.org/english/
 
 **Key points:**
-- Items are pulled into Testing when there is capacity, as part of continuous flow {pull | capacity | continuous}
-- No Sprint end, so no pile of testing on the last day {last day | pile | rush | end of sprint}
-- A WIP limit controls the queue before Testing {wip | queue}
-- Watch work item age and cycle time to spot stuck items {work item age | item age | stuck | cycle time}
-- Quality criteria stay explicit as a policy for done {polic | explicit | quality criteria}
+- Items are pulled into Testing when there is capacity, as part of continuous flow {pull | capacity | continuous | flow | on demand}
+- No Sprint end, so no pile of testing on the last day {end of the sprint | end of sprint | sprint end | last day | rush | pile | crunch | no sprint | not part of a sprint}
+- The WIP limit on the Testing state controls the queue {wip | work in progress | queue | bottleneck}
+- Work item age and cycle time show stuck items {item age | aging | ageing | cycle time | stuck}
+- Quality criteria stay explicit as a policy for done {polic | definition of done | dod | explicit | quality bar | acceptance criteria | exit criteria | quality criteria}
 
 Verified: 2026-12-01
 
@@ -706,12 +706,10 @@ Topic: release | Standard | id: q0970
 **Source:** https://martinfowler.com/articles/feature-toggles.html
 
 **Key points:**
-- A toggle changes behaviour without changing code, so a feature ships switched off {toggle | without changing code | dark launch}
-- Kinds of flag: experiment, ops and permission {experiment | permission | ops}
-- Test both states, with special care for the off state current users keep {both state | off state | old behaviour | old behavior | existing user | current user}
-- Test the switch itself, turning on and off during a session {switch | mid session | turn on | turn off}
-- Test the combinations that matter, because each flag adds paths {combination | interact}
-- Flags must not pile up: remove the flag and its dead branch {pile | debt | remov | dead branch | clean up | cleanup}
+- A toggle changes behaviour without changing code, so a feature ships switched off {toggle | without chang | deployed | dark launch | switched off | turned off | without redeploy}
+- Kinds of flags: release, experiment, ops, permission {experiment | permission | kill switch | a b test | ops}
+- Test both states, with special care for the off state current users keep {both states | flag off | flag on | off state | old behaviour | old behavior | on and off | existing users | current users | combination}
+- Flags must not pile up: remove the flag and its dead branch {pile | dead | debt | clean up | stale | remov | accumul | too many}
 
 Verified: 2026-12-01
 
@@ -1144,11 +1142,11 @@ Topic: lead-mentor | Core | id: q0990
 **Source:** None official: this is practice, not a documented standard.
 
 **Key points:**
-- Check how they think about testing: test design and a bug they found {how they think | test design | bug they found}
-- Check hands-on work: a small exercise, a bug report, an API call {exercise | bug report | api call | hands on}
-- Check how they communicate {communicat | soft skills}
-- Prefer a realistic task over trivia and ask for reasoning {realistic | trivia | reasoning}
-- Write down evidence for each point, not a gut feeling {evidence | feeling | gut feel}
+- Check how they think about testing: risk, test design, a bug they found {risk | test design | mindset | think | bug they found | found a bug}
+- Check hands-on work: a small exercise, a bug report, an API call {exercise | hands on | practical | bug report | api call | coding challenge | live coding | assignment | demonstrat}
+- Check how they communicate {communicat | soft skill | collaborat | teamwork | articulat}
+- Prefer a realistic task over trivia and ask for reasoning {realistic | trivia | reasoning | real world | real task | memoris | memoriz | thought process | rationale | justif}
+- Write down evidence for each point, not a gut feeling {evidence | write down | scorecard | rubric | gut | notes | bias | objective}
 
 Verified: 2026-12-01
 
@@ -1266,11 +1264,11 @@ Topic: stakeholders | Core | id: q0996
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- Push back with evidence, not on the person {evidence | not on the person | not the person}
-- State the concern, the consequence and an alternative that meets their goal {concern | consequence | alternative}
-- Raise it privately first, and in writing {private | in writing}
-- Accept their call when the risk is theirs, and write the risk down {accept | risk is theirs | written down | document the risk}
-- Escalate only for serious harm such as security or data loss {escalat | security | data loss}
+- Push back with evidence, not on the person {evidence | not personal | not the person | respectful | facts | objective}
+- State the concern, the consequence and an alternative that meets their goal {concern | consequence | alternative | propos | suggest}
+- Raise it privately first and in writing {private | one to one | 1 to 1 | in writing | email}
+- If they still decide otherwise, accept it when the risk is theirs and write the risk down {accept | written down | risk register | document the risk | record the risk | on record}
+- Escalate only when the harm is serious, such as security or data loss {escalat | data loss | security | serious | legal | safety}
 
 Verified: 2026-12-01
 
@@ -1410,11 +1408,12 @@ Topic: soft-skills | Core | id: q1003
 **Source:** https://sre.google/sre-book/effective-troubleshooting/
 
 **Key points:**
-- Define the problem and what fixed means {define the problem | fixed means | what fixed}
-- Reproduce the failure and record the exact conditions {reproduc | exact condition}
-- Change one variable at a time and form hypotheses {one variable | one thing at a time | hypothes}
-- Measure with counts before and after, not by guessing {measur | counts | before and after}
-- Ask for help after a time-boxed attempt, with a summary of what was tried {time box | timebox | ask for help}
+- Define the problem and what fixed means {define | defining | definition of | what fixed means | success criteria | clarify | scope | goal}
+- Gather facts and reproduce it {reproduc | repro | gather | collect | facts | logs | trace | screenshot}
+- Change one thing at a time and form hypotheses {one thing at a time | one variable | one change | change one | hypothes | isolate | bisect | theor}
+- Test the cheapest hypotheses first and write down what you ruled out {cheap | rule out | ruled out | eliminat | write down | notes | easiest first | quickest}
+- Measure instead of guessing, repeating the run many times {measure | repeat | 200 times | many times | statistic | numbers | counts | guess}
+- Ask for help after a time-boxed attempt, with a summary of what was tried {stuck | time box | ask for help | summary | colleague | pair with | senior}
 
 Verified: 2026-12-01
 
@@ -1469,11 +1468,11 @@ Topic: soft-skills | Core | id: q1006
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- Sort by impact on users and the team's ability to ship, then by cost {impact | cost | ship | severity}
-- Things that block others come first {block | dependenc | unblock}
-- Then the risky changes, then the improvements {risk | improvement}
-- Say what you will not do and who agreed {agree | stakeholder | not do | say no | push back}
-- Re-check when something changes {re check | recheck | re assess | reassess | re prioriti | re prioritis | revisit}
+- Sort by impact on users and the team's ability to ship, then by cost {impact | cost | business value | severity | effort | customer}
+- Things that block others come first {block | unblock | dependenc | holding up | waiting on}
+- Then the risky changes, then the improvements {risk | improvement | nice to have}
+- Say what you will not do and who agreed {will not do | won t do | not do | not doing | deprioriti | defer | postpone | agreed | stakeholder}
+- Re-check when something changes {re check | re assess | re evaluat | revisit | re prioriti | review again}
 
 Verified: 2026-12-01
 
@@ -1575,11 +1574,12 @@ Topic: docs | Standard | id: q1011
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Steps to reproduce {steps | reproduc | repro | step by step}
-- Expected and actual result {expected | actual}
-- Environment and version {environment | version}
-- Evidence such as screenshot, trace or logs {screenshot | trace | logs | log file | video | evidence | attachment}
-- Title with the symptom and place {title | symptom | summary}
+- Title with the symptom and place {symptom | headline | clear title | descriptive title | title with | short title}
+- Steps to reproduce {reproduc | repro | steps | step by step}
+- Expected and actual result {expected | actual | observed | what should happen}
+- Environment and version {environment | version | browser | build number | operating system | device | platform | env}
+- Evidence such as a screenshot, trace or log {screenshot | screen shot | trace | logs | evidence | video | attachment | console | recording}
+- Best guess at the cause {guess | cause | suspect | hypothes | theory}
 
 Verified: 2026-12-01
 
