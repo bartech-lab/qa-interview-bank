@@ -1636,6 +1636,13 @@ npx playwright test api/bookings.spec.ts --repeat-each=200 --workers=4
 
 **Source:** https://playwright.dev/docs/api-testing
 
+**Key points:**
+- Find what differs between the runs: environment, base URL, deployed version {environment | base url | deployed | version}
+- Credentials {credential | secret | token}
+- Timing: CI is slower and runs in parallel {slower | parallel | timing | race | workers}
+- Shared data that other tests change {shared | isolate | same user | other tests}
+- Reproduce in the same conditions as CI and measure by repeating many times {same conditions | same image | repeat | volume}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### The access token expires during a long test run and you get 401. What do you do?
