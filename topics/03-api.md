@@ -211,6 +211,14 @@ What it produces: proof that the server rejects methods it does not support, and
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
+**Key points:**
+- GET reads a resource and changes nothing {reads | read a | read data | retriev | fetch | changes nothing | no change}
+- POST creates a resource or triggers an action and is not idempotent {creates a | create a | creates new | create new | not idempotent | non idempotent | triggers an action}
+- PUT replaces a resource, PATCH changes only part of it {replac | whole resource | full update | partial | part of a | put and patch}
+- DELETE removes the resource {remov | deletes the | delete a | deleting}
+- HEAD is a GET without the body, useful for checking existence and headers {head request | head is | head returns | headers only | no body | without the body | without a body | existence}
+- OPTIONS asks what the server allows and is used for CORS preflight {options | cors | preflight | allowed methods | server allows | allow header}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is a safe method and what is an idempotent method?
@@ -1053,6 +1061,13 @@ Topic: api-rest | Standard | id: q0333
 
 **Source:** https://spec.openapis.org/oas/latest.html
 
+**Key points:**
+- Versioning goes in the URL, a header or the media type {url version | header version | media type | v1 bookings | in the url | path version | custom header}
+- The old version still works the same after a new release {old version | old client | older | backward | still work | not break | compatib}
+- The new version has the documented changes {new version | changelog | documented change | new feature | release notes | new field}
+- A removed or deprecated version answers as documented, for example with a Sunset header {sunset | deprecat | removed version | retired | nonexistent | clear error | end of life}
+- Old mobile app versions stay in use for months, so backend must support them {mobile | old app | app version}
+
 Verified: 2026-11-30
 
 ### How do you test rate limiting?
@@ -1205,6 +1220,13 @@ What it produces: proof of replay safety. The exact code for the replay and for 
 
 **Source:** https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
 
+**Key points:**
+- The client sends a unique value, often a UUID, in a header {uuid | guid | unique value | unique id | unique string | random | generat}
+- The server stores the key with the first result and replays it for the same key {store | replay | same result | same response | same id | remember | not repeat | does not repeat | doesn't repeat}
+- This makes a POST safe to retry, which matters for payments and orders {retry | retries | retried | retrying | payment | double charge | duplicat}
+- The test sends the same request twice with the same key and checks only one resource exists {twice | two times | 2 times | one resource | only one | single resource | exactly one | same key | second resource}
+- The same key with a different body gives an error such as 422 or 409 {different body | different payload | different request | mismatch | 422 | 409 | another request | new key}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you test an asynchronous API that uses polling?
@@ -1227,6 +1249,12 @@ Topic: api-rest | Standard | id: q0337
 **Trap:** `await page.waitForTimeout(5000)` then a single check.
 
 **Source:** https://playwright.dev/docs/api-testing
+
+**Key points:**
+- Assert 202 and a status link from the response {202 | status link | status resource | status url}
+- Poll the status until a final state using expect.poll with growing intervals, never a fixed sleep {expect poll | interval | backoff | final state | sleep | waitfortimeout | hard wait | fixed wait}
+- Test the three outcomes: success, failure with a reason, and a timeout when the job never ends {timeout | time out | timed out | never ends | never finish | failure | failed job | clear message | three outcomes}
+- Assert the real result at the end, not only the status field {real result | actual result | final result | not only the status | not just the status | status field | result at the end}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1496,6 +1524,14 @@ What it produces: the status line, all response headers and the body, in one pas
 
 **Source:** https://curl.se/docs/manpage.html
 
+**Key points:**
+- Read the status and the error body first and do not guess {error body | error message | don't guess | do not guess | not guess | read the status}
+- For a 4xx compare my request with the specification {specification | documentation | api docs | contract | swagger | openapi | docs}
+- For a 5xx capture the request ID and find the log entry or stack trace {request id | correlation id | logs | log entry | logging | stack trace | kibana | sentry}
+- Repeat the call to see if the failure is constant or intermittent {intermittent | repeat | constant | every time | flak}
+- Reduce to the smallest failing request in curl so a developer can reproduce it {curl | smallest | minimal | reproduc | one line | reduce}
+- Report the request, response, time and environment {bug report | ticket | environment | timestamp | jira | write the bug}
+
 Verified: 2026-11-30
 
 ### The API returns 200 but the UI shows old data. What do you check?
@@ -1608,6 +1644,12 @@ What it produces: a race test on the server. It needs a clean state for `sku: 'A
 **Trap:** Only testing the double click in the UI. That depends on the browser timing and can pass by luck.
 
 **Source:** https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+
+**Key points:**
+- The client disables the button after the first click {disabl | debounce | grey out | greyed out | loading state}
+- The server makes the create idempotent with a key or a unique constraint {idempoten | unique constraint | unique index | dedup}
+- Test the server directly by sending the same request in parallel {parallel | simultaneous | concurren | same time | same moment | promise all | race condition}
+- Assert that only one record exists and the second response is the same result or a 409 {409 | one record | single record | exactly one | 1 record | same result | conflict}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2155,6 +2197,12 @@ paths:
 **Trap:** Using the two words as if they were two different tools. OpenAPI is the standard, and Swagger is the older name and the tooling.
 
 **Source:** https://spec.openapis.org/oas/latest.html
+
+**Key points:**
+- OpenAPI is the specification: a standard format in YAML or JSON describing the HTTP API {specification | standard | yaml}
+- Swagger is the older name, the earlier version 2.0 of the spec {old version | older version | earlier version | version 2 | swagger 2 | former | renamed}
+- Swagger is also the tools around it: Swagger UI, Editor and Codegen {tool | editor | codegen | try it out | interactive doc}
+- As a tester I use the spec as the source of truth and for contract tests {source of truth | contract}
 
 Verified: 2026-11-30
 
@@ -3391,6 +3439,13 @@ Topic: api-rest | Standard | id: q0408
 **Trap:** Saying HTTPS makes a site secure or hides everything. It protects data in transit only. The host name is typically still visible to the network (DNS query and the TLS server name), and the server still receives and can misuse all data.
 
 **Source:** https://www.charlesproxy.com/documentation/proxying/ssl-proxying/
+
+**Key points:**
+- DNS resolves the domain name to an IP address {dns | ip address | resolv}
+- The browser opens a TCP connection, or QUIC for HTTP/3 {tcp | quic | http 3}
+- A TLS handshake where the server proves its identity with a certificate and both sides agree on keys {tls | handshake | certificate | ssl}
+- It encrypts the traffic so nobody on the network can read or change it {encrypt | eavesdrop | man in the middle | mitm | in transit | sniff | tamper}
+- It does not make the application safe: SQL injection still works over it {sql injection | xss | cross site scripting}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
