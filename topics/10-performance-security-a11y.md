@@ -1023,7 +1023,7 @@ test('settings page has no detectable WCAG A/AA violations', async ({ page }, te
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 
   const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
 
   await testInfo.attach('axe-results', {

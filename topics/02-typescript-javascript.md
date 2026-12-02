@@ -1208,7 +1208,7 @@ Topic: ts-core | Standard | id: q0197
 {
   "compilerOptions": {
     "target": "es2022",
-    "lib": ["es2023"],
+    "lib": ["es2023", "dom"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "strict": true,
@@ -1269,7 +1269,7 @@ export async function isAppReady(page: Page): Promise<boolean> {
 }
 ```
 
-4. Make sure `tsconfig.json` `include` covers the `.d.ts`. A `.d.ts` outside `include` is ignored, and the error is "Property does not exist on type Window".
+4. Make sure `tsconfig.json` `include` covers the `.d.ts`. A `.d.ts` outside `include` is ignored, and the error is "Property does not exist on type Window". The `lib` list also needs `"dom"`, or `window` itself is unknown.
 
 **Follow-ups:**
 - *Who generates `.d.ts` files?* `tsc` with `declaration: true`, usually when you publish a library.
@@ -3336,6 +3336,7 @@ console.log(await retry(async () => 'ok', 3, 10));
 1. `worker` shares the counter `next`. Reading and incrementing happen in one synchronous step, so two workers never take the same index.
 2. Results are written by index, so the output keeps the input order.
 3. `retry` rethrows the last error after the last attempt, so a real failure still fails.
+4. The last three lines use top-level `await`, so save the file as `.mts` or put `"type": "module"` in `package.json`.
 
 **Follow-ups:**
 - *Why exponential backoff?* Waiting longer after each failure gives the server time to recover.
@@ -3528,7 +3529,7 @@ async function seedUsers(api: ApiClient, names: string[]): Promise<number[]> {
   return users.map((u) => u.id);
 }
 
-console.log(await seedUsers(new FakeApi(), ['Ann', 'Bob'])); // [3, 3]
+seedUsers(new FakeApi(), ['Ann', 'Bob']).then(console.log); // [3, 3]
 ```
 
 **Follow-ups:**

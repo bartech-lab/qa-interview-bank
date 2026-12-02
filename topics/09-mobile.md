@@ -448,6 +448,7 @@ export class LoginPage {
     return this.driver.$('~login-email');
   }
 
+  // no shared id for this button yet, so one locator per platform until login-submit ships
   private get submit() {
     return this.platform === 'android'
       ? this.driver.$('android=new UiSelector().text("Log in")')

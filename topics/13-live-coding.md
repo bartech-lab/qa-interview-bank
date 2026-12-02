@@ -688,7 +688,7 @@ assert.equal(isPalindrome('QA'), false);
 console.log('reverse: ok');
 ```
 
-**Say:** The short answer is spread the string into an array, reverse it and join. I spread instead of using `split('')`, because spread walks code points, so an emoji made of two UTF-16 units is not cut in half. I say that even this is not perfect: a letter with a combining accent is two code points, and for that I would use `Intl.Segmenter` with grapheme granularity. For a palindrome I drop everything that is not a letter or digit, lower-case it, and compare from both ends, which needs no extra copy.
+**Say:** The short answer is spread the string into an array, reverse it and join. I spread instead of using `split('')`, because spread walks code points, so an emoji made of two UTF-16 units is not cut in half. I say that even this is not perfect: a letter with a combining accent is two code points, and for that I would use `Intl.Segmenter` with grapheme granularity. For a palindrome I drop everything that is not a letter or digit, lower-case it, and compare from both ends.
 
 **Full process:**
 1. Ask: "Only ASCII, or any text?" and "Should I change it in place?" Strings are immutable in JavaScript, so in place is not possible. Say that.
@@ -719,7 +719,7 @@ assert.equal(reverseString('abc'), 'cba');
 assert.equal(reverseString(''), '');
 assert.equal(reverseString('a'), 'a');
 assert.equal(reverseString('x😀y'), 'y😀x');
-assert.equal(reverseGraphemes('aéb'), 'bé'.normalize('NFD').length === 3 ? 'béa' : '');
+assert.equal(reverseGraphemes('aéb'), 'béa'); // the accent is a combining mark: two code points
 assert.equal(isPalindrome('A man, a plan, a canal: Panama'), true);
 assert.equal(isPalindrome('QA'), false);
 console.log('reverse: ok');
@@ -770,7 +770,7 @@ import assert from 'node:assert/strict';
 
 export function countWords(text: string): Map<string, number> {
   const counts = new Map<string, number>();
-  const words = text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
   for (const word of words) {
     counts.set(word, (counts.get(word) ?? 0) + 1);
   }
@@ -3360,7 +3360,7 @@ const LINE = /^(\S+)\s+(INFO|WARN|ERROR)\s+\[([^\]]+)\]\s+(.*)$/;
 export function parseLog(text: string): { entries: LogEntry[]; skipped: number } {
   const entries: LogEntry[] = [];
   let skipped = 0;
-  for (const line of text.split('\n')) {
+  for (const line of text.split(/\r?\n/)) {
     if (line.trim() === '') continue;
     const match = LINE.exec(line);
     if (!match) {

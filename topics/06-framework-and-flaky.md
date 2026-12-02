@@ -34,7 +34,7 @@ e2e/
   reporters/flake-reporter.ts
   .auth/                  // git-ignored storage state files
 ```
-3. Config (`playwright.config.ts`), explained line by line in the next entry. Key choices: `fullyParallel: true`, `forbidOnly: !!process.env.CI`, `failOnFlakyTests: true`, `retries: 0`, `trace: 'retain-on-failure'`, a `setup` project that every browser project depends on, `blob` reporter on CI.
+3. Config (`playwright.config.ts`), explained line by line in the next entry. Key choices: `fullyParallel: true`, `forbidOnly` and `failOnFlakyTests` on CI (`!!process.env.CI`), `retries: 0`, `trace: 'retain-on-failure'`, a `setup` project that every browser project depends on, `blob` reporter on CI.
 4. Fixtures: one `test.extend` file. Worker-scoped fixtures for expensive things (a logged-in storage state per worker). Test-scoped fixtures for per-test data (an account, an order) that clean up after `use()`.
 5. Data: API clients create data before the test and delete it afterwards. The UI is used only for the flow under test.
 6. Page and component objects hold `Locator`s and user actions. Assertions stay in the spec.

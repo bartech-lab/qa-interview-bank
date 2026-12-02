@@ -1548,6 +1548,7 @@ Topic: sql-core | Standard | id: q0441
 **Full process:** Optimistic update with a version column (add one to the example table first).
 
 ```sql
+BEGIN;  -- ROLLBACK at the end keeps the example data unchanged
 ALTER TABLE orders ADD COLUMN version integer NOT NULL DEFAULT 1;
 
 -- user reads order 107 with version 1, then saves:
@@ -1559,6 +1560,7 @@ WHERE id = 107 AND version = 1;
 UPDATE orders SET status = 'cancelled', version = version + 1
 WHERE id = 107 AND version = 1;
 -- "UPDATE 0": conflict, the app must reload and ask again
+ROLLBACK;
 ```
 
 The check for a tester: after two parallel saves, exactly one succeeds and the other reports a conflict, and no change is lost.
@@ -3332,7 +3334,7 @@ ORDER BY i.id;
 ```
       email      | order_id |  status   |  sku  | quantity
 -----------------+----------+-----------+-------+----------
- ben@example.com | 104      | cancelled | MOUSE |        1
+ ben@example.com |      104 | cancelled | MOUSE |        1
 ```
 
 **Follow-ups:**

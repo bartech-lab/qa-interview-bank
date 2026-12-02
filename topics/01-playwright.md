@@ -2631,13 +2631,13 @@ jobs:
         shardIndex: [1, 2, 3, 4]
         shardTotal: [4]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: lts/* }
       - run: npm ci
       - run: npx playwright install --with-deps
       - run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ matrix.shardIndex }}
@@ -2648,17 +2648,17 @@ jobs:
     needs: [tests]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: lts/* }
       - run: npm ci
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           path: all-blob-reports
           pattern: blob-report-*
           merge-multiple: true
       - run: npx playwright merge-reports --reporter html ./all-blob-reports
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: html-report
           path: playwright-report
@@ -2949,20 +2949,27 @@ Topic: pw-general | Standard | id: q0070
 ```ts
 import { test, expect } from '@playwright/test';
 
-test('reorders cards', async ({ page }) => {
+test('reorders cards with dragTo', async ({ page }) => {
   await page.goto('/board');
   const first = page.getByText('Card A', { exact: true });
   const third = page.getByText('Card C', { exact: true });
 
   await first.dragTo(third);
   await expect(page.getByRole('listitem')).toHaveText(['Card B', 'Card C', 'Card A']);
+});
 
-  // manual steps when the app needs dragover
+test('reorders cards with manual mouse steps', async ({ page }) => {
+  await page.goto('/board');
+  const first = page.getByText('Card A', { exact: true });
+  const third = page.getByText('Card C', { exact: true });
+
+  // when the app needs dragover events
   await first.hover();
   await page.mouse.down();
   await third.hover();
   await third.hover();
   await page.mouse.up();
+  await expect(page.getByRole('listitem')).toHaveText(['Card B', 'Card C', 'Card A']);
 });
 ```
 

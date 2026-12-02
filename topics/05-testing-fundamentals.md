@@ -2825,10 +2825,10 @@ Feature: Coupons at checkout
       And the coupon is "<coupon result>"
 
       Examples:
-        | customer | coupon | total | coupon result |
-        | a member | SAVE10 | 95.00 | rejected      |
-        | a guest  | SAVE10 | 90.00 | accepted      |
-        | a guest  | OLD10  | 100.00| rejected      |
+        | customer | coupon | total  | coupon result |
+        | a member | SAVE10 | 95.00  | rejected      |
+        | a guest  | SAVE10 | 90.00  | accepted      |
+        | a guest  | OLD10  | 100.00 | rejected      |
 ```
 
 Each row is one case. The step text maps to step definitions written in code.
