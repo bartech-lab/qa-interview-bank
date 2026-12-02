@@ -106,11 +106,11 @@ async function getTodo(id: number): Promise<Todo> {
 **Source:** https://playwright.dev/docs/test-typescript and https://nodejs.org/api/typescript.html
 
 **Key points:**
-- Types catch mistakes early, in the editor and in CI {editor | early | wrong field name | typo}
-- Types are erased, so after compile there is only JavaScript {erase | erasure | disappear | only javascript}
-- Validate the API response at runtime, for example with a schema {schema | validat | zod}
-- Run tsc with noEmit as a separate CI step {tsc | noemit | no emit | separate step | ci step}
-- Types help with page objects, fixtures and safe refactors {refactor | page object | fixture}
+- Types catch mistakes early, in the editor and in CI {editor | early | before the code | before run | wrong argument | wrong field | typo | autocomplete}
+- Types are erased, so after compile there is only JavaScript {eras | strip | disappear | only javascript | plain javascript | transpil}
+- API responses must be validated at runtime, for example with a schema {schema | zod | ajv | validat | runtime check | type guard}
+- Run tsc with noEmit as a separate CI step {noemit | no emit | tsc | separate step | separate ci}
+- Types help with page objects, fixtures and safe refactors {page object | fixture | refactor}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -171,10 +171,10 @@ const res = ok<Todo>({ id: 1, title: 'write tests' }); // res.data.title is a st
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
 **Key points:**
-- A type parameter is a placeholder for a type {placeholder | type parameter}
-- One function or type works for many types and keeps the type information {type information | preserv | reusable | many types}
-- Without it you pick any and lose the checks {autocomplete | lose checks | loses checks | lose the check | loses the check | lose type | loses type}
-- In test code: Promise, fixtures, response wrappers {promise | fixture | api response}
+- A type parameter is a placeholder for a type {type parameter | placeholder | type variable | angle bracket | parameterised type | parameterized type}
+- One function or type works for many types and keeps the type information {reus | many types | different types | multiple types | keeps the type | keep the type | type information | infer}
+- Without it you pick any and lose the checks {lose the check | lose check | lose type | lose the type | loses type | type safety | no autocomplete | typed as any}
+- In test code: Promise, fixtures, response wrappers {promise | fixture | test extend | api response | response wrapper | apiresponse}
 
 Verified: 2026-11-30
 
@@ -971,10 +971,10 @@ const s: Status = Status.Sent;
 **Source:** https://www.typescriptlang.org/docs/handbook/enums.html and https://nodejs.org/api/typescript.html
 
 **Key points:**
-- A const object or array with as const is a good alternative {as const | const object | const array}
-- Literals are erased at runtime and work with Node's type stripping, unlike enums {erase | runtime | strip | erasable}
-- A regular enum generates real JavaScript code, a runtime footprint {javascript | footprint}
-- An enum is fine if the codebase already uses them: follow the codebase {codebase | code base | convention | already use}
+- Prefer string literals or a const object with as const {as const | const object | const array | iterate}
+- Literals are erased and work with Node's type stripping, unlike enums {eras | strip | erasable | no runtime | nothing at runtime | no javascript}
+- A regular enum generates real JavaScript code, a runtime footprint {generates code | generates real | real javascript | real code | footprint | emits code | extra code | runtime object | extra javascript}
+- An enum is fine if the codebase already uses them: follow the codebase {codebase | code base | already uses | consisten | convention}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -1286,10 +1286,10 @@ export async function isAppReady(page: Page): Promise<boolean> {
 **Source:** https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
 
 **Key points:**
-- A .d.ts file holds only types and no code, describing JavaScript that has no types of its own {no code | javascript | shape}
-- The @types packages come from DefinitelyTyped {definitelytyped | definitely typed | lodash}
-- Many libraries ship their own types, so Playwright needs no @types {ship | bundled | built in}
-- Write a small .d.ts to declare a global, such as a field added to window {global | window | declare}
+- A .d.ts file holds only types and no code {no code | only types | no implementation | typings | untyped | has no types}
+- The @types packages come from DefinitelyTyped {definitelytyped | definitely typed | types node | types react | types lodash}
+- Many libraries ship their own types, so Playwright needs no @types {ship | own types | bundled | comes with | come with}
+- A .d.ts can declare a global, such as a field on window {window | declare global | global variable | augment}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1618,10 +1618,10 @@ void num; void text; void priceOfB; void firstTitle;
 **Source:** https://www.typescriptlang.org/tsconfig/#noUncheckedIndexedAccess
 
 **Key points:**
-- A tuple has a fixed length and a type for each position {fixed | position}
-- An index signature allows any string key on an object {any string key | string key | dictionary}
-- By default reading an item of an empty array is typed as the item, not undefined {empty | out of bounds | out of range}
-- The option adds undefined to such reads, forcing a check {undefined}
+- A tuple is an array with a fixed length and a type per position {fixed length | fixed size | position | fixed number}
+- An index signature allows any string key on an object {string key | any key | dynamic key | arbitrary | dynamic propert | any propert | dictionary | record | key value | unknown key | property name}
+- By default reading an item of an empty array is typed as the item, not undefined {empty | out of bounds | out of range | assum | not undefined | no undefined | without undefined}
+- The option adds undefined to such reads and forces a check {adds undefined | or undefined | forces a check | force a check | unchecked}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -2820,10 +2820,9 @@ Output: `start`, `a1`, `b1`, `executor`, `end`, `a2`, `then`, `timeout`. The pro
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
 
 **Key points:**
-- Synchronous code runs first, top to bottom, including the async body up to its first await {synchronous | sync | top to bottom}
-- Microtasks run next, in queue order; promise and then callbacks and queueMicrotask {promise | then callback | queuemicrotask | queue microtask}
-- The await continuation is queued as a microtask and runs before timers {await | continuation}
-- Timers such as setTimeout are macrotasks and run last, even with zero delay {timeout | settimeout | set timeout | timer}
+- Synchronous code runs first, top to bottom, including the async body up to its first await {sync | top to bottom | first await | in order}
+- Next the queued callbacks run in queue order: promise then callbacks, queueMicrotask and the code after await {queuemicrotask | queue microtask | promise then | then callback | promise callback | continuation}
+- Timers such as setTimeout run last, even with zero delay {settimeout | timer | timeout | zero delay}
 
 Verified: 2026-11-30, Node 26.13.1
 
@@ -3510,10 +3509,9 @@ void DashboardPage;
 **Source:** https://playwright.dev/docs/pom
 
 **Key points:**
-- Build pages from small parts such as a page object holding components {page object | component | small part | pieces}
-- Deep inheritance hurts: a base class change touches every page {base class | basepage | deep | three level | ripple | every page}
-- Inheritance is fine for one shallow level {shallow | one level | baseapiclient | auth handling}
-- Playwright fixtures are composition: each test asks for the parts it needs {fixture | playwright fixture | asks for}
+- Build pages from small parts: a page object holding components {component | has a | modal | small parts | pieces | building block}
+- Deep inheritance hurts: a base class change touches every page {basepage | levels deep | touches every | affects every | affects all | coupling | ripple | fragile | brittle}
+- Inheritance is fine for one shallow level {shallow | one level | single level | one layer | baseapiclient | sparing}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
