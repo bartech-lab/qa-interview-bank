@@ -512,6 +512,14 @@ Topic: pw-waits-assertions | Standard | id: q0009
 
 **Source:** https://playwright.dev/docs/actionability
 
+**Key points:**
+- A missing await makes the test run ahead {missing await | missed await | miss await | forgot to await | forgot await | forget to await | forgotten to await | without await | no await | not await | unawaited | floating promise}
+- A one-shot check such as isVisible() or count() reads state at one instant {isvisible | is visible | one shot | instant | count}
+- A request that starts after the click can finish after the assertion {request | response | race}
+- A locator matching two elements or an overlay in an animation hits the wrong thing {ambigu | two element | more than one | multiple element | strict mode | overlay | animation | intercept}
+- Shared test data between parallel tests {share | parallel | account}
+- Classify the failure from the trace first {trace | classif}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between `toHaveText` and `toContainText`, and what does `toHaveText` normalize?
@@ -2099,6 +2107,13 @@ Topic: pw-config | Standard | id: q0050
 
 **Source:** https://playwright.dev/docs/test-retries
 
+**Key points:**
+- A failed test is run again; fail then pass is reported as flaky {flak | run again | rerun | re run | attempt}
+- Set it from the config, the CLI, or for one describe group {cli | command line | describe}
+- It is a policy for noise, not a fix, and the cause must be removed {noise | policy | not a fix | hide | root cause}
+- Keep traces on the first retry {trace | first retry}
+- Strict rule: no global retries, only a named test with a stated reason {global | named test | stated reason}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do tags, grep and annotations work?
@@ -3022,6 +3037,13 @@ test('logs out after 5 minutes of inactivity', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/clock
 
+**Key points:**
+- page.clock fakes Date, timers, requestAnimationFrame and performance {fak | mock | timer | date | requestanimationframe | performance}
+- setFixedTime fixes what Date.now() returns while timers still run {fixed time | setfixedtime | freez | froze}
+- install takes control so I can pauseAt, fastForward or runFor {install | pause | fast forward | run for | tick}
+- Call install before goto, before anything else that uses the clock {before goto | before page goto | before navigat | before opening}
+- Test a five-minute inactivity logout in a second {inactiv | logout | log out | five minute | 5 minute}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### How do you emulate time zones, locale and geolocation?
@@ -3152,6 +3174,14 @@ Topic: pw-waits-assertions | Standard | id: q0075
 **Trap:** Reporting a fix after one green run.
 
 **Source:** https://playwright.dev/docs/test-retries
+
+**Key points:**
+- Measure first with a volume run, a hundred repeats {measure | repeat | hundred | 100 | volume | baseline}
+- Read the traces of failed attempts {trace | failed attempt}
+- Find the common cause: race, ambiguity, shared data, environment {race | ambigu | shared data | root cause | common thread}
+- Fix it with a deterministic wait for the actual condition {determinis | observable | actual condition | web first | auto wait}
+- Prove it with the same volume run, not one green run {one green | single green | compar | prove | proof}
+- Do not hide it with a retry, a longer timeout, or a sleep {retr | timeout | sleep | hide}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3326,6 +3356,11 @@ test('saves the profile', async ({ page }) => {
 **Trap:** Believing a green test means it ran its assertion.
 
 **Source:** https://playwright.dev/docs/test-assertions
+
+**Key points:**
+- The assertion has no await, so the test ends before it finishes {no await | without await | forgot to await | forgot await | awaited | test ended | un awaited}
+- click() is not awaited either; await every Playwright call and async matcher {click | next line | await every | add await}
+- Turn on the lint rule for floating promises {lint | eslint | floating}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -4330,6 +4365,13 @@ Topic: pw-network | Standard | id: q0100
 **Trap:** Editing the HAR and then re-recording with `update: true` the same day. The edits vanish silently.
 
 **Source:** https://playwright.dev/docs/mock
+
+**Key points:**
+- Open the body file and change the JSON or the embedded body text {json | response body | body file | embed}
+- Use it to build edge cases, like an empty list or a long name, without a backend change {edge case | empty list | long name | backend}
+- The edited file differs from the real API, so say so in the commit message {commit message | differ | stale | real api | live api}
+- Recording again with update true overwrites the edits {update | overwrit | vanish | re record | rebuild}
+- For a small patch on live data use page.route with route.fetch and fulfill {route fetch | page route | fulfill | patch}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
