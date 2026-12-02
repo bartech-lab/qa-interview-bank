@@ -347,6 +347,13 @@ Topic: agile | Standard | id: q0955
 
 **Source:** https://kanbanguides.org/english/
 
+**Key points:**
+- Kanban optimises the flow of value through a process {flow of value | optimis | optimiz}
+- Three practices: visualise the workflow, manage the items, improve it {visualis | visualiz | workflow | three practices}
+- A limit on work in progress stops overloading {wip | work in progress | work in process}
+- The team pulls new work only when there is capacity {pull new | pulls new | pulled | capacity | pull system}
+- No fixed iterations, no required roles, no required meetings {iteration | required role | no role | timebox}
+
 Verified: 2026-12-01
 
 ### What is a WIP limit, and why use one?
@@ -1355,6 +1362,13 @@ Topic: stakeholders | Standard | id: q1001
 
 **Source:** https://martinfowler.com/articles/agileOffshore.html
 
+**Key points:**
+- Write things down and be explicit {write down | write things down | written down | document | wiki | confluence | shared place}
+- Overlap on a few hours a day {overlap | core hours}
+- Record the context in tickets and merge requests {ticket | merge request | pull request | jira}
+- Use short async updates {async | asynchronous | short update}
+- Avoid idioms and check understanding {idiom | plain language | simple english | check understanding | confirm understanding}
+
 Verified: 2026-12-01
 
 ### How do you handle conflicting priorities from several stakeholders?
@@ -1496,6 +1510,14 @@ Topic: soft-skills | Standard | id: q1008
 **Trap:** Saying "more manual testing".
 
 **Source:** https://dora.dev/guides/dora-metrics/
+
+**Key points:**
+- Put checks where they are cheap, with small changes {cheap | small change | shift left | small batch}
+- Automated checks in the pipeline on every merge {pipeline | automated check | every merge | continuous integration}
+- A clear Definition of Done {definition of done | dod}
+- Standards enforced by tools, such as Playwright rules made into ESLint errors {eslint | lint | enforced by tools}
+- Fix flaky tests fast so red means something {flak | red means something | untrusted | trust the test}
+- Test risky changes more and trivial ones less {risk based | risky | riskier | trivial}
 
 Verified: 2026-12-01
 
