@@ -663,7 +663,7 @@ const ios = await remote({
   capabilities: {
     platformName: 'iOS',
     'appium:automationName': 'XCUITest',
-    'appium:platformVersion': '17.5',
+    'appium:platformVersion': '17.5', // example values: use a simulator from `xcrun simctl list devices`
     'appium:deviceName': 'iPhone 15',
     'appium:app': '/abs/path/App.app',
   },
