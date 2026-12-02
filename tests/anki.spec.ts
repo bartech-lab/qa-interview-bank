@@ -40,6 +40,7 @@ function parseRows(data: string): string[][] {
 }
 const decode = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&amp;/g, '&');
 const plain = (html: string) => decode(html.replace(/<[^>]*>/g, ''));
+const titleOf = (front: string) => plain(front.split('<p><b>')[0]);
 
 type Anki = { name: string; text: string; head: string[]; rows: string[][] };
 async function exportAnki(page: Page): Promise<Anki> {
@@ -270,7 +271,8 @@ for (const version of ['v0.4.0', 'v0.7.0']) {
     for (const r of old) {
       const today = byGuid.get(r[0]);
       expect(today, `${version}: GUID ${r[0]} is not in today's file`).toBeTruthy();
-      const was = plain(r[1]), now = plain(today![1]), newTitle = /^qib-q\d{4}$/.test(r[0]) ? RETITLED[r[0].slice(4)] : undefined;
+      // The title part of Front (docs/phase10-spec.md, FM117 rule 2): Front may add a Starter or What you receive part after it.
+      const was = titleOf(r[1]), now = titleOf(today![1]), newTitle = /^qib-q\d{4}$/.test(r[0]) ? RETITLED[r[0].slice(4)] : undefined;
       if (newTitle !== undefined && !was.startsWith(newTitle)) {
         retitled++;
         expect(now.startsWith(newTitle), `${version}: ${r[0]} does not carry its reviewed new title`).toBe(true);
