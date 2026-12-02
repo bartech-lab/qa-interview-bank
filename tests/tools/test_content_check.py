@@ -344,10 +344,11 @@ class KeyPoints(Base):
         return self.run_tool(p)
 
     def test_fm138_a_valid_block_passes_from_2_to_6_points_and_a_3_letter_term(self):
+        words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"]
         for n in (2, 6):
             with self.subTest(points=n):
-                pts = [(f"Point {i}", ["spoken"]) for i in range(n)]
-                code, out = self.run_one(kp_question("q9002", "Valid block?", "A spoken answer.", pts))
+                pts = [(f"Point {i}", [words[i]]) for i in range(n)]
+                code, out = self.run_one(kp_question("q9002", "Valid block?", "A spoken answer: " + " ".join(words) + ".", pts))
                 self.assertEqual(code, 0, out)
         code, out = self.run_one(kp_question("q9002", "Three letters?", "A spoken answer about dns.", [("Names", ["dns"]), CONTROL]))
         self.assertEqual(code, 0, out)
@@ -363,6 +364,8 @@ class KeyPoints(Base):
             "rule 2: a 2-letter term": kp_question("q9002", "Short term?", "A spoken answer about ab.", [CONTROL, ("Short", ["ab"])]),
             "rule 3: a point not in the answer": kp_question("q9002", "Missing point?", spoken, [CONTROL, ("Absent", ["zebra"])]),
             "rule 4: a point found in the title": kp_question("q9002", "Why does Playwright retry?", "A spoken answer about playwright.", [CONTROL, ("The tool", ["playwright"])]),
+            "rule 5: a term shared by two points": kp_question("q9002", "Shared term?", "A spoken answer about retries.", [("Retries", ["retr", "again"]), ("Retry count", ["count", "retr"])]),
+            "rule 5: a term found in another point's term": kp_question("q9002", "Nested term?", "A spoken answer about a timeout error.", [("Waits", ["timeout"]), ("The error", ["timeout error"])]),
         }
         for name, text in cases.items():
             with self.subTest(case=name):
@@ -372,6 +375,11 @@ class KeyPoints(Base):
                 self.assertNotIn("q9001", out)
                 if "after the Verified" not in name:   # the old Verified-last rule already fails that one, with its own message
                     self.assertRegex(out, r"(?i)key", "the message names the key points")
+
+    def test_fm138_rule_5_control_terms_that_share_only_a_word_start_in_the_text_pass(self):
+        # control for rule 5: `time limit` starts with the letters of `timeout`'s first word part, yet neither term is found in the other
+        code, out = self.run_one(kp_question("q9002", "Two ideas?", "A spoken answer about a timeout and a time limit.", [("Waits", ["timeout"]), ("Limit", ["time limit"])]))
+        self.assertEqual(code, 0, out)
 
     def test_fm138_the_title_rule_names_the_question_when_the_point_is_only_in_the_title(self):
         # control for rule 4: the same point, with a title that does not hold the term, passes

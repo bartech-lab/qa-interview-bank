@@ -72,8 +72,9 @@ Verified: 2026-11-30, Playwright 1.65.1
   - there are fewer than 2 or more than 6 points;
   - a term has fewer than 3 letters or digits;
   - no term of a point is found in the question's own answer;
-  - any term of a point is found in the question's title. Title words are no evidence: the learner has just read them.
-- Good terms are the words a learner who knows the idea would say: the API name and a plain word for it. Add both forms where they differ (`5 second | five second`, `behaviour | behavior`). Avoid words any answer contains (`default`, `use`, `list`) and prefixes that hit other words (`log` matches "login", `repo` matches "report"). Two points never share a term.
+  - any term of a point is found in the question's title. Title words are no evidence: the learner has just read them;
+  - two points share a term, or a term of one point is found in a term of another (`timeout` beside `timeout error`).
+- Good terms are the words a learner who knows the idea would say: the API name and a plain word for it. Add both forms where they differ (`5 second | five second`, `behaviour | behavior`). Avoid words any answer contains (`default`, `use`, `list`) and prefixes that hit other words (`log` matches "login", `repo` matches "report").
 - The full rules are in [docs/phase18-spec.md](docs/phase18-spec.md).
 
 ### Write for anyone

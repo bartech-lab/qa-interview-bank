@@ -89,7 +89,7 @@ def verified_problems(body: str, tools: dict) -> list[str]:
 
 
 def key_point_problems(title: str, body: str) -> list[str]:
-    """What is wrong with the question's key-points block (docs/phase18-spec.md, rules 1 to 4), or [] when it is fine or absent."""
+    """What is wrong with the question's key-points block (docs/phase18-spec.md, rules 1 to 5), or [] when it is fine or absent."""
     text, _ = build.split_verified(body.rstrip())
     text, lines = build.split_key_points(text)
     if re.search(r"^\*\*Key points:\*\*", text, re.M):
@@ -107,6 +107,8 @@ def key_point_problems(title: str, body: str) -> list[str]:
             out.append(f"key point {p['text']!r} is not found in its own answer")
         if any(build.term_found(t, head) for t in p["terms"]):
             out.append(f"key point {p['text']!r} is found in the title")
+    out += [f"key point {p['text']!r}: term {t!r} is found in term {u!r} of key point {o['text']!r}"
+            for p in points for o in points if o is not p for t in p["terms"] for u in o["terms"] if build.term_found(t, u)]
     return out
 
 

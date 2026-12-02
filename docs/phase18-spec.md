@@ -40,6 +40,7 @@ Content check rules (`tools/content_check.py`), each a failure:
 2. Fewer than 2 or more than 6 key points; a term shorter than 3 characters.
 3. A key point that is not found in its own question's answer text (the model answer must cover its own points).
 4. A key point that is found in the question's title (a term like `playwright` would mark every answer).
+5. Two key points that share a term, or a term of one point found in a term of another (`timeout` beside `timeout error`): one typed word would mark both points.
 
 ## Data
 
@@ -87,7 +88,7 @@ The terms are checked against the bank's own "How would you test" answers (secti
 | FM135b | Mock, a "How would you test a login page" question, typed "I would log in as a user with my personal data, in particular a valuable account, on Edge and Chrome, and see that the login works." | `0 of 5 touched` |
 | FM136 | Mock, a question whose title does not start with "How would you test" (for example "Why would you test X") | no `#mock-angles` |
 | FM137 | Build: a topic file with a key-points block | `md`, `q` and `verified` equal the same file without the block; `keyPoints` holds the points in order |
-| FM138 | Content check: each of rules 1 to 4 broken once (block after the Verified line, 1 point, a 2-letter term, a point not in the answer, a point found in the title) | one failure each, naming the question id |
+| FM138 | Content check: each of rules 1 to 5 broken once (block after the Verified line, 1 point, a 2-letter term, a point not in the answer, a point found in the title, a term shared by two points, a term found in another point's term) | one failure each, naming the question id |
 | FM139 | Typed text with HTML (`<img src=x onerror=alert(1)>`) | shown as text, no element made, no dialog |
 
 Breaks each test must fail on (one line each):
