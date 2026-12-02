@@ -1072,11 +1072,12 @@ pipeline {
   agent { docker { image 'mcr.microsoft.com/playwright:v1.65.1-noble' } }
   environment {
     CI = 'true'
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE = 'results/junit.xml'
     API_TOKEN = credentials('e2e-api-token')
   }
   stages {
     stage('Install') { steps { sh 'npm ci' } }
-    stage('Test')    { steps { sh 'npx playwright test' } }
+    stage('Test')    { steps { sh 'npx playwright test --reporter=junit,html' } }
   }
   post {
     always {
@@ -1090,6 +1091,7 @@ pipeline {
 2. `credentials()` injects a secret from the Jenkins credentials store as an environment variable, masked in logs.
 3. `post { always }` runs whatever the result, so reports and artifacts are kept when tests fail.
 4. `junit` shows the test results trend; `archiveArtifacts` stores the report.
+5. `--reporter=junit,html` with `PLAYWRIGHT_JUNIT_OUTPUT_FILE` writes the file `junit` reads. Without it, the build fails with "No test report files were found" even when every test passed.
 
 **Follow-ups:**
 - *Declarative or scripted?* Declarative: simpler structure with `post` and `stages`. Scripted Groovy only when I need loops or logic the declarative form cannot express.
@@ -1106,7 +1108,7 @@ pipeline {
 - credentials() injects secrets from the credentials store, masked in logs {credentials | secret | mask}
 - post always keeps the results and report even when tests fail {junit | archive | artifact | post always}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-02, Playwright 1.65.1
 
 ### What is the difference between a controller and an agent, and between freestyle jobs and pipelines in Jenkins?
 
