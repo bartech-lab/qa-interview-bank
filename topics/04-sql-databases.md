@@ -146,10 +146,10 @@ Behaviour over time: PostgreSQL never refreshes a materialized view on its own. 
 **Source:** https://www.postgresql.org/docs/16/rules-materializedviews.html and https://www.postgresql.org/docs/16/sql-refreshmaterializedview.html
 
 **Key points:**
-- A view is a saved query that stores no data and always runs live {saved query | stored query | no data | stores nothing}
-- A materialized view stores the query result on disk, so reads are fast {store the result | stores the result | stores results | store results | disk}
-- Materialized view data goes stale until it is refreshed {refresh | stale | out of date}
-- A view is not faster; only a materialized view saves work by storing results {saves work | not faster | no faster | cache}
+- A view is a saved query that stores no data and always runs live {saved query | stored query | stores no data | stores nothing | no data | virtual | always current | up to date | every time}
+- A materialized view stores the query result on disk, so reads are fast {disk | stores the result | store the result | stored result | cache | precomput | pre comput | snapshot | physical | persist}
+- Its data is stale until someone refreshes it {stale | refresh | old data | outdated | out of date | slightly old | frozen | cron | schedule}
+- A view is not faster; only a materialized view saves work by storing results {not faster | no faster | isn t faster | doesn t make | does not make | doesn t speed | does not speed | same cost | inline | expand | saves work}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -324,11 +324,10 @@ GROUP BY c.id, c.name ORDER BY c.id;
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
 **Key points:**
-- Normalization stores each fact in one place, so a change happens once {normalis | normaliz | one place | single source | source of truth}
-- A flat wide table repeats customer data and causes update, insert and delete anomalies {anomal | repeat | duplicat | inconsisten}
-- Foreign keys stop orders pointing at customers who do not exist {foreign key | orphan | not exist}
-- The cost of smaller tables is more JOINs on reads {join | slower read}
-- Denormalization copies data back on purpose for read-heavy systems {denormalis | denormaliz | star schema | read heavy | on purpose}
+- Normalization stores each fact in one place, so a change happens once {normaliz | normalis | one place | single source | one source | redundan | duplicat | repeat | once | copies}
+- A flat table with repeated data lets copies disagree and causes anomalies {anomal | inconsisten | disagree | out of sync | contradict | mismatch | two emails | different value}
+- Foreign keys let the database protect the data, for example no order without a customer {foreign key | constraint | orphan | integrity | referential | protect | does not exist | nonexistent}
+- The cost is more joins on reads, which is why read-heavy systems denormalize {denormaliz | denormalis | more joins | extra joins | slower read | slower | star schema | read heavy | read performance}
 
 Verified: 2026-11-30
 
@@ -670,12 +669,12 @@ MySQL differences: MySQL has no `FULL JOIN`. Emulate it with a `LEFT JOIN` plus 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
 **Key points:**
-- INNER JOIN keeps only rows that match {inner | only rows that match | only matching}
-- LEFT JOIN keeps every row of the left table with NULL where nothing matches, RIGHT JOIN is the mirror {left join | left table | right join | mirror}
-- FULL JOIN keeps unmatched rows from both tables {full join | full outer | unmatched rows from both | all rows from both}
-- CROSS JOIN pairs every row with every row {cross join | cartesian | all combinations | row with every row}
-- A self join joins a table to itself {self join | table to itself | referred}
-- LEFT JOIN plus IS NULL finds rows with no match {anti join | is null | no match | not exists}
+- INNER JOIN keeps only rows that match on both sides {inner | both sides | match on both | only match | matching rows | intersection}
+- LEFT JOIN keeps every left row with NULL on the right; RIGHT JOIN is the mirror image {left join | right join | left outer | right outer | mirror | null on the right | left table | every row of the left}
+- FULL JOIN keeps unmatched rows from both sides {full join | full outer | union | all rows from both | unmatched from both}
+- CROSS JOIN pairs every row with every row {cartesian | pairs every row | every row with every | all combinations | every combination | all possible | cross product}
+- A self join joins a table to itself {self join | itself | referred | hierarchy}
+- LEFT JOIN plus IS NULL finds rows with no match {is null | anti join | not exists | no match | with no orders | missing}
 
 Verified: 2026-11-30
 
@@ -1801,11 +1800,11 @@ How a tester finds it: turn on statement logging (`log_statement = 'all'` in a t
 **Source:** https://www.postgresql.org/docs/16/runtime-config-logging.html
 
 **Key points:**
-- One query for the list, then one more for each item {one per | each item | each customer | per item | 101 quer | extra quer}
-- It often comes from an ORM loading related rows lazily {orm | lazy | lazily | hibernate}
-- The fix is one join, or a second query with IN and all ids {join | in clause | batch | eager | all ids | prefetch | preload}
-- Find it by logging statements and counting them for one page load {logging | log statement | log the quer | pg stat statements | query count | statement count | count the quer | count quer}
-- Each query is fast, but the total adds up and grows with the data {adds up | add up | grows with | many small | each quer}
+- One query for the list, then one more for each item {each item | every item | per item | each row | per row | every row | each record | for each | loop | 101 | additional | one more}
+- It often comes from an ORM that loads related rows lazily {orm | lazy | lazi | hibernate | sequelize | active record | entity framework | prisma}
+- The fix is a join, or two queries with IN and all ids {join | eager | batch | preload | prefetch | in clause | all ids | all the ids}
+- Find it by logging statements and counting them for one page load {logging | logged | log statement | statement logging | pg stat statements | count statements | counting statements | count the statements | profil | sql log}
+- Each one is fast, but the total adds up and grows with the data {grow | adds up | add up | scale | cumulative | accumulat | slow overall | overall slow | individually fast | each one is fast}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2135,10 +2134,10 @@ MySQL: `DECIMAL(10,2)`, `BIGINT UNSIGNED AUTO_INCREMENT`, `DATETIME` or `TIMESTA
 **Source:** https://www.postgresql.org/docs/16/datatype-numeric.html
 
 **Key points:**
-- Money: numeric or decimal with fixed scale, or integer cents {numeric | decimal | cents}
-- Never float for money, binary floating point is inexact {float | floating point | binary floating}
-- Ids: integer or bigint with identity, or uuid {bigint | uuid | identity | auto increment | serial}
-- Points in time: timestamptz, stored as UTC {timestamptz | utc | time zone}
+- Money: numeric or decimal with a fixed scale, or integer cents {numeric | decimal | cents | fixed scale | smallest unit}
+- Never float for money: binary floating point cannot store 0.1 exactly {float | rounding | precision | inexact | imprecise | binary}
+- Ids: integer or bigint with an identity column, or uuid {bigint | integer | uuid | identity | serial | auto increment | sequence}
+- Points in time: timestamptz, stored as UTC {timestamptz | utc | with time zone | with timezone | timezone aware | time zone aware}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3056,9 +3055,8 @@ ORDER BY ordered_at;
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
 **Key points:**
-- Use a half-open range: on or after 1 March and strictly before 1 April {half open | exclu | upper bound | next month | april}
-- BETWEEN is inclusive at the top, so it loses orders after midnight on the last day {between | inclusive | midnight}
-- Wrapping the column in a function or cast blocks the index {index | extract | cast}
+- Half-open range: from the first of March up to, not including, 1 April {half open | exclusive | range | april | less than}
+- BETWEEN is inclusive at the top, so it loses orders after midnight on the last day {midnight | last day | 31 march | upper bound | inclusive upper | inclusive end}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3115,9 +3113,9 @@ ORDER BY customer_id;
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
 **Key points:**
-- UNION removes duplicates {duplicate removal | removes duplicate | remove duplicate | removing duplicate | dedup | distinct | unique}
-- UNION ALL keeps the repeats {repeat | keeps duplicate | keep duplicate | keeps every row | includes duplicate}
-- The row counts differ: 4 customers against 7 rows {4 customer | four customer | 7 row | seven row | 4 vs 7 | 4 versus 7 | 4 and 7 | sum of the two}
+- UNION removes duplicates {duplicate | distinct | dedup | unique | de dup | single copy}
+- UNION ALL keeps the repeats {keep | kept | repeat | faster | quicker | all row | every row | not remov | no remov | without remov}
+- The row counts differ: 4 customers against 7 rows {seven | 7 row | four | 4 row}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3339,9 +3337,9 @@ SELECT (SELECT COUNT(*) FROM orders) AS orders, (SELECT COUNT(*) FROM order_item
 **Source:** https://www.postgresql.org/docs/16/tutorial-fk.html
 
 **Key points:**
-- Deleting the order also deletes its items through ON DELETE CASCADE {item | child row | on delete | related row | dependent}
-- Inside the transaction the counts go down {count drop | counts drop | go down | goes down | decreas | fewer | nine order | 9 order}
-- After ROLLBACK the counts are back {rollback | roll back | restor | revert}
+- Deleting the order also deletes its items, through the foreign key {item | child | foreign key | on delete | related | dependen | linked row}
+- Inside the transaction the counts go down {count | drop | fewer | decreas | reduc | lower | go down | goes down | gone | smaller | shrink}
+- After ROLLBACK the counts are back {rollback | roll back | restor | revert | original | come back | comes back}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3377,9 +3375,10 @@ ORDER BY i.id;
 **Source:** https://www.postgresql.org/docs/16/sql-select.html
 
 **Key points:**
-- Filter by the unique email {unique email | email}
-- Take the newest timestamp {timestamp | latest | most recent | max ordered | ordered at}
-- Assert on the details, not only the count {assert | sku | quantity | quantities}
+- Filter by the unique email {email | unique | identif}
+- Take the newest timestamp {latest | recent | last order | max | timestamp | descending | limit 1 | top 1}
+- Join the items {join | line item | order line}
+- Assert on the details, not only the count {status | quantity | sku | detail | field | column | not only | not just | more than count | content}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3476,12 +3475,12 @@ SELECT id, COUNT(*) FROM orders GROUP BY id HAVING COUNT(*) > 1;
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
 **Key points:**
-- ETL: extract, then load, versus ELT {elt}
-- Transformation rules give expected values on known inputs {transformation rule | known input | expected value | hand calculated | edge case}
-- Completeness: row counts in source and target {row count | completeness | record count}
-- Reconcile with aggregates and checksums {reconcil | aggregat | checksum | row diff | full diff}
-- Rerun to prove idempotency {idempot | rerun | re run | run twice | run it twice}
-- Integrity in the target: orphans, duplicates, NOT NULL {orphan | primary key | duplicate | not null}
+- ETL means extract, transform, load {extract | transform | load}
+- Completeness: row counts in source and target {count | complet | missing | lost | source and target}
+- Transformation rules give expected values on known inputs {expected | known input | edge case | mapping | business rule | hand calculat | boundary}
+- Reconcile with checksums, aggregates and EXCEPT {checksum | aggregat | reconcil | except}
+- Integrity in the target: orphans, keys, NOT NULL {orphan | primary key | not null | integrity | referential | foreign key | duplicate key | duplicate row | duplicate record}
+- Rerun to prove idempotency {idempoten | rerun | re run | run twice | twice | second run | restart}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3580,11 +3579,11 @@ Topic: data-testing | Standard | id: q0496
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
 **Key points:**
-- Use a small fixed input file with known edge cases {fixed input | input file | known input | fixture | edge case}
-- Fix the clock instead of the system time {clock | fixed now | system time | freeze time | frozen time}
-- Start every run with a fresh empty target {fresh | empty target | clean target | clean slate}
-- Compare with an expected file in a defined order, never database order {order by | defined order | same order | sort | ordering}
-- Run the same input twice; the second run changes nothing {twice | idempoten | second run | run again}
+- Use a small fixed input file with known edge cases {fixture | same input | known input | static | seed | controlled input | edge case | small input | input file | fixed input | fixed file | fixed dataset}
+- Fix the clock instead of the system time {clock | freez | frozen | fake time | mock time | fixed time | fixed now | fixed date | fixed timestamp | system time | current time | current date | timestamp}
+- Start every run with a fresh empty target {fresh | empty | clean | reset | teardown | tear down | wipe | scratch | blank | isolat | truncat | initial state | known state}
+- Compare the output with an expected file in a defined order {order | sort | expected file | expected output | expected result | golden | baseline | compar}
+- Run the same input twice; the second run changes nothing {idempot | twice | second run | run it again | run again | rerun | re run | two times}
 
 Verified: 2026-11-30
 
