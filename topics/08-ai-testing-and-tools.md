@@ -112,6 +112,12 @@ The output is a test that failed once on purpose, passes repeatedly, and has a r
 
 **Source:** https://stryker-mutator.io/docs/
 
+**Key points:**
+- Read the test as a reviewer against the requirement, not against what the code happens to do {requirement | reviewer | what the code happens to do | against the implementation}
+- Watch it fail: a small mutation must make it go red for the right reason {mutation | mutant | stryker | go red | right reason | watch it fail | see it fail | fail first | seen fail}
+- Run it many times to catch flakiness {flak | repeat | many times | 20 times}
+- Check locators and waits against the rules {locator | hard wait | sleep | waitfortimeout}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does AI usually get wrong in tests?
@@ -1271,6 +1277,13 @@ Topic: ai-tools | Standard | id: q0835
 
 **Source:** https://docs.coderabbit.ai/
 
+**Key points:**
+- Read the tests and the description of intent first, not top to bottom {read the tests | intent | descript}
+- Focus on the risky places: boundaries, error paths, permissions, data access {risky | risk | boundar | error path | permission | data access}
+- Run the tests and a deliberate break {run the tests | deliberate | mutation | break it}
+- Ask for smaller changes when the diff is too big {small | split | too big | too large | diff}
+- If you cannot explain a piece, it does not merge {explain | doesn t merge | does not merge | won t merge | can not explain | cannot explain}
+
 Verified: 2026-11-30
 
 ### How do you use AI to generate test data, and what do you check?
@@ -1344,6 +1357,14 @@ Topic: ai-tools | Standard | id: q0839
 **Trap:** Defensiveness, or agreeing with no reservations.
 
 **Source:** https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+
+**Key points:**
+- Writing the code of a test is the cheap part {cheap | easy part | boilerplate}
+- Decide what to test by risk {risk | prioriti}
+- Define the expected result {expected result | expected | oracle}
+- Prove a test can fail, against planted bugs {can fail | planted | mutation | prove}
+- Keep the suite trustworthy: AI suites grow fast and assert little {trust | weak assertion | no assertion | assertion | grows | maintain}
+- The work shifts to specification, review and verification {specification | verif | review | shift}
 
 Verified: 2026-11-30
 
