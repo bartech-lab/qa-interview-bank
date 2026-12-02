@@ -1147,6 +1147,12 @@ void raw; void unsafe; void safe;
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-
 
+**Key points:**
+- The non-null mark adds no runtime check, so a wrong guess crashes later {runtime check | no check | crash | fails later}
+- It only tells the compiler the value is not null or undefined {undefined | not null | removes null | remove null | strips null}
+- Acceptable only where a failure is loud anyway, such as an environment variable set by the CI {env | process env | base url}
+- Prefer a small helper that throws a clear message {helper | throw | clear message | clear error | custom error}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What does `strict` mode turn on, and why use it?
@@ -2579,6 +2585,13 @@ test('orders have unique ids', async ({ request }) => {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
 
+**Key points:**
+- An array is an ordered list that allows duplicates and is accessed by index {by index | index | ordered list | allows duplicate}
+- A Set holds only unique values {unique | no duplicate | ignores a duplicate | drops duplicate | deduplic}
+- Set membership checks are close to constant time, while array includes scans every item {array includes | set has | constant time | membership | scans every | linear scan | big collection | large collection}
+- Both keep insertion order: push and add put a new value at the end {insertion order | at the end | push | append}
+- Sort with a comparator, because without one it compares as strings; sort mutates and toSorted does not; spread a Set into an array first {comparator | tosorted | mutat | spread | as strings | compare function}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### What is a constructor?
@@ -3631,6 +3644,13 @@ Topic: oop-patterns | Standard | id: q0255
 - *Two identical assertions in one test?* If they bracket a state change, they are a pair, not a duplicate. Keep both.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Repetition is acceptable in tests, because a reader must understand one test without opening many helpers {repeat | repetition | duplicat}
+- Extract repeated setup and low-level actions into helpers, page objects and fixtures {helper | page object | fixture | extract}
+- Keep the steps and assertions that show intent visible, and do not hide them in a shared function {hide | hiding | hidden | intent | contract}
+- This style is called DAMP: descriptive and meaningful phrases {damp | descriptive and meaningful}
+- A bad abstraction costs more than duplication, such as a helper with many flags {bad abstraction | wrong abstraction | flag}
 
 Verified: 2026-11-30
 
@@ -4924,6 +4944,11 @@ Output: `1 2 10 3 20`.
 **Trap:** Saying the two counters share `n`, or that `n` resets on each call. Each `makeCounter` call creates a new scope, and the returned function keeps its own `n` alive.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures
+
+**Key points:**
+- The two counters do not share state {not share | don t share | separate | independent | own copy}
+- Each call to makeCounter creates a new scope with its own n {makecounter | each call | every call | new scope | own scope}
+- The calls run left to right and give 1 2 10 3 20 {left to right | 1 2 10 3 20 | 2 10 3 20}
 
 Verified: 2026-11-30
 
