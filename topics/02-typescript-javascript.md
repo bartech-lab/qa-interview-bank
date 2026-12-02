@@ -360,6 +360,13 @@ const admin = buildUser({ role: 'admin' });
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html
 
+**Key points:**
+- Small generic types TypeScript ships that turn one type into another so I do not rewrite it {rewrite | one type into another | transform}
+- Partial for test data overrides {partial}
+- Pick and Omit take or drop fields {pick | omit}
+- ReturnType reuses a function's types {return type}
+- Unwrap a Promise to its result type {awaited | unwrap}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What does `Partial<T>` do, and how would you implement it yourself?
@@ -865,6 +872,13 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
 
+**Key points:**
+- Describe the data with an object type or interface: field names and kinds {interface | object type | field name}
+- A factory function returns a valid object by default {factory | builder | valid object}
+- Take Partial of the type as overrides so each test states one field {partial | override}
+- Generate values that must be unique, such as an email {unique | uuid | random | collision}
+- Keep field types broad, because I need to send invalid values too {broad | loose | wide type | plain string | plain number | send invalid}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should the types of your test data implement business rules, for example a value from 0 to 18?
@@ -1068,6 +1082,13 @@ annotated.stage;    // typed as Env, no error, even though it does not exist
 
 **Source:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator
 
+**Key points:**
+- It checks the value fits the type but keeps the more specific type TypeScript inferred {infer | specific | exact | literal}
+- A plain annotation widens the value to the declared type, so the exact keys are lost {widen | wider | lose | lost}
+- A wrong or misspelled field is still an error {wrong field | typo | misspell | invalid field | error}
+- Because the precise type is kept, autocomplete knows which keys exist {autocomplet | auto complet | intellisense}
+- Unlike `as`, which overrides the checker, it adds a check {overrid | assertion | cast}
+
 Verified: 2026-11-30, TypeScript 7.0.2
 
 ### What are optional chaining `?.` and nullish coalescing `??`? How is `??` different from `||`?
@@ -1108,6 +1129,11 @@ function run(cb?: () => void, list?: number[]): number | undefined {
 **Trap:** answering that `??` is "a better `||`". They differ on purpose. Pick by the values you want to keep.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing
+
+**Key points:**
+- `?.` reads the property only if the value exists, and does not throw {throw | crash | short circuit | safe access}
+- `??` gives the fallback only for null or undefined {fallback | null or undefined | undefined or null | null undefined}
+- `||` replaces every falsy value, so a legitimate zero gets replaced {falsy | falsey | zero | empty string | legitimate}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -1242,6 +1268,13 @@ Topic: ts-core | Standard | id: q0197
 **Trap:** adding `"types"` entries by trial and error. Since 6.0 the default is empty, so an omitted `node` entry makes `process` and `Buffer` disappear.
 
 **Source:** https://www.typescriptlang.org/tsconfig/
+
+**Key points:**
+- `module` and `moduleResolution` set how imports resolve: nodenext for Node, bundler for bundled apps {nodenext | node next | bundler | moduleresolution | module resolution}
+- `strict` is on {strict}
+- `noEmit`, because the tests run through Playwright and not compiled output {noemit | no emit | emit}
+- `paths` aliases imports {paths | alias | path mapping}
+- `types` lists the global typings, such as node {typings | global type | types node}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -2026,6 +2059,12 @@ Run it and the second line throws `ReferenceError: Cannot access 'sub' before in
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Hoisting
 
+**Key points:**
+- The engine registers names in their scope before the code runs {scope | creation phase | registers | before running}
+- Function declarations are fully hoisted, so you can call them above the definition {function declar | above the definition | above its definition | before the definition}
+- `var` is hoisted as undefined {var undefined | undefined}
+- `let`, `const` and `class` sit in the temporal dead zone until their line runs {temporal dead zone | tdz | dead zone | before initiali | referenceerror | reference error}
+
 Verified: 2026-11-30
 
 ### What is a closure? Where do you see it in test code?
@@ -2703,6 +2742,13 @@ export function remember(id: number): void {
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management
 
+**Key points:**
+- The engine frees objects that can no longer be reached from a root {unreach | reachab | mark and sweep | no longer referenc | unused}
+- Leaks come from a reference you forgot: growing cache or global array, listeners never removed, timers never cleared, closures {forgot | event listener | removeeventlistener | never removed | never cleared | global array | closure}
+- Fixes: bound the cache, WeakMap, remove listeners, clear intervals {weak map | clear interval | clear timer | bound the cache | remove listener}
+- Find it by comparing heap snapshots in DevTools with node --inspect {heap snapshot | devtools | dev tools | inspect}
+- In a test suite a leak shows as a worker that gets slower or runs out of memory {slower | out of memory | worker | many tests}
+
 Verified: 2026-11-30
 
 ## Async, Promises and the event loop (js-async)
@@ -3100,6 +3146,12 @@ test('adds an item to the cart', async ({ page }) => {
 
 **Source:** https://typescript-eslint.io/rules/no-floating-promises/
 
+**Key points:**
+- The call returns a promise nobody waits for, so the test moves on while the browser is still busy {not awaited | without await | missing await | nobody waits | next line}
+- The result is a flaky test or a false pass {flak | false pass | pass silently | passes silently | timing}
+- An assertion without await is the worst case: nothing waits for its result {assertion without | expect locator | nothing waits | never checked | not checked}
+- Catch it with lint rules such as no-floating-promises so it fails in review {eslint | lint | floating promise | missing playwright await}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why does `forEach` with an async callback not work as expected?
@@ -3230,6 +3282,12 @@ test('saves the order and gets a 201', async ({ page }) => {
 **Trap:** awaiting the click and then calling `waitForResponse`. It is a race that passes locally and fails on slow CI.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-response
+
+**Key points:**
+- Create the wait promise and the action together in one Promise.all so the listener exists before the click {promise all | same tick | listener | before the click}
+- If you await the click first, the response may already have come and the wait hangs {already have come | already came | already arrived | already happened | hang | race | misses the response | miss the response}
+- The same holds for popup, download and file chooser events {popup | pop up | download | file chooser | wait for event}
+- Alternative: store the promise first, click, then await it {store the promise | response promise | promise first | save the promise}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -3473,6 +3531,13 @@ new ConsoleReporter().report(String(client.calls));
 - *`private` vs `#private`?* `private` is checked only by the compiler and visible at runtime. `#private` is enforced by JavaScript itself.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
+
+**Key points:**
+- readonly allows assignment only in the constructor {only in the constructor | assigned in the constructor | reassign | cannot be changed | constructor}
+- private and protected limit access in the type system; #field is a real runtime private {public | private | protected | runtime private | compile time | compiler}
+- Abstract classes cannot be instantiated and force subclasses to implement methods {instantiat | subclass | must implement | force}
+- implements makes a class promise to match an interface {interface | contract | promise to match}
+- A constructor parameter with a modifier declares and assigns a field in one go {parameter propert | declares and assigns | declare and assign | one go | shorthand}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4364,6 +4429,13 @@ Topic: react-frontend | Standard | id: q0275
 
 **Source:** https://playwright.dev/docs/actionability
 
+**Key points:**
+- Use locators that look the element up again, not saved element handles {locator | element handle | saved handle | detached | stale}
+- Web-first assertions that retry, not sleeps or fixed waits {web first | retry | retries | retrying | sleep | wait for timeout | fixed delay}
+- Wait for the state the user waits for {user waits | what the user sees | user sees | visible state | user would wait}
+- React side effects: StrictMode double render, exit animations covering a control, fetch on mount {strictmode | strict mode | double render | overlay | animation | fetch on mount}
+- Accessible names keep locating stable; fix missing ones in the product {accessible name | aria | getbyrole | by role | accessibility}
+
 Verified: 2026-11-30, Playwright 1.65.1, React 19.3.1
 
 ### What is React Testing Library, and how does it differ from Playwright?
@@ -4984,6 +5056,13 @@ Output, one per line: `A`, `first start`, `second`, `B`, `first end`, `then 1`, 
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
 
+**Key points:**
+- Synchronous lines run first, an async function runs until its first await {sync | first await | until await | main thread}
+- Microtasks run in queue order after the synchronous code {microtask | micro task | promise job | queue order | job queue}
+- The continuation of first was queued before the then callbacks, so first end comes first {continuation | queued before | await queued | resumes | resumed | after the await}
+- then 1 and then 2 follow {then 1 | then one | then 2 | then two | then callback}
+- The timeout is a macrotask and runs last {macrotask | macro task | timer | timeout | set timeout}
+
 Verified: 2026-11-30
 
 ### Task 8: What does this print? (`allSettled`, `all`, `race`)
@@ -5145,6 +5224,11 @@ Output: `[ 1, 2, 3 ] [ 'a', 'b' ]`.
 **Trap:** Writing `items.filter((x, i) => items.indexOf(x) === i)`. It works but is quadratic. Another wrong belief is that a `Set` removes objects with equal content. It compares references.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
+
+**Key points:**
+- A Set keeps unique values {use a set | using a set | new set | set keeps | spread | unique values | dedup}
+- The generic T keeps the item type, so the result is number[] {generic t | type parameter | type param | element type | item type | number array | infer}
+- For objects a Set compares references, so equal-looking objects both stay {reference | identity | equal looking | equal content | same content | by value}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -5335,6 +5419,11 @@ Output: `[ 2, 1 ]` for `[1, 2, 3, 2, 1, 4, 2]`.
 **Trap:** Using nested loops or `includes` on an array. It is quadratic. Without the second set, a value seen three times is returned twice.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
+
+**Key points:**
+- Two sets: seen and dupes {two sets | 2 sets | seen | dupes | second set | another set | extra set}
+- One pass, linear time {one pass | single pass | 1 pass | linear | one loop | single loop}
+- A nested loop would be quadratic {quadratic | nested | n squared | squared | brute force}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
