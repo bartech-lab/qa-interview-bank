@@ -669,6 +669,14 @@ MySQL differences: MySQL has no `FULL JOIN`. Emulate it with a `LEFT JOIN` plus 
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
 
+**Key points:**
+- INNER JOIN keeps only rows that match {inner | only rows that match | only matching}
+- LEFT JOIN keeps every row of the left table with NULL where nothing matches, RIGHT JOIN is the mirror {left join | left table | right join | mirror}
+- FULL JOIN keeps unmatched rows from both tables {full join | full outer | unmatched rows from both | all rows from both}
+- CROSS JOIN pairs every row with every row {cross join | cartesian | all combinations | row with every row}
+- A self join joins a table to itself {self join | table to itself | referred}
+- LEFT JOIN plus IS NULL finds rows with no match {anti join | is null | no match | not exists}
+
 Verified: 2026-11-30
 
 ### What is the difference between a condition in ON and in WHERE on a LEFT JOIN?
@@ -841,6 +849,12 @@ Note `COUNT(o.id)` and not `COUNT(*)`: with the `LEFT JOIN`, `COUNT(*)` gives 1 
 **Trap:** Using `COUNT(*)` after a `LEFT JOIN` and reporting 1 order for a customer with none.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+**Key points:**
+- Every column in the SELECT list must be in the grouping or inside an aggregate function {aggregat | select list | every column}
+- There is one row per group, so an ungrouped column has many possible values and the database cannot pick one {one row per | many value | many possible | which value | ambiguous}
+- Grouping by the primary key also allows the other columns of that table {primary key | functional dependen | determined by}
+- Old MySQL accepted the bad query, and ONLY_FULL_GROUP_BY is on since 5.7 {only full group by | mysql | arbitrary value}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1491,6 +1505,12 @@ MySQL InnoDB: Repeatable Read is the default, and it uses next-key locks to bloc
 
 **Source:** https://www.postgresql.org/docs/16/transaction-iso.html and https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
 
+**Key points:**
+- Read Uncommitted allows dirty reads of uncommitted data {dirty read | read uncommitted | uncommitted}
+- Read Committed allows non-repeatable reads: the same row read twice differs {non repeatable | read committed | same row twice}
+- Repeatable Read prevents that, and the standard still allows phantom reads of new rows {phantom | new row}
+- Serializable behaves as if transactions ran one after another {serializab | one after another | sequentially | one by one}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What kinds of locks exist, and what is a deadlock?
@@ -1811,6 +1831,12 @@ In application code the driver does this for you: pass values as parameters, nev
 **Trap:** Believing that escaping quotes by hand is as good as parameters.
 
 **Source:** https://www.postgresql.org/docs/16/sql-prepare.html
+
+**Key points:**
+- The SQL text and the values are kept apart, so the value is never parsed as SQL {placeholder | bind | never parsed | values apart | prepared}
+- It is the main defense against SQL injection {injection | defense | defence}
+- The database can reuse the parsed query {reuse | reuses | parsed query | parse once}
+- Gluing strings together with user input is the dangerous way {concatenat | gluing | glue | string building | build the sql}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2870,6 +2896,12 @@ SELECT month, revenue FROM monthly ORDER BY month;
 
 **Source:** https://www.postgresql.org/docs/16/functions-datetime.html
 
+**Key points:**
+- Cut the timestamp to the month with date_trunc {date trunc | trunc | date format}
+- Sum the item totals, quantity times unit price {sum item | sum of | unit price | item total | line total | quantity}
+- Group by month, not by the full timestamp {group by month | grouped by month | grouping by month | group by the month | group by 1 | by month | per month}
+- A CTE keeps the query readable {cte | common table expression | with clause}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 13: Running total of Anna's orders (customer 1).
@@ -3479,6 +3511,14 @@ Tools that run such checks declaratively: dbt tests (`unique`, `not_null`, `acce
 **Trap:** Checks that never fail. Run each one once on data with a planted violation.
 
 **Source:** https://docs.greatexpectations.io/docs/home/
+
+**Key points:**
+- Completeness: no unexpected nulls or missing rows {completeness | null | missing row | missing value}
+- Uniqueness: no duplicate keys {uniqueness | unique | duplicate}
+- Validity: values in an allowed set, range or format {validity | valid value | valid range | valid format | allowed value | accepted value | correct format}
+- Consistency: the same fact agrees across tables {consistency | consistent | across table | referential | relationship}
+- Freshness: the data is recent enough {freshness | fresh | stale | recent}
+- Accuracy: it matches the real source {accuracy | accurate | real source | matches the source}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
