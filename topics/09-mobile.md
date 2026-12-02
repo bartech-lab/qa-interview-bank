@@ -241,6 +241,14 @@ Topic: mobile-general | Standard | id: q0848
 
 **Source:** https://developer.android.com/training/app-links
 
+**Key points:**
+- Cover states: installed or not, running or killed, logged in or out {installed | killed | cold start | logged out | logged in}
+- Check the target screen is the right one {screen | destination}
+- Try bad or expired links {expired | invalid | bad link | malformed | broken}
+- Automate with Appium and its deepLink method {appium | deeplink | executescript}
+- Another user's object is an access control check, with no data leak {another user | access control | data leak | other user}
+- Know the link types: custom scheme, verified links, intent filters {verified | custom scheme | intent filter | assetlinks | disambiguation}
+
 Verified: 2026-12-01
 
 ### How do you test offline mode and bad network conditions?
@@ -265,6 +273,14 @@ Topic: mobile-general | Standard | id: q0849
 **Trap:** Testing "no internet" with the airplane switch and nothing else. The nasty cases are slow, flaky and mid-request.
 
 **Source:** https://github.com/appium/appium-uiautomator2-driver/blob/master/docs/reference/execute-methods.md
+
+**Key points:**
+- No connection at all: switch it off, airplane mode {airplane | no internet | no connection | disconnect | turn off | switch off}
+- Slow or flaky connection, throttled {slow | flak | throttl | edge | unstable}
+- Connection lost in the middle of a request {mid request | middle of a request | handover | timeout}
+- No duplicates after it returns, and data syncs {duplicate | double submit | sync | retr}
+- Clear state, keep what the user typed, no data loss {typed | data loss | clear state | visible}
+- Tools: proxy such as Charles, emulator, Appium {charles | proxy | appium | emulator}
 
 Verified: 2026-12-01
 
@@ -420,6 +436,14 @@ Topic: mobile-general | Standard | id: q0854
 **Trap:** Blaming the tool ("Appium is flaky"). Most flakiness is a missing wait condition or shared state.
 
 **Source:** https://martinfowler.com/bliki/TestPyramid.html
+
+**Key points:**
+- Slow: app install and boot {slow | app install | boot}
+- Flaky: timing, animations, system dialogs {flak | timing | animation | system dialog | race}
+- Locators need accessibility identifiers {accessibility | locator | identifier | selector}
+- Environment and state: OS updates, shared accounts, reset per run {environment | os update | shared account | reset state}
+- Push checks down to API and unit level, keep E2E small {api | unit | pyramid | small}
+- Wait on conditions, not sleeps {explicit wait | wait for | wait on | condition | sleep}
 
 Verified: 2026-12-01
 
