@@ -46,6 +46,24 @@ class Blocks(unittest.TestCase):
             "02-x:q9001:0": ("ts", True), "02-x:q9001:1": ("tsx", False), "02-x:q9001:2": ("ts", False)})
 
 
+class Layout(unittest.TestCase):
+    def test_one_folder_per_answer_with_named_paths_overrides_and_copied_blocks(self):
+        blocks = {
+            "01-x:q1:0": ("ts", "// pages/login.page.ts\nexport class A {}\n", False),
+            "01-x:q1:1": ("ts", "// pages/login.page.ts\nexport class B {}\n", False),
+            "01-x:q1:2": ("ts", "import './price';\n", False),
+            "01-x:q2:0": ("tsx", "await page.goto('/');\n", True),
+        }
+        got = types_check.layout(blocks, paths={"01-x:q1:2": "tests/a.spec.ts"},
+                                 extra={"01-x:q2": {"Copy.ts": "block:01-x:q1:0", "db.ts": "stand-in\n"}})
+        self.assertEqual({p: k for p, (k, _) in got.items()}, {
+            "01-x_q1/pages/login.page.ts": "01-x:q1:0", "01-x_q1/b1.ts": "01-x:q1:1",
+            "01-x_q1/tests/a.spec.ts": "01-x:q1:2", "01-x_q2/b0.tsx": "01-x:q2:0",
+            "01-x_q2/Copy.ts": None, "01-x_q2/db.ts": None})
+        self.assertEqual(got["01-x_q2/Copy.ts"][1], blocks["01-x:q1:0"][1])
+        self.assertTrue(got["01-x_q2/b0.tsx"][1].startswith(types_check.PRELUDE))
+
+
 class Judge(unittest.TestCase):
     def judge(self, errors, expected=None, fragments=frozenset()):
         return types_check.judge({"a", "b"}, errors, fragments, expected or {})

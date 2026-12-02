@@ -3,7 +3,8 @@
 
 It is a type check, not a run (tools/example_check.py runs the examples of topics/13-live-coding.md). Each ```ts or
 ```tsx block outside a Starter goes into .example-check-types/ (git-ignored, inside the repository so the files find
-its packages). TypeScript then checks them all in strict mode.
+its packages), one folder per answer, so a block can import another block of the same answer (see PATHS and
+EXTRA_FILES). TypeScript then checks them all in strict mode.
 - A block with an `import` or a `declare global` line is checked as it is.
 - A fragment (no import) gets PRELUDE in front: the Playwright imports and the fixtures `page`, `context`, `request`,
   `browser` and `testInfo`. A fragment with a `...` line stands for elided code and is not checked.
@@ -50,14 +51,52 @@ EXPECTED = {
     "01-playwright:q0088:1": "the same buggy page object in the Full process",
     "06-framework-and-flaky:q0636:0": "uses the custom fixture signUpPage, defined in a file the answer does not show",
     "06-framework-and-flaky:q0638:1": "uses the custom fixture order, defined in a file the answer does not show",
-    "09-mobile:q0871:0": "Detox test; Detox globals come from its Jest setup, which is not installed",
 }
+# Each answer's blocks go into one folder, so a block can import another block of the same answer. A block whose first
+# line names its file (`// pages/login.page.ts`) gets that path; PATHS names the others that another block imports.
+NAMED = re.compile(r"^// ([\w./-]+\.tsx?)\b")
+PATHS = {
+    "01-playwright:q0086:3": "tests/settings.spec.ts",
+    "01-playwright:q0088:2": "login-page.ts",
+    "01-playwright:q0170:0": "fixtures/index.ts",
+    "02-typescript-javascript:q0259:0": "price.ts",
+    "02-typescript-javascript:q0264:0": "app.ts",
+}
+# Files an answer imports but does not show. A "block:" value copies a block of another answer; any other value is a
+# stand-in that declares only what the answer uses.
+PW = "import type { Page, APIRequestContext } from '@playwright/test';\n"
+EXTRA_FILES = {
+    "01-playwright:q0041": {
+        "fixtures/pages.ts": "import { test as base, expect } from '@playwright/test';\n"
+                             "export const test = base.extend<{ cartPage: object }>({ cartPage: async ({}, use) => use({}) });\n"
+                             "export { expect };\n",
+        "fixtures/api.ts": "import { test as base, expect } from '@playwright/test';\n"
+                           "export const test = base.extend<{ apiUser: string }>({ apiUser: async ({}, use) => use('') });\n"
+                           "export { expect };\n",
+    },
+    "01-playwright:q0170": {"pages/login.page.ts": PW + "export class LoginPage { constructor(readonly page: Page) {} }\n"},
+    "02-typescript-javascript:q0276": {"Counter.tsx": "block:02-typescript-javascript:q0268:0"},
+    "04-sql-databases:q0456": {"db.ts": "export declare function queryOrders(email: string): Promise<{ status: string }[]>;\n"},
+    "06-framework-and-flaky:q0618": {"env.ts": "export declare const env: { baseURL: string };\n"},
+    "06-framework-and-flaky:q0621": {
+        "pages/checkout.page.ts": PW + "export class CheckoutPage { constructor(readonly page: Page) {} }\n"},
+    "06-framework-and-flaky:q0629": {
+        "fixtures.ts": "import { test as base } from '@playwright/test';\nimport { LoginPage } from './pages/login.page';\n"
+                       "export const test = base.extend<{ loginPage: LoginPage }>({\n"
+                       "  loginPage: async ({ page }, use) => use(new LoginPage(page)),\n});\n"
+                       "export { expect } from '@playwright/test';\n"},
+}
+# Answers whose test runner declares globals (Jest's describe, Detox's device) are checked in their own run, so those
+# globals cannot hide a missing import in another answer.
+OWN_TYPES = {"09-mobile:q0871": ["node", "jest", "detox/globals"]}
 TSCONFIG = {
     "compilerOptions": {
         "target": "ES2024", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2024", "DOM"],
         "types": ["node"], "jsx": "react-jsx", "strict": True, "noEmit": True, "skipLibCheck": True,
+        "allowImportingTsExtensions": True,
     },
     "include": ["**/*.ts", "**/*.tsx"],
+    "exclude": [re.sub(r"[^\w.-]", "_", answer) for answer in OWN_TYPES],
 }
 ERROR = re.compile(r"^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$")
 
@@ -70,6 +109,25 @@ def blocks(path):
             fragment = not COMPLETE.search(code)
             if not (fragment and ELIDED.search(code)):
                 res[f"{path.stem}:{unit.lstrip('# ')}:{n}"] = (lang, code, fragment)
+    return res
+
+
+def layout(all_blocks, paths=PATHS, extra=EXTRA_FILES):
+    """{relative path: (block key, or None for a stand-in, text)}: one folder per answer."""
+    res = {}
+    for key, (lang, code, fragment) in all_blocks.items():
+        folder = re.sub(r"[^\w.-]", "_", key.rsplit(":", 1)[0])
+        named = NAMED.match(code)
+        rel = paths.get(key) or (named.group(1) if named else "")
+        if not rel or f"{folder}/{rel}" in res:
+            rel = f"b{key.rsplit(':', 1)[1]}.{lang}"
+        res[f"{folder}/{rel}"] = (key, (PRELUDE if fragment else "") + code)
+    for answer, files in extra.items():
+        folder = re.sub(r"[^\w.-]", "_", answer)
+        for rel, text in files.items():
+            if text.startswith("block:"):
+                text = all_blocks[text[len("block:"):]][1]
+            res[f"{folder}/{rel}"] = (None, text)
     return res
 
 
@@ -102,16 +160,22 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir()
     files = {}
-    for key, (lang, code, fragment) in all_blocks.items():
-        name = re.sub(r"[^\w.-]", "_", key) + "." + lang
-        text = (PRELUDE if fragment else "") + code
-        files[name] = (key, text.splitlines())
-        (OUT / name).write_text(text, encoding="utf-8")
+    for rel, (key, text) in layout(all_blocks).items():
+        files[rel] = (key or f"stand-in {rel}", text.splitlines())
+        (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / rel).write_text(text, encoding="utf-8")
     (OUT / "tsconfig.json").write_text(json.dumps(TSCONFIG, indent=2), encoding="utf-8")
-    proc = subprocess.run([str(ROOT / "node_modules" / ".bin" / "tsc"), "-p", ".", "--pretty", "false"],
-                          cwd=OUT, capture_output=True, text=True)
+    projects = ["."]
+    for answer, types in OWN_TYPES.items():
+        folder = re.sub(r"[^\w.-]", "_", answer)
+        (OUT / folder / "tsconfig.json").write_text(json.dumps(
+            {"extends": "../tsconfig.json", "compilerOptions": {"types": types},
+             "include": ["**/*.ts", "**/*.tsx"], "exclude": []}))
+        projects.append(folder)
+    output = "".join(subprocess.run([str(ROOT / "node_modules" / ".bin" / "tsc"), "-p", p, "--pretty", "false"],
+                                    cwd=OUT, capture_output=True, text=True).stdout for p in projects)
     errors, other = [], []
-    for line in proc.stdout.splitlines():
+    for line in output.splitlines():
         m = ERROR.match(line)
         if m and m.group(1) in files:
             key, lines = files[m.group(1)]
@@ -122,6 +186,7 @@ def main():
     fragments = {k for k, (_, _, frag) in all_blocks.items() if frag}
     problems, partly = judge(set(all_blocks), errors, fragments)
     problems += [f"tsc: {line}" for line in other]
+    problems += [f"{key}: {c} {m}" for key, c, m in errors if key.startswith("stand-in ")]
     for p in problems:
         print(f"types_check: {p}")
     full = len(all_blocks) - len(partly) - len(EXPECTED)
