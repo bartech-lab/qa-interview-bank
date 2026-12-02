@@ -1654,6 +1654,13 @@ for (const offer of ['Majorka', 'Kreta', 'Rodos', 'Zanzibar']) {
 
 **Source:** https://playwright.dev/docs/test-parallel
 
+**Key points:**
+- Call it a workaround that hides the problem, not a fix {workaround | work around | hide | hiding | band aid | symptom}
+- The flakiness comes from something the tests share {share | shared | sharing | collid | interfer}
+- State on the machine: a file, a port, CPU or memory {file | cpu | memory | ports | same port}
+- Give each test its own data or account, through a fixture {own data | own account | fixture | unique data | isolat}
+- Shards do not hide state that lives in the backend {backend | back end | one account | same account}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you stop flaky tests from coming back?
@@ -1677,6 +1684,13 @@ Topic: fw-flaky | Standard | id: q0661
 **Trap:** A document of "best practices" nobody checks.
 
 **Source:** https://github.com/playwright-community/eslint-plugin-playwright
+
+**Key points:**
+- Lint rules that ban the common causes {eslint | lint | plugin playwright}
+- Ban sleeps, network idle waits and similar {sleep | networkidle | network idle | hard wait | waitfortimeout | wait for timeout}
+- Run new and changed tests repeatedly before merge {burn in | repeat | multiple times | several times}
+- A regular flake report that ranks the worst tests {flake report | flaky report | weekly | rank | dashboard}
+- Record the class of cause and turn repeated review comments into a rule {class of cause | review comment | add a rule | add rule}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1988,6 +2002,12 @@ Topic: fw-automation | Standard | id: q0670
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+**Key points:**
+- A check that must pass before code can merge or deploy {must pass | before merg | required | branch protection | allow failure}
+- Keep it quick and trusted, or people bypass it {bypass | ten minute | 10 minute | time budget | slow}
+- Different checks at each stage {lint | type check | unit | smoke | full regression | release candidate}
+- A flaky test leaves the gate and goes to quarantine {flak | quarantine}
+
 Verified: 2026-11-30
 
 ### How do you make accessibility the contract of your locators? Tell me the story.
@@ -2015,6 +2035,13 @@ Topic: fw-automation | Standard | id: q0671
 **Trap:** Doing it as a test id sprint. It moves the problem, and tells you nothing about users.
 
 **Source:** https://playwright.dev/docs/best-practices
+
+**Key points:**
+- Locate by role and accessible name {getbyrole | by role | accessible name | aria}
+- Test ids, XPath and copy are brittle when markup changes {test id | testid | xpath | brittle | markup}
+- A missing name becomes a failing test and a real a11y bug {a11y | wcag | missing name | screen reader | assistive}
+- Fixes flakiness at the source {flak | at the source | source of}
+- The product exposes landmarks and keyboard support {landmark | keyboard | tab stop}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -2227,6 +2254,13 @@ Topic: tools-other-e2e | Core | id: q0678
 **Trap:** Describing details you are not sure of. Keep it at the level you know and say so.
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
+
+**Key points:**
+- Commands go over HTTP through WebDriver to a browser driver {webdriver | w3c | chromedriver | driver | http request}
+- Grid runs sessions in parallel across machines, browsers and systems {parallel | across machines | many machines | multiple machines | operating system}
+- Grid routes a session request to a matching machine {hub | router | distributor | session queue | session map}
+- Playwright keeps a persistent connection to its own browsers {websocket | persistent connection | own browser | cdp}
+- Every command is a round trip, and synchronisation is up to you {round trip | slower | synchroniz | synchronis}
 
 Verified: 2026-11-30
 
