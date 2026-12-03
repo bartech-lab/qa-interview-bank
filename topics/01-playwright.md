@@ -519,6 +519,47 @@ Topic: pw-waits-assertions | Standard | id: q0009
 
 Verified: 2026-11-30, Playwright 1.65.1
 
+### What is poor hydration, and how does it make a test flaky?
+
+Topic: pw-waits-assertions | Standard | id: q1061
+
+**Say:** Hydration is when a server-rendered page first arrives as static HTML and then JavaScript attaches the event handlers. Between those two moments a button is already visible and enabled, so Playwright's actionability checks pass and the click happens, but no handler runs and nothing is sent. The test then fails on the next assertion, and only sometimes, because it depends on how fast the bundle loads. A real user on a slow connection loses the same click, so this is a product bug, not only a test problem. The right fix is in the app: keep interactive controls disabled until hydration finishes; then Playwright's auto-wait for "enabled" handles it. In the test I do not hide it with a sleep or by retrying the click.
+
+**Full process:**
+1. Recognise the symptom: the trace shows the click succeeded, but no request followed and the page did not change.
+2. Reproduce by hand: Chrome DevTools, Network, "Slow 3G", reload, click as soon as the button appears. The click is ignored or typed text is reset.
+3. Report it as a product bug with that reproduction.
+4. Suggest the fix to developers: render the control `disabled` until the page is hydrated, or make the form work without JavaScript.
+5. Until it is fixed, wait in the test for an explicit signal the app sets after hydration, and record the workaround in the bug.
+
+```ts
+// After the fix: the button is server-rendered as disabled, so click() auto-waits for it to be enabled.
+await page.goto('/flights');
+await page.getByRole('button', { name: 'Search flights' }).click();
+await expect(page.getByRole('status')).toHaveText('3 flights found');
+
+// Temporary workaround while the bug is open: wait for a marker the app sets after hydration.
+await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true');
+```
+
+**Follow-ups:**
+- *Why does auto-waiting not catch it?* Actionability checks visible, stable, enabled and receiving events. They cannot see whether a JavaScript listener is attached.
+- *Why not wrap the click in `toPass` and retry until the result appears?* It turns the test green while users still lose clicks. It hides the bug.
+- *Where does it show up most?* Server-side rendered frameworks such as Next.js or Nuxt, on the first interaction after a page load.
+
+**Trap:** Calling it a flaky test and adding `waitForTimeout` or retries. The test is right; the page is interactive before it works.
+
+**Source:** https://playwright.dev/docs/navigations#hydration
+
+**Key points:**
+- Static HTML arrives first and JavaScript attaches the handlers later {static | server render | server-side | ssr | html first | handler | listener | attach}
+- The button is visible and enabled, so the click passes but does nothing {visible | enabled | clickable | nothing happen | no effect | ignored | lost}
+- It is a product bug a slow user also hits {product bug | real bug | user | slow}
+- The fix is to keep controls disabled until hydration finishes {disabled | disable}
+- Do not hide it with a sleep or a retried click {sleep | waitfortimeout | wait for timeout | retry | topass | to pass}
+
+Verified: 2026-12-03, Playwright 1.65.1
+
 ### What is the difference between `toHaveText` and `toContainText`, and what does `toHaveText` normalize?
 
 Topic: pw-waits-assertions | Standard | id: q0010
