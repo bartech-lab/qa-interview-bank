@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const KEY = 'qa-bank';
-export const TS_TASKS = ['q1019', 'q1020', 'q1021', 'q1022', 'q1023', 'q1024', 'q1025', 'q1026', 'q1027', 'q1028', 'q1029'];
+export const TS_TASKS = ['q1019', 'q1020', 'q1021', 'q1022', 'q1023', 'q1024', 'q1025', 'q1026', 'q1027', 'q1028', 'q1029', 'q1062'];
 export const SQL_TASKS = ['q1030', 'q1031', 'q1032', 'q1033', 'q1034'];
 export const PREDICT = ['q0236', 'q0288', 'q0289', 'q0290', 'q0291', 'q0292', 'q0293', 'q0294', 'q0295', 'q0296', 'q0297'];
 

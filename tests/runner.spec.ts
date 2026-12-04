@@ -107,10 +107,10 @@ test('FM15 editor part cannot be unpacked: the plain text box stays and saves; R
 });
 
 // ---------------------------------------------------------------- editor (idea 34)
-test('editor 1 and 2: every one of the 22 tasks shows one visible Code editor holding its starter', async ({ open }) => {
+test('editor 1 and 2: every one of the 23 tasks shows one visible Code editor holding its starter', async ({ open }) => {
   const page = await open();
   const tasks = (await bankData(page)).filter(isTask);
-  expect(tasks).toHaveLength(22);
+  expect(tasks).toHaveLength(23);
   for (const q of tasks) {
     await openById(page, q.id);
     await expect(editor(page), q.id).toHaveCount(1);
@@ -210,7 +210,7 @@ test('run bar 1: runnable tasks have Run (SQL also Check); FM21 the 6 Playwright
     await expect(page.locator('.check-btn'), `${id} Check`).toHaveCount(SQL_TASKS.includes(id) ? 1 : 0);
     if (SQL_TASKS.includes(id)) await expect(page.locator('.check-btn')).toHaveText('Check my answer');
   }
-  expect(tasks.length - pw.length).toBe(16);
+  expect(tasks.length - pw.length).toBe(17);
 });
 
 test('run bar 2, 3: Run turns into Stop while running; Stop ends the run with "Stopped." and no later output', async ({ open }) => {
@@ -585,7 +585,7 @@ test('TS 11: every run starts clean, globals and mock timers of one run do not r
   expect(second.lines).toEqual(['undefined undefined', 'real timer']);
 });
 
-// ---------------------------------------------------------------- FM20: the 11 TS/JS tasks, all browsers
+// ---------------------------------------------------------------- FM20: the 12 TS/JS tasks, all browsers
 for (const id of TS_TASKS) {
   test(`FM20 ${id}: the starter ends with an error, the worked solution prints its ok line without an error`, async ({ open }) => {
     const page = await open();

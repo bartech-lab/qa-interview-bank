@@ -6,8 +6,8 @@ Rules from phase 1 that apply (`docs/feasibility.md`): user code runs only in a 
 
 ## Words used here
 
-- **Task**: a question with a `**Starter:**` code block. 22 exist in `topics/13-live-coding.md`. 6 are Playwright tasks (their starter imports `@playwright/test`), 11 are TypeScript/JavaScript (q1019 to q1029), 5 are SQL (q1030 to q1034).
-- **Runnable task**: the 11 TS/JS and 5 SQL tasks. Playwright tasks get the editor but no Run button.
+- **Task**: a question with a `**Starter:**` code block. 23 exist in `topics/13-live-coding.md`. 6 are Playwright tasks (their starter imports `@playwright/test`), 12 are TypeScript/JavaScript (q1019 to q1029, q1062), 5 are SQL (q1030 to q1034).
+- **Runnable task**: the 12 TS/JS and 5 SQL tasks. Playwright tasks get the editor but no Run button.
 - **Predict question**: a question whose title contains `What does this print?` (11 questions: q0236 and q0288 to q0297).
 - **Seed**: the SQL that creates and fills the tables of a SQL task.
 - **Worked answer** of a SQL task: the code block in its `**Full process:**` fenced as ```` ```sql answer ```` (or ```` ```sql answer ordered ````). Exactly one per SQL task.

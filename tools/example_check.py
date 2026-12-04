@@ -6,7 +6,7 @@ files into .example-check/ (git-ignored, inside the repository so the files find
 Playwright projects in Chromium and the plain scripts with Node, and fails on:
 - a block that is not in MANIFEST, or a MANIFEST entry whose question has a different number of blocks;
 - a failed Playwright test, a Playwright run that finds no tests, or a script that exits non-zero.
-The page tests already run the 11 TS/JS tasks (FM20) and the SQL answers, so those are skipped here.
+The page tests already run the 12 TS/JS tasks (FM20) and the SQL answers, so those are skipped here.
 Run from anywhere: python3 tools/example_check.py [topic file]  (needs npm ci and the Chromium browser installed)
 """
 import re
@@ -54,6 +54,7 @@ MANIFEST = {
     "q1050": ["playwright.auth.config.ts", "auth/app-mock.ts", "auth/auth.setup.ts", "auth/signed-in.spec.ts"],
     "q1051": ["node/q1051.ts"],
     "q1052": ["node/q1052.ts"],
+    "q1062": [FM20],
     "## Home tasks: API with Playwright": ["tests/support/api.ts"],
     "q1053": ["tests/q1053.spec.ts"],
     "q1054": ["tests/q1054.spec.ts"],

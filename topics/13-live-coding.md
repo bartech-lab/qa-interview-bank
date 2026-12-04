@@ -1030,6 +1030,103 @@ console.log('groupby: ok');
 
 Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
 
+### Live task, 15 min: a CI report comes as one string. Return the 3 tests that fail most often.
+
+Topic: js-core | Core | id: q1062
+
+**Starter:** What an interview tool such as a TypeScript playground usually shows when the task opens. Type only where it says `// your code here`.
+
+```ts
+import assert from 'node:assert/strict';
+
+export function mostFailing(report: string, limit = 3): string[] {
+  // your code here
+}
+
+// Columns: build ; status ; test ; seconds
+const report = `
+b-77 ; fail ; ReturnsTests.refundsDamagedItem ; 3.1
+b-77 ; pass ; WishlistTests.keepsItemsAfterLogout ; 0.8
+b-77 ; fail ; ShippingTests.quotesIslandPostcode ; 1.2
+
+b-78 ; fail ; ReturnsTests.refundsDamagedItem ; 2.9
+b-78 ; skip ; GiftCardTests.rejectsUsedCode ; 0
+b-78 ; pass ; ShippingTests.quotesIslandPostcode ; 1.1
+b-79 ; fail ; WishlistTests.keepsItemsAfterLogout ; 0.9
+b-79 ; fail ; ReturnsTests.refundsDamagedItem ; 3.0
+b-79 ; fail ; GiftCardTests.rejectsUsedCode ; 0.5
+b-79 ; fail ; ShippingTests.quotesIslandPostcode ; 1.3
+`;
+
+assert.deepEqual(mostFailing(report), [
+  'ReturnsTests.refundsDamagedItem',
+  'ShippingTests.quotesIslandPostcode',
+  'GiftCardTests.rejectsUsedCode',
+]);
+// add your own edge cases
+console.log('most failing: ok');
+```
+
+**Say:** I split the string into lines and each line into columns, and I trim every column. I keep only the lines with status `fail`. I count per test name in a `Map`. Then I sort by count, highest first, and take the first 3. Two tests can have the same count, and the task does not say who wins, so I ask. Until I get an answer I sort ties by name, so the result is always the same.
+
+**Full process:**
+1. Ask first: which column is the test name, what the exact status word is, and what happens on a tie.
+2. Split on `\n`. Do not filter empty lines by hand: an empty line has no status, so the status check skips it.
+3. Split each line on the separator and `trim()` each part. Without it the status is `" fail "` and never matches.
+4. Count with `map.set(name, (map.get(name) ?? 0) + 1)`. `?? 0` gives 0 when the name is not in the map yet.
+5. Sort the entries by count descending, then by name, and keep the names.
+
+```ts
+import assert from 'node:assert/strict';
+
+export function mostFailing(report: string, limit = 3): string[] {
+  const fails = new Map<string, number>();
+  for (const line of report.split('\n')) {
+    const [, status, test] = line.split(';').map((part) => part.trim());
+    if (status !== 'fail') continue;
+    fails.set(test, (fails.get(test) ?? 0) + 1);
+  }
+  return [...fails.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([test]) => test);
+}
+
+// Columns: build ; status ; test ; seconds
+const report = `
+b-77 ; fail ; ReturnsTests.refundsDamagedItem ; 3.1
+b-77 ; pass ; WishlistTests.keepsItemsAfterLogout ; 0.8
+b-77 ; fail ; ShippingTests.quotesIslandPostcode ; 1.2
+
+b-78 ; fail ; ReturnsTests.refundsDamagedItem ; 2.9
+b-78 ; skip ; GiftCardTests.rejectsUsedCode ; 0
+b-78 ; pass ; ShippingTests.quotesIslandPostcode ; 1.1
+b-79 ; fail ; WishlistTests.keepsItemsAfterLogout ; 0.9
+b-79 ; fail ; ReturnsTests.refundsDamagedItem ; 3.0
+b-79 ; fail ; GiftCardTests.rejectsUsedCode ; 0.5
+b-79 ; fail ; ShippingTests.quotesIslandPostcode ; 1.3
+`;
+
+assert.deepEqual(mostFailing(report), [
+  'ReturnsTests.refundsDamagedItem',
+  'ShippingTests.quotesIslandPostcode',
+  'GiftCardTests.rejectsUsedCode',
+]);
+assert.deepEqual(mostFailing(report, 1), ['ReturnsTests.refundsDamagedItem']);
+assert.deepEqual(mostFailing(''), []);
+console.log('most failing: ok');
+```
+
+**Follow-ups:**
+- *A test fails twice in one build because of a retry. Should it count twice?* Usually not: count each test once per build. Keep a `Set` of `build + test` keys and skip repeats.
+- *How do you return the counts as well?* Return `{ test, fails }` objects instead of names.
+- *What if the status comes in mixed case, like `FAIL`?* Compare `status.toLowerCase()`, and ask whether other words such as `error` or `timedOut` also count as a failure.
+- *How would you test this function?* An empty report, a report with no failures, a tie at the cut-off, fewer than 3 failing tests, and extra spaces around the separator.
+
+**Trap:** Sorting by count alone. `Array.prototype.sort` is stable, so ties keep the order of first appearance, and a test that fails in the same number of builds can win only because it appeared first in the log. A second trap is comparing status without `trim()`.
+
+Verified: 2026-12-04, Node 26.14.0, TypeScript 7.0.2
+
 ### Live task, 5 min: FizzBuzz.
 
 Topic: js-core | Standard | id: q1024
