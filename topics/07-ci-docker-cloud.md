@@ -1249,6 +1249,8 @@ Topic: docker-k8s | Standard | id: q0735
 - *Why does the exit code matter for CI?* A test command that exits non-zero makes `docker run` return non-zero, and the job fails.
 - *Why `--init`?* Process 1 gets special signal handling, so zombie processes can pile up. Playwright's docs recommend `--init` for that reason.
 
+**Trap:** Ending the container command with a step that always succeeds, such as `npx playwright test; echo done`. The container exits with the code of the last command, 0, so CI passes while tests fail.
+
 **Source:** https://docs.docker.com/reference/cli/docker/container/run/
 
 **Key points:**
@@ -1351,6 +1353,8 @@ Topic: docker-k8s | Standard | id: q0738
 **Follow-ups:**
 - *Container needs the host's service?* Use `host.docker.internal`, or add `--add-host` with `host-gateway` on Linux.
 
+**Trap:** Using `localhost` inside a container to reach another container or the host. Inside a container, `localhost` is that container itself; use the service name or `host.docker.internal`.
+
 **Source:** https://docs.docker.com/engine/storage/volumes/
 
 **Key points:**
@@ -1370,6 +1374,8 @@ Topic: docker-k8s | Standard | id: q0739
 
 **Follow-ups:**
 - *Exit code 137?* The process was killed, often out of memory.
+
+**Trap:** Running the test container with `--rm` in CI. With the default log driver, the container and its logs are deleted when it exits, so a crash leaves nothing to read.
 
 **Source:** https://docs.docker.com/reference/cli/docker/container/logs/
 
@@ -1391,6 +1397,8 @@ Topic: docker-k8s | Standard | id: q0740
 **Follow-ups:**
 - *When to graduate from Compose to Kubernetes?* When you need per-branch isolated environments, resource limits, or the product itself runs on Kubernetes so test environments should match it.
 
+**Trap:** Calling them competitors, or saying Kubernetes dropped Docker so Docker images no longer run there. Kubernetes removed only its Docker runtime adapter; images built with Docker still run on containerd.
+
 **Source:** https://kubernetes.io/docs/concepts/overview/
 
 Verified: 2026-11-30
@@ -1404,6 +1412,8 @@ Topic: docker-k8s | Standard | id: q0741
 **Follow-ups:**
 - *Why might a Service have no endpoints?* Its selector does not match the Pod labels, or the Pods are not ready.
 - *Pod pending or crash-looping?* `kubectl describe pod` shows events, such as unschedulable resources or an image pull error; `kubectl logs --previous` shows why it crashed.
+
+**Trap:** Saying clients should call a Pod by its IP. A Pod gets a new IP when it is recreated; a stable address is the reason a Service exists.
 
 **Source:** https://kubernetes.io/docs/concepts/workloads/pods/
 
@@ -1471,6 +1481,8 @@ spec:
 **Follow-ups:**
 - *Where do secrets come from?* Kubernetes Secrets mounted as environment variables, not values in the manifest.
 
+**Trap:** Using `restartPolicy: OnFailure`. The container restarts inside the same Pod, so a flaky suite can pass on a rerun and hide the failure, and the logs of earlier attempts are harder to get.
+
 **Source:** https://kubernetes.io/docs/concepts/workloads/controllers/job/
 
 **Key points:**
@@ -1491,6 +1503,8 @@ Topic: docker-k8s | Standard | id: q0744
 **Follow-ups:**
 - *Limits?* Memory and shared memory per container; too many browsers in one container crash it.
 
+**Trap:** Running Chromium in Docker with the default shared memory. Playwright's docs recommend `--ipc=host`; without it Chromium can run out of memory and crash, which looks like flaky tests.
+
 **Source:** https://playwright.dev/docs/docker
 
 **Key points:**
@@ -1509,6 +1523,8 @@ Topic: docker-k8s | Standard | id: q0745
 **Follow-ups:**
 - *What breaks it?* Leaked environments from failed cleanups. A scheduled job that removes old namespaces helps.
 
+**Trap:** Sharing one database across all pull request environments to save cost. Tests from different branches then change each other's data, and the isolation is gone.
+
 **Source:** Kubernetes namespaces: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/ ; Docker Compose project name: https://docs.docker.com/compose/how-tos/project-name/
 
 Verified: 2026-12-01
@@ -1522,6 +1538,8 @@ Topic: docker-k8s | Standard | id: q0746
 **Follow-ups:**
 - *What do you watch during the run?* Response time percentiles (p95, p99), the error rate, CPU and memory per pod, and whether the autoscaler adds pods in time.
 - *Why not the shared test environment?* The load disturbs other teams' tests, and their traffic disturbs your numbers.
+
+**Trap:** Running the load generator on the same nodes as the application. Both compete for CPU and memory, so the results measure the load tool as much as the app.
 
 **Source:** https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test
 
