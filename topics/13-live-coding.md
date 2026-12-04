@@ -1045,23 +1045,23 @@ export function mostFailing(report: string, limit = 3): string[] {
 
 // Columns: build ; status ; test ; seconds
 const report = `
-b-77 ; fail ; ReturnsTests.refundsDamagedItem ; 3.1
-b-77 ; pass ; WishlistTests.keepsItemsAfterLogout ; 0.8
-b-77 ; fail ; ShippingTests.quotesIslandPostcode ; 1.2
+b-77 ; fail ; returns › refunds a damaged item ; 3.1
+b-77 ; pass ; wishlist › keeps items after logout ; 0.8
+b-77 ; fail ; shipping › quotes an island postcode ; 1.2
 
-b-78 ; fail ; ReturnsTests.refundsDamagedItem ; 2.9
-b-78 ; skip ; GiftCardTests.rejectsUsedCode ; 0
-b-78 ; pass ; ShippingTests.quotesIslandPostcode ; 1.1
-b-79 ; fail ; WishlistTests.keepsItemsAfterLogout ; 0.9
-b-79 ; fail ; ReturnsTests.refundsDamagedItem ; 3.0
-b-79 ; fail ; GiftCardTests.rejectsUsedCode ; 0.5
-b-79 ; fail ; ShippingTests.quotesIslandPostcode ; 1.3
+b-78 ; fail ; returns › refunds a damaged item ; 2.9
+b-78 ; skip ; gift card › rejects a used code ; 0
+b-78 ; pass ; shipping › quotes an island postcode ; 1.1
+b-79 ; fail ; wishlist › keeps items after logout ; 0.9
+b-79 ; fail ; returns › refunds a damaged item ; 3.0
+b-79 ; fail ; gift card › rejects a used code ; 0.5
+b-79 ; fail ; shipping › quotes an island postcode ; 1.3
 `;
 
 assert.deepEqual(mostFailing(report), [
-  'ReturnsTests.refundsDamagedItem',
-  'ShippingTests.quotesIslandPostcode',
-  'GiftCardTests.rejectsUsedCode',
+  'returns › refunds a damaged item',
+  'shipping › quotes an island postcode',
+  'gift card › rejects a used code',
 ]);
 // add your own edge cases
 console.log('most failing: ok');
@@ -1094,25 +1094,25 @@ export function mostFailing(report: string, limit = 3): string[] {
 
 // Columns: build ; status ; test ; seconds
 const report = `
-b-77 ; fail ; ReturnsTests.refundsDamagedItem ; 3.1
-b-77 ; pass ; WishlistTests.keepsItemsAfterLogout ; 0.8
-b-77 ; fail ; ShippingTests.quotesIslandPostcode ; 1.2
+b-77 ; fail ; returns › refunds a damaged item ; 3.1
+b-77 ; pass ; wishlist › keeps items after logout ; 0.8
+b-77 ; fail ; shipping › quotes an island postcode ; 1.2
 
-b-78 ; fail ; ReturnsTests.refundsDamagedItem ; 2.9
-b-78 ; skip ; GiftCardTests.rejectsUsedCode ; 0
-b-78 ; pass ; ShippingTests.quotesIslandPostcode ; 1.1
-b-79 ; fail ; WishlistTests.keepsItemsAfterLogout ; 0.9
-b-79 ; fail ; ReturnsTests.refundsDamagedItem ; 3.0
-b-79 ; fail ; GiftCardTests.rejectsUsedCode ; 0.5
-b-79 ; fail ; ShippingTests.quotesIslandPostcode ; 1.3
+b-78 ; fail ; returns › refunds a damaged item ; 2.9
+b-78 ; skip ; gift card › rejects a used code ; 0
+b-78 ; pass ; shipping › quotes an island postcode ; 1.1
+b-79 ; fail ; wishlist › keeps items after logout ; 0.9
+b-79 ; fail ; returns › refunds a damaged item ; 3.0
+b-79 ; fail ; gift card › rejects a used code ; 0.5
+b-79 ; fail ; shipping › quotes an island postcode ; 1.3
 `;
 
 assert.deepEqual(mostFailing(report), [
-  'ReturnsTests.refundsDamagedItem',
-  'ShippingTests.quotesIslandPostcode',
-  'GiftCardTests.rejectsUsedCode',
+  'returns › refunds a damaged item',
+  'shipping › quotes an island postcode',
+  'gift card › rejects a used code',
 ]);
-assert.deepEqual(mostFailing(report, 1), ['ReturnsTests.refundsDamagedItem']);
+assert.deepEqual(mostFailing(report, 1), ['returns › refunds a damaged item']);
 assert.deepEqual(mostFailing(''), []);
 console.log('most failing: ok');
 ```
