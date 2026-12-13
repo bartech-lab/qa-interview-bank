@@ -263,6 +263,13 @@ Topic: ai-tools | Standard | id: q0785
 
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM09:2025 Misinformation, LLM06:2025 Excessive Agency)
 
+**Key points:**
+- Decide what correct means and check the evidence {requirement | acceptance criteri | what correct | correctness | expected result | oracle | evidence | specification}
+- AI code arrives faster and in bigger diffs, so review and checking matter more {review | diffs | bigger | larger change | volume | skim | more verification | more test}
+- Tests must be able to fail, and not just mirror the agent's own code {failing test | tests that fail | tests that can fail | test that can fail | fail first | mirror | tautolog | mutation}
+- Check the risky areas: boundaries, state changes, error paths {risk | boundar | edge case | error path | error handl | state chang | state transition | negative test}
+- A human still owns the release decision {human | release decision | sign off | accountab | final say | go no go | responsib}
+
 Verified: 2026-11-30
 
 ### How do you work with an AI code reviewer such as CodeRabbit?
@@ -377,6 +384,12 @@ Over time the context grows with each result, so long runs get slower and costli
 **Trap:** "An agent is a smarter chatbot". The difference is tools plus a loop, and with them side effects.
 
 **Source:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+
+**Key points:**
+- It is a model in a loop with a goal, not just a chatbot {loop | goal | iterat | until done | until it is done | keeps going | keep going | multi step | multiple steps}
+- It picks a tool, looks at the result and decides the next step {picks a tool | pick a tool | choose a tool | chooses a tool | selects a tool | select a tool | next step | looks at the result | look at the result | observes the result | reads the result | tool call | calls a tool | call a tool | calling a tool | calling tools}
+- The program around the model runs the tool and sends the result back {program around | code around | app runs | app executes | runs the tool | run the tool | executes the tool | execute the tool | tool result | sends the result back | send the result back | harness | orchestrat | model does not run | model doesn t run | model cannot run | model can t run | model itself}
+- Its power and its risk are the tools and permissions it has {permission | side effect | damage | least privilege | blast radius | risk | dangerous}
 
 Verified: 2026-11-30
 
