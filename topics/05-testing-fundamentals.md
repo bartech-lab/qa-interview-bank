@@ -125,10 +125,10 @@ Topic: test-strategy | Core | id: q0502
 **Source:** Ham Vocke, The Practical Test Pyramid (on martinfowler.com): https://martinfowler.com/articles/practical-test-pyramid.html ; Google Testing Blog, Just Say No to More End-to-End Tests: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html ; ISTQB CTFL v4.0.1 section 5.1.6: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Many small, fast, isolated unit tests at the bottom {unit | bottom | isolated | many small}
-- Very few end-to-end UI tests at the top {e2e | end to end | very few | ui test}
-- Fewer service or integration tests in the middle {integration | service | middle | api test | component}
-- Higher layers are slower, more expensive and more flaky, and harder to debug {expensive | cost | slow | flak | brittle}
+- Many fast unit tests at the bottom, fewer service or integration tests, very few UI end-to-end at the top {unit | integration | service | e2e | end to end | bottom | top}
+- Higher layers are more expensive, flaky and harder to debug {expensive | flak | flake | brittle | unreliable | cost | maintenance}
+- The higher you go, the fewer tests you should have {few | ratio | 70 20 10 | proportion}
+- Put each test at the smallest layer where the bug would show up {smallest layer | lowest layer | lowest level | cheapest | move it down | push it down | move down}
 
 Verified: 2026-11-30
 
@@ -494,11 +494,11 @@ Topic: test-strategy | Standard | id: q0516
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 5.3.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- A summary and an evaluation of quality against objectives and exit criteria {exit criteria | objective | quality evaluation}
-- Deviations from the plan, impediments and workarounds {deviation | impediment | workaround | blocker}
-- Unmitigated risks and defects not fixed: the residual risk {residual | unmitigated | remaining risk | not fixed | unfixed | known defects}
-- Lessons learned, discussed in a short retrospective {lesson | retrospective}
-- Archive testware (data, scripts), leave environments in an agreed state, move open defects to the backlog {archive | testware | backlog}
+- A summary and an evaluation of quality against objectives and exit criteria {summary | evaluat | exit | objective | overview | assessment}
+- Deviations from the plan, impediments and workarounds, metrics {deviat | impediment | workaround | metric | blocker | variance}
+- Unmitigated risks and defects not fixed: the residual risk {residual | unmitigated | risk | not fixed | known issue | outstanding}
+- Lessons learned, discussed in a short retrospective {lesson | retro | learned | post mortem | postmortem}
+- Archive testware (data, scripts), leave environments in an agreed state, move open defects to the backlog {archiv | testware | backlog | environment | preserve | hand over | handover | save | store}
 
 Verified: 2026-11-30
 
@@ -601,11 +601,11 @@ Topic: test-design | Core | id: q0519
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- It suits rules where several conditions combine into different outcomes {condition | combine | combining}
-- Conditions and actions are rows, each column is one combination {column | rows and columns}
-- You run every feasible column, so no combination is forgotten {every combination | all combinations | each combination | every feasible | feasible | exhaustive}
-- It exposes gaps and contradictions in the requirements {gap | contradict | ambigu}
-- Columns double with each condition, so minimise or pick by risk {double | exponential | minimise | minimize | reduce the table | collaps}
+- It suits business rules where several conditions combine into different outcomes {business rule | several condition | multiple condition | combine | outcome}
+- Conditions and actions are rows, and each column is one combination {column | row | action | inputs and outputs | truth}
+- You run every feasible combination, so nothing is forgotten {feasible | combination | exhaustive | full table | cover all | forgotten}
+- It exposes gaps and contradictions in the requirements {gap | contradict | requirement | specification | ambigu | inconsisten}
+- Columns double with each condition, so minimise the table or pick by risk {doubl | exponential | explod | minimi | merge | collapse | simplif | reduce}
 
 Verified: 2026-11-30
 
@@ -1408,10 +1408,10 @@ Topic: test-levels | Standard | id: q0546
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.1: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Big bang combines everything at once and is hard to debug {all at once | debug | combines all | everything at once | whole system at once | anywhere}
-- Top-down starts from the top module and uses stubs for lower ones {stub | top module | highest level | start from the top}
-- Bottom-up starts from the lowest modules and uses drivers for the callers {driver | lowest | lower level | low level}
-- Today most teams integrate continuously in small steps, a build on each merge {continuous | merge | small step | pipeline}
+- Big bang combines all components at once, which is simple but hard to debug because a failure could be anywhere {at once | one go | one shot | simultaneous | debug | pinpoint | locate | anywhere}
+- Top-down starts from the top module and replaces lower ones with stubs {stub | from the top | top module | highest level | main module}
+- Bottom-up starts from the lowest modules and uses drivers for the callers {driver | lowest | from the bottom | caller}
+- Today most teams integrate continuously in small steps, with a build on each merge {continuous | incremental | small step | every merge | each merge | frequent | pipeline}
 
 Verified: 2026-11-30
 
@@ -1538,12 +1538,12 @@ Topic: test-risk | Standard | id: q0551
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3 (principle 4, defects cluster) and 5.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Ask people: product owner, support, developers {product owner | support | developer | interview}
-- Read the defect history, because defects cluster {defect | bug history}
-- Look at code churn: the most changed files {churn | most changed | changed often | git log | commit history}
-- Read production incidents and monitoring {incident | monitor | outage}
-- Map the architecture for integration points and third parties {architecture | integration | third part | dependenc}
-- Run a risk workshop to produce a ranked list {workshop | ranked | rank}
+- Ask people: product owner, support, developers {product owner | stakeholder | support | developer | devs | interview | talk to | ask people | colleague}
+- Read the defect history, because defects cluster {defect | bug | cluster | past issue | previous issue | historical}
+- Look at code churn: the most changed files {churn | most chang | changed files | frequently chang | often chang | git log | git history | commit | hotspot}
+- Read production incidents and monitoring {incident | monitor | production | outage | alert | sentry | datadog | grafana | apm | dashboard | logs}
+- Map the architecture, integration points and third parties {architect | integration | third part | 3rd part | external | diagram | dependenc | main flow}
+- Run a risk workshop to produce a ranked list {workshop | rank | prioriti | risk matrix | risk assess | brainstorm | scor | likelihood}
 
 Verified: 2026-11-30
 
@@ -1687,11 +1687,11 @@ Topic: test-manual | Core | id: q0557
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.4.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Build the picture yourself: recon, click through the app, list the features {recon | click through | mind map | discover | list the features | notes}
-- Talk to people who know it and read old tickets and code {talk to | developer | support | old ticket | read the code | interview | colleague | long time user}
-- Draft a map of main flows and risks and confirm it with someone {draft | confirm | main flows | risks | validate with | verify with}
-- Run exploratory sessions with charters on the riskiest flows {exploratory | charter | session | riskiest}
-- Confirmed findings become living documentation, automated checks, and recorded open questions {living | acceptance criteria | automat | open question | feature note | write down | regression suite}
+- Build the picture yourself: recon, click through the app, list the features {recon | click through | clicking through | clicked through | walk through | explore the app | features | discover | navigate | play around | get familiar | survey}
+- Talk to people who know it: developers, support, product, old tickets {developer | support | product owner | stakeholder | interview | talk to | ticket | colleague}
+- Draft a map of main flows and risks and confirm it with someone {map | mind map | diagram | flow | draft | sketch | confirm | validat | risk map}
+- Run exploratory sessions with charters on the riskiest flows {charter | session | exploratory | riskiest | risky | highest risk | high risk | risk based | most risk}
+- Confirmed findings become living documentation, automated checks, and recorded open questions {living doc | acceptance criteria | feature note | open question | automated check | automated test | automate the | automate stable | write down | written down | wiki | confluence | readme}
 
 Verified: 2026-11-30
 
@@ -2858,11 +2858,11 @@ Topic: shift-left | Standard | id: q0602
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
-- Independence is how separate the tester is from the author: peer, outside the team, outside organisation {author of | who wrote | outside the team | outside organi | external team | peer}
-- More independence brings different biases and finds different defects {bias | different defect | fresh eyes | fresh perspective | different perspective}
-- Costs: isolation, blame culture, developers feel less responsible, testers seen as a bottleneck {isolat | blame | bottleneck | less responsib | slows feedback | loses context}
-- Most projects mix levels: developers do component tests, a test team system tests, the business acceptance {component test | system test | acceptance test | several levels | by level}
-- Embedded model: QA sits in the team and keeps an independent view {embedded | independent view | sits in the team | own view}
+- Independence is how separate the tester is from the author: a peer, outside the team, an outside organisation {separat | author | peer | outside the team | outside organi | external | outsourc | third party}
+- More independence brings different biases and finds different defects {bias | objectiv | fresh | perspective | different defect | different bug | blind spot}
+- Cons: isolation from the team, blame culture, less developer responsibility, bottleneck {isolat | blame | bottleneck | responsib | silo}
+- Most projects mix levels: developers do component tests, a test team system tests, the business acceptance {component | acceptance | uat | unit test | system test | level}
+- Embedded model: QA sits in the team and keeps its own view {embed | in the team | within the team | inside the team | part of the team | own view}
 
 Verified: 2026-11-30
 
@@ -3095,11 +3095,11 @@ Topic: bdd | Standard | id: q0613
 **Source:** Cucumber, Writing better Gherkin: https://cucumber.io/docs/bdd/better-gherkin/ ; Gojko Adzic, Specification by Example, 10 years later: https://gojko.net/2020/03/17/sbe-10-years.html ; Playwright-BDD docs: https://vitalets.github.io/playwright-bdd/
 
 **Key points:**
-- Only testers write the scenarios with no business conversation, so you pay for a text layer for nothing {only testers | business conversation | no conversation | text layer}
-- Scenarios become long UI scripts with imperative steps {imperative | ui script | long script}
-- Step definitions become a pile of regular expressions that are hard to reuse {regular expression | regex | step definition | reuse}
-- Scenarios are slow because they run through the UI {slow | through the ui}
-- For developers who read code, plain tests are cheaper; BDD pays off when business people read and write examples {plain test | cheaper | business people | pays off}
+- Only testers write the scenarios with no business conversation, so the text layer adds nothing {business | conversation | collaborat | stakeholder | product owner | only testers | testers only | testers alone | extra layer | text layer | overhead | nobody reads | no one reads}
+- Scenarios become long UI scripts with imperative steps {imperative | declarative | ui script | long scenario | click | implementation detail}
+- Step definitions become a pile of regular expressions that are hard to reuse {regex | regular expression | regexp | hard to reuse | hard to maintain}
+- Scenarios are slow because they run through the UI {slow | execution time | runtime | run time | takes long | take long | through the ui | via the ui}
+- For developers who read code, plain tests are cheaper {cheaper | plain test | read code | product people | non technical | readab}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3146,9 +3146,10 @@ Topic: bdd | Standard | id: q0616
 **Source:** Martin Fowler, Given When Then: https://martinfowler.com/bliki/GivenWhenThen.html
 
 **Key points:**
-- They are the same idea in two vocabularies {same | equivalent | synonym | two vocabular | different words | maps to}
-- The first is the setup {set up | prepare | precondition | initial state}
-- The second is the exercised behaviour {exercis | behaviour | behavior | invoke}
-- The third is the verification {verification | expected result | outcome | check the result}
+- Same idea in two vocabularies {same | equivalent | vocabular | synonym | different words | different names | corresponds | maps to}
+- The first is the setup {setup | set up | precondition | prepar | initial state | starting state}
+- The second is the exercised behaviour {behaviour | behavior | exercis | action | perform | trigger | execut}
+- The third is the verification {verif | check | expected | outcome | result | validat | compar | assertion}
+- Fowler links it to the Four-Phase Test pattern {four phase | fowler}
 
 Verified: 2026-11-30
