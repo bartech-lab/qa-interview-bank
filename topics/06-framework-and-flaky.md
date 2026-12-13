@@ -426,6 +426,13 @@ Topic: fw-architecture | Standard | id: q0626
 
 **Source:** https://playwright.dev/docs/test-sharding
 
+**Key points:**
+- Run time: parallel workers and sharding across machines {parallel | shard | worker | machines}
+- Keep per-test cost low: create data through the API and reuse saved login state {through the api | through api | via api | api data | api setup | saved state | storage state | auth state | login state | login once | log in once | reuse login | reuse auth}
+- Measure the flake rate, because at that size some failures happen on every run {flak | measur | probab}
+- Keep the suite layered, delete what no longer earns its place, automate the rules {layer | delet | remov | prun | retire | maintenance | obsolete | clean up | cleanup | pyramid}
+- Smoke on every merge request, the rest after merge and nightly {smoke | nightly | overnight | after merge | post merge}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### You are given a take-home task to build a framework. What do you ship and how do you defend it?
@@ -450,6 +457,13 @@ Topic: fw-architecture | Standard | id: q0627
 **Trap:** Showing off every pattern. Reviewers read the diff of a take-home for judgment.
 
 **Source:** https://playwright.dev/docs/running-tests
+
+**Key points:**
+- Works on a fresh clone with two commands {clon | fresh | two command | 2 command | one command | npm ci | out of the box}
+- A README explains the decisions and what was left out {decision | rationale | left out}
+- Defend each decision with a reason and a cost, and be ready to adapt {trade off | tradeoff | justif | cost | adapt}
+- Do not over-build: a small clean framework beats many patterns {over build | over built | overbuil | over engineer | overengineer | small | minimal | simple | patterns | show off}
+- Include lint, type check and a CI file {lint | type check | typecheck | ci file | ci config | workflow file}
 
 Verified: 2026-11-30
 
@@ -534,6 +548,11 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 
 **Source:** https://playwright.dev/docs/pom
 
+**Key points:**
+- A class that holds a page's locators and actions {locator | selector | encapsulat | abstract | wrapper | represent}
+- When the UI changes, you fix one place instead of many tests {one place | single place | one class | one file | maintainab | maintenance | duplicat | reus | central | fix once | update once}
+- Keep it thin: meaningful actions, not one method per click, and no element handles {thin | element handle | meaningful | per click | intent}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Page objects vs fixtures vs Screenplay: what is the difference, and what do you prefer?
@@ -588,6 +607,14 @@ Topic: fw-pom | Core | id: q0631
 **Trap:** Saying "no anti-patterns, POM is best practice". Interviewers want to know you have seen it fail.
 
 **Source:** https://playwright.dev/docs/pom
+
+**Key points:**
+- Assertions inside page objects hide what the test proves {assert | expect | validat | proves | proving}
+- God classes that hold every action {god | huge | giant | massive | bloated | too many | too big | too large | monolith}
+- Methods that return other page objects hide the flow {hid | fluent | return page | returns page | next page}
+- Fixed waits and sleeps {sleep | fixed wait | hard wait | hardcoded wait | static wait | wait for timeout | waitfortimeout}
+- Deep inheritance from a BasePage instead of composition {inherit | base page | composition | hierarch | extends}
+- Raw CSS or XPath selector strings exposed publicly {xpath | css | selector string}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -795,6 +822,11 @@ Topic: fw-pom | Standard | id: q0635
 **Trap:** Thinking the page object is safe because tests run in different files. Workers reuse module state for tests in the same worker process.
 
 **Source:** https://playwright.dev/docs/test-parallel
+
+**Key points:**
+- Create the page object per test inside a fixture, one fresh instance each {fixture | per test | each test | fresh | new instance | instance | own page}
+- No module-level variables, static fields or singleton page objects {static | singleton | module level | module scope | global variable | globals | import time}
+- Keep data out of page object fields; hold it in fixtures and local variables {fields | local variable | stateless | no data | without data | free of data}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1353,6 +1385,11 @@ await expect(page.getByRole('status')).toHaveText('Saved');
 
 **Source:** https://playwright.dev/docs/best-practices
 
+**Key points:**
+- Auto-waiting only covers the action: the element is attached and receives events before a click {actionab | attached | receives events | before a click | before click}
+- It does not wait for the response or request you triggered, or for a toast {response | toast | waitforresponse | network request | api call}
+- It does not protect you from a wrong locator match, shared data or a slow environment {locator | selector | shared | environment | slow env | isolat}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Should retries be used to fix flaky tests?
@@ -1444,6 +1481,13 @@ Topic: fw-flaky | Standard | id: q0654
 **Trap:** "I ran it five times and it passed."
 
 **Source:** https://playwright.dev/docs/test-cli
+
+**Key points:**
+- Repeat the same measurement before and after, for example 200 runs {repeat | 200 | two hundred | same command | same measurement | base branch | hundred}
+- After the fix expect zero failures with no retries {retries off | no retries | without retries | zero fail | 0 fail}
+- Check the fix addresses the cause seen in the trace, not the symptom {trace | cause | symptom | why it fail}
+- Say the limit: clean runs bound a rare flake, they do not prove it away {rule of three | confidence | statistic | rare | bound}
+- Mutation check: revert the fix and the test should fail again {mutation | revert | fails again}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
