@@ -50,11 +50,11 @@ Topic: agile | Core | id: q0941
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- There are five Scrum events, and the Sprint contains the other four {five events | 5 events | contains the other four}
-- A Sprint is one month or less {one month | 1 month | month or less}
-- Sprint Planning is at most 8 hours; Daily Scrum is 15 minutes each working day {8 hours | eight hours | 15 minutes | fifteen minutes}
-- Sprint Review is at most 4 hours; Sprint Retrospective at most 3 hours {4 hours | four hours | 3 hours | three hours}
-- Backlog refinement is an ongoing activity, not a formal event {refinement | refining | refine}
+- There are five Scrum events, and the Sprint contains the other four {five | 5 event | contain}
+- The Sprint is one month or less {month | 4 week | four week}
+- The Daily Scrum is 15 minutes every working day {15 minute | fifteen minute}
+- Sprint Planning is at most 8 hours for a one-month Sprint {8 hour | eight hour}
+- Sprint Review at most 4 hours, Retrospective at most 3 hours {4 hour | four hour | 3 hour | three hour}
 
 Verified: 2026-12-01
 
@@ -119,10 +119,10 @@ Topic: agile | Core | id: q0944
 **Source:** https://scrumguides.org/scrum-guide.html
 
 **Key points:**
-- The Developers commit to the Sprint Goal {developer | commit}
-- Scope is renegotiated with the Product Owner {negotiat | renegotiat}
-- The goal gives flexibility in the exact work, and quality does not drop {flexib | quality}
-- Only the Product Owner can cancel, and only if the Goal is obsolete {cancel | obsolete}
+- The Sprint Goal is the single objective, and the Developers commit to it {objective | commit}
+- When the work differs, scope is renegotiated with the Product Owner {renegotiat | negotiat | product owner | discuss | talk | swap}
+- Nothing may change that endangers the Goal, and quality does not drop {endanger | jeopard | quality | compromis}
+- Only the Product Owner can cancel a Sprint, if the Goal becomes obsolete {cancel | obsolete}
 
 Verified: 2026-12-01
 
@@ -211,10 +211,10 @@ Topic: agile | Standard | id: q0948
 **Source:** https://www.atlassian.com/agile/project-management/definition-of-done
 
 **Key points:**
-- Acceptance criteria belong to one story {one story | single story | each story | per story | that story | individual story | testable condition}
-- DoD is the same quality list for every item {every item | every backlog item | all items | each item | same list | same checklist | every story | all stories | quality condition}
-- DoR is a team agreement that an item is clear enough to start {clear enough | agreement | to start | before start | begin | pick up | pulled into}
-- The Scrum Guide has Done but not Ready {scrum guide | not part of scrum | not in scrum | not mentioned | does not have}
+- Acceptance criteria belong to one story and are testable {story | stories | testable}
+- The Definition of Done is the same quality list for every item {every item | all item | each item | checklist | quality | same list}
+- The Definition of Ready is a team agreement that an item is clear enough to start {agreement | agree | clear enough | start | dependenc | begin}
+- The Scrum Guide has Done but not Ready {scrum guide | not part | not in scrum | not official}
 
 Verified: 2026-12-01
 
@@ -482,11 +482,11 @@ Topic: agile | Standard | id: q0960
 **Source:** https://kanbanguides.org/english/
 
 **Key points:**
-- Items are pulled into Testing when there is capacity, as part of continuous flow {pull | capacity | continuous | flow | on demand}
-- No Sprint end, so no pile of testing on the last day {end of the sprint | end of sprint | sprint end | last day | rush | pile | crunch | no sprint | not part of a sprint}
-- The WIP limit on the Testing state controls the queue {wip | work in progress | queue | bottleneck}
-- Work item age and cycle time show stuck items {item age | aging | ageing | cycle time | stuck}
-- Quality criteria stay explicit as a policy for done {polic | definition of done | dod | explicit | quality bar | acceptance criteria | exit criteria | quality criteria}
+- Items are pulled into Testing when there is capacity, as part of continuous flow {pull | capacity | flow | continuous | column}
+- No Sprint end, so no pile of testing on the last day {pile | last day | rush | crunch | time box}
+- The WIP limit on the Testing state controls the queue {wip | limit | queue | bottleneck | work in progress}
+- Work item age and cycle time show stuck items {item age | cycle time | stuck | ageing | aging}
+- Quality criteria stay explicit as a policy for done {polic | explicit | quality criteria | quality bar}
 
 Verified: 2026-12-01
 
@@ -770,11 +770,11 @@ Topic: release | Standard | id: q0971
 **Source:** https://martinfowler.com/bliki/CanaryRelease.html
 
 **Key points:**
-- Canary sends the new version to a small share first and ramps up {small share | small percent | small subset | ramp | gradual}
-- It watches metrics such as error rate {metric | monitor | error rate}
-- Rollback is routing users back to the old version {roll back | rolled back | route users back | route back | switching back | switch back}
-- Blue-green keeps two production environments and switches all traffic {two environment | 2 environment | two production | 2 production | all traffic | router}
-- A/B testing compares variants to test a hypothesis {hypothes | statistical | significance | experiment | variant}
+- Canary sends the new version to a small share first and ramps up {small | percent | subset | gradual | ramp | portion | fraction | few user}
+- It watches metrics such as error rate {metric | error | monitor | latenc | watch | health}
+- Blue-green keeps two environments and switches all traffic at once {two environment | two production | 2 environment | 2 production | all traffic | at once | switch | swap | instant}
+- A/B testing compares variants to test a hypothesis {hypothesis | variant | significan | statistic | experiment}
+- A canary looks for breakage in a rollout, not user preference {preference | breakage | rollout | roll out}
 
 Verified: 2026-12-01
 
@@ -977,12 +977,12 @@ Topic: metrics | Standard | id: q0980
 **Source:** https://dora.dev/guides/dora-metrics/
 
 **Key points:**
-- Escaped defects and their causes {escaped defect | escape | defect leak | production bug}
-- Time to feedback from CI {time to feedback | feedback time | feedback speed | ci feedback | lead time}
-- Flake rate {flak | unstable test}
-- Show the trend, not one number, with what it means and the next step {trend | not one number | single number}
-- Risk status of the coming release: is it safe to ship {safe to ship | risk status | release risk | release readiness | ready to ship | go no go}
-- Pair a gameable number with a counter-metric, e.g. speed with change failure rate {counter metric | gamed | gaming | gameable | game the | change failure rate | change fail rate}
+- Escaped defects and their causes {escape | leak | root cause | production bug | bugs in production | defects in production}
+- Time to feedback from CI {feedback | pipeline | build time | cycle time | duration | how long}
+- Flake rate {flak | intermittent | unreliable test | nondeterministic}
+- Show the trend with what it means and what we do next {trend | over time | next step | insight | conclusion | interpret | recommend}
+- Release risk status: is it safe to ship {safe to ship | ship | release readiness | go no go | ready to go | confidence}
+- Pair a gameable number with a counter-metric {counter metric | counter | gamed | gaming | balancing | change failure}
 
 Verified: 2026-12-01
 
@@ -1078,10 +1078,10 @@ Topic: metrics | Standard | id: q0985
 **Source:** https://rework.withgoogle.com/en/guides/set-goals-with-okrs
 
 **Key points:**
-- The idea is fine: an ambitious objective with measurable key results {ambitious | key result | objective | measurable}
-- Key results often measure output, not outcome {output | outcome}
-- People optimise the number, as with any metric used as a target {optimis | optimiz | gaming | game the | goodhart | gamed}
-- Write key results as outcomes (flake rate, time to feedback) and keep them out of personal evaluation {personal evaluation | performance review | employee evaluation | appraisal | individual evaluation | flake rate | time to feedback}
+- The idea is fine: an ambitious objective with measurable key results {objective | key result | ambitious | measurable | ambiti}
+- Key results often measure output, not outcome {output | outcome | activity | vanity | number of tests | test count}
+- People optimise the number, as with any metric used as a target {optimis | optimiz | goodhart | target | game | gamed | gaming | cheat | manipulat}
+- Write key results as outcomes (flake rate, time to feedback) and keep them out of personal evaluation {flak | feedback | evaluat | appraisal | performance review | employee}
 
 Verified: 2026-12-01
 
@@ -1169,10 +1169,11 @@ Topic: lead-mentor | Core | id: q0989
 **Source:** https://google.github.io/eng-practices/review/reviewer/standard.html
 
 **Key points:**
-- Check what the test proves and whether it can fail {proves | fail | seen it fail}
-- Assertions must state the real contract, not a weakened one {assert | contract | weakened}
-- Locators user-facing, no sleeps, no forced actions, no XPath {locator | sleep | xpath}
-- Data isolated and cleaned up, right layer, no duplicates {isolat | clean up | duplicate}
+- Check what the test proves and whether it can fail {prove | right reason | seen it fail | see it fail | can fail | cannot fail | purpose | false positive | meaningful}
+- Assertions must state the real contract, not a weakened one {contract | weak | strong assert | exact assert | specific assert}
+- Locators user-facing, no sleeps, no forced actions, no XPath {locator | selector | xpath | sleep | getbyrole | user facing | hard wait | force}
+- Data isolated and cleaned up, right layer, no duplicates {isolat | cleaned up | clean up | cleanup | teardown | layer | duplicat | redundan | independent}
+- Mark small points optional and block only on real problems {optional | nit | block | code health | approve}
 
 Verified: 2026-12-01
 
@@ -1581,12 +1582,12 @@ Topic: soft-skills | Standard | id: q1008
 **Source:** https://dora.dev/guides/dora-metrics/
 
 **Key points:**
-- Put checks where they are cheap, with small changes {cheap | small change | shift left | small batch}
-- Automated checks in the pipeline on every merge {pipeline | automated check | every merge | continuous integration}
-- A clear Definition of Done {definition of done | dod}
-- Standards enforced by tools, such as Playwright rules made into ESLint errors {eslint | lint | enforced by tools}
-- Fix flaky tests fast so red means something {flak | red means something | untrusted | trust the test}
-- Test risky changes more and trivial ones less {risk based | risky | riskier | trivial}
+- Put checks where they are cheap, with small changes {small change | small batch | small increment | small pr | small step | cheap | shift left}
+- Automated checks in the pipeline on every merge {pipeline | ci cd | cicd | continuous integration | every merge | every commit | every pull request | github actions | gitlab ci}
+- A clear Definition of Done {definition of done | dod | done criteria | acceptance criteria}
+- Standards enforced by tools, not memory {eslint | lint | static analysis | enforce | prettier | coding standard}
+- Fix flaky tests fast so red means something {flak | quarantin | intermittent | red means | red build | trust}
+- Test risky changes more and trivial ones less {risk | prioriti | trivial | high risk | less testing}
 
 Verified: 2026-12-01
 
