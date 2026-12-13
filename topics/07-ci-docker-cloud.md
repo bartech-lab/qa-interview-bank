@@ -141,6 +141,13 @@ Topic: ci-cd | Standard | id: q0695
 
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
+**Key points:**
+- On commit: static checks and unit tests answer in minutes {lint | static | unit | type check}
+- On the merge request: build, test environment, API tests and E2E {merge request | pull request | test environment | staging | api test}
+- After merge: full regression, sharded, with a published report {regression | shard | full suite | after merge | publish}
+- Promote the same build to the next environment and smoke it again {promot | same build | same artifact | same image | smoke | next environment}
+- Each failure should tell the reader something: job name, log and report {job name | logs | report | readab | actionable | meaningful | easy to read}
+
 Verified: 2026-11-30
 
 ### Which CI/CD tools have you used, and how did you integrate the automation framework with them?
@@ -295,6 +302,14 @@ Topic: ci-cd | Standard | id: q0700
 **Trap:** "Add a retry". That hides product bugs and races.
 
 **Source:** https://playwright.dev/docs/trace-viewer
+
+**Key points:**
+- Read what CI left behind: trace, screenshot, video {trace | screenshot | video | artifact}
+- Classify the failure: race, locator, overlay, environment or product bug {classif | categor | overlay | race | ambiguous | product bug}
+- Reproduce under CI conditions: same image, one worker {docker | same image | ci image | container | one worker | single worker | workers 1 | reproduc | ci conditions}
+- Change one difference at a time between local and CI {at a time | one difference | one variable | one change | bisect | one by one}
+- Repeat the run many times to see the failure rate, and again after the fix {repeat | many times | multiple times | failure rate | 50 times}
+- No sleep and no blind retry until the cause is known {sleep | waitfortimeout | wait for timeout | no retr | not add a retr | not add retr | without retr | don t add a retr | not retry}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1527,6 +1542,11 @@ Topic: docker-k8s | Standard | id: q0745
 
 **Source:** Kubernetes namespaces: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/ ; Docker Compose project name: https://docs.docker.com/compose/how-tos/project-name/
 
+**Key points:**
+- Deploy the branch image into its own namespace or Compose project with its own database {namespace | compose | kubernetes | k8s | own database | separate database | own db | dedicated database}
+- Delete the namespace in a cleanup job afterwards {cleanup | clean up | tear down | teardown | delete | destroy | remov | ephemeral | throwaway}
+- Cost is time and resources, so use it only where needed and keep shared environments for light checks {cost | expens | trade off | tradeoff | overhead | cheap | light check | shared environment}
+
 Verified: 2026-12-01
 
 ### How do you run load tests against a Kubernetes application?
@@ -1641,6 +1661,11 @@ Topic: cloud-aws | Standard | id: q0750
 **Trap:** Making the report bucket public so the team can open it. Traces and HAR files can hold tokens, cookies and customer data. Keep the bucket private and share a time-limited presigned URL to one file, such as a zipped report, because a presigned URL opens a single object.
 
 **Source:** https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+
+**Key points:**
+- It stores artifacts such as reports, traces and videos with a retention rule {artifact | trace | video | retention | archive | screenshots | storage}
+- It can be an input or output location the application reads or writes {input | output | reads | writes | fixture | test data | download | read from | write to}
+- It is part of the system under test, such as uploads, so check access {under test | system under | sut | iam | access control | bucket polic | uploads}
 
 Verified: 2026-12-01
 
