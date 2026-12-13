@@ -427,11 +427,11 @@ Topic: fw-architecture | Standard | id: q0626
 **Source:** https://playwright.dev/docs/test-sharding
 
 **Key points:**
-- Run time: parallel workers and sharding across machines {parallel | shard | worker | machines}
-- Keep per-test cost low: create data through the API and reuse saved login state {through the api | through api | via api | api data | api setup | saved state | storage state | auth state | login state | login once | log in once | reuse login | reuse auth}
-- Measure the flake rate, because at that size some failures happen on every run {flak | measur | probab}
-- Keep the suite layered, delete what no longer earns its place, automate the rules {layer | delet | remov | prun | retire | maintenance | obsolete | clean up | cleanup | pyramid}
-- Smoke on every merge request, the rest after merge and nightly {smoke | nightly | overnight | after merge | post merge}
+- Run in parallel inside a machine and shard across CI machines {shard | parallel | worker}
+- Keep per-test cost low: create data through the API and reuse saved login state {api | saved state | storage state | auth state | login once | log in once | reuse login}
+- Measure the flake rate, because at that size some failures happen on every run {measur | flake rate | flaky rate | failure rate | probabilit}
+- Keep the suite layered, delete what no longer earns its place, automate the rules {delet | layer | prun | retire | lint | automatic rule}
+- Smoke on every merge request, the rest after merge and nightly {smoke | night | only changed | tag | grep | after merge | on merge}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -549,9 +549,9 @@ test('a user signs in and lands on the dashboard', async ({ loginPage, page }) =
 **Source:** https://playwright.dev/docs/pom
 
 **Key points:**
-- A class that holds a page's locators and actions {locator | selector | encapsulat | abstract | wrapper | represent}
-- When the UI changes, you fix one place instead of many tests {one place | single place | one class | one file | maintainab | maintenance | duplicat | reus | central | fix once | update once}
-- Keep it thin: meaningful actions, not one method per click, and no element handles {thin | element handle | meaningful | per click | intent}
+- A class that holds a page's locators and actions {class | locator | selector | element}
+- When the UI changes, you fix one place instead of many tests {maintainab | maintenance | one place | single place | duplicat | reus | fix one | update one}
+- Keep it thin: meaningful actions, not one method per click, and no element handles {thin page | thin object | handle | meaningful | per click | lightweight | slim}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -577,11 +577,11 @@ Topic: fw-pom | Core | id: q0630
 **Source:** https://playwright.dev/docs/test-fixtures
 
 **Key points:**
-- Fixtures handle setup, teardown, and giving tests what they need {setup | set up | teardown | tear down | clean up | cleanup}
-- Page objects hold UI locators and actions in one place, removing duplication {locator | duplicat | selector | encapsulat | ui knowledge}
-- Screenplay models tests as actors with abilities who perform tasks {actor | abilit | serenity | attempts to}
-- Preferred approach: fixtures for setup, thin page and component objects for shared UI, plain functions otherwise {thin | plain function | helper | component object | combin}
-- Screenplay only suits large teams needing strict vocabulary; it is overhead for small teams {large team | big team | overhead | vocabulary | extra structure | over engineer | overkill}
+- Fixtures handle setup, teardown, and giving tests what they need {setup | set up | teardown | tear down | clean up | cleanup | lifetime}
+- Page objects hold UI locators and actions in one place, removing duplication {duplicat | locator | selector | ui knowledge | how to act}
+- Screenplay models tests as actors with abilities who perform tasks {actor | abilit | task | serenity | interaction | attempt}
+- Preferred approach: thin page and component objects for shared UI, plain functions otherwise {thin page | thin component | plain function | helper function | component object | plain code}
+- Screenplay only suits large teams needing strict vocabulary; it is overhead for small teams {large team | big team | small team | overhead | vocabular | extra structure | more classes | overkill | over engineer}
 
 Verified: 2026-11-30
 
@@ -741,10 +741,11 @@ Each class has three parts: the fields (locators and components), the constructo
 **Source:** https://playwright.dev/docs/pom
 
 **Key points:**
-- The page object grows into a huge mirror of the whole UI, with hundreds of methods {mirror | huge | bloated | too many method | god class | hundreds | thousand | 1500 line}
-- Split into component objects and use composition instead of inheritance or a BasePage {component | compos | inherit | basepage | base page}
-- Move setup into fixtures so page objects only wrap the UI {fixture | setup | set up}
-- Make the product accessible and prefer role and label locators, which are short and stable {getbyrole | role | accessib | aria | getbylabel | user facing}
+- The page object grows into a huge mirror of the whole UI, with hundreds of methods {huge | hundred | mirror | bloat | giant | monolith | too big | too large | too many | god class | many method | grow | large | whole ui}
+- Split into component objects and use composition instead of inheritance or a BasePage {compos | inherit | basepage | base page | component object | smaller unit | split by component}
+- Move setup into fixtures {fixture | setup | set up}
+- Make the product accessible so role and name locators are short and stable {accessib | role | aria | user facing}
+- Use plain functions or inline steps for one-offs {plain function | inline | one off | helper}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1282,11 +1283,11 @@ export default FlakeReporter;
 **Source:** https://playwright.dev/docs/test-cli
 
 **Key points:**
-- Repeat the same test many times on one commit to surface intermittent failures {repeat-each | repeat each | many times | same commit}
-- Burn in new and changed tests nightly or per merge request {burn-in | burn in | only-changed | changed specs}
-- Shuffle test order to expose order-dependent tests {shuffle | random order | shuffled | seed}
-- Record every result automatically in a history so forgotten failures are caught {reporter | history | tally | flake-report}
-- A test is flaky only when it both passes and fails on one commit {failures < runs | both pass and fail | passes and fails}
+- Repeat the same test many times on one commit to surface intermittent failures {repeat | many times | multiple times | several times | hundred | 100 time | rerun | re run}
+- Burn in new and changed tests nightly or per merge request {burn | night | only changed | changed test | changed spec | new test | modified}
+- Record every result automatically in a history so forgotten failures are caught {histor | reporter | dashboard | trend | every result | each result | over time | per run}
+- Shuffle the order, because order-dependent tests show up there {shuffl | random order | order dependent | seed | randomi}
+- A test is flaky only when it both passes and fails on one commit {same commit | pass and fail | passes and fails | both pass | sometimes pass | intermittent | inconsistent | non determin | same code | no code change | without code change | different result}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1386,9 +1387,10 @@ await expect(page.getByRole('status')).toHaveText('Saved');
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- Auto-waiting only covers the action: the element is attached and receives events before a click {actionab | attached | receives events | before a click | before click}
-- It does not wait for the response or request you triggered, or for a toast {response | toast | waitforresponse | network request | api call}
-- It does not protect you from a wrong locator match, shared data or a slow environment {locator | selector | shared | environment | slow env | isolat}
+- Auto-waiting only covers the action: the element is attached, enabled and receives events before a click {actionab | attached | enabled | receives events | only the action | only action | just the action}
+- It does not wait for the response or request you triggered, or for a toast {response | request | toast | waitforresponse | navigat | backend | api call | saved}
+- It does not protect you from a wrong locator match, shared data or a slow environment {locator | shared | environment | slow | ambiguous | wrong element | wrong thing | infrastruct | machine}
+- It does not know what the next step needs, so wait explicitly for the state {next step | explicit | web first | app state | poll}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1583,11 +1585,11 @@ Topic: fw-flaky | Standard | id: q0657
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- A fixed sleep guesses: too short fails, too long wastes time {guess | too short | too long | slow machine}
-- Assert the state with a web-first assertion that retries {web first | assertion | tohave}
-- For a request use waitForResponse {waitforresponse | wait for response}
-- For navigation use waitForURL {waitforurl | wait for url}
-- For state with no locator, poll a value {poll}
+- A fixed sleep guesses: too short fails, too long wastes time {guess | too short | too long | arbitrary | wast | slow | magic number | pays for it}
+- Assert the state with a web-first assertion that retries until true or timeout {web first | assertion | retr}
+- Find the state the test really needs, what you are waiting for {condition | what you are waiting | what i am waiting | the state | actual state}
+- For a request use waitForResponse {waitforresponse | wait for response | response | request | network call | api call}
+- For navigation use waitForURL {waitforurl | url | navigat}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1758,11 +1760,10 @@ Topic: fw-flaky | Standard | id: q0661
 **Source:** https://github.com/playwright-community/eslint-plugin-playwright
 
 **Key points:**
-- Lint rules that ban the common causes {eslint | lint | plugin playwright}
-- Ban sleeps, network idle waits and similar {networkidle | network idle | hard wait | waitfortimeout | wait for timeout}
-- Run new and changed tests repeatedly before merge {burn in | repeat | multiple times | several times}
-- A regular flake report that ranks the worst tests {flake report | flaky report | weekly | rank | dashboard}
-- Record the class of cause and turn repeated review comments into a rule {class of cause | review comment | add a rule | add rule}
+- Lint rules make the common causes impossible to merge: ban sleeps, networkidle, forced actions, focused and skipped tests {eslint | lint | sleep | networkidle | network idle | waitfortimeout | hard wait | fixed wait | static analys | forbidonly}
+- Burn in new and changed tests with repeat runs in CI {burn | repeat | re run | only changed | multiple times | many times | 10 times | ten times}
+- A weekly flake report ranks the worst tests {flake report | flaky report | flakiness report | dashboard | rank | worst | weekly | nightly | trend}
+- Every flake fix records the class of cause, and repeated review comments become a rule {root cause | class of cause | classif | categor | new rule | add a rule | review comment | write down}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1821,12 +1822,11 @@ Topic: fw-automation | Core | id: q0663
 **Source:** https://playwright.dev/docs/test-annotations
 
 **Key points:**
-- Coverage shows what code ran, not what was checked {code ran | code run | execute | what was checked | not checked}
-- A test without a useful assertion adds coverage but no value {assert | expect expect | false comfort}
-- Mutation testing finds tests that never fail {mutat | mutant | stryker | surviv}
-- Flake rate finds tests that lie {flak | unreliable | intermittent}
-- Time and cost find tests that cost too much for what they check {slow | duration | cost | runtime | run time}
-- Map tests to the important risks {risk}
+- Coverage shows what code ran, not what was checked {assert | execut | percent | false comfort | false confidence | not checked}
+- Use mutation testing to find tests that never fail {mutat | mutant | stryker | surviv | flip}
+- Flake rate finds tests that lie {flak | intermittent | unreliable | lie | lying | non deterministic}
+- Duration and cost find tests that cost too much for what they check {slow | duration | expensive | cost | runtime | run time | how long}
+- Map tests to the important risks, not to files {risk | critical | priorit | business}
 
 Verified: 2026-11-30
 
@@ -2017,11 +2017,11 @@ test.fixme(
 **Source:** https://playwright.dev/docs/test-annotations
 
 **Key points:**
-- A skip needs a reason, an owner, a ticket and a date {owner | due date}
-- Lint fails a conditional skip with no reason {lint | eslint | require annotation reason}
-- Report and review regularly: how many, how old {how old | monthly | weekly | cadence}
-- Quarantine by tag and run in a non-blocking job to still get data {quarantine | tag | non blocking}
-- Prove a returning test with a repeat run {repeat | 100 times | 100 runs}
+- A skip is a debt: it needs an owner, a ticket and a date {owner | ticket | debt | annotat | expir | deadline | due date}
+- Lint fails a skip that has no reason {lint | eslint | no skipped | fail the build | fails the build}
+- Publish the count and age of skips and review them regularly {report | review | dashboard | monthly | weekly | audit | cadence | how many | how old | oldest | metric}
+- Quarantine by tag and run in a non-blocking job to keep getting data {quarantin | tag | non blocking | allow failure | allowed to fail | informational}
+- Prove a test is ready to return with a repeat run {repeat | rerun | multiple times | many times | 100 times}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
