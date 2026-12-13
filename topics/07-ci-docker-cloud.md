@@ -43,10 +43,10 @@ Topic: ci-cd | Core | id: q0691
 **Source:** https://martinfowler.com/bliki/ContinuousDelivery.html
 
 **Key points:**
-- Integration: merge small changes often, verified by an automatic build and tests {merg | small change | automatic build}
-- Ready to release, and a person presses the button {button | a person decides | ready to release | human decides}
-- Every passing change goes to production automatically {removes that person | automatically to production | goes to production | straight to production | no human}
-- The only difference is the manual approval before production {manual approval | human approval | approval before production | one word test}
+- Integration means merging small changes often, each checked by an automatic build and tests {merg | small change | frequent | automatic build | automated build | automatic test | automated test | shared repo | main branch | mainline | trunk}
+- Delivery means every passing change is ready to release {ready to release | ready for release | releasable | release ready | ready to ship | ready to deploy | ready for deploy | deployable | ready for production | ready for prod}
+- Deployment sends every passing change to production automatically, with nobody involved {nobody | no one | fully automat | straight to | production automatic | auto deploy | autodeploy | automatically deploy | automatically release}
+- The only difference is the manual approval step before production {manual | approv | human | someone | button | sign off | decid}
 
 Verified: 2026-11-30
 
@@ -120,10 +120,11 @@ Topic: ci-cd | Core | id: q0694
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
 **Key points:**
-- Stages are ordered by cost; cheap checks (lint, type check) run first {lint | cost | type check}
-- One image is built per commit and the same tag is promoted, never rebuilt {image | same tag | promot | rebuild}
-- API tests and an E2E smoke set run against the deployed environment {smoke | test environment}
-- The full E2E suite runs sharded after merge and nightly, with one merged report {shard | nightly | merged report | single report | one report}
+- Order stages by cost, with cheap checks such as lint and type check first {lint | type check | cheap | cheapest | fail fast | by cost | order of cost | static}
+- Build one image per commit and promote that same tag, never rebuild it {image | docker | tag | registry | same build | rebuild | promot | immutable}
+- API tests and an E2E smoke set run against the deployed test environment {smoke | test environment | against the deploy | against deployed | against a deployed | against that deploy | staging | ephemeral | review app | preview environment}
+- The full E2E suite runs sharded after merge and nightly, with one merged report {shard | nightly | blob | merged report | merge report | one report | single report | combined report | consolidated report | unified report}
+- Failures are visible in the merge request with traces attached {trace | artifact | attach | screenshot | video}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -142,11 +143,11 @@ Topic: ci-cd | Standard | id: q0695
 **Source:** https://martinfowler.com/bliki/DeploymentPipeline.html
 
 **Key points:**
-- On commit: static checks and unit tests answer in minutes {lint | static | unit | type check}
-- On the merge request: build, test environment, API tests and E2E {merge request | pull request | test environment | staging | api test}
-- After merge: full regression, sharded, with a published report {regression | shard | full suite | after merge | publish}
-- Promote the same build to the next environment and smoke it again {promot | same build | same artifact | same image | smoke | next environment}
-- Each failure should tell the reader something: job name, log and report {job name | logs | report | readab | actionable | meaningful | easy to read}
+- On commit, static checks and unit tests give an answer in minutes {static | lint | unit | fast feedback | quick feedback | within minutes | in minutes}
+- On the merge request, build, deploy to a test environment, then run API tests and an E2E smoke set {merge request | pull request | test environment | api test | e2e smoke}
+- After merge, the full regression runs sharded and a report is published {shard | after merge | full regression | full e2e | post merge | publish}
+- Promote the same build to the next environment and run a short smoke check again {same build | same artifact | same image | promot | next environment | smoke again}
+- Make each failure tell the reader something useful, in the job name, the log and the report {job name | actionable | informative | descriptive | clear message | clear error | clear failure | what failed | where it failed}
 
 Verified: 2026-11-30
 
@@ -211,10 +212,10 @@ export default defineConfig({
 **Source:** https://playwright.dev/docs/ci
 
 **Key points:**
-- Clean job on a Playwright image or install with deps {with deps | docker | image | clean job}
-- The CI environment variable switches config: forbidOnly, retries, file reporter {forbidonly | forbid only | environment variable | env var | retries | retry}
-- Upload report and traces as artifacts even when tests fail {artifact | upload | trace}
-- Shard big suites across jobs and merge the reports at the end {shard | merge report | blob}
+- Run in a clean job, on a Playwright image or after installing browsers with their dependencies {docker | image | with deps | with dependencies | playwright install | container | fresh job | clean job | clean environment | npm ci}
+- The CI environment variable switches the config: forbidOnly, retries and a file-writing reporter {forbidonly | forbid only | environment variable | env var | process env | ci env | env ci}
+- Upload the report and traces as artifacts even when tests fail {artifact | upload | when always | if always | even when | even if | on failure | after failure}
+- Shard a big suite across jobs and merge the reports at the end {shard | blob | merge report | merged report | merge the report | merge them}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -410,11 +411,11 @@ Topic: ci-cd | Standard | id: q0705
 **Source:** https://playwright.dev/docs/ci
 
 **Key points:**
-- Measure first: duration of each job and test, and queue waits {measur | queue | duration | baseline | profil | timing | metric}
-- Shard the E2E suite {shard | split the e2e | split e2e}
-- Run independent jobs in parallel {independent job | jobs in parallel | parallel job | concurrent job | at the same time}
-- Use the official image and cache dependencies so browsers do not install each time {official image | docker image | playwright image | cache | caching | dependenc}
-- Remove duplicate E2E tests that a unit test already covers {duplicat | redundan | overlap | already covered | covered by a unit | prune}
+- Measure first: the duration of each job and test, and where the pipeline waits in queues {measur | duration | queue | metric | profil | baseline | timing}
+- Shard the E2E suite {shard | split the suite | split the e2e | split across}
+- Run independent jobs in parallel {parallel | concurren | simultaneous | same time | independent job | at once}
+- Use the official image so browsers are not installed each time, and cache dependencies {image | docker | cach | preinstall | pre install | container}
+- Remove duplicate E2E tests that a unit test already covers {duplicat | redundan | overlap | already cover | covered by}
 
 Verified: 2026-11-30
 
@@ -581,11 +582,9 @@ Topic: ci-cd | Standard | id: q0712
 **Source:** https://playwright.dev/docs/test-annotations
 
 **Key points:**
-- Small set of critical flows, answer in a few minutes {critical | small set | core flow | few minutes | five minute | 5 minute}
-- Runs on every merge request and after every deploy {merge request | pull request | every deploy | after deploy}
-- The broad set checks nothing else broke {broad | full suite | whole suite | entire suite | comprehensive}
-- The big one runs sharded after merge or nightly {shard | nightly | overnight | after merge}
-- Mark with a tag and select by grep {tag | grep | annotation}
+- Small set of critical flows that gives an answer in a few minutes {critical | core flow | key flow | important flow | main flow | minute | small set | sanity | quick}
+- Runs on every merge request and after every deploy {merge request | pull request | every commit | every build | deploy}
+- The broad set that checks nothing else broke, run sharded after merge or nightly {broad | comprehensive | full suite | whole suite | entire suite | nothing else broke | nothing broke | nightly | shard}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -720,12 +719,11 @@ What each part does:
 **Source:** https://playwright.dev/docs/ci#gitlab-ci
 
 **Key points:**
-- The official image already has browsers and OS dependencies {browsers installed | has the browsers | docker | already there | browsers included | os dependencies}
-- parallel: 4 creates four jobs, each using the node index and total {parallel | ci node index | node total | four jobs}
-- Each shard uploads its blob report, also on failure {blob | on failure | even when tests fail | even on failure}
-- A separate later job merges blobs into one HTML report {html | merge reports | later stage | report job}
-- JUnit shows results inside the merge request {junit | test summary | results inside}
-- The report job runs with when always, so it runs after failed shards {when always | always run | runs after failed}
+- The official image already has browsers and OS dependencies {browser | mcr | microsoft | docker | container | preinstalled | pre installed | already installed | already there | os dependenc | system dependenc}
+- parallel 4 creates four jobs, each using the node index and total {parallel 4 | ci node index | ci node total | node index | node total | four job | 4 job | four parallel | 4 parallel}
+- Each job uploads its blob report, also when tests fail {blob | on failure | even if fail | even when fail | failed shard}
+- A later job with when always merges the blob reports into one HTML report {merge reports | merge report | html | combine | single report | one report | when always}
+- JUnit file shows results in the merge request {junit | xml | merge request | test summary}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -808,9 +806,9 @@ lint:
 **Source:** https://docs.gitlab.com/ci/yaml/#needs
 
 **Key points:**
-- Stages give a simple sequence: jobs in a stage run in parallel, the next waits for the previous {sequen | previous | one after another | in parallel | waits for | wait for}
-- needs builds a graph: a job starts as soon as the jobs it needs finish, which can shorten the pipeline {graph | dag | as soon as | dependenc | without waiting | start early | start immediately | shorten}
-- rules decide whether a job exists, for example on merge requests, changed files or schedules {exist | whether | merge request | changed file | file change | schedul | pipeline source | only when | only on}
+- Stages give a simple order: jobs in a stage run in parallel, the next waits {parallel | sequential | sequence | one after another | next stage | previous stage | same stage | wait}
+- needs builds a graph: a job starts as soon as the jobs it needs finish {graph | dag | as soon as | shorten | start early | out of order}
+- rules decide whether a job exists at all: merge requests, changed files, schedules {merge request | schedule | changed file | files changed | file changes | pipeline source | whether | only when | only on | cron}
 
 Verified: 2026-11-30
 
@@ -1353,9 +1351,9 @@ Run: `docker compose up --abort-on-container-exit --exit-code-from e2e`, then `d
 **Source:** https://docs.docker.com/reference/compose-file/services/
 
 **Key points:**
-- Several containers in one YAML file on a private network, reached by service name {yaml | several container | multiple container | service name | private network}
-- depends_on with a health check so tests start only when the app is ready {health | depends on | readiness | ready}
-- --abort-on-container-exit gives the test result as the exit code {abort | exit code | exit status}
+- Several containers described in one YAML file on a private network, reached by service name {yaml | multi container | multiple container | several container | service name | private network | by name | one file}
+- depends_on with a health check so tests start only when the app is ready {depends on | health | readiness}
+- up --abort-on-container-exit gives the test result as the exit code {exit code | abort | exit status | return code | exit from}
 
 Verified: 2026-11-30
 
@@ -1523,9 +1521,9 @@ Topic: docker-k8s | Standard | id: q0744
 **Source:** https://playwright.dev/docs/docker
 
 **Key points:**
-- Every shard starts from the same image, browser and dependencies, so machines no longer differ {same image | identical | consistent | same browser | same dependenc}
-- They start fast and are thrown away, so no leftover state remains {thrown away | throw away | disposable | leftover | ephemeral | fresh | start fast | spin up}
-- Many can run at once on a runner or cluster {many at once | shard | concurrent | simultaneous | cluster | scale}
+- Every shard starts from the same image, browser and dependencies, so machines do not differ {same image | same browser | same env | same dependenc | same version | same setup | same software | same everywhere | identical | consisten | reproduc | uniform}
+- They start fast and are thrown away, so no leftover state remains {thrown away | throw away | disposable | ephemeral | leftover | left over | fresh | clean state | clean slate | isolat | start quick | start fast | spin up | destroy | throwaway}
+- Many can run at once on a runner or cluster {many at once | at once | same time | simultaneous | concurren | scal | cluster | runner | kubernetes | k8s | many container | multiple container}
 
 Verified: 2026-11-30
 
@@ -1663,9 +1661,9 @@ Topic: cloud-aws | Standard | id: q0750
 **Source:** https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
 
 **Key points:**
-- It stores artifacts such as reports, traces and videos with a retention rule {artifact | trace | video | retention | archive | screenshots | storage}
-- It can be an input or output location the application reads or writes {input | output | reads | writes | fixture | test data | download | read from | write to}
-- It is part of the system under test, such as uploads, so check access {under test | system under | sut | iam | access control | bucket polic | uploads}
+- It stores artifacts such as reports, traces and videos with a retention rule {artifact | trace | video | retention | lifecycle}
+- It can be an input or output location the application reads or writes, and a test checks the object {input or output | input output | test input | test output | input file | output file | reads or writes | read or write | read write | reads writes | verify the object | verifies the object | check the object}
+- It is part of the system under test, such as uploads, so check access and where files land {system under test | sut | upload | permission | iam | bucket policy | access control | files land | file lands}
 
 Verified: 2026-12-01
 
@@ -1710,11 +1708,11 @@ Topic: cloud-aws | Standard | id: q0752
 **Source:** https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html
 
 **Key points:**
-- Environments off at night and weekends {night | weekend | shut down | turn off | switch off}
-- Short retention for artifacts {retention | artifact}
-- Right-sized runners {right size | runner}
-- Remove duplicate tests {duplicate | redundant}
-- Delete old per-branch environments, using expiry dates {delete old | branch environment | per branch | expir}
+- Environments off at night and weekends {at night | night time | weekend | overnight | out of hours | outside working hours | shut down | shut off | turn off | switch off | power off | scale down | scale to zero | spin down}
+- Short retention for artifacts {retention | artifact | lifecycle | purge | old report | old log}
+- Right-sized runners {right siz | rightsiz | downsiz | runner | smaller machine | smaller instance | smaller vm | over provision | spot instance | cheaper instance}
+- Remove duplicate tests {duplicat | redundant | overlapping | prune | pruning | dedup}
+- Delete old per-branch environments, using expiry dates {per branch | branch environment | expir | owner | tear down | clean up | destroy | ephemeral}
 
 Verified: 2026-12-01
 
@@ -1733,9 +1731,9 @@ Topic: cloud-aws | Standard | id: q0753
 **Source:** https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison
 
 **Key points:**
-- State your actual experience and say plainly if you lack one {actual experience | real experience | honest | plainly | bluff}
-- The same ideas exist in GCP: registry, secret store, object storage, managed Kubernetes {registry | secret store | object storage | managed kubernetes | gke}
-- You would need to learn its names and tools {learn | same pattern | transfer}
+- State your actual experience and say plainly if you lack one {honest | actual experience | real experience | no experience | haven t used | have not used | not used | never used | didn t use | did not use | bluff | aws | upfront | up front | plainly | truthful}
+- The same ideas exist in GCP: registry, secret store, object storage, managed Kubernetes {gke | artifact registry | secret manager | cloud storage | kubernetes | registry | object storage | equivalent | similar | counterpart | same concepts | same ideas | same services}
+- You would need to learn its names and tools {learn | different name | different terminology | terminology | different tools | ramp up | get up to speed | onboard | read the docs | documentation}
 
 Verified: 2026-12-01
 
@@ -1909,10 +1907,9 @@ Topic: git | Standard | id: q0760
 **Source:** https://git-scm.com/docs/git-fetch
 
 **Key points:**
-- Fetch downloads new commits and updates remote-tracking branches without touching the working copy {download | remote tracking | origin main | working copy | working tree | working directory | does not touch | doesn t touch | does not change | doesn t change}
-- Pull is fetch plus an integration step, merge or rebase {fetch plus | fetch and merge | fetch then merge | fetch and rebase | fetch followed | integrat | shortcut | combin | merge | rebase}
-- When the branches have diverged, pull stops until you choose merge or rebase {diverg | fast forward | ff only | refus | stops until}
-- Fetch first and look, then integrate on purpose {fetch first | look first | inspect | preview | on purpose | deliberate | before merging | review the changes}
+- Fetch downloads new commits and updates remote-tracking branches without touching the working copy {remote tracking | download | working copy | working tree | working directory | origin main | doesn t touch | does not touch | doesn t modify | does not modify | doesn t change | does not change | without touching | without changing | without merging}
+- Pull is fetch plus an integration step, merge or rebase {merge | rebase | integrat | fast forward | fetch and merge | fetch then merge | fetch plus | fetch followed by | combin}
+- Fetch first and look, then integrate on purpose {inspect | look first | check first | see what | preview | on purpose | deliberate | before merging | before rebasing | decide}
 
 Verified: 2026-11-30
 
@@ -2070,10 +2067,10 @@ Topic: linux-observability | Core | id: q0767
 **Source:** https://www.elastic.co/docs/explore-analyze/discover
 
 **Key points:**
-- Start from the failure: time, request id, failing step {request id | correlation id | trace id | failing step}
-- Follow that request through browser, network, API, server log, Kibana, Sentry {kibana | sentry | network | browser console | api response | server log}
-- The layer where the story changes holds the cause {layer | where it goes wrong | where it breaks | story changes}
-- Save the evidence at once because logs rotate {evidence | rotat}
+- Start from the failure: time, request id, failing step {request id | correlation id | session id | transaction id | user id | timestamp | time stamp | failing step | which step | exact time}
+- Follow that request through browser, network, API, server log, Kibana, Sentry {kibana | sentry | elk | splunk | datadog | network | console | api response | server side | backend | back end | browser | layers | trace | follow the request | follow that request | end to end}
+- The layer where the story changes holds the cause {first layer | story changes | story change | where it changes | where it differs | first place | first difference | first mismatch | diverge | narrow down | isolat}
+- Save the evidence at once because logs rotate {evidence | rotat | rolled over | overwritten | disappear | retention | preserv | archive | export | save the}
 
 Verified: 2026-11-30
 
@@ -2129,11 +2126,11 @@ Topic: linux-observability | Core | id: q0770
 **Source:** https://grafana.com/docs/grafana/latest/fundamentals/
 
 **Key points:**
-- Grafana shows metrics over time as graphs, so a regression after a release shows {metric | graph | over time}
-- Alerts fire on thresholds {alert | threshold}
-- Reading dashboards is not the same as building dashboards {create dashboard | creating dashboard | building dashboard | build dashboard}
-- Metrics tell you that something changed; logs tell you why {logs | logging | tell you why}
-- Check aggregation and time range; averages hide spikes, so look at p95 {averag | p95 | spike | aggregat | percentile}
+- Grafana shows metrics over time as graphs, so a regression after a release shows {metric | graph | chart | time series | over time | visuali | panel | trend | prometheus}
+- Alerts fire on thresholds {threshold | alert rule | alerts on | alert on | alerts fire | alert fire | alerting | alarm | pagerduty}
+- Reading dashboards is not the same as building dashboards {build | built | creat | set up | author | configur | read only | only read | just look | only look | only view | consum | viewer}
+- If your use is not recent, say so {recent | long ago | rusty | honest | years ago | last used | haven t used | refresh}
+- Check aggregation and time range; averages hide spikes, so look at p95 {p95 | percentile | averag | aggregat | spike | hide | p99}
 
 Verified: 2026-11-30
 
