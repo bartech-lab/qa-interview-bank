@@ -448,6 +448,12 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 
 **Source:** https://playwright.dev/docs/test-assertions
 
+**Key points:**
+- It re-runs the whole block until every assertion passes {retr | re-run | rerun | repeat | whole block | whole function | from the top | run again}
+- Use it for a slow backend write that needs several assertions at once, such as a queue {back end | queue | several assertion | multiple assertion | external system | email | slow write}
+- Do not use it to turn a flaky UI test green: it can hide a race or a product bug {hide | mask | green | race condition | product bug | real bug | false pass | false positive}
+- For one value use expect.poll, for the UI use a web-first matcher {expect poll | poll | web first | one value | single value}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What are soft assertions and when are they a good idea?
@@ -3619,6 +3625,11 @@ test('saves settings', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/api/class-page#page-wait-for-response
 
+**Key points:**
+- The click comes first, so the wait starts too late: the listener misses a fast response and the test times out {miss | listener | too late | already arrive | already happen | after the click | after click}
+- Create the wait first, then click, both inside one Promise.all {promise all | wait first | before the click | before click | start the wait | create the wait | register the wait}
+- Better still, assert the visible effect in the UI and skip the response wait {visible | saved | toast | user see | on screen | the ui | ui assert}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is wrong with this fixture and test? (shared state and teardown)
@@ -4816,6 +4827,12 @@ test('route matches the endpoint with a query string', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/network
 
+**Key points:**
+- A single star matches anything except a slash {anything except | everything except | single star | one star | single asterisk | one asterisk | path segment | single segment}
+- A double star matches anything including slashes {double star | two star | double asterisk | two asterisk | anything including | everything including | including slash | across slash | any depth | multiple segment}
+- The pattern must match the whole URL, including the query string, or the handler never fires {query string | query param | whole url | full url | entire url | never fire | not fire}
+- Braces list options, and a question mark is a literal {literal | brace | curly | comma separated | list of options}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### Explain `route.fulfill`, `route.continue`, `route.fallback` and `route.abort`.
@@ -4934,6 +4951,11 @@ test('checkout sends the cart', async ({ page }) => {
 **Trap:** `await page.getByRole(...).click(); const request = await page.waitForRequest(...)`. If the request already went out, it never comes and the test times out.
 
 **Source:** https://playwright.dev/docs/network
+
+**Key points:**
+- Use page.waitForRequest and read the body with postDataJSON {wait for request | post data | postdatajson}
+- Start the wait before the click and await it after {before the click | before click | same time | start the wait | start waiting | promise | await after | await it after}
+- Do not use a route for this, because it changes the traffic {not use a route | not use route | don't use a route | don't use route | never use a route | never use route | no route | avoid route | instead of route | changes the traffic | alter the traffic | modifies the traffic}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -6059,6 +6081,13 @@ test('dashboard without dynamic parts', async ({ page }) => {
 
 **Source:** https://playwright.dev/docs/api/class-pageassertions
 
+**Key points:**
+- Remove the cause of the noise first, and only then loosen the comparison {noise | root cause | source of | stabil | eliminat | remove the cause | removes the cause | fix the cause}
+- Cover changing areas such as avatars and ads with a mask or a stylePath stylesheet {mask the | mask option | stylepath | style path | stylesheet | pink | hide | hiding | avatar | ads | changing area | dynamic area | dynamic element | cover the | cover up}
+- Freeze the time and seed or mock the data {clock | fixed time | freez | froze | seed | mock the data | mock data | fake time}
+- Wait until the page is ready before taking the screenshot {ready | load | settle | render | wait for | wait until | fully loaded}
+- Keep maxDiffPixels small, because a large threshold hides real regressions {max diff pixel | anti alias | regression | tight | tiny | large threshold | big threshold}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Native Playwright screenshots versus Percy (or Applitools): how do you choose?
@@ -6153,6 +6182,12 @@ export default defineConfig({
 **Trap:** Screenshots of every page at five sizes. The review cost grows faster than the value.
 
 **Source:** https://playwright.dev/docs/emulation
+
+**Key points:**
+- Run the same test as projects with different devices or viewport sizes {projects | each project | per project | device | emulat | mobile and desktop | desktop and mobile}
+- Each project has its own baseline, because the project name is in the snapshot file name {own baseline | own snapshot | separate baseline | separate snapshot | different baseline | different snapshot | project name | file name | baseline for each | baselines for each}
+- Keep the screens and sizes few: risky pages at the breakpoints the design uses {few | risk | breakpoint | critical | important page | key page | limit the}
+- Screenshot one component or section by locator, to keep diffs small {locator screenshot | element screenshot | one component | single component | one section | small diff | smaller diff | diffs small | screenshot of a locator | screenshot of an element}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -7100,6 +7135,11 @@ Topic: pw-general | Standard | id: q0164
 
 **Source:** https://playwright.dev/mcp/introduction
 
+**Key points:**
+- It is an MCP server that gives an AI client browser tools {model context protocol | server | browser tool | tool layer | llm | language model | ai client | ai assistant}
+- The test agents are workflows on top of those tools: planner, generator and healer {planner | generator | healer | workflow | on top of}
+- The model reads accessibility snapshots with refs, so it needs no vision model {accessibility | snapshot | vision | screenshot | refs}
+
 Verified: 2026-11-30
 
 ### How would you use AI agents with Playwright safely in a real team? (scenario)
@@ -7150,6 +7190,13 @@ Topic: pw-general | Standard | id: q0166
 **Trap:** Quoting a feature list from a blog without checking it against the current docs.
 
 **Source:** https://playwright.dev/docs/intro
+
+**Key points:**
+- One API for Chromium, Firefox and WebKit {chromium | firefox | webkit | safari | cross browser | multiple browsers | all browsers | one api | single api}
+- Auto-waits for actionability and retries web-first assertions {auto wait | automatic wait | built in wait | actionab | web first | retr | explicit wait | no sleep | less flak}
+- Built-in trace viewer, parallelism, sharding and mocking {trace | parallel | shard | mock | codegen | api testing}
+- Multiple browser contexts make multi-user and multi-tab flows simple {browser context | multi user | two user | multiple user | several user | another user | second user | multi tab | multiple tab | two tab}
+- These are trade-offs, not a ranking; a migration needs a reason {trade off | migrat | existing suite | stable suite | it depends | rewrite}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -7339,6 +7386,14 @@ Topic: pw-general | Standard | id: q0171
 **Trap:** "Playwright can do everything, so everything goes into E2E." The suite becomes slow and flaky.
 
 **Source:** https://playwright.dev/docs/intro
+
+**Key points:**
+- Not unit logic, which belongs in unit tests {unit | business logic | pure logic | edge case}
+- Not exhaustive API validation through the UI, which belongs in API tests {api test | api level | api layer | validat}
+- Not load or performance testing; use a load tool {load test | load and | load tool | performance | stress | jmeter | gatling | locust}
+- Not a real native mobile app, which the browser cannot see {native | appium | mobile app | real device}
+- Not third-party systems you do not own {third party | 3rd party | don't own | do not own | not own}
+- Not AI model output text, which changes on every run {llm | ai model | model output | chatbot | generated text | non deterministic}
 
 Verified: 2026-11-30
 
