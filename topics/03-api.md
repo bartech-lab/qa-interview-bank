@@ -266,6 +266,14 @@ What it produces: a passing test that documents the difference. If the second PU
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 
+**Key points:**
+- Safe means the request is not meant to change anything on the server {change anything | not change | does not change | doesn t change | not modify | read only | readonly | only read}
+- HEAD and OPTIONS are the safe ones, together with GET {head and options | head options | head or options | options and head}
+- Idempotent means sending the same request several times has the same effect as sending it once {same effect | same result | same state | same outcome | as once}
+- PUT and DELETE are idempotent, POST and PATCH are not guaranteed to be {put and delete | put delete | put or delete | delete and put | post and patch | post patch | post or patch | post is not | post isn t | patch}
+- All safe methods are idempotent, but not the other way around {other way | vice versa | subset | converse}
+- A client can retry an idempotent request safely when it does not know if the first one arrived {retry | retries | retried | retrying}
+
 Verified: 2026-11-30, Playwright 1.65.1
 
 ### What is the difference between POST and PUT?
@@ -440,6 +448,14 @@ Location: /api/bookings/91
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
+**Key points:**
+- A request has a method and a URL with path and query {method | url | uri | verb | path | endpoint | query string}
+- A response has a status code {status | response code}
+- Both sides have headers and an optional body {header | body | payload}
+- HTTP is stateless {stateless | no state | not keep state | doesn t remember | does not remember | no memory}
+- HTTP/1.1 is plain text over TCP, HTTP/2 uses binary frames, HTTP/3 runs over QUIC {quic | binary | http 2 | http2 | http 3 | http3 | http 1 | http1 | tcp}
+- HTTPS adds TLS so the traffic is encrypted {tls | ssl | encrypt}
+
 Verified: 2026-11-30
 
 ## Status codes
@@ -508,6 +524,13 @@ A common bug is calling `await res.json()` on a 204. It throws a parse error and
 **Trap:** Parsing JSON before checking the status. On a 204 or an HTML error page, `.json()` throws and hides what actually happened.
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+
+**Key points:**
+- 200 OK means success and the response normally has a body {with a body | with body | has a body | has body | returns data | normally has}
+- 201 Created means a new resource exists and comes with Location {location | new resource | new item | new record | new entity | new object}
+- 202 Accepted means the work was accepted and will happen later {later | async | background | queue | pending | not yet | in progress | long job | poll | status link}
+- 204 No Content means success with no body at all, and I assert the body is empty {no body | without a body | without body | empty | no content | nothing back | nothing returned | doesn t return}
+- Check the status first, then parse, because parsing JSON on a 204 throws {throws | throw | parse error | status first | before pars | before json | then pars | check status first}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1832,6 +1855,12 @@ What it produces: a role comparison in one test, with two independent cookie jar
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
 
+**Key points:**
+- The request fixture is a ready API client, separate from the browser, with its own cookies {own cookie | separate cookie | separate from | independent | isolated | no cookies | cookie jar | different cookies}
+- page.request and context.request share cookies with the page, so a browser login works for API calls {share cookie | shares cookie | shared cookie | share the cookie | shares the cookie | same cookie | same session | context request | browser context | browser login | login in the browser | logged in user}
+- newContext creates a new client where I choose baseURL, headers, proxy and storage state, and dispose it myself {base url | extrahttpheaders | proxy | storage state | storagestate | dispose}
+- Use newContext for a different user or service in one test, such as admin and member {different user | two users | multiple user | several user | another user | other user | admin | member | role | different service | different token | different auth | different account | different header}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mock an API response in a UI test?
@@ -2296,6 +2325,12 @@ What it produces: the first command prints a token into a variable, and the seco
 **Trap:** Pasting a command with a real token into a ticket or chat.
 
 **Source:** https://curl.se/docs/manpage.html
+
+**Key points:**
+- Set the method, headers and body with flags, and send a JSON body {x post | x put | x get | x patch | x delete | h authorization | h content | json body | send json | post json | headers and body | method and headers | custom header | custom headers}
+- It is the quickest way to reproduce a request and paste it into a bug report {reproduc | repro | bug report | paste | quickest | fastest | quick way}
+- Print only the HTTP status code of a response, handy in scripts {http code | status code | write out | w http | only the status | just the status | only status | status only | dev null}
+- Show the response headers and the full conversation of a request {verbose | response header | show header | print header | full conversation}
 
 Verified: 2026-11-30
 
