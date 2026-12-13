@@ -498,6 +498,12 @@ type Session = Awaited<ReturnType<typeof loginViaApi>>; // { token: string; user
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#awaitedtype
 
+**Key points:**
+- Awaited unwraps a promise to the type it resolves to, even when promises are nested {unwrap | resolv | nested promise | await produces | inner type}
+- It gives the result type of an async helper without writing the interface twice, using ReturnType {returntype | async helper | result type of | type of an async | return type of an async | return type of async | return type of the async | without writing}
+- It is type-only and erased, so it does not wait for anything at run time {erased | type only | compile time | no runtime | not at runtime | at run time | at runtime | doesn t wait | does not wait}
+- Promise.all is typed with it and gives a tuple of the unwrapped values {promise all | tuple}
+
 Verified: 2026-11-30
 
 ### What are `Exclude`, `Extract` and `NonNullable`?
@@ -1470,6 +1476,11 @@ function show(e: Either): string {
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types
 
+**Key points:**
+- A union A | B means a value is one of the alternatives, either A or B {a or b | alternativ | one of | or the other | one or the other | either one}
+- Until you narrow, you can use only the members all alternatives share {common propert | common member | common field | share | narrow | type guard | typeguard}
+- An intersection means the value is both, with all properties of A and B, to combine shapes {both | combine | merge | all propert | every propert | all members | all fields | extra field}
+
 Verified: 2026-11-30
 
 ### What is structural typing? Why does an object with extra properties sometimes error?
@@ -1753,6 +1764,13 @@ export const expect = baseExpect.extend({
 
 **Source:** https://playwright.dev/docs/test-assertions#add-custom-matchers-using-expectextend
 
+**Key points:**
+- Use expect.extend on the base expect to add the matcher {expect extend | baseexpect}
+- It returns a new typed expect, so no declaration merging or global augmentation is needed {new expect | extended expect | typed expect | returns a new | no declaration | without declaration | no global | without global | no need for declaration | no need for global | no need to augment | no need to declare | don t need declaration | doesn t need declaration}
+- mergeExpects combines matchers from several files {mergeexpects | merge expect | merge matcher | combine matcher | several files | multiple files | many files | multiple expect}
+- Standard assertions are the web-first ones; add a custom matcher only when a repeated check deserves a name {web first | repeated check | repeat | deserves | reus | readable name}
+- Import the extended expect from your fixtures file in the specs {fixtures file | fixtures ts | import the extended | import extended | export const expect | from this file | from your fixtures | your fixtures}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are generics used for in a test data builder or factory?
@@ -1902,6 +1920,12 @@ console.log(typeof NaN);       // number
 **Trap:** `typeof null === 'object'` used as a null check. It matches both objects and null.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+
+**Key points:**
+- It returns a string naming the type, such as number, symbol or bigint {symbol | bigint | big int | returns a string | return a string | returns string | gives a string | string naming | string describing | string that names | string with the type | type name | name of the type | type as a string | string representing | string of the type}
+- Its odd case: typeof null is 'object', an old bug kept for compatibility {null | old bug | legacy | compatib | historical}
+- Arrays are 'object' too, so use Array.isArray {isarray | is array | arrays are | array is a | array is an | array is object | arrays too | arrays as well | arrays also | array object | arrays object}
+- TypeScript uses the same typeof check for narrowing {narrow | type guard | typeguard}
 
 Verified: 2026-11-30
 
@@ -2235,6 +2259,13 @@ console.log(child.greet());                                          // hi, via 
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
 
+**Key points:**
+- Every object has a hidden link to another object {hidden link | another object | other object | parent object | internal link | getprototypeof | delegat}
+- A property read looks on the object, then up the links until null {until null | up the chain | walks up | walk up | look up | lookup | climb | traverse | goes up}
+- This is how methods are shared {share | sharing | reuse | save memory | memory efficient | one copy | single copy}
+- The class keyword is only syntactic sugar over this {sugar | syntactic | syntax | on top of | cleaner way | under the hood | behind the scenes | wrapper}
+- JavaScript is prototype-based, not class-based like Java {prototype based | prototypal | not class based | not truly class | not real class | no real class | no separate class | classless | object model}
+
 Verified: 2026-11-30
 
 ### Which array methods do you use daily, and which ones mutate?
@@ -2351,6 +2382,12 @@ console.log(Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON); // true
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness
 
+**Key points:**
+- === compares value and type with no conversion; == converts types first, so use === always {coerc | convert | conversion | strict | loose | value and type | same type | type juggl}
+- x == null matches both null and undefined, the one accepted use of == {x null | both null | both undefined | nullish | null or undefined | undefined or null | accepted use | acceptable use | only use | double equal null}
+- The falsy values are false, 0, -0, 0n, empty string, null, undefined and NaN; everything else is truthy {false 0 0 | 0 0n | zero | empty string | empty array | empty object | everything else}
+- NaN is not equal to itself, so use Number.isNaN {isnan | nan nan | equal to itself | equal itself | nan is not | nan isn t | nan never | nan doesn t}
+
 Verified: 2026-11-30
 
 ### ESM vs CommonJS: what is the difference and how does Node decide?
@@ -2384,6 +2421,13 @@ console.log(text.length);
 **Trap:** forgetting `.js` or `.ts` extensions on relative ESM imports under `nodenext`.
 
 **Source:** https://nodejs.org/api/esm.html
+
+**Key points:**
+- CommonJS uses require and module.exports and loads synchronously {module exports | sync}
+- ES modules use import and export, are static, and allow top-level await {top level await | statically | static analysis | static import | language standard | official standard | standardised | standardized | tree shak | import and export | import export}
+- Node decides from "type": "module" in the nearest package.json, or from .mjs and .cjs {type module | mjs | cjs | nearest package | type field}
+- In ESM, relative imports need the file extension {relative import | explicit extension | the extension | js extension | ts extension | full filename | with extension | needs extension | need extension}
+- TypeScript settings must match what Node will do, with module nodenext {tsconfig | nodenext | node16 | module resolution | typescript setting | typescript config}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -2579,6 +2623,13 @@ log('abc');                 // only this call prints, after 50 ms
 **Trap:** Leaving out `clearTimeout`. Then every call still fires after the delay, and the function is only delayed, not debounced. Also create the debounced function once, because a new one per call has its own timer and debounces nothing.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions
+
+**Key points:**
+- A higher-order function takes a function as an argument or returns one {takes a function | take a function | accepts a function | function as an argument | function as argument | functions as arguments | functions as argument | returns a function | return a function | returns another function | return another function | returns one | return one | as an argument | as argument | as a parameter | as parameter}
+- A callback is a function passed in to be called later, such as for map or setTimeout {called later | call later | calls later | invoked later | executed later | run later | settimeout | foreach | map | event handler | listener}
+- Debounce waits for a quiet period before calling, so only the last call runs {quiet | silence | pause | idle | settle | last call | only the last | final call | delay | wait | inactiv | stops typing | stops calling | no new call | no more call}
+- A closure holds the timer, and each call cancels the previous one with clearTimeout {closure | cleartimeout | clear timeout | clears the | timer | cancel | resets | reset the}
+- Typical use is a search box that should not call the API on every keystroke {search | keystroke | keypress | key press | every key | each key | typeahead | type ahead | autocomplete | as the user types | while typing | resize | scroll}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -3067,6 +3118,12 @@ The timer keeps running after the race ends, so in real code clear it, or use `A
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
 
+**Key points:**
+- `all` resolves with all values and rejects on the first failure {first fail | first reject | one fail | one reject | one of them fail | one of them reject | fail fast | fails fast | fast fail | short circuit | rejects immediately | reject immediately | rejects as soon | reject as soon}
+- `allSettled` never rejects, waits for everything and reports every outcome {never reject | never fail | never throw | doesn t reject | does not reject | won t reject | wait for every | waits for every | wait for all | waits for all | every outcome | each outcome | all outcome | every result | each result | all result | status | regardless | no matter | even if some}
+- `race` settles with the first promise to settle, success or failure; it suits a timeout {first to settle | first to finish | first to complete | first settle | whichever | fastest | quickest | timeout | time out | success or failure | winner | wins}
+- `any` resolves with the first success and rejects with an AggregateError only if all fail {first succe | first to succe | first fulfil | first to fulfil | aggregate | only if all | all fail | all reject | all of them fail | all of them reject | mirror | fallback}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you handle errors in async code? What is an unhandled rejection?
@@ -3243,6 +3300,13 @@ Measure with `console.time`: sequential is the sum of the delays, parallel is th
 **Trap:** Using `await` inside `forEach(async ...)` and expecting it to wait. `forEach` ignores the returned promises, so the code after it runs first. Use `for...of` with `await` for sequential and `Promise.all(items.map(...))` for parallel.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+
+**Key points:**
+- Run steps one after another when each needs the previous result or the order matters {one after another | one by one | one at a time | previous | prior | dependen | order matters | order is important | need the result | needs the result | result of the}
+- Run independent steps in parallel with Promise.all {promise all | same time | simultaneous | concurren | unrelated | at once | independent step | independent task | independent call | independent request}
+- Too much parallelism overloads the server or hits rate limits {rate limit | overload | throttl | 429 | too many request | too many call | too much load | server load | hammer | flood | crash the server}
+- Parallel work needs separate data, or two tasks change the same record {separate data | own data | same record | same data | shared data | share data | shared state | independent data | unique data | isolated data | isolation | collid | collision | conflict | clash | interfer | overwrit}
+- In tests: independent setup in parallel, everything inside one user flow in order {setup | set up | setting up | seed | fixture | precondition | prerequisite | arrange | flow | journey | scenario}
 
 Verified: 2026-11-30
 
@@ -3650,6 +3714,11 @@ The counter makes each call return different data, which avoids tests sharing on
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
+**Key points:**
+- A factory creates objects so the caller does not call constructors {constructor | instantiat | new keyword | creates object | create object | creates an object | create an object | creating object | creating an object | object creation | creation logic | produces object | return object | returns object | new instance | without new | encapsulat}
+- In tests it builds users with sensible, varied defaults and overrides only what matters {overrid | build user | sensible | valid user | valid object | varied | random | unique | faker | fake data | mock data | dummy data | sample data | seed data}
+- It hides which concrete class is created, such as an API client or page object per environment {concrete | api client | page object | environment | implementation | subclass | polymorph | which class | which type | which object | which implementation | different class | different implementation | right class | right implementation | hides which | hide which}
+
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the Builder pattern, and how is it different from a factory?
@@ -3688,6 +3757,12 @@ console.log(order);
 - *Why return `this`?* It enables chaining and keeps the subclass type.
 
 **Source:** https://refactoring.guru/design-patterns/builder
+
+**Key points:**
+- A builder creates a complex object step by step with chained methods {step by step | one step at a time | chain | fluent | method chaining | piece by piece | gradually | incrementally | complex object | withitem | returns this | return this}
+- A factory returns a ready object in one call {one call | single call | in one step | single step | one go | ready object | ready made | ready to use | in one shot | all at once | complete object | fully formed | whole object}
+- Use a builder for many optional parts and combinations, like an order with coupon and shipping {optional | combination | many part | many option | many field | many param | many arg | many propert | variation | permutation | coupon | shipping | order matters | configurable}
+- For simple data a factory with Partial overrides is enough and simpler {simple data | simple object | simple case | simple one | simpler | overkill | over engineer | overengineer | partial | overrid | enough | unnecessary | no need | not needed}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -4412,6 +4487,13 @@ Test: `await page.getByLabel('Search', { exact: true }).fill('playwright');` the
 
 **Source:** https://react.dev/reference/react-dom/components/input
 
+**Key points:**
+- Controlled input: React state holds the value, updated by onChange {usestate | onchange | on change | react state | state holds | state hold | state controls | state drives | source of truth | managed by react | react controls | react manages | controlled by react}
+- Uncontrolled input: the DOM holds the value, read with a ref or the form data {dom holds | dom keeps | dom stores | dom manages | dom handles | dom itself | dom element | dom node | dom value | dom state | form data | formdata | defaultvalue | browser holds | browser keeps | browser stores | browser manages | browser handles | useref | createref | refs | with a ref | using a ref | via a ref | through a ref | use a ref | uses a ref | ref object | ref attribute}
+- fill() sets the value and fires the input events, so a controlled input updates {events | input event | change event | fires | emits | dispatch | updates its state | updates the state | updates state | state updates}
+- Typing key by key is needed only when the app reacts to each key {each key | every key | per key | key by key | key stroke | key press | key down | key up | key handler | character by character | letter by letter | per character | every character | each character}
+- Setting input.value from JavaScript directly is a bug: React does not notice {directly | evaluate | bypass | not notice | doesn t notice | won t notice | never notice | skips | input value | native setter}
+
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, React 19.3.1
 
 ### What does React mean for test automation? What problems does it cause?
@@ -4861,6 +4943,12 @@ Output: `object object function number undefined`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
 
+**Key points:**
+- typeof null is 'object', an old quirk {null is object | null is an object | null returns object | null return object | null gives object | null give object | null object | quirk | historic | legacy | old bug | known bug | language bug}
+- Arrays are also 'object' {array is object | arrays are object | array returns object | array gives object | arrays return object | array also | arrays also | arrays too | typeof is object | typeof returns object | typeof gives object | typeof return object | array object}
+- NaN is a number {nan is a number | nan is number | nan returns number | nan return number | nan gives number | nan give number | nan s a number | nan number}
+- typeof cannot tell null or arrays apart from plain objects, so check them by hand {cannot tell | can not tell | can t tell | tell apart | distinguish | by hand | manual | extra check | explicit check | plain object | is array}
+
 Verified: 2026-11-30
 
 ### Task 2: What does this print? (`var` and `let` in a loop with `setTimeout`)
@@ -4889,6 +4977,11 @@ Output: `var 3` three times, then `let 0`, `let 1`, `let 2`.
 **Trap:** Printing `0 1 2` for the `var` loop. The callbacks run after the loop ended, when the one shared `i` is `3`.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+
+**Key points:**
+- The var callbacks all share one i, which is 3 when the timers fire {share | same variable | one variable | single variable | closure | function scope | function scoped | by then | by the time | is 3 | equals 3 | all 3 | all three | 3 3 3 | var 3 | final value | last value}
+- Each let iteration has its own j {its own | their own | own copy | own binding | own variable | own scope | own value | block scope | per iteration | each iteration | every iteration | new binding | fresh | separate copy | new variable | new copy}
+- All six callbacks run after the loops, in the order they were queued {queue | macrotask | event loop | fifo | first in first out | zero delay | same delay | order they | insertion order | six callbacks | all six}
 
 Verified: 2026-11-30
 
