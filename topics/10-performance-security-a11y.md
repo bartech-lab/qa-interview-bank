@@ -600,6 +600,13 @@ Topic: security | Standard | id: q0903
 
 **Source:** https://wstg.owasp.org/latest/09-Authorization/04-Insecure_Direct_Object_References/
 
+**Key points:**
+- IDOR: the app uses an id from the request and does not check that the user may see the object {insecure direct | direct object | object reference | ownership | someone else | another user | other user | different user | does not check | doesn t check | not checked | no check | authoriz | authoris | change the id | changing the id | change id | modify the id | swap the id | replace the id | increment}
+- Test with two accounts: use the first account's session on the second account's objects {two account | two user | second account | another account | other account | different account | first account | two session | second user}
+- It is part of Broken Access Control, number one in the OWASP Top 10 {owasp | top 10 | top ten | a01 | number one | number 1 | most common}
+- Expect 403 or 404 and no data; a 200 with the other user's data is a defect {403 | 404 | 401 | forbidden | not found | denied | no data}
+- Repeat for each role: call admin-only endpoints directly, not through the UI {vertical | horizontal | privilege | admin | role | matrix | directly | not through the ui | endpoint}
+
 Verified: 2026-12-01
 
 ### How do you test authentication and sessions?
