@@ -24,6 +24,12 @@ Topic: test-strategy | Core | id: q0499
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.1.1 (test plan) and glossary entries "test strategy", "test plan": https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- The strategy is the general, long-lived approach that changes slowly {long lived | long term | long living | general | high level | slowly | rarely | stable | static | whole organi | company | permanent | whole team}
+- The strategy sets test levels and types, automation, and what good enough means {levels | test level | types of | automation | good enough | pyramid | quality bar}
+- A plan covers one specific release, project or iteration {release | project | iteration | sprint | specific | short lived | short term | temporary | particular | concrete | one off}
+- The plan says who does what and when, and gives entry and exit criteria {entry | exit | stop criteria | when we stop | when to stop | deadline | dates | schedul | timeline | milestone | owner | responsib | who does | who will | who is responsible | assigned}
+
 Verified: 2026-11-30
 
 ### Build a test strategy for a new product from zero. Walk me through it.
@@ -283,6 +289,12 @@ Topic: test-strategy | Standard | id: q0508
 **Trap:** Saying "more coverage is always better", or setting a gate like "no merge under 87%" without a reason. Brian Marick, quoted by Fowler: "I expect a high level of coverage. Sometimes managers require one. There's a subtle difference."
 
 **Source:** Martin Fowler, Test Coverage: https://martinfowler.com/bliki/TestCoverage.html
+
+**Key points:**
+- Coverage shows which lines ran, not whether the tests check anything {assert | execut | untested | which lines | prove | not check | does not check | run code | runs code | runs the code}
+- Making the number the goal gets it gamed {game | gaming | metric | please | chas | goodhart | vanity | fake | empty test | meaningless}
+- Fowler expects the 80s or 90s from careful teams, and 100 percent smells {fowler | smell | 80s | 90s | 80 90 | 80 to 90 | 80 percent | 90 percent}
+- Better signs: bugs that escape and fear of changing code {escap | afraid | fear | scared | production bug}
 
 Verified: 2026-11-30
 
@@ -724,6 +736,12 @@ Topic: test-levels | Core | id: q0524
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 2.2.2 and 4.3.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Black-box derives tests from the specification and behaviour, without looking at the implementation {specification | specs | requirement | behaviour | behavior | without looking | without seeing | without knowing | from outside | externally | input output | inputs and outputs}
+- White-box derives tests from the code and structure {code | structur | statement | branch | data flow | internal logic}
+- Grey-box uses some internal knowledge, such as the database or logs, to design better tests {database | schema | partial | some knowledge | some internal | limited knowledge | logs | in between | middle | hybrid | mix | sql}
+- They are test types, applied at every test level {test type | every level | all level | any level | each level | every test level | all test level | any test level | each test level | not level | not a level | not test level}
+
 Verified: 2026-11-30
 
 ### What is the difference between a test scenario, a test case and a checklist? When do you use each?
@@ -768,6 +786,14 @@ Topic: test-design | Standard | id: q0526
 **Trap:** Expected result like "works correctly". It cannot fail.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.4.1 and 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- One purpose, independent of other tests, with its own data {purpose | independent | isolat | atomic | self contained | own data | depend}
+- A precondition {precondition | prerequisite | setup | set up | starting state | initial state}
+- A short list of steps {step | procedure | concise | action | short list}
+- An expected result that can be checked without guessing {expected | exact | guess | ambigu | verifiable | measurable | observable | pass or fail | pass fail | concrete | clear outcome}
+- A title that tells what failed {title that | clear title | descriptive | meaningful title | good title | what failed | what broke | naming | name that | meaningful name | clear name | self explanatory}
+- It links to the requirement or risk it covers {requirement | risk | traceab | trace | link}
 
 Verified: 2026-11-30
 
@@ -843,6 +869,13 @@ Topic: test-design | Standard | id: q0528
 **Trap:** Using the application's own output as the expected value in an automated test. The test then proves nothing.
 
 **Source:** ISTQB Glossary (test basis, expected result): https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL v4.0.1, section 1.4: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- The oracle decides whether the outcome is correct {correct | decid | determin | judg | pass or fail | source of truth | right answer | right outcome}
+- Sources include the specification and acceptance criteria {specification | specs | acceptance | requirement | user stor | documentation | design doc}
+- Other sources: previous version, similar product, domain expert, consistency {previous version | earlier version | old version | legacy | similar product | competitor | domain expert | consisten | calculation | another way | same product}
+- With no written spec, combine several sources and ask the product owner {product owner | business analyst | stakeholder | clarif | combin | several sources | multiple sources | gaps}
+- If the oracle is weak, say so in the bug report instead of claiming a defect with certainty {inconsisten | uncertain | certainty | doubt | not sure | unsure | caveat | confiden}
 
 Verified: 2026-11-30
 
@@ -1223,6 +1256,13 @@ Topic: test-levels | Core | id: q0540
 
 **Source:** ISTQB Glossary (smoke test, regression testing), Foundation V4.1: https://www.erikvanveenendaal.nl/site/wp-content/uploads/ISTQB-Glossary-Foundation-V4.1-2023.pdf ; ISTQB CTFL Syllabus v4.0.1, section 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Smoke is a small check of the main functions to see if the build is stable enough {main function | core function | critical function | basic function | core feature | main feature | shallow | quick | stable enough | worth testing}
+- If smoke fails, the build is rejected and sent back {reject | send back | sent back | send it back | back to dev | stop | halt | not proceed | blocked}
+- Sanity is narrow, after a small change or bug fix {narrow | bug fix | bugfix | small change | hotfix | targeted | after a fix | after fix | recent change | specific change}
+- Regression is wide: did the change break what worked before {wide | extensive | worked before | working before | already existed | existing | still work | previously | break | broke | side effect | unchanged}
+- Terms vary by team, so define them at the start {vary | varies | define | definition | agree | confus | ambigu | team practice | depends on the team | no single | no strict}
+
 Verified: 2026-11-30
 
 ### What is the difference between retesting (confirmation testing) and regression testing?
@@ -1266,6 +1306,13 @@ Topic: test-levels | Standard | id: q0542
 **Trap:** "Rerun until green".
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Triage first: find why they failed and group by cause {triage | root cause | cause | investigat | analys | analyz | classif | categor | group}
+- After the fix, rerun the failed ones to confirm {confirm | retest | re test | recheck | revalidat | verify the fix | check the fix | validate the fix}
+- Then a regression set chosen by what the fix touches, plus smoke {smoke | neighbour | neighbor | touch | affected | impact | related | adjacent | surrounding}
+- Full rerun only for shared code or high risk {shared | high risk | risk is high | full suite | entire suite | full regression}
+- Do not hide flakiness with retries {flakiness | hide | hiding | mask | retry | retries}
 
 Verified: 2026-11-30
 
@@ -1382,6 +1429,14 @@ Topic: test-levels | Standard | id: q0547
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Testing changes to a system that is already in operation {operation | live | production | deployed | after release | post release | already released | in use | existing system}
+- Triggers: enhancements, migrations, upgrades, retirement {migrat | upgrad | retire | enhancement | corrective | modification | decommission | end of life}
+- Do impact analysis first {impact | analys | analyz | affected | blast radius | what changed}
+- Look for regressions in the unchanged parts {regress | side effect | nothing else | break | broke | unchanged | unaffected | still work | existing functionality}
+- Scope depends on the risk and the size of the change {risk | size | scope | how big | how large | big the change | extent}
+- For a hotfix: confirm the fix, run smoke and the neighbouring tests {smoke | confirm | neighbour | neighbor | retest | re test | confirmation}
+
 Verified: 2026-11-30
 
 ## Risk-based testing
@@ -1454,6 +1509,12 @@ Topic: test-risk | Standard | id: q0550
 **Trap:** "I work overtime and test everything."
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 1.3 (principle 2) and 5.1.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Exhaustive testing is impossible {exhaust | impossible | not possible | all combination | infinite}
+- Order by risk, change impact and cost {risk | impact | cost | cheap | likelihood | business value | what changed}
+- Smoke first, then core flows, then the changed areas {smoke | core flow | main flow | key flow | happy path | changed area | areas touched | touched}
+- Tell stakeholders the plan and the cut line early {stakeholder | cut line | cutoff | cut off | communicat | transparen | informed | inform the | product owner | manager | not tested | untested | explain | tell | agree | negotiat}
 
 Verified: 2026-11-30
 
@@ -2083,6 +2144,13 @@ Topic: requirements | Core | id: q0574
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, sections 4.4.2 and 4.5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Ask early: list the unclear points and ask the product owner or business analyst {product owner | business analyst | ask | clarif | stakeholder}
+- Make assumptions visible and write them down in the story {assum | visible | write down | wrote down | in the story | in the ticket | next person}
+- Pick the most likely reading and explore it {most likely | likely | guess | reading | interpret | exploratory | explor | sensible}
+- Compare with similar features, existing behaviour and what users expect {compar | similar | existing behav | existing feature | what users expect | expectation | competitor}
+- Keep automation light until the behaviour settles {settle | stable | stabil | moving target | hold off | automation light | light automation | lightweight}
+
 Verified: 2026-11-30
 
 ### What makes a requirement testable? What are acceptance criteria and INVEST?
@@ -2403,6 +2471,14 @@ Topic: web-testing | Core | id: q0587
 **Trap:** "Click through the pages in Chrome."
 
 **Source:** MDN, Introduction to cross-browser testing: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Testing ; OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/
+
+**Key points:**
+- Check functionality and business rules first {functional | business rule | business logic | happy path | acceptance criteria}
+- Browser side: forms, cookies, storage, responsive layout, cross-browser {forms | cookie | storage | responsive | cross browser | layout | front end | frontend | navigation | validation}
+- Network side: API calls, errors, timeouts, caching {api | network | timeout | time out | cach | http | 4xx | 5xx | status code | offline}
+- Non-functional areas: accessibility, performance, security, localisation {accessib | performance | security | locali | time zone | currency | lighthouse | web vitals | page load}
+- Cheapest layer first, a small E2E suite for critical flows, exploratory for the rest {cheapest | cheap | e2e | end to end | pyramid | explor | critical flow | lower layer}
+- Real browsers and devices for what emulation misses {real device | real browser | physical device | actual device | emulat | simulat | browserstack | device lab | device farm}
 
 Verified: 2026-11-30
 
@@ -2806,6 +2882,14 @@ Topic: istqb | Core | id: q0603
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
+**Key points:**
+- Testing shows defects are present but cannot prove their absence {presence | absence | fallacy | cannot prove | can t prove | never prove | defect free | bug free | error free}
+- Exhaustive testing is impossible, so use risk and prioritisation {exhaustive | impossib | prioriti | risk | all combinations | every combination | all inputs | every input}
+- Early testing saves time and money {early | earlier | shift left | money | cheaper | cost}
+- Defects cluster together, the Pareto principle {cluster | pareto | 80 20 | eighty twenty | hotspot}
+- Tests wear out: repeated tests stop finding new defects {pesticide | paradox | wear out | wears out | wearing out | worn out | stop find | no longer find | same tests}
+- Testing is context dependent {context | depends on | dependent | domain}
+
 Verified: 2026-11-30
 
 ### Which ISTQB syllabus version do you hold, and what has changed since?
@@ -2971,6 +3055,13 @@ Each row is one case. The step text maps to step definitions written in code.
 
 **Source:** Cucumber, Gherkin Reference: https://cucumber.io/docs/gherkin/reference/ ; Cucumber, Writing better Gherkin: https://cucumber.io/docs/bdd/better-gherkin/
 
+**Key points:**
+- It is the plain-language format Cucumber reads {cucumber | plain language | plain english | natural language | step definition | readable}
+- A feature groups related scenarios {group | related | collection | container | together}
+- Steps set the context, perform the action, check the observable result {context | precondition | pre condition | initial state | setup | set up | action | outcome | observable | expected result | assertion | arrange | trigger | event}
+- Background holds steps repeated before every scenario {repeat | before every | before each | before all | common step | shared step | duplicat | dry}
+- Outline runs the same scenario once per row of an Examples table {examples | example table | data driven | parameteri | placeholder | each row | every row | per row | once per}
+
 Verified: 2026-11-30
 
 ### What is the Three Amigos, and what is Example Mapping?
@@ -3019,6 +3110,13 @@ Topic: bdd | Standard | id: q0614
 **Say:** ATDD, acceptance test-driven development, is a test-first approach: before a story is built, the customer, developer and tester analyse it in a specification workshop, write acceptance tests as examples, and the team implements the story until those tests pass. Positive cases come first, then negative cases, then non-functional ones. State clearly if you have not run it as a team practice. I would start with one team and one story type: a short workshop per story, examples in Given, When, Then or a table, and one automated example at API level.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- The customer, developer and tester analyse the story together in a specification workshop {workshop | three amigos | 3 amigos | specification workshop}
+- Acceptance tests are written first, as examples, before the story is built {test first | before the story | before it is built | before build | before implement | until the tests pass | acceptance test}
+- Positive cases first, then negative, then non-functional {positive | negative | non functional | nonfunctional}
+- Begin with a small pilot: one team, one story type {pilot | one team | single team | one story | single story | small | gradual | trial}
+- Write the examples in Given, When, Then form {given when | gherkin | bdd}
 
 Verified: 2026-11-30
 
