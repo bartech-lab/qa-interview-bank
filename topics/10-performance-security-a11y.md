@@ -314,11 +314,11 @@ Topic: performance | Standard | id: q0894
 **Source:** https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md
 
 **Key points:**
-- Front-end performance is what one user feels: load time and layout {load time | layout | web vital | lcp | cls | user feel}
-- Collect page timings and fail on a budget {budget | navigation timing | page timing | threshold}
-- Run Lighthouse on key pages {lighthouse | key page | audit}
-- CI timing is noisy, so keep checks few with margin {nois | flaky | unstable | variab | vary | margin | tolerant}
-- Compare trends, not a single slow run {trend | baseline | over time | drift | history}
+- Load tests stress the server; front-end performance is what one user feels {load test | stress | one user | single user | feel}
+- Collect page timings and fail on a budget {budget | threshold | timing | metric | getentries}
+- Run Lighthouse on key pages {lighthouse | key pages | critical pages | important pages | main pages}
+- CI timing is noisy, so keep checks few, tolerant and with margin {flak | noisy | noise | variab | variance | variation | vary | varies | margin | toleran | loose | generous | unstable}
+- Compare trends over time instead of failing on a single slow run {trend | baseline | over time | previous run | drift | history}
 
 Verified: 2026-12-01, Playwright 1.65.1
 
@@ -405,11 +405,11 @@ Topic: performance | Standard | id: q0897
 **Source:** https://jmeter.apache.org/usermanual/best-practices.html
 
 **Key points:**
-- A simulated user runs the script in its own thread {simulat | thread}
-- Ramp-up grows load gradually instead of all at once {gradual | spike | all at once}
-- Think time is the pause between a user's actions {pause | timer | delay}
-- Without think time the load is much heavier than real people {heavier | more load | too much load | unrealistic}
-- Choose the numbers from real usage in production {real usage | production | peak | concurrent | analytics}
+- A virtual user is a simulated user that runs the script in its own thread {thread | vuser | simulated user | emulated user | fake user}
+- Ramp-up starts the users gradually so the system is not hit all at once {gradual | slowly | at once | spike | build up | increas}
+- Think time is the pause between a user's actions {pause | delay | wait | sleep | timer | idle | between action | between request}
+- Without think time the load is much heavier than real people produce {heavier | unrealistic | not realistic | hammer | overload | more load | too much load | too heavy}
+- Choose the numbers from real usage in production {real usage | analytic | peak | real traffic | real world | access log | production data | production number | production traffic}
 
 Verified: 2026-12-01
 
@@ -437,12 +437,11 @@ Topic: security | Standard | id: q0898
 **Source:** https://owasp.org/Top10/2025/
 
 **Key points:**
-- A standard awareness list of critical security risks {awareness | consensus | security risk | critical}
-- Broken access control: roles and permissions {access control | role | permission | privilege}
-- Injection and input handling {injection | xss | input handling | special character}
-- Authentication, session, headers and error messages {authentication | session | password | logout | login | header | error message | misconfig}
-- Not penetration testing: turn the list into test ideas {pen test | pentest | penetration | checklist | test idea}
-- Current edition is 2025, my level is basic {2025 | edition | basic}
+- A standard awareness list of the most critical security risks, made from consensus {awareness | consensus | most critical | security risk | common vulnerabilit | critical risk | biggest risk}
+- The current edition is 2025; the 2021 edition is still quoted {2025 | 2021 | edition | latest version | current version | updated list}
+- Broken Access Control comes first: try each action and URL as another role or anonymous {broken access | access control | role | permission | privilege | authoriz | authoris | anonymous}
+- Not penetration testing: turn the list into test ideas {penetration | pen test | test idea | test case | checklist | scenario}
+- Check injection and XSS, login and session behaviour, headers and error messages {injection | xss | session | authenticat | header | error message | stack trace}
 
 Verified: 2026-12-01
 
@@ -601,11 +600,11 @@ Topic: security | Standard | id: q0903
 **Source:** https://wstg.owasp.org/latest/09-Authorization/04-Insecure_Direct_Object_References/
 
 **Key points:**
-- IDOR: the app uses an id from the request and does not check that the user may see the object {insecure direct | direct object | object reference | ownership | someone else | another user | other user | different user | does not check | doesn t check | not checked | no check | authoriz | authoris | change the id | changing the id | change id | modify the id | swap the id | replace the id | increment}
-- Test with two accounts: use the first account's session on the second account's objects {two account | two user | second account | another account | other account | different account | first account | two session | second user}
-- It is part of Broken Access Control, number one in the OWASP Top 10 {owasp | top 10 | top ten | a01 | number one | number 1 | most common}
-- Expect 403 or 404 and no data; a 200 with the other user's data is a defect {403 | 404 | 401 | forbidden | not found | denied | no data}
-- Repeat for each role: call admin-only endpoints directly, not through the UI {vertical | horizontal | privilege | admin | role | matrix | directly | not through the ui | endpoint}
+- IDOR: the app uses an id from the request and does not check that the user may see the object {direct object | object reference | authoriz | authoris | ownership | not check | doesn t check | does not check | no check | missing check}
+- Test with two accounts: use the first account's session on the second account's objects {someone else | another user | other user | second user | different user | two user | two account | second account | other account | another account | different account | another session}
+- Expect 403 or 404 and no data; a 200 with the other user's data is a defect {403 | 404 | forbidden | not found | denied | status code}
+- Repeat vertically: call admin-only endpoints directly, not through the UI {vertical | privilege | escalat | admin only | admin endpoint | not through the ui | bypass the ui | without the ui | skip the ui | api directly}
+- It is number one in the OWASP Top 10 {owasp | number one | number 1 | ranked first | top ten | top 10 | 2021 | 2025}
 
 Verified: 2026-12-01
 
@@ -838,11 +837,11 @@ Topic: security | Standard | id: q0910
 **Source:** https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
 
 **Key points:**
-- Unsafe settings such as default accounts, debug mode and directory listing {default account | default credential | default password | default login | debug | directory listing | insecure default | public bucket | public storage | unsafe setting | insecure setting}
-- Verbose error pages that show stack traces {stack trace | stacktrace | verbose | error page | error message | detailed error | generic message | file path}
-- Open admin pages {admin page | admin path | admin panel | admin console | admin interface | admin url | open admin | exposed admin}
-- Missing security headers and version leaks {security header | response header | hsts | content security | csp | server version | version leak | banner | xframe}
-- Compare the environments {staging | production | environment | live system | uat}
+- Unsafe deployed settings: default accounts, debug mode, directory listing, public cloud storage {default account | default credential | default password | debug | directory listing | bucket | cloud storage | unsafe setting | insecure setting}
+- Verbose error pages that show stack traces {stack trace | verbose error | file path | trigger an error | generic error | generic message | error page}
+- Open admin pages {admin page | admin panel | admin path | admin interface | admin console | admin url | admin area | admin endpoint | exposed admin | unprotected | without login | no login}
+- Missing security headers and version leaks {header | hsts | csp | content security policy | x frame | server version | version leak | banner | x powered by}
+- Compare the settings of staging and production {between environment | compare environment | compare staging | environment difference | environments differ | staging and prod | staging vs prod | staging versus prod}
 
 Verified: 2026-12-01
 
