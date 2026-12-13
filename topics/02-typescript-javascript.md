@@ -171,10 +171,10 @@ const res = ok<Todo>({ id: 1, title: 'write tests' }); // res.data.title is a st
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
 **Key points:**
-- A type parameter is a placeholder for a type {type parameter | placeholder | type variable | angle bracket | parameterised type | parameterized type}
-- One function or type works for many types and keeps the type information {reus | many types | different types | multiple types | keeps the type | keep the type | type information | infer}
-- Without it you pick any and lose the checks {lose the check | lose check | lose type | lose the type | loses type | type safety | no autocomplete | typed as any}
-- In test code: Promise, fixtures, response wrappers {promise | fixture | test extend | api response | response wrapper | apiresponse}
+- A type parameter is a placeholder for a type {type parameter | placeholder | type variable | angle bracket | template | parameteri | parametric | variable for types | parameter for types | type argument}
+- One function or type works for many types and keeps the type information {reusable | reuse | many types | different types | multiple types | various types | type safe | type safety | keeps the type | preserv | retain | type information | input and output}
+- Without it you would pick any and lose the checks {instead of any | rather than any | using any | lose the check | lose check | lose type | lose the type | loses type | autocomplete | lose safety}
+- In test code: Promise, test.extend fixtures, response wrappers {promise | test extend | fixture | api response | response wrapper | wrapper type}
 
 Verified: 2026-11-30
 
@@ -293,10 +293,10 @@ export { expect };
 **Source:** https://playwright.dev/docs/test-fixtures#creating-a-fixture
 
 **Key points:**
-- Pass the fixture types to test.extend as a type argument {extend | base extend}
-- Export the extended test and import it in the specs instead of the one from the Playwright package {export | import}
-- Worker-scoped fixtures take a second type argument {worker | second type}
-- Run tsc: a typo fails at compile time and the editor gives autocomplete {tsc | autocomplet | compile}
+- Type the fixtures once with test.extend<T> so tests get autocomplete and type errors {extend | autocomplet | auto complet | intellisense}
+- Export the extended test and import it in the specs instead of the one from the Playwright package {export | custom test}
+- Worker-scoped fixtures take a second type argument, test-scoped first {worker | second argument | second generic}
+- Run tsc with noEmit: a typo fails at compile time, not at test time {tsc | no emit | compile time}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -762,10 +762,10 @@ function assertUser(value: unknown): asserts value is User {
 **Source:** https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates
 
 **Key points:**
-- A function whose return type is a type predicate, value is User {predicate | value is}
-- When it returns true, TypeScript narrows the argument {narrow}
-- Used to check an unknown response at runtime {unknown | runtime | run time | response}
-- The compiler believes the predicate and does not check the body {believ | lie | trust}
+- A function whose return type is a type predicate, value is User {predicate | value is | return type}
+- When it returns true, TypeScript narrows the argument {narrow | refin | returns true | return true}
+- Used to check an unknown response at runtime and then use it as a typed value {unknown | runtime | run time | response}
+- TypeScript trusts it and does not verify the body matches the predicate {trust | believe | lie | not verify | not check}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -879,11 +879,11 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
 
 **Key points:**
-- Describe the data with an object type or interface: field names and kinds {interface | object type | field name}
-- A factory function returns a valid object by default {factory | builder | valid object}
-- Take Partial of the type as overrides so each test states one field {partial | override}
-- Generate values that must be unique, such as an email {unique | uuid | random | collision}
-- Keep field types broad, because I need to send invalid values too {broad | loose | wide type | plain string | plain number | send invalid}
+- Describe the data with an object type or interface: field names and kinds {object type | interface | field | propert | type alias}
+- A factory function returns a valid object by default {factory | factories | builder | valid object}
+- It takes Partial as overrides, so a test states only the field it is about {partial | overrid}
+- Unique values such as an email are generated in the factory {unique | uuid | random | collision | collid}
+- Keep field types wide, because I need to send invalid values too {wide | broad | loose | invalid | narrow}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1325,10 +1325,10 @@ export async function isAppReady(page: Page): Promise<boolean> {
 **Source:** https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
 
 **Key points:**
-- A .d.ts file holds only types and no code {no code | only types | no implementation | typings | untyped | has no types}
-- The @types packages come from DefinitelyTyped {definitelytyped | definitely typed | types node | types react | types lodash}
-- Many libraries ship their own types, so Playwright needs no @types {ship | own types | bundled | comes with | come with}
-- A .d.ts can declare a global, such as a field on window {window | declare global | global variable | augment}
+- A .d.ts file holds only types and no code; it describes JavaScript {no code | only types | type definitions | typings | no implementation | javascript}
+- The @types packages come from DefinitelyTyped {definitelytyped | definitely typed | community | third party}
+- Many libraries ship their own types, so Playwright needs no @types {ship | bundle | own types | built in | come with}
+- A .d.ts can declare a global, such as a field on window {window | global | augment}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -1922,10 +1922,10 @@ console.log(typeof NaN);       // number
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
 
 **Key points:**
-- It returns a string naming the type, such as number, symbol or bigint {symbol | bigint | big int | returns a string | return a string | returns string | gives a string | string naming | string describing | string that names | string with the type | type name | name of the type | type as a string | string representing | string of the type}
-- Its odd case: typeof null is 'object', an old bug kept for compatibility {null | old bug | legacy | compatib | historical}
-- Arrays are 'object' too, so use Array.isArray {isarray | is array | arrays are | array is a | array is an | array is object | arrays too | arrays as well | arrays also | array object | arrays object}
-- TypeScript uses the same typeof check for narrowing {narrow | type guard | typeguard}
+- It returns a string naming the type, such as boolean, symbol or bigint {string | boolean | bigint | symbol | type name}
+- For null it returns 'object', an old bug kept for compatibility {null | bug | compatib | legacy | historical}
+- Arrays are also 'object', so use Array.isArray {array | isarray}
+- TypeScript uses the same check for narrowing {narrow | type guard | compiler}
 
 Verified: 2026-11-30
 
@@ -2138,9 +2138,9 @@ test('the page calls the API once', async ({ page }) => {
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures
 
 **Key points:**
-- A closure is a function that remembers the variables of the scope where it was created {remember | captur | outer variable | enclosing scope}
-- Closure keeps outer variables alive after the outer function returned {alive | outlive | after that scope | after the outer function}
-- In tests: route callbacks, helpers with a base URL and step bodies use closures {route | test step | base url | baseurl}
+- A function remembers the variables of the scope where it was created {remember | captur | lexical | enclos | surrounding | outer | scope}
+- It keeps those variables alive even after the outer function has finished {alive | even after | after the function | persist | outlive | still access | garbage}
+- In tests: route callbacks, helpers with a base URL and step bodies {route | callback | base url | helper | fixture | mock | handler | step}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2794,11 +2794,11 @@ export function remember(id: number): void {
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Memory_management
 
 **Key points:**
-- The engine frees objects that can no longer be reached from a root {unreach | reachab | mark and sweep | no longer referenc | unused}
-- Leaks come from a reference you forgot: growing cache or global array, listeners never removed, timers never cleared, closures {forgot | event listener | removeeventlistener | never removed | never cleared | global array | closure}
-- Fixes: bound the cache, WeakMap, remove listeners, clear intervals {weak map | clear interval | clear timer | bound the cache | remove listener}
-- Find it by comparing heap snapshots in DevTools with node --inspect {heap snapshot | devtools | dev tools | inspect}
-- In a test suite a leak shows as a worker that gets slower or runs out of memory {slower | out of memory | worker | many tests}
+- The engine frees objects that can no longer be reached from a root {reachab | unreachab | root | mark and sweep | mark sweep}
+- Leaks come from a reference you forgot: a growing cache or global, listeners, timers, closures {forgot | forget | still referenc | keeps a referenc | keep a referenc | holds a referenc | cache | global | listener | timer | setinterval | settimeout | closure}
+- Fixes: WeakMap, a bounded cache, removing listeners, clearing intervals {weak map | weakref | weak ref | removeeventlistener | clearinterval | cleartimeout | clear interval | unsubscrib | evict | lru}
+- Find it by comparing heap snapshots with node --inspect {snapshot | node inspect | heap dump | heap profil | memory profil}
+- In a test suite a leak shows as a worker that slows down or runs out of memory {worker | slower | slows down | slow down | slowing down | out of memory | oom}
 
 Verified: 2026-11-30
 
@@ -2836,11 +2836,11 @@ console.log('D');
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop and https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
 
 **Key points:**
-- Your code runs on one thread, one piece at a time {one thread | single thread | one piece at a time | one at a time}
-- Slow work (timers, network, disk) is handed to the runtime {web api | browser | offload | background | runtime | hand off | handed}
-- The loop takes the next queued job only when the call stack is empty {call stack | stack is empty | empty stack | stack empty}
-- Promise callbacks go to the microtask queue, which is emptied first {microtask | micro task | promise callback | promise then}
-- Timers and I/O run from the macrotask queue, after resolved promises {macrotask | macro task | set timeout}
+- JavaScript runs your code on a single thread {single thread | one thread | 1 thread | one at a time | non blocking}
+- Slow work is handed to the runtime and a callback is queued {runtime | handed off | hands off | offload | web api | libuv | callback queue}
+- The loop takes the next job only when the call stack is empty {stack | idle}
+- Promise callbacks go to the microtask queue, which is emptied first {microtask | micro task | promise | queuemicrotask}
+- Timers and I/O run from the macrotask queue, after the microtasks {macrotask | macro task | task queue}
 
 Verified: 2026-11-30, Node 26.13.1
 
@@ -3010,11 +3010,11 @@ void main();
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
 
 **Key points:**
-- An async function always returns a Promise {promise}
-- Await pauses the function until the promise settles {pause | wait | resolve | settle | suspend}
-- It gives the value or throws the rejection, so try/catch works {try catch | reject | throw | exception}
-- While it waits the rest of the program keeps running, so it does not block {block | keeps running | keep running}
-- It is syntax over promises {syntax | syntactic | sugar}
+- An async function always returns a Promise {returns a promise | return a promise | returns promise | always return | wrapped in a promise | wrapped in promise}
+- It pauses the function until the promise settles {pause | suspend | settle | resolve | until the promise | waits for the promise}
+- It gives the value or throws the rejection, so try/catch works {try catch | try and catch | trycatch | throw | rejection | exception}
+- While it waits the rest of the program keeps running, so it does not block {not block | non blocking | nonblocking | doesn t block | keeps running | keep running | rest of the program | other code runs}
+- It is syntax over promises {sugar | syntactic | syntax | on top of | built on | wrapper | under the hood}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -3825,12 +3825,12 @@ Topic: oop-patterns | Standard | id: q0257
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
-- One test checks one behaviour {one behaviour | one behavior | single behaviour | single behavior}
-- Arrange, act, assert, with no loops or ifs in the body {arrange | loop | conditional}
-- No fixed sleeps {sleep | hard wait | fixed wait | arbitrary wait}
-- Data is created for the test and cleaned up {cleaned up | clean up | cleanup | teardown}
-- Selectors follow what the user sees {selector | locator | user sees}
-- Keep it small and obvious (KISS), with a minimal change {kiss | minimal | obvious}
+- One test checks one behaviour, and its name says which {checks one | verifies one | tests one | one behav | one thing | one assertion | one scenario | one purpose | one concern | single behav | single purpose | single responsibility | atomic}
+- Arrange, act, assert, with no logic such as if or loops in the body {arrange | aaa | given when then | triple a | conditional | loop | branching | no logic | if statement | if else}
+- No fixed sleeps {sleep | hard wait | static wait | fixed wait | fixed delay | arbitrary wait | hardcoded wait | hard coded wait | waitfortimeout | wait for timeout | auto wait | web first | no waits}
+- Data is created for the test and cleaned up afterwards {own data | fresh data | creates data | create data | create test data | creates test data | test data | seed | clean up | cleaned up | cleaning up | cleanup | teardown | tear down | leftover | after each | aftereach}
+- Selectors follow what the user sees {getbyrole | by role | user facing | user visible | what the user sees | what a user sees | user perspective | accessible name | aria | testid | test id}
+- Keep it simple (KISS): the minimal change wins over a rewrite {kiss | keep it simple | minimal change | smallest change | small change | over engineer | overengineer | over complicate | yagni | simplest | obvious}
 
 Verified: 2026-11-30
 
@@ -4274,9 +4274,10 @@ export function UserList() {
 **Source:** https://react.dev/learn/passing-props-to-a-component
 
 **Key points:**
-- A component is a function that takes props and returns UI {return ui | returns ui | jsx | render}
-- Props flow from parent to child and are read only {child | read only | readonly | immutable | one way | flow down}
-- TypeScript interface for props gives a compile error and autocomplete {interface | compile | type check | autocomplet}
+- A component is a function that takes props and returns UI {function that takes | takes props | returns ui | return ui | jsx | building block | piece of ui | ui piece | functional component | function component}
+- Props flow from parent to child and are read-only {parent to child | from parent | from the parent | top down | one way | unidirectional | one directional | down the tree | flow down | flows down | read only | readonly | immutable | passed down | pass down | passed from}
+- A TypeScript interface for the props turns a missing or wrongly typed prop into a compile error, and gives autocomplete {interface | compile | autocomplet | auto complet | intellisense | type safe | type safety | type check | static typing | static type | wrongly typed}
+- For testing, the accessible name in the page is what I locate by {accessible name | accessib | aria | locator | locate by | getbyrole | by role}
 
 Verified: 2026-11-30, TypeScript 7.0.2, React 19.3.1
 
@@ -5319,9 +5320,9 @@ Output: `[ 1, 2, 3 ] [ 'a', 'b' ]`.
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
 **Key points:**
-- A Set keeps unique values {use a set | using a set | new set | set keeps | spread | unique values | dedup}
-- The generic T keeps the item type, so the result is number[] {generic t | type parameter | type param | element type | item type | number array | infer}
-- For objects a Set compares references, so equal-looking objects both stay {reference | identity | equal looking | equal content | same content | by value}
+- A Set keeps unique values {new set | a set | the set | into a set | spread}
+- The generic T keeps the item type, so the result is number[] {item type | element type | infer | preserve | same type | number array}
+- For objects a Set compares references, so equal-looking objects both stay {reference | identity | same object | equal looking | deep}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
@@ -5357,10 +5358,10 @@ Output: `{ id: 1, name: 'Ann' }`. `pick(user, ['nmae'])` does not compile.
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys
 
 **Key points:**
-- Two type parameters: the object and the keys {generic | type parameter | two parameter}
-- `K extends keyof T` makes a wrong key a compile error {keyof | key of | extends | compile | typo | misspell}
-- The return type is the built-in utility `Pick<T, K>` {utility | built in | builtin}
-- The empty-object cast tells the compiler what the loop fills {cast | assertion}
+- Two type parameters: the object and the keys {two generic | two parameters | two type parameters | two type params | second parameter | type parameter}
+- K extends keyof T makes a wrong key a compile error {keyof | key of | extends | compile error | compile time | typo | constrain}
+- The return type is the built-in utility Pick<T, K> {utility | built in | builtin | pick t}
+- The empty-object cast tells the compiler what the loop fills {cast | assertion | as pick | empty object | tell the compiler | trust the compiler}
 
 Verified: 2026-11-30, TypeScript 7.0.2
 
@@ -5396,9 +5397,9 @@ Output: `[ [ 1, 2 ], [ 3, 4 ], [ 5 ] ]`, then `[]`.
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
 
 **Key points:**
-- Loop in steps of `size` and take a `slice` {slice | step | increment}
-- Guard against a size below 1 or a non-integer, or it loops forever {infinite | forever | guard | positive | integer | validat}
-- An empty array gives an empty result {empty | no group}
+- Loop in steps of size and take a slice {slice | step | increment | stride}
+- Guard against a size below 1 or a non-integer, or it loops forever {infinite | forever | guard | validat | rangeerror | throw | integer | zero | positive}
+- An empty array gives an empty result {empty array | empty list | empty input | empty result | empty arrays}
 
 Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
