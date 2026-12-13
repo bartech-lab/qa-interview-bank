@@ -61,11 +61,10 @@ What it produces: three requests that prove the difference, and a cleanup call a
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH
 
 **Key points:**
-- PUT replaces the whole resource, so the full object is sent {replac | overwrit | whole | entire | full object | full resource | full payload | complete resource}
-- With PUT a field that is left out is cleared, reset or rejected {omit | left out | leave out | leaves out | missing field | cleared | wiped | reset | reject | disappear | dropped}
-- PATCH changes only the fields sent and the rest stays as it was {partial | unchanged | untouched | only the field | only those field | just the field | changes only | updates only | only change | keeps | remain | stay}
-- PUT is idempotent: sending it twice leaves the same state {idempoten | twice | same state | same result | repeated | safe to retry}
-- PATCH is not guaranteed to be idempotent, for example increment or append {not guaranteed | increment | append | counter | add 1 | depends on the current state}
+- PUT replaces the whole resource, so the full object is sent {replac | whole | entire | overwrit | full object | full resource}
+- A field left out is cleared, reset or rejected {omit | left out | leave out | missing field | cleared | reject | reset}
+- PATCH changes only the fields sent and the rest stays as it was {partial | only the field | only field | only what | just the field | unchanged | untouched | stays | stay the same}
+- PUT is idempotent: sending it twice leaves the same state {idempotent by definition | put is idempotent | put idempotent | twice | same state | same result}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -407,11 +406,11 @@ What it produces: a call to `/api/bookings?status=paid&page=2`. Playwright build
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
 
 **Key points:**
-- The path identifies the resource, for example an ID {identif | resource}
-- Query parameters filter, sort or page a list {filter | sort | pagina | page}
-- Headers carry metadata such as Authorization and Content-Type {metadata | authorization | content type}
-- The body carries the data for POST, PUT and PATCH {patch | payload | missing field | wrong type | extra field}
-- Test each with its own bad cases: missing ID 404, malformed ID 400, wrong Content-Type 415 {404 | 400 | malformed | nonexistent | 415}
+- The path identifies the resource, for example by ID {identif | resource | specific | by id | id of | unique}
+- Query parameters filter, sort or page a list {filter | sort | pagin | page | search | limit}
+- Headers carry metadata such as Authorization and Content-Type {metadata | meta data | authoriz | authoris | auth | content type | accept | additional info | extra info}
+- The body carries the data for POST, PUT and PATCH {payload | json | post | put | patch | data sent | data being sent}
+- Test each with its own bad cases: nonexistent ID 404, malformed ID 400, wrong Content-Type 415 {404 | 400 | 415 | 401 | malformed | nonexist | invalid | edge case | negative | not exist | wrong format}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -575,10 +574,10 @@ What it produces: two separate request contexts, one without credentials and one
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
 
 **Key points:**
-- 401 means the server does not know who I am: the token is missing, expired or invalid {authenticat | unauthenticat | who i am | expired | www authenticate | missing token}
-- 403 means the server knows who I am but I am not allowed {authoriz | authoris | not allowed | forbidden | permission | role}
-- A server may answer 404 instead of 403 to avoid revealing a resource exists {reveal | hide | hiding}
-- Test both: no token gives 401, a low-privilege user gives 403 {low privilege | admin endpoint | no token | without a token}
+- 401 means the server does not know who you are: authentication failed (missing, expired or invalid token) {authenticat | unauthenticat | who i am | who you are | identity | expired | invalid token | missing token | not logged in}
+- 403 means the server knows who you are but you are not allowed {authoriz | authoris | permission | not allowed | forbidden | role | privilege}
+- A server may answer 404 instead of 403 to avoid revealing that a resource exists {404 | not found | reveal | hide | hid | conceal}
+- Test both: no token gives 401, a valid token of a low-privilege user gives 403 {no token | without token | another user | admin endpoint | garbage token | tampered}
 
 Verified: 2026-11-30
 
@@ -849,11 +848,11 @@ What it produces: a 304 with an empty body, then a 200 after the change. It only
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 
 **Key points:**
-- Cache-Control says how long a response may be reused and by whom {cache control | max age | ttl | expire}
-- no-cache means revalidate with the server before reuse {revalidat | validat | check with the server}
-- no-store means never store it, for sensitive pages {sensitive | personal | not store | never store}
-- private is browser only, public allows shared caches such as a CDN {private | public | cdn | shared cache}
-- ETag and a 304 response for unchanged data {etag | 304 | if none match | conditional | last modified}
+- Cache-Control says how long a response may be reused, for example max-age {max age | cache control | ttl | time to live | expir}
+- no-cache means the cache must revalidate with the server before reuse {revalidat | check with the server | ask the server | before reuse}
+- no-store means never store it, for sensitive pages {sensitive | never stor | not stor | doesn t stor | don t stor | do not stor | personal}
+- Private is browser only, public allows shared caches such as a CDN {cdn | shared cache | browser only | only the browser | private cache | public cache}
+- Conditional GET with ETag and If-None-Match returns 304 until the data changes {304 | if none match | conditional | etag | last modified | not modified}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -1430,10 +1429,10 @@ What it produces: an exact match on the full set of fields. If the API adds a fi
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Assert the stable fields exactly {stable | static | unchanging | exactly | toequal | to equal}
-- Use matchers for dynamic fields, such as expect.any and stringMatching {matcher | expect any | stringmatching | string matching | regex | regular expression | by type}
-- toMatchObject lets extra fields not break the test {tomatchobject | to match object | extra field | subset | partial}
-- Do not compare to a saved JSON file or hard-coded values; remove dynamic fields before comparing two responses {remove | strip | omit | exclud | ignor | saved json | hard cod | hardcod | whole body | snapshot}
+- Assert the stable fields exactly {stable | exact | toequal | known field | static}
+- Use matchers for the dynamic fields, such as expect.any and stringMatching {matcher | expect any | stringmatching | string matching | regex | pattern | regular expression | asymmetric}
+- Use toMatchObject so extra fields do not break the test {tomatchobject | match object | partial | subset | extra field | shape}
+- Do not compare to a saved JSON or hard-coded values; remove dynamic fields before comparing two responses {saved json | hard cod | hardcod | snapshot | golden | remove | strip | exclude | omit}
 
 Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
@@ -1459,11 +1458,11 @@ Topic: api-rest | Standard | id: q0341
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
 **Key points:**
-- Test from the spec: the OpenAPI file or requirements {openapi | open api | swagger | from the spec}
-- Build requests in Postman, Bruno or curl and write down expected status and schema {postman | bruno | curl | insomnia}
-- Move them to Playwright request tests or a Postman collection run in CI {playwright | newman | collection | pipeline}
-- Shifts testing earlier so frontend and backend agree on the contract before the UI exists {shift left | shifts testing | contract}
-- Add negative and boundary cases from the rules {negative | boundary | boundaries}
+- Test from the spec: the OpenAPI file or the requirements {openapi | swagger | specification | requirement | documentation | docs | read the spec | from the spec | according to the spec}
+- Build requests in Postman, Bruno or curl {postman | bruno | curl | insomnia | thunder client | hoppscotch}
+- Move them to Playwright request tests or a Postman collection run in CI {playwright | newman | collection | automat | pipeline | regression}
+- Shifts testing earlier so front end and back end agree on the contract before the UI exists {shift left | earlier | early | contract | front end}
+- Add negative and boundary cases from the rules {negative | boundary | edge | invalid | unhappy | corner case | bad input | error case}
 
 Verified: 2026-11-30
 
@@ -1898,10 +1897,10 @@ What it produces: the page loads and receives the 500 for that URL only. Other r
 **Source:** https://playwright.dev/docs/mock
 
 **Key points:**
-- Intercept with page.route and answer with route.fulfill {page route | route fulfill | fulfil | intercept}
-- Test states that are hard to produce: 500, 429, empty list, slow response {500 | 429 | empty list | error state | server error}
-- Record a HAR file and replay it with routeFromHAR {har file | routefromhar | route from har | replay}
-- A mock tests the UI reaction and is not proof the back end works; keep real API tests {not proof | real api | contract | back end}
+- Intercept the request with page.route and answer it with route.fulfill {route | fulfil | intercept | stub}
+- Mock to test states that are hard to produce for real: 500, 429, empty list, slow response {500 | 429 | error state | error case | server error | status code | edge case | empty | slow | simulat | timeout | hard to}
+- Record a HAR file and replay it with routeFromHAR {har file | record | replay}
+- A mock tests the UI reaction, not proof the backend works; keep real API tests for that {proof | prove | real api | real backend | real back end}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -2036,10 +2035,9 @@ What it produces: a green or red line per `pm.test`, and an environment variable
 **Source:** https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/
 
 **Key points:**
-- Tests are JavaScript in the post-response script, using pm.test and assertions {pm test | pm expect | post response}
-- Chain requests by saving a value to an environment variable and reusing it {pm environment set | environment variable | saves a value | save a value}
-- Pre-request scripts prepare data before the request is sent {pre request | prerequest | prepare data}
-- Keep one idea per test, since the first failure hides the others {one idea per test | one assertion per test | first failure}
+- Tests are JavaScript in the post-response script, using pm.test and assertions {pm test | pm expect | pm response | javascript | assert | post response}
+- Chain requests by saving a value to a variable and reusing it in the next request {environment | variable | save | store | extract | bookingid}
+- A pre-request script runs before the request and prepares data such as a timestamp or signature {pre request | prerequest | pre req | timestamp | signature | before the request}
 
 Verified: 2026-11-30
 
@@ -2119,12 +2117,11 @@ What it produces: one result per row. A data variable shadows an environment var
 **Source:** https://learning.postman.com/docs/collections/using-newman-cli/newman-options/
 
 **Key points:**
-- Test data in a CSV or JSON file, one row per case {csv | json file | data file | spreadsheet | one row}
-- Run it in the Collection Runner or Newman {collection runner | newman | runner}
-- The runner repeats the whole collection once per row {iterat | repeat | once per | each row}
-- Each column becomes a data variable {column | data variable}
-- One request covers many invalid inputs, which suits validation rules {invalid | validation | many inputs | one request}
-- The expected status is in the file, so the test is generic {expected status | expectedstatus | expected result | expected response}
+- Put the cases in a CSV or JSON file, one row per case {csv | spreadsheet | excel | json file | row}
+- Run the collection with the file in the Collection Runner or Newman, repeating once per row {newman | collection runner | runner | iteration | repeat | loop}
+- Each column becomes a data variable used in the request or script {column | variable | placeholder | curly}
+- One request covers many inputs, which suits validation rules {one request | many input | many case | multiple input | multiple case | different input | validation | invalid}
+- Put the expected status in the file so the test is generic {expected status | expectedstatus | expected result | expected outcome}
 
 Verified: 2026-11-30
 
@@ -2149,10 +2146,10 @@ Topic: api-tools | Core | id: q0357
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Postman fits quick checks, sharing requests with the team and people who do not write code {quick check | share with | sharing with | sharing request | share request | team shar | do not write code | don t write code | non coder | no code}
-- A regression suite lives in the repository as code, with code review and version history {regression | repository | code review | version history | version control | lives in the repo}
-- It runs with the same runner and one report as the UI tests, with fixtures and parallel runs {same runner | one report | parallel | fixture | same framework | alongside the ui | with the ui tests}
-- Explore first, then automate the stable checks {explore first | explore then | explore in | then automate | automate the stable | after exploring | explore before}
+- Postman fits quick checks, sharing requests and people who do not write code {quick | share | sharing | shared | collaborat | non coder | no code | without code | non technical | manual | ad hoc}
+- Playwright suits a regression suite in the repository, with code review and version history {regression | repository | version control | version history | code review | source control | pull request | as code}
+- Same runner and one report as the UI tests, with fixtures and parallel runs {same runner | same framework | same tool | one report | single report | one tool | fixture | parallel}
+- Explore first, then automate the stable checks {explor | stable | prototype | graduat | then automat | then move | then convert}
 
 Verified: 2026-11-30
 
@@ -2905,10 +2902,11 @@ What it produces: a local receiver on a free port, one delivery recorded and ass
 **Source:** https://docs.stripe.com/webhooks
 
 **Key points:**
-- Assert what the receiver got: URL, headers, signature, body {receiver | header | signatur | payload}
-- Check retries: receiver returns 500 then 200, sender retries then stops {retr | 500 | exponential backoff}
-- Check the delivery log or status the product shows {delivery log | delivery status | delivered}
-- Permanently failing endpoint gets disabled after too many failures {disabl | permanently | too many failures | failing endpoint}
+- Point the webhook at a receiver you control {receiver | mock server | local server | http server | request catcher | catcher | webhook site | requestbin | listener}
+- Assert what arrived: payload, headers, signature, body and how many deliveries {payload | header | body | signature | how many | exactly one | one request}
+- Check retries: receiver returns 500 then 200 and the sender retries {retry | retries | retried | retrying | 500 | redeliver | resend | backoff | attempt}
+- Check the delivery log or status the product shows {delivery log | delivery status | delivery history | dashboard | event log | logs}
+- A permanently failing endpoint gets disabled after too many failures {disabl | permanent | too many failures | dead letter | give up | circuit | deactivat}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
@@ -2935,10 +2933,11 @@ Topic: api-integration | Core | id: q0384
 **Source:** https://docs.stripe.com/webhooks
 
 **Key points:**
-- Test your own logic against a fake of the third party, so tests are deterministic {double | mock | stub | fake | wiremock | msw | deterministic | component}
-- Check real behaviour in the provider's sandbox or development store, with a small end-to-end smoke set {sandbox | development store | dev store | staging | smoke | end to end | e2e}
-- Validate against the provider's published contract or schema {contract | schema | pact | openapi | swagger}
-- Test failure cases: 429, 5xx, timeouts, malformed body, expired credentials {429 | 5xx | timeout | time out | malformed | expired | revoked | rate limit | fail}
+- Split by layer and use a test double of the third party for the logic {test double | mock | stub | fake | layer | deterministic | simulat}
+- Check real behaviour in the provider's sandbox or dev store, with a small end-to-end smoke set {sandbox | dev store | development store | test store | test account | staging | smoke | end to end | e2e}
+- Validate the contract against the provider's published schema {contract | schema | openapi | swagger | pact}
+- Test the failure side: 429, 5xx, timeouts, malformed body, expired credentials {429 | 5xx | 500 | timeout | rate limit | malformed | expired | revoked | slow answer | slow response | throttl}
+- Keep real third-party calls out of the main suite {main suite | regression suite | schedul | nightly}
 
 Verified: 2026-11-30
 
@@ -3455,10 +3454,10 @@ Topic: api-rest | Standard | id: q0407
 **Source:** https://playwright.dev/docs/api-testing
 
 **Key points:**
-- Repeat the exact request many times and measure the failure rate {repeat | failure rate | many times | 200 times}
-- Capture the request ID and find the stack trace in the logs {request id | stack trace | logs | sentry | kibana}
-- Find what differs between a failing and a passing call: race, parallel request, instance behind the load balancer {race | parallel | load balancer | instance}
-- Do not add a retry, because it hides a real defect {retr | re run | rerun | hid}
+- Repeat the exact request many times and measure the failure rate {repeat | many times | multiple times | several times | loop | failure rate | how often | frequency | percent | measure | reproduc}
+- Capture the request ID of a failing call and find its stack trace in the logs {request id | correlation id | trace id | stack trace | stacktrace | sentry | kibana | log link | server log | backend log | application log | app log}
+- Find what differs between a failing and a passing call: data, time, instance, parallel request {differ | load balancer | instance | race | parallel | concurren | pattern | worker}
+- Do not add a retry to make it green; it hides a real defect {retry | retries | hid | green | mask}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
@@ -3476,11 +3475,11 @@ Topic: api-rest | Standard | id: q0408
 **Source:** https://www.charlesproxy.com/documentation/proxying/ssl-proxying/
 
 **Key points:**
-- DNS resolves the domain name to an IP address {dns | ip address | resolv}
-- The browser opens a TCP connection, or QUIC for HTTP/3 {tcp | quic | http 3}
-- A TLS handshake where the server proves its identity with a certificate and both sides agree on keys {tls | handshake | certificate | ssl}
-- It encrypts the traffic so nobody on the network can read or change it {encrypt | eavesdrop | man in the middle | mitm | in transit | sniff | tamper}
-- It does not make the application safe: SQL injection still works over it {sql injection | xss | cross site scripting}
+- The browser looks up the domain's IP address with DNS {dns | domain | ip address | resolv | name server}
+- It opens a TCP connection, or QUIC for HTTP/3 {tcp | quic | http 3}
+- A TLS handshake: the server proves who it is and both sides agree on keys {tls | ssl | handshake | key exchange | session key}
+- It encrypts the traffic, so nobody on the network can read or change it {encrypt | eavesdrop | man in the middle | mitm | sniff | tamper | in transit | cipher}
+- It does not make the application safe: SQL injection still works {sql | inject | xss | vulnerab | not safe | not secure | does not make}
 
 Verified: 2026-11-30, Playwright 1.65.1
 
