@@ -113,10 +113,10 @@ The output is a test that failed once on purpose, passes repeatedly, and has a r
 **Source:** https://stryker-mutator.io/docs/
 
 **Key points:**
-- Read the test as a reviewer against the requirement, not against what the code happens to do {requirement | reviewer | what the code happens to do | against the implementation}
-- Watch it fail: a small mutation must make it go red for the right reason {mutation | mutant | stryker | go red | right reason | watch it fail | see it fail | fail first | seen fail}
-- Run it many times to catch flakiness {flak | repeat | many times | 20 times}
-- Check locators and waits against the rules {locator | hard wait | sleep | waitfortimeout}
+- Read it against the requirement, not the implementation {requirement | requirements | reviewer | read it against}
+- Watch it fail: a small mutation must make it go red for the right reason {mutat | mutant | stryker | flip | sabotag | break the product | break it | go red | goes red | seen fail | see it fail | fail}
+- Run it many times to catch flakiness {flak | repeat | many times | 20 times | twenty times | rerun | re run | intermittent | unstable | multiple times | several times}
+- Check locators and waits against the rules {locator | waitfortimeout | networkidle | wait | sleep | timeout | banned | brittle}
 
 Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
@@ -240,11 +240,11 @@ Topic: ai-tools | Standard | id: q0784
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **Key points:**
-- The AI plan is generic and does not rank by risk {risk | rank | prioriti}
-- It does not know customer data, incidents or release cadence {incident | cadence | customer | context}
-- It ignores cost and proposes end-to-end tests where unit or API tests are faster {cost | end to end | e2e | unit}
-- Use it only to list candidates, then cut and rank them {candidate | brainstorm | draft}
-- Give every item an owner and an exit criterion {owner | exit criteri | acceptance criteri}
+- The AI plan is generic and does not rank by risk {generic | rank | prioriti | risk | boilerplate | vague | too broad}
+- It does not know customer data, incidents or release cadence {customer | incident | cadence | business context | domain knowledge | release cycle | release schedule | product context}
+- It ignores cost and proposes end-to-end tests where unit or API tests are faster {cost | expensive | end to end | e2e | unit | pyramid | ci time | cheaper}
+- Use it only to list candidates, then cut and trim them {candidate | cut | trim | prune | starting point | first draft | brainstorm | narrow down}
+- Give every item an owner and an exit criterion {owner | exit criteri | exit condition | definition of done | done criteria | accountab}
 
 Verified: 2026-11-30
 
@@ -264,11 +264,11 @@ Topic: ai-tools | Standard | id: q0785
 **Source:** https://owasp.org/www-project-top-10-for-large-language-model-applications/ (LLM09:2025 Misinformation, LLM06:2025 Excessive Agency)
 
 **Key points:**
-- Decide what correct means and check the evidence {requirement | acceptance criteri | what correct | correctness | expected result | oracle | evidence | specification}
-- AI code arrives faster and in bigger diffs, so review and checking matter more {review | diffs | bigger | larger change | volume | skim | more verification | more test}
-- Tests must be able to fail, and not just mirror the agent's own code {failing test | tests that fail | tests that can fail | test that can fail | fail first | mirror | tautolog | mutation}
-- Check the risky areas: boundaries, state changes, error paths {risk | boundar | edge case | error path | error handl | state chang | state transition | negative test}
-- A human still owns the release decision {human | release decision | sign off | accountab | final say | go no go | responsib}
+- Decide what correct means and check the evidence {oracle | correct mean | evidence | acceptance criteri | expected behav | expected result}
+- AI code arrives in bigger diffs, so review matters more {diff | bigger | larger | volume | skim | huge | more code}
+- Tests must be able to fail, and not just mirror the agent's own code {mirror | tautolog | circular | mutation | can fail | able to fail | failing test | own code | same assumption | copies the code | copy the code | fail}
+- Check the risky areas: boundaries, state changes, error paths {boundar | state change | error path | risky | edge case | negative case | error handling}
+- A human still owns the release decision {release decision | sign off | final say | final decision | accountab | human decid | human own | person decid | go no go}
 
 Verified: 2026-11-30
 
@@ -1350,11 +1350,11 @@ Topic: ai-tools | Standard | id: q0838
 **Source:** https://code.claude.com/docs/en/hooks-guide
 
 **Key points:**
-- Least privilege: read-only where read is enough {least privilege | read only | readonly | sandbox}
-- Approval for anything that leaves the machine (push, post, message) {approv | confirm | ask before | human in the loop}
-- Hooks: deterministic scripts that block a tool call for rules that must never break {hook | deterministic | pre tool}
-- Separate work trees or branches for risky changes {branch | work tree | worktree | isolat}
-- A log of what ran {logs | logged | logging | audit | log of}
+- Least privilege: read-only where read is enough {privilege | permission | read only | restrict | allow list | deny list | sandbox | minimal access | least access | limit what | limit access}
+- Approval for anything that leaves the machine (push, post, message) {approv | confirm | ask before | ask me | human in the loop | gate | sign off | consent | my yes}
+- Hooks: deterministic scripts that block a tool call, for rules that must never break {hook | determinis | enforce | guardrail | block | hard rule | script}
+- Separate work trees or branches for risky changes {worktree | work tree | branch | isolat | separate copy | separate folder}
+- A log of what ran {logs | logg | log of | log what | log file | audit | trace}
 
 Verified: 2026-11-30
 
