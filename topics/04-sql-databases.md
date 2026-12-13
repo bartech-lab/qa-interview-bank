@@ -231,11 +231,12 @@ MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled bac
 **Source:** https://www.postgresql.org/docs/16/sql-truncate.html and https://dev.mysql.com/doc/refman/8.4/en/truncate-table.html
 
 **Key points:**
-- DELETE removes the rows you choose, row by row {row by row | each row | chosen row}
-- TRUNCATE empties the whole table at once and is much faster {whole table | all rows | at once | faster | empties | empty the}
-- Foreign keys: DELETE follows RESTRICT, CASCADE or SET NULL {restrict | cascade | set null}
-- TRUNCATE refuses when another table references it, unless both are truncated together or CASCADE is used {refus | referenc | same command}
-- Rollback differs: PostgreSQL can roll back TRUNCATE, MySQL cannot because it commits implicitly {rolled back | roll back | rolls back | rollback | implicit}
+- DELETE removes the rows you choose, row by row {where | row by row | specific row | selected row | chosen row | certain row | some row | subset | condition}
+- TRUNCATE empties the whole table at once and can reset the counter {all rows | every row | whole | entire | everything | auto increment | autoincrement | reset | identity | counter}
+- DELETE follows the foreign key rule: RESTRICT errors, CASCADE deletes children, SET NULL clears the reference {restrict | cascade | set null | child row | on delete}
+- TRUNCATE refuses when another table references it, unless both are truncated together {refus | same command | both tables | same time | cannot truncate | can t truncate | blocked}
+- PostgreSQL can roll TRUNCATE back; MySQL cannot because it is DDL with an implicit commit {mysql | ddl | implicit | commit}
+- DELETE fires row triggers {trigger}
 
 Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
 
@@ -409,11 +410,11 @@ ROLLBACK;
 **Source:** https://www.postgresql.org/docs/16/using-explain.html and https://www.postgresql.org/docs/16/pgstatstatements.html
 
 **Key points:**
-- Start with EXPLAIN to see the plan without running the query {explain | query plan | execution plan}
-- EXPLAIN ANALYZE really runs it and shows actual time and rows, so wrap a write in a transaction and roll back {analyze | analyse | actual time | actual row | rollback | roll back}
-- Spot a sequential scan on a big table and compare estimated rows with actual rows {seq scan | sequential scan | full table scan | estimated row}
-- Find slow queries across the database with pg_stat_statements or the slow query log {pg stat statements | slow quer | slow log | log min duration}
-- Measure on realistic data volume and repeat the run, because a small table or warm cache gives a false good result {realistic | warm cache | cold cache | cache | repeat | large table}
+- Start with the plan, which shows how the query runs without running it {execution plan | query plan | explain plan | without running | without executing | not execut | dry run}
+- It really runs the statement and shows actual time and rows, so wrap a write in a transaction and roll back {actual time | for real | really run | actually run | actually execut | roll back | rolled back | transaction}
+- Spot a sequential scan on a big table and compare estimated with actual rows {seq scan | sequential scan | full table scan | table scan | full scan | estimate}
+- Find slow queries with pg_stat_statements or the slow query log {pg stat statements | pgstatstatements | slow query log | slow log | slow query | log min duration | long query time}
+- Measure on realistic data volume and repeat the run, because of warm cache {realistic | volume | warm | cache | repeat | cold | several times}
 
 Verified: 2026-11-30, PostgreSQL 16.15
 
@@ -1389,9 +1390,10 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
 **Key points:**
-- LAG reads an earlier row, LEAD reads the next row {prior | preceding | earlier | next row | following row | later row}
-- PARTITION BY keeps it inside one group and ORDER BY gives a direction {partition | per customer}
-- The first row has nothing before it, so the result is NULL or the third argument {null | third argument | 3rd argument | default value | first row}
+- LAG and LEAD are window functions that read the value of an earlier or later row {window | preceding | earlier row | next row | following row}
+- PARTITION BY keeps the comparison inside one group, such as one customer {partition | per customer | each customer | same customer}
+- The first row of a partition has nothing before it, so LAG returns NULL or the third-argument default {null | third argument | third parameter | first row | first order}
+- Typical uses: days since the last order and finding gaps {days since | gap | last order | time between | difference between}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1576,11 +1578,11 @@ MySQL InnoDB also detects deadlocks and rolls back one transaction (error 1213).
 **Source:** https://www.postgresql.org/docs/16/explicit-locking.html and https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html
 
 **Key points:**
-- Row-level locks via SELECT FOR UPDATE protect changed rows {row level | for update}
-- Table-level locks are exclusive, e.g. TRUNCATE or ALTER TABLE {table level | truncate | alter table}
-- Two transactions each hold a lock the other needs, neither can continue {neither | waits for | waiting for | wait for | circular}
-- The database detects it, aborts one transaction, the other proceeds, retry {detect | abort | retr | rolled back | roll back | rollback}
-- Prevent by taking locks in the same order and keeping transactions short {same order | consistent order | short transaction}
+- Row-level locks protect changed rows, and SELECT FOR UPDATE locks the rows you will change {row level | row lock | for update}
+- Table-level locks cover the whole table, for example TRUNCATE or ALTER TABLE {table level | table lock | truncate | alter table | whole table | exclusive}
+- A deadlock is two transactions each holding a lock the other needs, so neither can continue {each other | circular | cycle | neither | stuck | waiting for | wait for}
+- The database detects it, aborts one transaction and the other proceeds, and the application retries {detect | abort | victim | roll back | rolled back | rolls back | retr | kills | killed | terminat}
+- Prevent deadlocks by taking locks in the same order and keeping transactions short {same order | consistent order | lock ordering | sorted by | short}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -1911,10 +1913,10 @@ The result is the schema at the top of this file.
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
 **Key points:**
-- 1NF: every column holds one atomic value, no repeating groups or lists in a cell {atomic | repeating group | comma separated | list in a cell | one value}
-- 2NF: every non-key column depends on the whole key, not part of a composite key {partial | whole key | composite key | part of the key}
-- 3NF: no non-key column depends on another non-key column, a transitive dependency {transitive | non key | nothing but the key}
-- Normalization removes redundancy {redundan | duplicat | repeated data | same data twice}
+- 1NF: every cell holds one atomic value, no repeating groups or lists in a cell {atomic | repeating | comma separated | one value | single value | multiple values | list in a cell}
+- 2NF: every non-key column depends on the whole key, not on part of a composite key {partial | whole key | part of the key | part of a composite | entire key | full key}
+- 3NF: no non-key column depends on another non-key column, a transitive dependency {transitiv | nothing but the key | depends on another | depends on a non key | indirect}
+- Normalization removes redundancy {redundan | duplicat | repeated data | repetition | same data}
 
 Verified: 2026-11-30
 
@@ -1998,11 +2000,11 @@ MySQL: `CHECK` is enforced from MySQL 8.0.16. Earlier versions parsed and ignore
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
 **Key points:**
-- PRIMARY KEY identifies a row; UNIQUE blocks duplicates {primary key | unique | duplicate}
-- FOREIGN KEY makes a value point to an existing row in another table {foreign key | referenc | parent}
-- NOT NULL forbids missing values; CHECK enforces a condition {not null | check constraint | missing value}
-- The database enforces them on every write, so no bug in a service or script can bypass them {bypass | enforc | integrity | bad data | invalid data}
-- For a tester each one is a negative test: try to break it {negative | try to break | try to violate | invalid insert}
+- PRIMARY KEY identifies a row and UNIQUE blocks duplicates {primary key | unique | duplicat}
+- FOREIGN KEY makes a value point to an existing row in another table {foreign key | referential | refer | parent | existing row | another table | orphan}
+- NOT NULL forbids missing values and CHECK enforces a condition {not null | check constraint | missing value | mandatory | required field | cannot be empty}
+- The database enforces them on every write, so no bug in a service or script can bypass them {bypass | enforce | every write | in the database | database level | circumvent}
+- For a tester each constraint is a negative test: try to break it {negative | try to break | break it | invalid | bad data | reject}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2175,10 +2177,10 @@ MySQL: `DECIMAL(10,2)`, `BIGINT UNSIGNED AUTO_INCREMENT`, `DATETIME` or `TIMESTA
 **Source:** https://www.postgresql.org/docs/16/datatype-numeric.html
 
 **Key points:**
-- Money: numeric or decimal with a fixed scale, or integer cents {numeric | decimal | cents | fixed scale | smallest unit}
-- Never float for money: binary floating point cannot store 0.1 exactly {float | rounding | precision | inexact | imprecise | binary}
-- Ids: integer or bigint with an identity column, or uuid {bigint | integer | uuid | identity | serial | auto increment | sequence}
-- Points in time: timestamptz, stored as UTC {timestamptz | utc | with time zone | with timezone | timezone aware | time zone aware}
+- Money: numeric or decimal with a fixed scale, never float, or integer cents {numeric | decimal | float | cents | floating point | rounding | precision}
+- Ids: integer or bigint with an identity column, or uuid {bigint | integer | uuid | identity | auto increment | serial | sequence}
+- Points in time: timestamptz, stored as UTC {timestamptz | utc | zone | gmt | offset}
+- Strings: text or varchar, no performance difference in PostgreSQL {varchar | text}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -2278,12 +2280,11 @@ ROLLBACK;
 **Source:** https://www.postgresql.org/docs/16/sql-createdatabase.html
 
 **Key points:**
-- Each test creates its own data with unique values, independent of other tests {unique | own data | owns its data | independent | isolat}
-- Create data through the API or a seed script, not the UI {api | seed}
-- Delete only your own rows by an owner key, children first or by cascade {children first | child first | foreign key | cascad | owner key}
-- Do not truncate or wipe a shared environment {shared environment | wipe | broad filter}
-- For fast isolation, roll back a transaction or restore a template database {rollback | roll back | rolled back | template}
-- Cleanup belongs in a fixture teardown that also runs after a failure {teardown | tear down | after each | on failure}
+- Each test creates its own data with unique values, independent of other tests {unique | independen | its own | their own | own data | each other | run order | isolat | depend on each}
+- Create data through the API or a seed script, not the UI {api | seed | script | factory | endpoint | back end | backend | not the ui | not through the ui | instead of the ui | without the ui | rather than the ui}
+- Delete only your own rows by an owner key, children first or by cascade {owner | cascade | child | delete only | only the rows | created by | prefix}
+- Do not truncate or wipe a shared environment {truncate | shared | wipe | whole table | delete all | someone else | another team | other team}
+- For fast isolation, roll back a transaction or restore a template database {roll back | rolled back | rolls back | template | transaction | restor | revert | snapshot | undo | clone}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2382,11 +2383,11 @@ MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and 
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
 **Key points:**
-- Hash one string built from all columns of every row {hash | md5 | concat}
-- Same or different only, then locate with EXCEPT or key ranges {except | key range | bucket}
-- Fixed order by key so both sides give the same string {order by | sort | fixed order}
-- Handle NULL explicitly so it differs from an empty string {null | coalesce | empty string}
-- Cheap aggregates catch many errors too {distinct}
+- Hash one string built from all columns of every row {hash | md5 | string agg | concat ws | digest | fingerprint}
+- Same or different only, then locate the rows with EXCEPT or key ranges {except | key range | find where | pinpoint | drill down | narrow down | which rows | minus}
+- Handle NULL explicitly, so NULL and an empty string differ {null | coalesce | empty string | ifnull}
+- Fixed order inside the aggregate so both sides hash the same {order by | fixed order | same order | sorted | sort | ordering | ordered | deterministic}
+- Cheap aggregates such as SUM, MIN, MAX and distinct counts catch many errors too {aggregat | sums | sum of | min and max | maximum | minimum | max | average | distinct}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3050,9 +3051,9 @@ GROUP BY o.id ORDER BY o.id;
 **Source:** https://www.postgresql.org/docs/16/functions-conditional.html
 
 **Key points:**
-- Use a CASE expression {case when | case with | case expression | case statement}
-- Put the largest threshold first {threshold | largest first | biggest first | highest first | largest threshold}
-- Test the boundary values: 200 is large and 50 is medium {boundar | edge case | greater than or equal | gte | 199 99 | at least 200 | 200 and above | 200 or more}
+- Use a CASE expression {case when | case statement | case expression | case with | using case | use a case | with case | if else | conditional logic | conditional expression}
+- Put the largest threshold first, because the first match wins {largest threshold | biggest threshold | highest threshold | largest first | biggest first | highest first | largest value first | start with large | start with the largest | start from the largest | descending | top down | top to bottom | first match | order matters}
+- Test the boundary values: 200 is large and 50 is medium {boundar | edge case | edge value | 199 99 | exactly 200 | exactly 50 | 200 00 | 50 00 | inclusive}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3221,9 +3222,9 @@ ORDER BY c.id;
 **Source:** https://www.postgresql.org/docs/16/queries-with.html
 
 **Key points:**
-- A self join {self join | selfjoin | itself | table twice}
-- LEFT JOIN keeps the customers nobody referred {left join | left outer | unmatched | nobody | not matched}
-- Join on the referred_by column matching the id {referred by | referrer id | join condition | foreign key}
+- Self join: join the customers table to itself {self join | selfjoin | to itself | with itself | same table twice}
+- LEFT JOIN keeps the customers nobody referred {keep customers | keeps customers | customers without | customers with no | customer without | nobody | no one | not referred | never referred | inner join}
+- Join on the referred_by column matching the id {referrer | referred by | foreign key | matching id | match the id | matches the id | points to | refers to | reference}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3342,9 +3343,9 @@ FROM orders;
 **Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
 
 **Key points:**
-- Take an md5 hash of all the rows {md5 | hash | digest | string agg | fingerprint}
-- Use a fixed order {fixed order | order by | same order | sorted | deterministic}
-- Run it on both sides of a migration {both side | migration | source and target | before and after | each side | two side}
+- One query returns the count and a hash of all rows {md5 | hash | string agg | digest | fingerprint}
+- Use a fixed order so the hash is repeatable {order by | fixed order | same order | sorted | sort | ordering | ordered | deterministic | stable order | consistent order | defined order}
+- Run it on both sides and compare the two lines {both sides | each side | both databases | two databases | source and target | old and new | before and after | both systems | on both}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3587,12 +3588,12 @@ Tools that run such checks declaratively: dbt tests (`unique`, `not_null`, `acce
 **Source:** https://docs.greatexpectations.io/docs/home/
 
 **Key points:**
-- Completeness: no unexpected nulls or missing rows {completeness | null | missing row | missing value}
-- Uniqueness: no duplicate keys {uniqueness | unique | duplicate}
-- Validity: values in an allowed set, range or format {validity | valid value | valid range | valid format | allowed value | accepted value | correct format}
-- Consistency: the same fact agrees across tables {consistency | consistent | across table | referential | relationship}
-- Freshness: the data is recent enough {freshness | fresh | stale | recent}
-- Accuracy: it matches the real source {accuracy | accurate | real source | matches the source}
+- Completeness: no unexpected nulls or missing rows {completeness | complete | null | missing | blank | empty | mandatory | required field}
+- Uniqueness: no duplicate keys {uniqueness | unique | duplicat | dupe | primary key}
+- Validity: values in an allowed set, range or format {validity | valid | allowed | range | format | regex | pattern | accepted values | enum | permitted}
+- Consistency: the same fact agrees across tables {consistency | consistent | across tables | between tables | cross table | referential | foreign key | orphan | integrity | contradict | agree}
+- Accuracy: it matches the real source {accuracy | accurate | source of truth | source system | real source | real world | reality | ground truth | reconcil | correctness | actual source}
+- Freshness: the data is recent enough {freshness | fresh | recent | stale | up to date | timeliness | timely | outdated | last updated | lag}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -3611,11 +3612,12 @@ Topic: data-testing | Standard | id: q0494
 **Source:** https://docs.getdbt.com/docs/build/data-tests
 
 **Key points:**
-- Define the mapping first {mapping | map | transformation rule}
-- Counts and aggregates {row count | record count | counts | aggregat | checksum}
-- Full diff of the mapped rows {full diff | row by row | reconcil | every row}
-- Orphans and duplicates in the new data {orphan | duplicat}
-- Manual sample of real records, including the ugly ones {sample | edge case | unusual value | real record | long text | special character}
+- Define the mapping first: which old field becomes which new one, with each transformation rule {map | transform | which field | source to target | old field | conversion | convert}
+- Counts and aggregates {row count | record count | counts | count of | number of rows | number of records | how many rows | how many records | aggregat | checksum | hash | totals | sums | sum of}
+- Full diff of the mapped rows {full diff | diff the | diff of | row by row | record by record | field by field | every row | each row | all rows | full comparison | compare rows | compare every | compare all}
+- Orphans and duplicates in the new data {orphan | duplicat | dupe | dangling | referential | foreign key | integrity | unique}
+- Manual sample of real records, including the ugliest ones {sampl | spot check | eyeball | by hand | ugly | ugliest | real records | real record | manual review | manual check | manually check | manually review | manually inspect}
+- Include old rows with unusual values such as nulls, long text, special characters and odd dates {unusual | special character | edge case | corner case | weird | odd | long text | null | strange}
 
 Verified: 2026-11-30
 
