@@ -333,6 +333,13 @@ Topic: agile | Standard | id: q0954
 
 **Source:** https://scrumguides.org/scrum-guide.html
 
+**Key points:**
+- A bug found inside the Sprint is part of finishing that item to the Definition of Done {definition of done | dod | done criteria | in progress | part of the item | same item | not a new item}
+- An escaped or old bug goes to the Product Backlog and the Product Owner orders it {product backlog | product owner | escaped | old work | po orders}
+- Critical ones are handled at once, even swapping Sprint scope {critical | at once | immediately | swap | urgent | hotfix | drop everything}
+- Keep the report self-contained: steps to reproduce, expected, actual, environment, evidence {steps to reproduce | repro | expected | actual | environment | evidence | self contained}
+- Severity (technical impact) is not the same as priority (business order) {severity | business priority | business order | technical impact}
+
 Verified: 2026-12-01
 
 ## Kanban, and Scrum versus Kanban
@@ -706,6 +713,14 @@ Topic: release | Standard | id: q0969
 **Trap:** Running all cases in a fixed order. With limited time, order is the strategy.
 
 **Source:** https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
+
+**Key points:**
+- Start with risk: what breaks users or money if it fails {risk | money | revenue | financial | business impact | highest impact}
+- Run the core flows as a smoke check {smoke | sanity | core flow | critical flow | critical path | key flow | essential flow | must work | basic flow}
+- Then the new feature's main path, then its edges {main path | happy path | edge | boundar | primary flow}
+- Use the developer's description and the diff to see the blast radius {developer | devs | diff | blast radius | pull request | merge request | commits | changelog | code review | impact analysis | affected area}
+- Ask what can be switched off or rolled back {roll back | rollback | feature flag | toggle | switch off | switched off | kill switch | revert}
+- Tell the owner what is covered and what is not {cover | untested | not tested | communicate | inform | transparen | owner | product owner | manager}
 
 Verified: 2026-12-01
 
@@ -1477,6 +1492,13 @@ Topic: soft-skills | Core | id: q1004
 **Trap:** Working alone for weeks without review.
 
 **Source:** None official: this is practice, not a documented standard.
+
+**Key points:**
+- Turn a vague goal into a short plan with a first deliverable {deliverable | milestone | roadmap | break down | breakdown | vague | incremental | small steps | mvp | first iteration}
+- Choose work by value: what blocks the team, fails often, protects the riskiest flows {prioriti | value | risk | blocker | roi | biggest pain | highest impact | most important | pain point | fails often | flaky}
+- Keep a visible list and update it {backlog | board | kanban | jira | visible | transparen | tracker | trello | task list | todo | to do list}
+- Ask for review early {review | feedback | pair | demo | check in | peer}
+- Report outcomes with numbers {metric | numbers | kpi | statistic | outcome | dashboard | measurable | results | report}
 
 Verified: 2026-12-01
 
