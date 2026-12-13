@@ -280,6 +280,12 @@ Notes: `ORDER BY` goes once, at the end, and applies to the whole result. `UNION
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
 
+**Key points:**
+- Both stack the results of two queries into one result {stack | combin | merg | append | concatenat | two quer | two select | two result | one result | single result | put together | glue}
+- UNION removes duplicate rows, UNION ALL keeps every row {duplicat | dedup | distinct | unique | repeated | keep | every row | all row | all the row | retain | everything}
+- UNION is slower because it has to compare rows by sorting or hashing {slow | sort | hash | compar | performance | overhead | expensive | extra step | extra work | more work | cost}
+- Both queries need the same number of columns with compatible types {column | compatible | same number | same type | data type | matching type | same structure | same shape | same layout | same count}
+
 Verified: 2026-11-30, MySQL 8.4.13
 
 ### Why do we use many smaller tables instead of one big table?
@@ -2426,6 +2432,12 @@ On the seed schema this lists three foreign keys: `customers_referred_by_fkey`, 
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
 
+**Key points:**
+- Find an orphan with a LEFT JOIN from child to parent keeping NULL parents, or with NOT EXISTS {left join | not exist | anti join | is null | no parent | without a parent | parent does not exist | parent doesn t exist | no matching | dangling}
+- Run it on migrated data and on tables where constraints were added late or are off {migrat | imports | imported | data import | bulk load | legacy | added late | added later | constraints off | no constraint | without constraint | disabl | turned off | switched off}
+- With foreign keys in place the result must be empty {be empty | is empty | empty result | empty set | zero | 0 row | no row | no result | return nothing | returns nothing}
+- The mirror check finds parents that lack an expected child, such as an order with no items {mirror | opposite | reverse | other direction | other way | both direction | both ways | parent without | parents without | parent with no | parents with no | no item | without item | no children | no child | without child | lack}
+
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Which database-level checks catch bugs that UI tests miss?
@@ -2460,6 +2472,13 @@ Queries 1 to 3 return nothing on the seed data. Query 4 returns `110`.
 **Trap:** Writing checks that pass on empty data. Run them against data that includes a deliberate violation once, to see the check fail.
 
 **Source:** https://www.postgresql.org/docs/16/ddl-constraints.html
+
+**Key points:**
+- UI tests see what is displayed, database checks see what is stored {stored | store | display | shown | persist | saved | backend | back end | behind the scene | under the hood | in the db | actual state | source of truth}
+- Catch duplicates created by a double submit {double submit | double click | double post | double request | double insert | resubmit | twice | two times | submitted again | submit twice}
+- Catch wrong totals, rounding, time zones and timestamps {total | sum of | sums | rounding | time zone | timestamp}
+- Catch soft-deleted rows that still appear and leftover test data {soft delet | leftover | left over | stale | not cleaned | clean up}
+- Run them as short queries after a flow, and some as a scheduled health check {health check | schedul | after a flow | after the flow | after each flow | short quer | cron | monitor}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2557,6 +2576,11 @@ GROUP BY c.id, c.name ORDER BY c.id;
 **Trap:** `COUNT(*)` after a `LEFT JOIN` returns 1 for customers with no orders.
 
 **Source:** https://www.postgresql.org/docs/16/queries-table-expressions.html
+
+**Key points:**
+- LEFT JOIN from customers to orders so customers without orders stay {left join | left outer | outer join | preserve | keep all | keeps all | all customers | every customer | without order | with no order | no order | never ordered}
+- Count a column of the joined table, not all rows, so a missing order counts as 0 {count o id | count order id | count the order id | count a column | count the column | count column | count star | asterisk | null | returns 1 | return 1 | gives 1 | counts as 0 | count as 0}
+- Group by the id too, because two customers share a name {same name | share a name | shares a name | same names | duplicate name | not unique | namesake | two people | anna | identical name | two customers share}
 
 Verified: 2026-11-30, PostgreSQL 16.16
 
@@ -2898,6 +2922,12 @@ ROLLBACK;
 **Trap:** Running a delete without a transaction and without looking at the row count first.
 
 **Source:** https://www.postgresql.org/docs/16/sql-delete.html
+
+**Key points:**
+- Number the rows per name with ROW_NUMBER {row number | window | partition | number the row | number each | numbering}
+- Delete the rows with number above 1 {above 1 | greater than 1 | more than 1 | bigger than 1 | higher than 1 | larger than 1 | over 1 | rn 1 | except the first | but the first | after the first | extra copies | the extras}
+- Look at the result after the delete {check | inspect | confirm | preview | row count | rows affected | look at | what is left | remaining | see the result | see what}
+- Roll back, because this is only practice {rollback | roll back | transaction | revert | practice}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
@@ -3274,6 +3304,12 @@ Reading: 105 is changed, 110 is missing, 111 is new.
 **Trap:** One direction only misses either the lost rows or the extra rows.
 
 **Source:** https://www.postgresql.org/docs/16/queries-union.html
+
+**Key points:**
+- Copy the table, then change some rows {snapshot | temp table | temporary table | copied | make a copy | create a copy | take a copy | copy the table | copy of the table | clone | backup | create table as | before table}
+- Run EXCEPT in both directions {except | both ways | both direction | both side | each direction | each way | other way round | reverse | swap | minus | symmetric}
+- A row that is in only one result is a difference {in only one | only in one | not in the other | in one but not | one side | only in the | appears in only | present in only | missing from | other table | difference | differ}
+- Roll back at the end {rollback | roll back | transaction | revert}
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
