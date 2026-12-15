@@ -1127,6 +1127,84 @@ console.log('most failing: ok');
 
 Verified: 2026-12-04, Node 26.14.0, TypeScript 7.0.2
 
+### Live task, 7 min, no AI: review and fix a function that returns the names of active users.
+
+Topic: js-core | Standard | id: q1070
+
+**Starter:** The code the interviewer shows. Say what is wrong, then fix it in place. The last line says what it should print.
+
+```ts
+let activeOnes: any = null;
+let tmp: any = null;
+const usersArray:  any[] = [
+   { name: "Anna", active:"true" },
+   { name: "Ben",  active: "false" },
+   { name: "Clara", active:true },
+   { name: "Dan",  active: false },
+];
+function getActiveUserNames(uarr: any): string[] {
+activeOnes = [];
+let i = 0;
+activeOnes = uarr.filter(user =>  user.active ).map
+console.log("Processing done!");
+return activeOnes;
+}
+const activeUserNames = getActiveUserNames(usersArray);
+console.log(activeUserNames.join(" ")); // EXPECTED: Anna Clara
+```
+
+**Say:** I read it first and name what I see before I touch it. Beside the sloppy parts there are two real bugs: `.map` has no function and no call, so the function returns the `map` method and `.join` fails, and `filter(u => u.active)` keeps Ben, because the string `"false"` is not empty and so is truthy. My fix is a `User` type, a small `isActive` that accepts `true` and `'true'`, then `filter` and `map` in the function and `join` in the caller. I would also ask where the strings come from, because the better fix is a data source that returns booleans.
+
+**Full process:**
+1. Read it aloud and list what is wrong before touching anything: `any` everywhere, the globals `activeOnes` and `tmp`, the unused `tmp` and `i`, a `.map` that is never called, a `console.log` inside the function, and truthiness on a string. This is the part the interviewer wants to hear.
+2. Fix the type: an interface `User` with `name: string` and `active: boolean | 'true' | 'false'`, and a typed array.
+3. Fix the logic: write `isActive` as `user.active === true || user.active === 'true'`. Do not use plain truthiness.
+4. Chain `filter(isActive).map((user) => user.name)`, and return it. Remove the globals, the unused variables and the log.
+5. Run it, and assert the printed line, not only look at it.
+
+```ts
+import assert from 'node:assert/strict';
+
+interface User {
+  name: string;
+  active: boolean | 'true' | 'false';
+}
+
+const users: User[] = [
+  { name: 'Anna', active: 'true' },
+  { name: 'Ben', active: 'false' },
+  { name: 'Clara', active: true },
+  { name: 'Dan', active: false },
+];
+
+function isActive(user: User): boolean {
+  return user.active === true || user.active === 'true';
+}
+
+function getActiveUserNames(list: User[]): string[] {
+  return list.filter(isActive).map((user) => user.name);
+}
+
+const naive = users.filter((u) => u.active).map((u) => u.name);
+assert.deepEqual(naive, ['Anna', 'Ben', 'Clara']); // the trap: Ben is kept
+
+const names = getActiveUserNames(users).join(' ');
+assert.equal(names, 'Anna Clara');
+console.log(names); // Anna Clara
+console.log('active users: ok');
+```
+
+What it produces: `Anna Clara`, then `active users: ok`. The first assert proves the trap on the same data, and the second proves the fix.
+
+**Follow-ups:**
+- *Why not `Boolean(user.active)`?* It is the same as the plain truthiness check, and keeps Ben.
+- *Why not only `user.active === 'true'`?* It drops Clara, whose value is a real boolean. The data has two shapes, so the check handles both.
+- *Which cases would you test?* `true`, `'true'`, `false`, `'false'`, a missing `active`, an empty list, and `'TRUE'`. The last one needs a decision from the owner of the data: is it active or not?
+
+**Trap:** `filter((u) => u.active)` keeps the user whose `active` is the string `"false"`, because a non-empty string is truthy. The output then has Ben in it, and the code looks right.
+
+Verified: 2026-12-15, Node 26.15.0, TypeScript 7.0.2
+
 ### Live task, 5 min: FizzBuzz.
 
 Topic: js-core | Standard | id: q1024

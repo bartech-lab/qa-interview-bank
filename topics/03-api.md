@@ -354,10 +354,12 @@ Topic: api-rest | Standard | id: q0315
 **Follow-ups:**
 - *What does stateless mean for a test?* Each request is independent, so I can run any request alone and in any order, as long as I send the credentials.
 - *Is GraphQL REST?* No. It uses one endpoint, and the client chooses the fields.
+- *Is REST the only kind of API?* No. REST is one style, next to GraphQL (one endpoint, the client picks the fields), SOAP (XML messages with a strict contract), gRPC (binary messages over HTTP/2) and WebSocket (a long-lived two-way connection). I test each style in its own way: status codes and resources for REST, operation names and the `errors` array for GraphQL.
+- *What does stateless mean, exactly?* The server keeps no client state between requests, so each request carries what it needs, such as an `Authorization: Bearer` token. Any server instance can then answer any request, which is why REST services scale behind a load balancer. Fielding's dissertation puts it as: each request must contain all of the information necessary to understand the request. The server may still store data in a database. Stateless is about the conversation, not about storage.
 
 **Trap:** Saying REST is "JSON over HTTP". REST is the style. JSON is only a common format.
 
-**Source:** https://www.rfc-editor.org/rfc/rfc9110.html
+**Source:** https://www.rfc-editor.org/rfc/rfc9110.html and Fielding, chapter 5: https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
 
 **Key points:**
 - Resources are exposed as URLs, like nouns {resource | url | noun}
@@ -734,6 +736,52 @@ Topic: api-rest | Standard | id: q0324
 
 Verified: 2026-11-30
 
+### Is a 200 response always a success?
+
+Topic: api-rest | Standard | id: q1068
+
+**Say:** No: a 200 means the server received the request and answered it, not that the answer is right. The body can still hold an error, as in APIs that return `{ "status": "error" }` with a 200, or an HTML sign-in page when the session has expired. It can also hold wrong data, a partial result with a list of failed items, or stale data from a cache. GraphQL makes this normal, with failures in an `errors` array under a 200, but REST APIs do it too. So I assert the status, then the body: no error field, the expected values and the schema.
+
+**Trap:** Stopping at `expect(response.ok()).toBeTruthy()` or `expect(response.status()).toBe(200)`. Both pass for an error body behind a 200 and for an HTML page from a proxy. The test needs a second assertion on the content, one that fails when the data is wrong.
+
+**Full process:**
+1. Assert the status the contract promises, for example 200 for a read.
+2. Assert the `content-type`. A sign-in page or a gateway error page comes back as `text/html`, and `response.json()` would fail with a confusing parse error.
+3. Assert there is no error marker in the body: no `error` key, no `status: 'error'`, no `errors` array.
+4. Assert the data: the id asked for is the id returned, and the required fields have the right type. For a bulk call, assert the list of failed items is empty.
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('a 200 is only the start of the check', async ({ request }) => {
+  const response = await request.get('/api/orders/7');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('application/json');
+
+  const body = await response.json();
+  expect(body).not.toHaveProperty('error');
+  expect(body.status).not.toBe('error');
+  expect(body.data).toMatchObject({ id: 7 });
+});
+```
+
+What it produces: against a server that answers `{"status":"error","message":"order not found","data":null}` with a 200, the status check passes and the check on `body.status` fails with the received value `error`. A test that stopped at the status would have passed.
+
+**Follow-ups:**
+- *Is that a defect in the API?* Usually yes, because REST maps failures to 4xx and 5xx codes. I report it unless the contract says otherwise, and I ask who owns it, because a gateway sometimes rewrites the code.
+- *What about a partial success?* Some APIs return 200 with a result per item, and some use 207 Multi-Status. I assert each item, not only the status of the whole call.
+- *What if the 200 body is right but the page shows old data?* Then the cache is the suspect, not the status. The question about a 200 with old data in the UI covers it.
+
+**Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/200
+
+**Key points:**
+- A 200 only says the server answered, not that the answer is right {answered | received | processed | does not say | not say}
+- The body can hold an error, wrong data or a partial result {error body | partial | wrong data | stale}
+- GraphQL returns errors under a 200, and REST APIs can do it too {graphql | errors array | errors}
+- Assert the body and the schema, not only the status {assert the body | body and | schema | content}
+
+Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2
+
 ## Headers, caching, cookies and CORS
 
 ### What is the difference between Content-Type and Accept?
@@ -1013,6 +1061,58 @@ What it produces: two server-side checks. Real browser behaviour I confirm in a 
 - With cookies the server must allow credentials and send an exact origin, not * {credential | cookie | wildcard}
 
 Verified: 2026-11-30, Playwright 1.65.1
+
+### When and how is a cookie created?
+
+Topic: api-rest | Standard | id: q1067
+
+**Say:** A cookie is usually created by the server: its response carries a `Set-Cookie` header, for example after a login. The browser stores it and adds it to every matching request in a `Cookie` header, until it expires or the server removes it. Attributes such as `Path`, `Domain`, `Expires`, `Secure`, `HttpOnly` and `SameSite` decide when the browser sends it back. JavaScript can create one with `document.cookie`, but not an `HttpOnly` one. In Playwright I read the `Set-Cookie` headers of the response, and the stored result with `context.cookies()`.
+
+**Trap:** Saying the browser creates the cookie, or that the server sends the cookie in every response. The server sets it once with `Set-Cookie`, and after that the browser sends it back on its own. The server sends `Set-Cookie` again only to change or delete it. A second trap in tests: `headers()` joins several `Set-Cookie` lines into one string, so read them one by one with `headersArray()`.
+
+**Full process:**
+1. Call the login endpoint. The response carries one `Set-Cookie` line per cookie.
+2. Read the lines, and check the attributes the security rules need.
+3. Read the cookies the browser stored with `context.cookies()`.
+4. Call a protected endpoint and check that the cookie went back. The `page.request` object shares its cookies with the browser context.
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('the server creates the cookie and the browser sends it back', async ({ page, context }) => {
+  const login = await page.request.post('/api/login');
+  const lines = login.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
+  expect(lines.map((h) => h.value.split(';')[0])).toEqual(['sid=abc123', 'theme=dark']);
+
+  const cookies = await context.cookies();
+  expect(cookies.find((c) => c.name === 'sid')).toMatchObject({ httpOnly: true, sameSite: 'Lax' });
+
+  const me = await page.request.get('/api/me');
+  expect(await me.json()).toEqual({ cookieSeen: 'sid=abc123; theme=dark' });
+});
+
+test('a page response gives every Set-Cookie value', async ({ page }) => {
+  const [response] = await Promise.all([page.waitForResponse('**/api/login'), page.goto('/api/login')]);
+  expect(await response.headerValues('set-cookie')).toHaveLength(2);
+});
+```
+
+What it produces: both tests pass against a server whose login answers with `sid=abc123; HttpOnly; Path=/; SameSite=Lax` and `theme=dark; Path=/`. To skip the login in a test, `context.addCookies()` puts a cookie into the browser directly.
+
+**Follow-ups:**
+- *How does a cookie get deleted?* The server sends `Set-Cookie` again with the same name and a past `Expires` or `Max-Age=0`. The browser then removes it.
+- *Who can read the cookie?* The server sees it in the `Cookie` header of every matching request. JavaScript on the page can read it through `document.cookie` unless it is `HttpOnly`.
+- *Why is a cookie missing in my test?* Common causes: a different domain or `Path`, `Secure` on a plain `http` page, or a `SameSite` rule on a cross-site request. The cookie attributes question lists them.
+
+**Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+
+**Key points:**
+- The server creates it with a Set-Cookie header in a response {set-cookie | response header | server sets | server creates}
+- The browser stores it and sends it back in the Cookie request header {request header | stores | sends back | sent back | cookie header}
+- Attributes such as Path, Expires, Secure, HttpOnly and SameSite decide when it is sent {attribute | path | expires | samesite | httponly}
+- In Playwright, read the headers of the response and context.cookies() for the stored result {context.cookies | headersarray | headervalues | stored}
+
+Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2
 
 ## API design topics: pagination, versioning, limits, retries, async
 
@@ -1711,7 +1811,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 ### The access token expires during a long test run and you get 401. What do you do?
 
-Topic: api-auth | Niche | id: q0348
+Topic: api-auth | Core | id: q0348
 
 **Say:** I create the token per test or per worker, close to where it is used, and I do not share one token for the whole run. For a long suite I fetch a fresh token when the old one is near expiry, or I call the refresh endpoint. I also test the expiry on purpose: an expired token must give 401, and the client must refresh and retry once. If tests fail with 401 after a fixed time, I look at the token lifetime before suspecting the product.
 
@@ -2335,12 +2435,14 @@ Verified: 2026-11-30
 
 ### What is the difference between authentication and authorization?
 
-Topic: api-auth | Niche | id: q0363
+Topic: api-auth | Core | id: q0363
 
 **Say:** Authentication answers "who are you": logging in with a password, a token or a certificate. Authorization answers "what may you do": the roles and permissions that decide whether this user can read, change or delete a given resource. They fail differently: a failed authentication is a 401, and a failed authorization is a 403. I test both separately, because a system can have a solid login and still let a normal user call an admin endpoint.
 
 **Follow-ups:**
 - *Where do mistakes happen most?* In authorization: missing checks on a single endpoint, or checking the role but not the owner of the resource.
+
+**Trap:** Treating 401 and 403 as the same thing, or testing only that login works. A 401 means the system does not know who you are, a 403 means it knows and says no. A suite that only checks login never finds the normal user who can call an admin endpoint.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
 
@@ -2348,7 +2450,7 @@ Verified: 2026-11-30
 
 ### What is the difference between a session and a JWT?
 
-Topic: api-auth | Niche | id: q0364
+Topic: api-auth | Core | id: q0364
 
 **Say:** With a session, the server stores the login state and gives the browser a random session ID in a cookie. Every request carries the ID, and the server looks the session up. Logging out deletes the session, so it takes effect at once. A JWT is a signed token that carries the claims itself: user ID, roles, expiry. The server only verifies the signature, so it needs no lookup and scales easily across services. The cost is revocation: a JWT stays valid until it expires, unless the server keeps a denylist, so I expect short expiry plus a refresh token. For a tester this changes what logout means: with a session the old cookie must fail at once, and with a JWT I check how long the old token still works.
 
@@ -2369,7 +2471,7 @@ Verified: 2026-11-30
 
 ### What is the structure of a JWT and what do you validate?
 
-Topic: api-auth | Niche | id: q0365
+Topic: api-auth | Core | id: q0365
 
 **Say:** A JWT has three parts separated by dots: a header (the signing algorithm and key ID), a payload (the claims) and a signature. The first two are base64url JSON, so I can decode and read them, and the signature proves nobody changed them. Common claims are `iss` (issuer), `sub` (subject), `aud` (audience), `exp` (expiry), `nbf` (not before), `iat` (issued at) and `jti` (token ID). A server must verify the signature with the expected algorithm and key, then check `exp`, `nbf`, `iss` and `aud`. The standard best-practice guidance, RFC 8725, warns against trusting the `alg` in the header.
 
@@ -2411,7 +2513,7 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you test JWT handling on the server?
 
-Topic: api-auth | Niche | id: q0366
+Topic: api-auth | Core | id: q0366
 
 **Say:** I send tokens that should be rejected and assert 401 for each. An expired token. A token with one character changed in the signature. A token whose payload I edited, for example the role changed to `admin`, with the old signature. A token with `"alg":"none"` and no signature. A token with the wrong audience or issuer. And a request with no token. Any 200 on these is a serious security finding.
 
@@ -2460,12 +2562,14 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### What are the OAuth 2.0 flows and when is each used?
 
-Topic: api-auth | Niche | id: q0367
+Topic: api-auth | Standard | id: q0367
 
 **Say:** OAuth 2.0 lets an app get limited access to an API on a user's behalf without seeing the password. The main grant types: Authorization Code with PKCE for web, single-page and mobile apps where a user logs in; Client Credentials for server-to-server calls with no user; Device Code for devices without a keyboard, like a TV; and Refresh Token to get a new access token. The Implicit flow and the Password grant are legacy, and OAuth 2.1 drops them. As a tester I need to know which flow the app uses, because each has its own failure cases.
 
 **Follow-ups:**
 - *What do you test?* Wrong or reused authorization code, a missing or wrong `state`, a redirect URI that does not match exactly, an expired or revoked refresh token, and scopes: the token must only allow what was granted.
+
+**Trap:** Listing every grant type as if all were current. Implicit and Password are legacy, and OAuth 2.1 drops them. Say which flow fits which client: Authorization Code with PKCE when a user logs in, Client Credentials when no user is involved. Also, OAuth grants access to an API, it does not log the user in.
 
 **Source:** https://oauth.net/2/grant-types/
 
@@ -2473,7 +2577,7 @@ Verified: 2026-11-30
 
 ### How does the Authorization Code flow with PKCE work?
 
-Topic: api-auth | Niche | id: q0368
+Topic: api-auth | Standard | id: q0368
 
 **Say:** The app sends the user to the authorization server with a `code_challenge`, a hash of a random secret, the `code_verifier`, that it keeps. The user logs in and approves. The server redirects back to the app with a short-lived authorization code. The app sends that code and the original `code_verifier` to the token endpoint. The server hashes the verifier, compares it with the challenge, and only then returns tokens. PKCE means a stolen code is useless without the verifier, which matters for apps that cannot keep a client secret. OAuth 2.1 requires PKCE for all authorization code clients.
 
@@ -2496,12 +2600,14 @@ Verified: 2026-11-30
 
 ### What is OpenID Connect and how is it different from OAuth 2.0?
 
-Topic: api-auth | Niche | id: q0369
+Topic: api-auth | Standard | id: q0369
 
 **Say:** OAuth 2.0 is about authorization: it gives an app an access token to call an API. OpenID Connect (OIDC) is a thin identity layer on top of OAuth 2.0 that adds authentication: it returns an ID token, a JWT that says who the user is, plus a UserInfo endpoint and standard scopes such as `openid` and `profile`. "Log in with Google" is OIDC. SSO setups use OIDC or SAML. The access token is for the API, and the ID token is for the app.
 
 **Follow-ups:**
 - *Where does the app find the endpoints?* In the discovery document at `/.well-known/openid-configuration`.
+
+**Trap:** Saying OAuth 2.0 logs the user in. An access token says nothing about who the user is, and the ID token from OpenID Connect does. Do not send the ID token to an API as a credential, and do not read the user's identity out of the access token.
 
 **Source:** https://openid.net/specs/openid-connect-core-1_0.html
 
@@ -2509,12 +2615,14 @@ Verified: 2026-11-30
 
 ### What is the difference between an access token and a refresh token?
 
-Topic: api-auth | Niche | id: q0370
+Topic: api-auth | Standard | id: q0370
 
 **Say:** The access token is short-lived, often minutes, and is sent with every API call. The refresh token is long-lived, is sent only to the token endpoint, and is used to get a new access token without asking the user to log in again. If an access token leaks, the damage is limited by its short life. A refresh token is more sensitive, so good systems rotate it and revoke it on logout. I test that a used or revoked refresh token fails, and that an expired access token gives 401 and then a successful refresh.
 
 **Follow-ups:**
 - *What does rotation mean?* Each refresh returns a new refresh token and invalidates the old one, so a stolen one is detected when both are used.
+
+**Trap:** Describing the refresh token as just a longer-lived access token. It goes only to the token endpoint, it should be rotated, and it should die on logout. A test that replays an old refresh token must see it rejected.
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
@@ -2522,12 +2630,14 @@ Verified: 2026-11-30
 
 ### How do API keys work and how do you test them?
 
-Topic: api-auth | Niche | id: q0371
+Topic: api-auth | Standard | id: q0371
 
 **Say:** An API key is a long random string that identifies the calling application, not a person. It goes in a header such as `X-API-Key`, and never in the URL, where logs and proxies keep it. It is simple, but it has no expiry or user context by default. I test a missing key (401), a wrong key (401), a revoked key, a key that lacks the scope for the endpoint (403), and that the key never appears in a response, a log or an error message.
 
 **Follow-ups:**
 - *How should keys be handled?* Stored as secrets, rotated regularly, scoped to the least access, and never committed to git.
+
+**Trap:** Treating an API key as a login. It identifies the calling application, not a person, so there is no user context and no expiry by default. A key in the URL ends up in logs, proxies and browser history, so a test should also check that it is never echoed back.
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
@@ -2535,7 +2645,7 @@ Verified: 2026-11-30
 
 ### How do you test authorization and role permissions?
 
-Topic: api-auth | Niche | id: q0372
+Topic: api-auth | Standard | id: q0372
 
 **Say:** I build a permission matrix: roles on one axis, endpoints and actions on the other, with the expected result in each cell (200, 403, 404). Then I run it from a test, with one logged-in client per role. The cases that matter most are the vertical ones, where a lower role calls a higher role's endpoint, and the horizontal ones, where user A reads or changes user B's resource by changing the ID. That second kind is called broken object level authorization, and it is the top item in the OWASP API Security list. I do role-permission checks as basic security testing, not as a full security audit.
 
@@ -2581,7 +2691,7 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test a login flow that uses OAuth or a JWT in an E2E test?
 
-Topic: api-auth | Niche | id: q0373
+Topic: api-auth | Standard | id: q0373
 
 **Say:** For the login itself I test the real flow once or twice through the UI, so the redirect, the cookie or token storage and the logout are covered. For all the other tests I log in through the API in a fixture, get the token or the cookie, and start the browser already logged in, because clicking through a login in every test is slow and flaky. The state is per test, so tests do not share a session. I never put real passwords in the repository. They come from environment variables.
 
@@ -2616,6 +2726,8 @@ What it produces: a page that starts logged in. This works for cookie sessions. 
 
 **Follow-ups:**
 - *What if the login uses an external identity provider?* In tests I use a test tenant, or a token endpoint, and I do not automate the provider's page.
+
+**Trap:** Clicking through the real login form in every test. It is slow, and an identity provider outage then fails the whole suite. Test the real flow once or twice and log in through the API in a fixture for all other tests. Never commit a token.
 
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
 

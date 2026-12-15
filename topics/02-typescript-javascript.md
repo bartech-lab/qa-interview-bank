@@ -2499,10 +2499,11 @@ Topic: js-core | Standard | id: q0227
 **Follow-ups:**
 - *Why do two machines get different results without a lockfile?* A range such as `^1.4.2` resolves to the newest matching version at install time.
 - *Lockfile conflict in a merge request?* Take the target branch's file and rerun `npm install`. Do not merge it by hand.
+- *What is the difference between `package.json` and `package-lock.json`?* `package.json` is what the project asks for: dependency names, version ranges such as `^1.4.2`, and scripts. `package-lock.json` is what npm resolved: the exact version of every package, including the ones your dependencies pull in. `npm ci` installs from the lockfile, so I commit both files.
 
 **Trap:** using `npm install` in CI, which can change the lockfile and hide drift.
 
-**Source:** https://docs.npmjs.com/cli/v11/commands/npm-ci and https://docs.npmjs.com/cli/v11/using-npm/scripts
+**Source:** https://docs.npmjs.com/cli/v11/commands/npm-ci and https://docs.npmjs.com/cli/v11/using-npm/scripts and https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json
 
 Verified: 2026-11-30
 
@@ -2801,6 +2802,62 @@ export function remember(id: number): void {
 - In a test suite a leak shows as a worker that slows down or runs out of memory {worker | slower | slows down | slow down | slowing down | out of memory | oom}
 
 Verified: 2026-11-30
+
+### What is the difference between `null` and `undefined`?
+
+Topic: js-core | Standard | id: q1063
+
+**Say:** `undefined` means no value was ever set: a missing property, a variable that was never assigned, a function that returns nothing. `null` means someone set the value to empty on purpose. `==` treats the two as equal to each other and to nothing else, while `===` tells them apart, so I write `=== null` or `=== undefined` and keep `== null` for "either of them". JSON has `null` but no `undefined`: a property set to `undefined` is dropped when the object is turned into JSON. So in an API response a missing key and a key with `null` are two different statements, and I assert the one the contract promises.
+
+**Trap:** Saying `typeof null` is `'null'`. It returns `'object'`, a mistake from the first version of JavaScript that was never fixed, so `typeof` cannot tell `null` from an object. Check it with `value === null`.
+
+**Full process:**
+1. Read the two values in code:
+
+```ts
+const missing: unknown = undefined;
+const empty: unknown = null;
+
+console.log(typeof missing, typeof empty);          // undefined object
+console.log(missing == empty, missing === empty);   // true false
+console.log(Number(empty), Number(missing));        // 0 NaN
+console.log(JSON.stringify({ phone: undefined, email: null })); // {"email":null}
+console.log(JSON.stringify([undefined, null]));     // [null,null]
+
+const reply = JSON.parse('{"email":null}') as { email?: string | null; phone?: string | null };
+console.log(reply.email === null, reply.phone === undefined);   // true true
+console.log('email' in reply, 'phone' in reply);                // true false
+```
+
+2. In an API test, check the key and the value, not only the value. `body.phone` is `undefined` both when the key is absent and when a client wrote `undefined` into it, so a plain value check cannot tell the two apart:
+
+```ts
+import { test, expect } from '@playwright/test';
+
+test('a cleared phone is null, an unknown nickname is absent', async ({ request }) => {
+  const body = await (await request.get('/api/users/1')).json();
+  expect(body).toHaveProperty('phone', null);   // the key is there, and empty on purpose
+  expect(body).not.toHaveProperty('nickname');  // the key is not in the response at all
+});
+```
+
+What it produces: the first line prints `undefined object`, which is the `typeof null` trap. The test passes only if the API sends `"phone": null` and leaves `nickname` out.
+
+**Follow-ups:**
+- *How does this show up in a PATCH request?* With JSON Merge Patch a key set to `null` clears the field and an absent key leaves it alone, so the two are different requests. A client that builds the body from an object with `undefined` fields silently sends fewer keys than the developer meant.
+- *Why does `Number(null)` give 0 and `Number(undefined)` give `NaN`?* The language converts them by different rules. A `null` amount summed in a total counts as 0, and an `undefined` one turns the whole total into `NaN`.
+- *Which one do you use in your own code?* I pick one meaning per codebase. In TypeScript with `strictNullChecks`, `string | null` says "set, but empty" and `phone?: string` says "may be absent".
+
+**Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+
+**Key points:**
+- No value was ever set versus empty on purpose {never set | never assigned | not assigned | unassigned | no value | on purpose | intentional}
+- Loose equality treats them as equal, strict equality does not {loose | strict | double equal | triple equal}
+- typeof gives 'object' for the empty value, so check it with === {typeof | object | mistake}
+- JSON drops a property set to the missing value but keeps the empty one {json | dropped | drops | stringif}
+- In an API response a missing key and an empty key mean different things {missing key | absent | contract | toHaveProperty | key is there}
+
+Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2, Node 26.15.0
 
 ## Async, Promises and the event loop (js-async)
 
@@ -3532,14 +3589,239 @@ Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 ## OOP, SOLID and patterns in test code (oop-patterns)
 
+### Interface or abstract class: when do you use which?
+
+Topic: oop-patterns | Core | id: q1064
+
+**Say:** An interface is only a contract: names and types, no code. A class can implement many, and unrelated classes can share one, like a `PaymentMethod` that `Card`, `Blik` and `PayU` all implement. An abstract class is a base for one family: shared code plus `abstract` members, like a `BasePage` with a shared `goto` and an abstract `url` that each page must set. A class extends only one parent, and in TypeScript an interface disappears at runtime while an abstract class stays as a real class. I start with an interface and move to an abstract class only when code is really shared.
+
+**Trap:** Saying "an abstract class is an interface with some code" and using it for everything. A class can extend only one parent, so a base class that is only a contract blocks every other base, and it ties unrelated classes to shared fields they do not need. If nothing is shared, write an interface.
+
+**Full process:**
+1. Ask: do the classes share code, or only a promise of behaviour? Shared code in one family points to an abstract class. A shared promise across unrelated classes points to an interface.
+2. Write the contract as an interface, and the shared page code as an abstract class:
+
+```ts
+interface PaymentMethod {
+  pay(cents: number): string;
+}
+
+class Card implements PaymentMethod {
+  pay(cents: number): string { return `card ${cents}`; }
+}
+
+class Blik implements PaymentMethod {
+  pay(cents: number): string { return `blik ${cents}`; }
+}
+
+interface Opener {
+  open(url: string): string;
+}
+
+abstract class BasePage {
+  protected opener: Opener;
+  abstract readonly url: string;
+
+  constructor(opener: Opener) { this.opener = opener; }
+
+  goto(): string { return this.opener.open(this.url); }
+}
+
+class LoginPage extends BasePage {
+  readonly url = '/login';
+}
+
+const fake: Opener = { open: (url) => `opened ${url}` };
+const methods: PaymentMethod[] = [new Card(), new Blik()];
+console.log(methods.map((m) => m.pay(1000)));         // [ 'card 1000', 'blik 1000' ]
+console.log(new LoginPage(fake).goto());              // opened /login
+console.log(new LoginPage(fake) instanceof BasePage); // true
+```
+
+3. `new BasePage(fake)` does not compile, and a `LoginPage` without `url` does not compile either. `value instanceof PaymentMethod` does not compile: the interface has no runtime value to check against.
+
+What it produces: the two payment classes answer the same `pay` call, and the page gets `goto` for free from the base class.
+
+**Follow-ups:**
+- *Can an abstract class implement an interface?* Yes. It may skip a method of the interface only if it redeclares it as `abstract`, for example `abstract goto(): string;`. Without that line, TypeScript reports that the class incorrectly implements the interface.
+- *Why did you not use `extends` for `Card` and `Blik`?* They share no code, only a promise. Inheritance would force a common parent that has nothing to hold.
+- *What does this change in a test?* With an interface I can pass a fake that implements the same contract and never touch the real payment service.
+
+**Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html#abstract-classes-and-members
+
+**Key points:**
+- An interface is only a contract with no code, and a class can implement many {contract | no code | no implementation | many | several}
+- An abstract class holds shared code and abstract members for one family of classes {shared code | one family | share code | abstract member | abstract method}
+- A class can extend only one parent {one parent | only one | single | one slot}
+- An interface vanishes at runtime, an abstract class stays as a real class {runtime | vanish | disappear | erased | instanceof}
+
+Verified: 2026-12-15, TypeScript 7.0.2, Node 26.15.0
+
+### What is polymorphism, and what are its two kinds?
+
+Topic: oop-patterns | Core | id: q1065
+
+**Say:** Polymorphism means one call, different behaviour, depending on the object or the arguments. The dynamic kind, also called runtime, is overriding: a subclass replaces a parent method, and the version that runs depends on the real object, such as each page object's own `isLoaded()` called through a `BasePage` variable. The static kind, also called compile-time, is overloading: one name with several signatures, and the compiler picks the one that matches the arguments. TypeScript has no real overloading: you write overload signatures above one implementation, so at runtime there is only that one function. In test code I use overriding a lot and overloading rarely.
+
+**Trap:** Mixing the two up, or saying TypeScript compiles several separate functions. Overloads exist only in the types, so the single implementation must branch on its arguments itself. Overriding is chosen at runtime by the type of the object. Overloading is chosen at compile time by the types of the arguments.
+
+**Full process:**
+1. Overriding: a loop over `BasePage` values calls the method of each real subclass.
+2. Overloading: two signatures, one implementation that checks which arguments it got.
+
+```ts
+interface Opener {
+  open(url: string): string;
+}
+
+abstract class BasePage {
+  protected opener: Opener;
+  abstract readonly url: string;
+
+  constructor(opener: Opener) { this.opener = opener; }
+
+  goto(): string { return this.opener.open(this.url); }
+  isLoaded(): boolean { return true; }
+}
+
+class LoginPage extends BasePage {
+  readonly url = '/login';
+}
+
+class ReportPage extends BasePage {
+  readonly url = '/reports';
+  loading = true;
+  isLoaded(): boolean { return !this.loading; } // overrides the parent
+}
+
+const fake: Opener = { open: (url) => `opened ${url}` };
+const pages: BasePage[] = [new LoginPage(fake), new ReportPage(fake)];
+for (const page of pages) {
+  console.log(page.url, page.isLoaded()); // /login true, then /reports false
+}
+
+function locate(testId: string): string;
+function locate(role: string, name: string): string;
+function locate(first: string, second?: string): string {
+  return second === undefined ? `[data-testid="${first}"]` : `role=${first}[name="${second}"]`;
+}
+
+console.log(locate('submit'));        // [data-testid="submit"]
+console.log(locate('button', 'Pay')); // role=button[name="Pay"]
+```
+
+What it produces: the loop prints a different answer for each page without any `if`, and `locate('a', 'b', 'c')` would not compile because no signature takes three arguments.
+
+**Follow-ups:**
+- *When does overriding go wrong?* When a subclass changes what the method means, for example an `isLoaded()` that throws. Code written against `BasePage` then breaks, which is the Liskov rule from SOLID.
+- *Overloads or a union parameter?* If the return type does not depend on the arguments, one signature with a union type is simpler. Use overloads when the return type changes with the arguments.
+- *Is a generic function also polymorphism?* Yes, a third kind: one function works for many types, and it has one implementation and no overloads.
+
+**Source:** https://www.typescriptlang.org/docs/handbook/2/functions.html#function-overloads
+
+**Key points:**
+- Dynamic or runtime polymorphism is overriding a method in a subclass {overrid | runtime | dynamic | subclass}
+- Static or compile-time polymorphism is overloading {overload | compile time | compile-time | static}
+- The real object decides which overridden version runs {real object | actual object | which version | each page}
+- In TypeScript overloads are signatures above one implementation {signature | one implementation | single implementation}
+
+Verified: 2026-12-15, TypeScript 7.0.2, Node 26.15.0
+
+### What is dependency injection, and how does it relate to dependency inversion?
+
+Topic: oop-patterns | Core | id: q1066
+
+**Say:** Dependency injection means a class gets what it needs from outside, usually through its constructor, instead of creating it with `new`. A `Checkout` that takes a `PaymentMethod` can get `Blik` in one test and a fake in another, and it never knows which one it holds. Dependency inversion is the design rule behind it: the high-level class depends on an interface, here `PaymentMethod`, and the details depend on that same interface. Injection is the technique, inversion is the principle, and you can inject a concrete class without inverting anything. Playwright fixtures are injection: a test lists `checkout` in its parameters and Playwright builds it and passes it in.
+
+**Trap:** Treating the two as one thing, or answering with a DI framework. Passing a concrete `Blik` into `Checkout` is injection without inversion: the class is still tied to `Blik`. The interface in the middle is the point. In test code a constructor argument or a fixture is enough, and no container is needed.
+
+**Full process:**
+1. Without injection, `Checkout` creates `new Blik()` inside, and a test cannot swap it.
+2. With injection, the constructor takes the interface, and the caller decides:
+
+```ts
+interface PaymentMethod {
+  pay(cents: number): string;
+}
+
+class Blik implements PaymentMethod {
+  pay(cents: number): string { return `blik ${cents}`; }
+}
+
+class FakePayment implements PaymentMethod {
+  paid: number[] = [];
+  pay(cents: number): string { this.paid.push(cents); return 'ok'; }
+}
+
+class Checkout {
+  private payment: PaymentMethod;
+  constructor(payment: PaymentMethod) { this.payment = payment; }
+  complete(cents: number): string { return this.payment.pay(cents); }
+}
+
+console.log(new Checkout(new Blik()).complete(2500)); // blik 2500
+const fake = new FakePayment();
+new Checkout(fake).complete(2500);
+console.log(fake.paid);                               // [ 2500 ]
+```
+
+3. In Playwright, a fixture is the injection point. The test asks for `checkout`, and the fixture builds it from `payment`:
+
+```ts
+import { test as base, expect } from '@playwright/test';
+
+interface PaymentMethod {
+  pay(cents: number): Promise<string>;
+}
+
+class FakePayment implements PaymentMethod {
+  async pay(cents: number): Promise<string> { return `paid ${cents}`; }
+}
+
+class Checkout {
+  private payment: PaymentMethod;
+  constructor(payment: PaymentMethod) { this.payment = payment; }
+  complete(cents: number): Promise<string> { return this.payment.pay(cents); }
+}
+
+const test = base.extend<{ payment: PaymentMethod; checkout: Checkout }>({
+  payment: async ({}, use) => { await use(new FakePayment()); },
+  checkout: async ({ payment }, use) => { await use(new Checkout(payment)); },
+});
+
+test('the test asks for checkout and never creates it', async ({ checkout }) => {
+  expect(await checkout.complete(2500)).toBe('paid 2500');
+});
+```
+
+What it produces: the first script prints `blik 2500` and `[ 2500 ]`, and the Playwright test passes with the fake. Overriding `payment` in a second `test.extend` that builds the real sandbox client runs the same tests against it.
+
+**Follow-ups:**
+- *Constructor, setter or parameter injection?* Constructor injection for a required dependency, so the object is never half built. A plain function parameter for one function. A fixture for a whole test.
+- *How is this different from mocking a module?* Injection changes what the class receives and needs no patching of imports. The class stays honest about what it depends on.
+- *Where does this show up in SOLID?* It is the D. The answer to the SOLID question lists all five rules, and this one is the mechanism behind the last.
+
+**Source:** https://playwright.dev/docs/test-fixtures
+
+**Key points:**
+- A class gets its dependencies from outside, usually in the constructor, instead of creating them {constructor | from outside | passed in | pass in | new}
+- Dependency inversion is the principle: depend on an interface, not on a concrete class {principle | abstraction | interface | concrete}
+- Injection is the technique, inversion is the principle, and one can exist without the other {technique | without | not the same | different}
+- Playwright fixtures are injection {fixture}
+- It lets a test pass a fake instead of the real service {fake | stub | mock | swap}
+
+Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2, Node 26.15.0
+
 ### What are the four OOP pillars, and where do they show up in a test framework?
 
-Topic: oop-patterns | Standard | id: q0249
+Topic: oop-patterns | Core | id: q0249
 
 **Say:** Encapsulation hides internals behind a small public surface: a page object exposes `login()` and keeps its locators private or readonly. Abstraction means callers use the simple idea, not the details, such as a `ApiClient` with `createUser()`. Inheritance lets a class reuse another, which I use sparingly. Polymorphism means different classes answer the same call, for example two `Reporter` classes with the same interface. I use TypeScript interfaces and composition more than deep class trees.
 
 **Follow-ups:**
 - *Which pillar do tests break most often?* Encapsulation: tests that reach into a page object's locators and repeat the steps. The page object should hold the steps.
+
+**Trap:** Reciting the four words with dictionary definitions and no example. The interviewer wants the framework: private locators in a page object for encapsulation, an `ApiClient` interface for abstraction, and a remark that deep inheritance is the pillar to use least.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
@@ -3553,7 +3835,7 @@ Verified: 2026-11-30
 
 ### How do classes work in TypeScript? Explain access modifiers, `readonly`, `abstract` and `implements`.
 
-Topic: oop-patterns | Standard | id: q0250
+Topic: oop-patterns | Core | id: q0250
 
 **Say:** A class has fields, a constructor and methods. `public` is the default, `private` and `protected` limit access in the type system, and `#field` is a real runtime private field in JavaScript. `readonly` allows assignment only in the constructor. A constructor parameter with a modifier declares and assigns a field in one go. `abstract` classes cannot be instantiated and force subclasses to implement some methods. `implements` makes a class promise to match an interface.
 
@@ -3593,6 +3875,8 @@ new ConsoleReporter().report(String(client.calls));
 
 **Follow-ups:**
 - *`private` vs `#private`?* `private` is checked only by the compiler and visible at runtime. `#private` is enforced by JavaScript itself.
+
+**Trap:** Saying `private` makes a field secret. In TypeScript `private` and `readonly` are checked only by the compiler and are gone at runtime, so any JavaScript can still read and write the field. Only `#field` is private at runtime.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
@@ -3635,6 +3919,8 @@ void DashboardPage;
 **Follow-ups:**
 - *Why does deep inheritance hurt?* A change to the base class has unknown reach, and a subclass inherits methods it does not need.
 
+**Trap:** Answering "composition, always" with no reason. The point is the cost of change: with a base class three levels deep, one edit touches every page. Say what you would still keep in one shallow base class, such as auth handling in an API client.
+
 **Source:** https://playwright.dev/docs/pom
 
 **Key points:**
@@ -3675,6 +3961,8 @@ seedUsers(new FakeApi(), ['Ann', 'Bob']).then(console.log); // [3, 3]
 **Follow-ups:**
 - *When is SOLID too much?* In a small test suite, an interface with one implementation and no reason to vary is noise. Apply a rule when it removes a real problem.
 
+**Trap:** Reciting the five letters and applying all of them to a ten-line helper. Name one rule and the concrete problem it removed in test code. In a small suite, an interface with a single implementation is noise.
+
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html#implements-clauses
 
 **Key points:**
@@ -3711,6 +3999,8 @@ The counter makes each call return different data, which avoids tests sharing on
 
 **Follow-ups:**
 - *Factory vs fixture?* A fixture sets up and tears down an environment. A factory only builds objects.
+
+**Trap:** Calling a function that returns one fixed object a factory. A shared fixed sample is what a factory replaces: each call must return a fresh valid object with unique values, or parallel tests collide on the same email.
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
@@ -3756,6 +4046,8 @@ console.log(order);
 **Follow-ups:**
 - *Why return `this`?* It enables chaining and keeps the subclass type.
 
+**Trap:** Using a builder for a three-field object, or one whose `build()` checks nothing. A builder earns its place by validating when it builds, and for simple data a factory with `Partial` overrides is shorter.
+
 **Source:** https://refactoring.guru/design-patterns/builder
 
 **Key points:**
@@ -3781,6 +4073,8 @@ Topic: oop-patterns | Standard | id: q0255
 **Follow-ups:**
 - *Two identical assertions in one test?* If they bracket a state change, they are a pair, not a duplicate. Keep both.
 
+**Trap:** Saying "DRY everywhere" and hiding the assertions inside a shared helper. A test whose assertion lives in another function cannot be read on its own, and one edit of the helper breaks unrelated tests.
+
 **Source:** https://playwright.dev/docs/best-practices
 
 **Key points:**
@@ -3800,6 +4094,8 @@ Topic: oop-patterns | Standard | id: q0256
 
 **Follow-ups:**
 - *Why be careful with Singleton in tests?* Shared mutable state between tests breaks isolation and parallel runs.
+
+**Trap:** Reciting pattern names, Singleton included, with no problem attached. A singleton that holds mutable state, such as one shared logged-in user, makes parallel tests interfere. For each pattern name the problem it solved and the test that gained from it.
 
 **Source:** https://refactoring.guru/design-patterns
 
@@ -3821,6 +4117,8 @@ Topic: oop-patterns | Standard | id: q0257
 
 **Follow-ups:**
 - *How do you enforce it?* Lint rules in CI, so a rule is not just a review comment.
+
+**Trap:** A list of slogans with no rule a reviewer could check. Name rules a review can enforce: one behaviour per test, no `if` or loop around assertions, no fixed sleeps, and data that the test creates and cleans up.
 
 **Source:** https://playwright.dev/docs/best-practices
 

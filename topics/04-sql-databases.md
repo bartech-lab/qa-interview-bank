@@ -1170,6 +1170,64 @@ MySQL: `INTERSECT` and `EXCEPT` exist from 8.0.31. Oracle calls `EXCEPT` `MINUS`
 
 Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
 
+### What is the difference between `COUNT` and `SUM`?
+
+Topic: sql-core | Standard | id: q1069
+
+**Say:** `COUNT` tells you how many rows or values there are, and `SUM` adds up the values of one numeric column. `COUNT(*)` counts every row, `COUNT(column)` counts only rows where the column is not `NULL`, and `SUM(column)` skips `NULL` too. In the seed data the order items table has 12 rows, but the quantities add up to 21 units. Both work per group with `GROUP BY`, so the MOUSE sku has 4 lines and 7 units. On an empty set `COUNT` returns 0 and `SUM` returns `NULL`, so I wrap `SUM` in `COALESCE` when I need a 0.
+
+**Trap:** Using `COUNT(quantity)` to get the number of units sold. It counts the rows that have a quantity, here 12, not the units, which are 21. For the total of a column use `SUM`. For "how many rows" use `COUNT`.
+
+**Full process:**
+1. Decide the question: "how many order lines" is a `COUNT`, "how many units" or "how much money" is a `SUM`.
+2. Run both on the whole table, then per group:
+
+```sql
+SELECT COUNT(*) AS rows_in_table, COUNT(coupon) AS rows_with_coupon FROM orders;
+SELECT COUNT(*) AS item_rows, SUM(quantity) AS units FROM order_items;
+SELECT sku, COUNT(*) AS lines, SUM(quantity) AS units FROM order_items GROUP BY sku ORDER BY sku;
+SELECT COUNT(*) AS n, SUM(quantity) AS units, COALESCE(SUM(quantity), 0) AS units_or_zero
+FROM order_items WHERE sku = 'NOPE';
+```
+
+```
+ rows_in_table | rows_with_coupon
+---------------+------------------
+            10 |                3
+
+ item_rows | units
+-----------+-------
+        12 |    21
+
+   sku    | lines | units
+----------+-------+-------
+ CABLE    |     2 |     7
+ KEYBOARD |     3 |     3
+ MONITOR  |     3 |     4
+ MOUSE    |     4 |     7
+
+ n | units | units_or_zero
+---+-------+---------------
+ 0 |       |             0
+```
+
+Reading it: 10 orders, but only 3 have a coupon, because `COUNT(coupon)` skips the 7 `NULL` rows. The last query shows the empty-set rule: `COUNT` gives 0, `SUM` gives `NULL`, and `COALESCE` turns it into 0. The aggregate rules are the same in PostgreSQL and MySQL.
+
+**Follow-ups:**
+- *What is `COUNT(DISTINCT customer_id)`?* It counts each customer once, however many orders they have. On the seed data it returns 4, while `COUNT(*)` on orders returns 10.
+- *How do you use them in a data test?* Compare `COUNT(*)` of the source and target tables for completeness, and `SUM` of an amount column for correctness. Equal counts with different sums mean the rows moved but the values changed.
+- *What does `SUM` do with `NULL` values among numbers?* It skips them, so the sum of 10, 20 and `NULL` is 30.
+
+**Source:** https://www.postgresql.org/docs/16/functions-aggregate.html
+
+**Key points:**
+- COUNT tells how many rows or values, SUM adds up the values of a column {how many | rows | number of | adds | add up | total}
+- COUNT(*) counts every row, COUNT(column) skips NULL {not null | skips | ignores | null}
+- Both work with GROUP BY, giving one answer per group {group by | per group | each group}
+- On an empty set COUNT gives 0 and SUM gives NULL, so use COALESCE {empty | coalesce}
+
+Verified: 2026-12-15
+
 ## Window functions, duplicates and ranking
 
 ### What is a window function, and how is it different from GROUP BY?

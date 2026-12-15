@@ -2202,7 +2202,13 @@ Topic: ops-monitoring | Niche | id: q0774
 
 **Say:** These two have not been used directly. CloudWatch is AWS's service for logs, metrics and alarms, and New Relic is a commercial observability platform. As a tester, they would be used the same way as any monitoring: when a test fails, find the request in the logs by its ID and time. After a release, error rates and response times would be watched, and it would be checked that an alarm really fires.
 
-**Source:** https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html and https://docs.newrelic.com/docs/new-relic-solutions/get-started/intro-new-relic/
+**Follow-ups:**
+- *How do you find the logs of one failed test?* I send a request or correlation ID from the test, then search for that ID in the minutes around the failure. In CloudWatch Logs Insights I query the log group with a filter on it, and in New Relic I search the logs or traces for the same ID.
+- *How do you check that an alarm really works?* I cause the condition in a test environment, for example a burst of failing requests, and watch the alarm change state and send its message. An alarm that never fired is untested.
+
+**Trap:** Claiming hands-on experience you do not have, or answering with a list of features. If you have not used the tools, say so in one sentence, then give the method that carries over: find the request by its ID and time, compare error rate and response time before and after a release, and make an alarm fire on purpose.
+
+**Source:** https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html and https://docs.newrelic.com/docs/new-relic-solutions/get-started/intro-new-relic/ and https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html
 
 Verified: 2026-11-30
 
@@ -2212,6 +2218,12 @@ Topic: ops-monitoring | Niche | id: q0775
 
 **Say:** AppConfig has not been used. It is an AWS service for feature flags and configuration, so behaviour can change in production without a new deployment, including a gradual rollout. Both flag states would be tested, plus the moment the flag changes while a user is mid-flow. What happens if the configuration can't be fetched would also be checked. The tests must set the flag themselves and not depend on what the environment happens to hold.
 
-**Source:** https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html
+**Follow-ups:**
+- *What should happen when the configuration cannot be fetched?* The application should fall back to a safe default or the last known configuration, and keep working. I test it by making the fetch fail.
+- *How do you test a gradual rollout?* AppConfig rolls a configuration out to a percentage of targets at a time, over minutes or hours. I test one client that already has the new version and one that still has the old one, and assert that each behaves as its version says. With entity-based deployment a user keeps the version they first received, so I check that as well.
+
+**Trap:** Testing only the flag on and off at rest. The defects are in the change: a flag that flips while a user is mid-flow, a fetch that fails, a rollout that shows one user two states. A test that relies on whatever the shared environment holds is another trap.
+
+**Source:** https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html and https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html
 
 Verified: 2026-11-30

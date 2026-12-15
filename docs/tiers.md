@@ -54,7 +54,7 @@ Ad share is a rough signal of what gets asked, not a measure of it.
 | Docker and Kubernetes (`docker-k8s`) | 14.5% | Standard |  |
 | GitLab CI (`ci-gitlab`) | 13.8% | Standard |  |
 | TypeScript (`ts-core`) | 13.4% | Core | yes |
-| OOP, SOLID, design patterns, clean code (`oop-patterns`) | 13.0% | Standard |  |
+| OOP, SOLID, design patterns, clean code (`oop-patterns`) | 13.0% | Core | yes |
 | JavaScript (`js-core`) | 12.8% | Core | yes |
 | Data pipelines, ETL, warehouses (`data-testing`) | 12.7% | Standard |  |
 | GitHub Actions (`ci-github`) | 11.2% | Standard |  |
@@ -65,7 +65,7 @@ Ad share is a rough signal of what gets asked, not a measure of it.
 | Jest, Vitest, Mocha and unit tests (`unit-frameworks`) | 8.6% | Niche |  |
 | Microservices (`microservices`) | 8.6% | Niche |  |
 | SOAP, gRPC (`api-soap`) | 7.4% | Niche |  |
-| OAuth, JWT, sessions (`api-auth`) | 6.9% | Niche |  |
+| OAuth, JWT, sessions (`api-auth`) | 6.9% | Core | yes |
 | Prompting and MCP (`ai-prompting`) | 6.7% | Niche |  |
 | Async, Promises, event loop (`js-async`) | 6.5% | Core | yes |
 | Appium, Detox, Maestro (`mobile-appium`) | 6.3% | Niche |  |

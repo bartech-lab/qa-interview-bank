@@ -3070,6 +3070,10 @@ Topic: bdd | Standard | id: q0612
 
 **Say:** The Three Amigos is a short conversation between a product owner, a developer and a tester about a story before development, to find gaps and agree on examples. Example Mapping is a way to run it with four colours of cards: a story (yellow), rules (blue), examples (green), and open questions (red). It should fit in about 25 minutes per story, and if it does not, the story is too big or unclear.
 
+**Follow-ups:**
+- *When do you hold it?* As late as possible before development starts, so details are not lost and the plan can still change. A group of 3 to 6 people is typical, with at least the product owner, a developer and a tester.
+- *What if the 25 minutes run out?* The story is too large or details are missing. Split it, or set it aside until someone has done the research.
+
 **Source:** Cucumber, Discovery workshop: https://github.com/cucumber/website/blob/main/docs/bdd/discovery-workshop.md ; Matt Wynne, Introducing Example Mapping: https://medium.com/@mattwynne/introducing-example-mapping-42ccd15f8adf
 
 **Key points:**
@@ -3109,6 +3113,10 @@ Topic: bdd | Standard | id: q0614
 
 **Say:** ATDD, acceptance test-driven development, is a test-first approach: before a story is built, the customer, developer and tester analyse it in a specification workshop, write acceptance tests as examples, and the team implements the story until those tests pass. Positive cases come first, then negative cases, then non-functional ones. State clearly if you have not run it as a team practice. I would start with one team and one story type: a short workshop per story, examples in Given, When, Then or a table, and one automated example at API level.
 
+**Follow-ups:**
+- *What does the tester add to the specification workshop?* Edge cases and negative examples the others did not think of, for example an invalid input or a failure of a dependency.
+- *How does ATDD relate to the Three Amigos?* The workshop is the same kind of conversation. ATDD goes further: the agreed examples become acceptance tests before the story is built.
+
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.5.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
@@ -3126,6 +3134,10 @@ Topic: bdd | Standard | id: q0615
 
 **Say:** In test-driven development the developer writes a failing test, writes the minimum code to pass it, and refactors, in short loops. It directs the coding by tests. A QA engineer does not need to do TDD, but should understand it, because it shapes the unit tests we review and the tests we do not need to repeat at higher layers.
 
+**Follow-ups:**
+- *How is TDD different from writing tests after the code?* The test fails first, so you know it can fail and for which reason. A test written after the code often only confirms what the code already does.
+- *How do you judge a unit test from a TDD team?* I break the code on purpose and check that the test fails for the right reason. I also check that it asserts behaviour, not the internal steps of the implementation.
+
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 2.1.3: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
 **Key points:**
@@ -3142,6 +3154,10 @@ Verified: 2026-11-30
 Topic: bdd | Standard | id: q0616
 
 **Say:** They are the same idea in two vocabularies. Given is the setup (arrange), When is the exercised behaviour (act), Then is the verification (assert). Martin Fowler also links it to the Four-Phase Test pattern. I use the shape in any test, with or without Cucumber.
+
+**Follow-ups:**
+- *Where does Given-When-Then go wrong?* When a scenario has several When-Then pairs, or the Given steps describe clicks and not state. It then tests several behaviours and says how, not what.
+- *How do you use it in Playwright without Cucumber?* I name the steps in the test, for example `test.step('When the user adds an item', ...)`, so the report reads as Given, When, Then.
 
 **Source:** Martin Fowler, Given When Then: https://martinfowler.com/bliki/GivenWhenThen.html
 

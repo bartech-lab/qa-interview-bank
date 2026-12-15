@@ -55,6 +55,7 @@ MANIFEST = {
     "q1051": ["node/q1051.ts"],
     "q1052": ["node/q1052.ts"],
     "q1062": [FM20],
+    "q1070": ["node/q1070.ts"],
     "## Home tasks: API with Playwright": ["tests/support/api.ts"],
     "q1053": ["tests/q1053.spec.ts"],
     "q1054": ["tests/q1054.spec.ts"],
