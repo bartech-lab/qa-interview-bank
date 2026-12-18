@@ -145,7 +145,7 @@ Every locator of the parity set below (rows 49 to 57 added in phase 4's follow-u
 1. `src/casebook.json` holds `cases` (keyed by case number: `title`, `doc`, `page`, and `solution` when the case has a worked solution) and `links` (question id to a list of case numbers). The build fails when a link names an unknown question id or a case number missing from `cases`.
 2. Below the answer of a linked question (in Learn, and in the quiz once the answer shows), one block `.casebook`, a region named `Practise on e2e-casebook`, holds per linked case:
    - a link named `Case N: <title>` to `https://github.com/bartech-lab/e2e-casebook/blob/main/<doc>`;
-   - a link named `Try case N live` to `https://e2e-proving-ground.onrender.com/?try=<page>` (the page part URL-encoded as a query value);
+   - a link named `Try case N live` to `https://e2e-casebook.onrender.com/?try=<page>` (the page part URL-encoded as a query value);
    - when the case has `solution`: a link named `Worked solution for case N` to `https://github.com/bartech-lab/e2e-casebook/tree/main/solutions/cases/<solution>#readme`.
    Once per block: a link named `Run real Playwright in GitHub Codespaces` to `https://codespaces.new/bartech-lab/e2e-casebook?quickstart=1`, and the sentence `The live demo sleeps when idle and can take about a minute to wake.`
 3. Every link in the block opens in a new tab (`target="_blank"`, `rel="noopener"`).

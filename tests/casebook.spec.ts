@@ -40,7 +40,7 @@ async function expectBlock(page: Page, id: string) {
     const doc = b.getByRole('link', { name: `Case ${n}: ${c.title}`, exact: true });
     await expect(doc).toHaveAttribute('href', `${REPO}/blob/main/${c.doc}`);
     const live = b.getByRole('link', { name: `Try case ${n} live`, exact: true });
-    await expect(live).toHaveAttribute('href', `https://e2e-proving-ground.onrender.com/?try=${encodeURIComponent(c.page)}`);
+    await expect(live).toHaveAttribute('href', `https://e2e-casebook.onrender.com/?try=${encodeURIComponent(c.page)}`);
     links += 2;
     const sol = b.getByRole('link', { name: `Worked solution for case ${n}`, exact: true });
     if (c.solution) {

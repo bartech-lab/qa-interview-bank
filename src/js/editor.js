@@ -51,7 +51,7 @@ function report(q) {
   return `<p class="report small"><a href="${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}" target="_blank" rel="noopener">Report a problem with this answer</a> <span class="muted">${esc(q.id)}</span></p>`;
 }
 // Idea 51: practice cases on e2e-casebook for a linked question (docs/phase4-spec.md).
-const CASEBOOK = 'https://github.com/bartech-lab/e2e-casebook', DEMO = 'https://e2e-proving-ground.onrender.com';
+const CASEBOOK = 'https://github.com/bartech-lab/e2e-casebook', DEMO = 'https://e2e-casebook.onrender.com';
 function casebook(q) {
   if (!q.cases || !q.cases.length) return '';
   const a = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
