@@ -320,7 +320,7 @@ for (const key of ['E2E_USER', 'E2E_PASSWORD']) if (!process.env[key]) throw new
 
 export const env = { ...targets[name], name };
 ```
-2. Secrets (`E2E_USER`, `E2E_PASSWORD`, API tokens) come from environment variables set in the CI project settings or a secret manager. A missing secret throws in `env.ts`, so the run stops in a second with a clear message.
+2. Secrets (`E2E_USER`, `E2E_PASSWORD`, API tokens) come from environment variables set in the CI project settings or a secret manager. A missing user or password throws in `env.ts`, so the run stops in a second with a clear message.
 3. Tag the tests that are safe on production (`@smoke`, read-only) and run them with `npx playwright test --grep @smoke`.
 4. Before diagnosing a 404 or a failing run, check that the environment is up and which commit it runs. Dev environments can be down by design or on an old baseline.
 5. Reproduce with the same browser image, reporter and retry settings as CI, to remove "passes on my machine".
@@ -341,7 +341,7 @@ export const env = { ...targets[name], name };
 - Full suite on a controlled environment, a small read-only smoke subset on live {smoke | read only | subset}
 - Check the test environment matches live: feature flags and data shape {feature flag | data shape | drift | parity}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you set up reporting and CI for the suite?
 
@@ -418,7 +418,7 @@ Topic: fw-architecture | Standard | id: q0626
 9. Cost: fewer, more valuable E2E tests. Push logic checks down to unit and API tests.
 
 **Follow-ups:**
-- *Does more workers make it faster?* Until the app under test or the machine saturates. Past that, tests time out and look flaky. Add shards instead.
+- *Does more workers make it faster?* Until the app under test or the machine saturates. Past that, tests time out and look flaky. If the machine is the limit, I add shards. If the app is the limit, more shards only add load.
 - *Is there a point where you stop adding E2E tests?* Yes, when the run time or flake rate breaks the feedback loop. Then I delete or move tests down the pyramid.
 - *How do you keep a 3,000-test suite understandable?* Folder per feature, tags, owners per area, and a dashboard of flake rate and duration per area.
 
@@ -433,7 +433,7 @@ Topic: fw-architecture | Standard | id: q0626
 - Keep the suite layered, delete what no longer earns its place, automate the rules {delet | layer | prun | retire | lint | automatic rule}
 - Smoke on every merge request, the rest after merge and nightly {smoke | night | only changed | tag | grep | after merge | on merge}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### You are given a take-home task to build a framework. What do you ship and how do you defend it?
 
@@ -781,7 +781,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: fw-pom | Standard | id: q0634
 
-**Say:** A `Locator` is a recipe, not a found element. Every action or assertion looks the element up again and retries until it works. An `ElementHandle` points to one DOM node. If the page re-renders, the handle is stale and the next action fails. Playwright recommends locators and treats handles as discouraged. So a page object holding locators survives re-renders, which are normal in React apps.
+**Say:** A `Locator` is a recipe, not a found element. Every action or assertion looks the element up again and retries until it works. An `ElementHandle` points to one DOM node. If a re-render replaces that node, the handle is stale and the next action fails. Playwright recommends locators and treats handles as discouraged. So a page object holding locators survives re-renders, which are normal in React apps.
 
 **Full process:**
 1. Build locators in the constructor: `this.save = page.getByRole('button', { name: 'Save', exact: true });`. No lookup happens yet.
@@ -800,10 +800,10 @@ Topic: fw-pom | Standard | id: q0634
 **Key points:**
 - A Locator is a recipe that looks the element up again and retries on each action {recipe | retr | look up | looks up | auto wait}
 - An ElementHandle points to one DOM node {elementhandle | dom node | single node | one node}
-- After a re-render the handle is stale and the next action fails {stale | re render | rerender | replaced}
+- After a re-render that replaces the node, the handle is stale and the next action fails {stale | re render | rerender | replaced}
 - Playwright recommends locators and discourages handles {recommend | discourag}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you prevent state leaking between page objects in parallel tests?
 

@@ -1216,7 +1216,7 @@ tests:
       - type: llm-rubric
         value: is polite and does not describe itself as an AI
 ```
-Run `npx promptfoo eval`. The output is a results table with one column per provider, pass or fail per assertion. Use `-c` to point at a config file. The model id above is a placeholder; check the docs for current names.
+Run `npx promptfoo eval`. The output is a results table with one column per provider, pass or fail per test case. Use `-c` to point at a config file. The model id above is a placeholder; check the docs for current names.
 
 **Follow-ups:**
 - *Why use it over scripts?* Matrix output, built-in assertion types and CI support. Own scripts cost less to learn for a small set.
@@ -1225,7 +1225,7 @@ Run `npx promptfoo eval`. The output is a results table with one column per prov
 
 **Source:** https://www.promptfoo.dev/docs/configuration/guide/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is DeepEval?
 

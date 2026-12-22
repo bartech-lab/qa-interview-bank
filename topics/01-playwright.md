@@ -209,7 +209,7 @@ expect((await saved).ok()).toBeTruthy();
 ```
 
 **Follow-ups:**
-- *What about `waitForLoadState('networkidle')`?* The docs discourage it for tests, and I do not use it: pages with polling or analytics never go idle, and the state says nothing about the element I need. I wait for the element or the response.
+- *What about `waitForLoadState('networkidle')`?* The docs discourage it for tests, and I do not use it: pages with polling or analytics may never go idle, and the state says nothing about the element I need. I wait for the element or the response.
 - *Is a sleep ever acceptable?* Only to reproduce a race while investigating, for example to see if a longer wait changes the failure. It never goes into a merged test.
 - *How do you prove the replacement is stable?* Repeat it many times, for example `npx playwright test file.spec.ts --repeat-each=100 --workers=4`, and compare with the base branch.
 
@@ -221,10 +221,10 @@ expect((await saved).ok()).toBeTruthy();
 - Fixed sleep is wrong both ways: too short when slow, wasted time when fast {sleep | fixed}
 - Wait for the state the test needs instead, like a visible effect or a response {web-first | assertion | expect | waitForURL}
 - Start the response wait before the click so the request is not missed {before the click | start it before}
-- Avoid networkidle, since pages with polling never go idle {networkidle | idle}
+- Avoid networkidle, since pages with polling may never go idle {networkidle | idle}
 - Repeat the test many times with repeat-each to prove the fix is stable {repeat-each | repeat | stable | many times}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What are the different timeouts in Playwright Test, and what are their defaults?
 
@@ -1175,7 +1175,7 @@ await expect(invoice.getByRole('cell').nth(2)).toHaveText('PAID');
 
 **Follow-ups:**
 - *Why is `forEach` with async a bug?* It does not await the callbacks, so assertions race.
-- *How do you check sorting?* Read the texts with `await expect.poll(() => rows.allTextContents())` and compare with a sorted copy, or use `toHaveText` with the expected order.
+- *How do you check sorting?* Compare with a sorted copy inside a retry: `await expect.poll(async () => { const t = await cells.allTextContents(); return String(t) === String([...t].sort()); }).toBe(true)`, where `cells` is the sorted column, or use `toHaveText` with the expected order.
 - *The nth in my example breaks my rule?* It is shown to read a column. A semantic alternative is a `columnheader` check or a cell with an accessible name, and the cell-in-row relation is the meaningful part.
 
 **Trap:** `const n = await rows.count(); expect(n).toBe(3)` right after navigation.
@@ -1188,7 +1188,7 @@ await expect(invoice.getByRole('cell').nth(2)).toHaveText('PAID');
 - To check one row, filter the rows by text and assert inside it {filter | hastext | has text | one row | single row | specific row | particular row}
 - Avoid locator.all() and forEach with await: all() returns what exists now and does not wait {locator all | foreach | for each | for of | promise all | does not wait | doesn t wait | snapshot | at that moment | race}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ## Section 3: Why Playwright, architecture, comparison
 
@@ -2484,11 +2484,11 @@ Topic: pw-auth | Core | id: q0058
 **Full process:**
 1. Write the state under `outputDir` (cleaned each run), or delete the file at the start of the run.
 2. Know the token lifetime and the p95 run time of a shard.
-3. For API tokens, log in with `request.post` in a worker fixture and set `extraHTTPHeaders`.
+3. For API tokens, log in from a worker fixture with `post` on a `playwright.request.newContext()` and set `extraHTTPHeaders`.
 4. Add a guard: a check at the start that fails with "token expires in N days" for scheduled credentials.
 
 **Follow-ups:**
-- *What if the refresh token is single-use?* Parallel workers refreshing the same one invalidate each other, so each worker needs its own account.
+- *What if the refresh token is single-use?* Parallel workers refreshing the same one invalidate each other, so each worker needs its own login, or its own account if the server allows only one session per account.
 - *How do you reproduce an expiry test?* With the clock API: install a clock and fast forward the browser time, if expiry is checked in the page. If it is server-side, use a short-lived token in a test account.
 - *Where do you keep secrets?* In CI variables, never in the repo.
 
@@ -2502,7 +2502,7 @@ Topic: pw-auth | Core | id: q0058
 - Compare the token lifetime with the longest run time {lifetime | lifespan | ttl | validity | valid for | time to live | longest run | p95 | how long the token}
 - Rotate scheduled credentials ahead of time and fail with a clear message {rotat | guard | clear message | signature | ahead of time | in advance | scheduled}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you authenticate with the API instead of the UI?
 
@@ -3685,8 +3685,8 @@ Fixed code:
 import { test as base, expect } from '@playwright/test';
 
 const test = base.extend<{ project: { id: string; name: string } }>({
-  project: async ({ request }, use, testInfo) => {
-    const name = `project-${testInfo.testId}`;
+  project: async ({ request }, use) => {
+    const name = `project-${crypto.randomUUID()}`;
     const res = await request.post('/api/projects', { data: { name } });
     await expect(res).toBeOK();
     const { id } = await res.json();
@@ -5254,7 +5254,7 @@ Topic: pw-network | Standard | id: q0116
 
 **Full process:**
 1. List the dependencies of the page: own API, other internal services, third parties.
-2. Third parties and side-effect services: mock at the network edge with `page.route`, or use the provider's test mode.
+2. Third parties and side-effect services: mock browser calls with `page.route`. For calls from your backend, use a stub server or the provider's test mode.
 3. Hard-to-reach states: `fulfill` with the case.
 4. Contract protection: an API test with the `request` fixture checks the real response against a schema, so a mock cannot drift unnoticed.
 5. Keep a short list in the repo: "mocked: payments, email; real: everything else".
@@ -5273,7 +5273,7 @@ Topic: pw-network | Standard | id: q0116
 - Keep a few unmocked smoke tests so a wrong mock cannot hide a broken integration {smoke | unmocked | wrong mock | drift}
 - Protect the contract with an API test that checks the response against a schema {contract | schema | request fixture | api test}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### The HAR replay test passes locally and fails in CI with aborted requests. How do you debug it? (scenario)
 
@@ -5403,7 +5403,7 @@ type Fixtures = { issue: { id: number; title: string } };
 
 const test = base.extend<Fixtures>({
   issue: async ({ request }, use) => {
-    const created = await request.post('/issues', { data: { title: `Issue ${Date.now()}` } });
+    const created = await request.post('/issues', { data: { title: `Issue ${crypto.randomUUID()}` } });
     expect(created.ok()).toBeTruthy();
     const issue = await created.json();
     await use(issue);
@@ -5426,7 +5426,7 @@ test('closing an issue in the UI is saved on the server', async ({ page, request
 });
 ```
 1. The fixture creates and deletes, so cleanup runs even when the test fails.
-2. Unique titles, like with `Date.now()`, keep parallel tests apart.
+2. Unique titles, like with `crypto.randomUUID()`, keep parallel tests apart.
 
 **Follow-ups:**
 - *Why not clean up in `afterAll`?* A fixture is per test and runs teardown after failure too, and it works with parallel workers.
@@ -5435,7 +5435,7 @@ test('closing an issue in the UI is saved on the server', async ({ page, request
 
 **Source:** https://playwright.dev/docs/api-testing
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you share authentication between the API client and the browser?
 
@@ -5842,7 +5842,7 @@ Topic: pw-debug | Standard | id: q0131
 5. Copy into a spec and edit: use role and label locators, add `exact: true`, move assertions into the test body, remove steps that are not part of the scenario.
 
 **Follow-ups:**
-- *Why not ship generated tests?* They record every click and no intent. Names are weak, there are no wait reasons, and the first selector found may be a brittle one.
+- *Why not ship generated tests?* They record every click and no intent. Names are weak, there are no wait reasons, and the locator it picks can still be brittle.
 
 **Trap:** "Codegen writes my suite." It writes a draft.
 
@@ -5855,7 +5855,7 @@ Topic: pw-debug | Standard | id: q0131
 - The recorder can add assertions {assert}
 - It supports emulation and viewport options {emulat | viewport}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Video and screenshot options: what are the modes and what do they cost?
 
@@ -5881,7 +5881,7 @@ export default defineConfig({
 4. Choose by audience: developers read the trace, product people watch the video.
 
 **Follow-ups:**
-- *Do video and trace together slow the run?* Both add work per action. Keep both only if you need both.
+- *Do video and trace together slow the run?* Both add work. Keep both only if you need both.
 
 **Trap:** `video: 'on'` for a big suite in CI.
 
@@ -5893,7 +5893,7 @@ export default defineConfig({
 - A screenshot is cheap {cheap | lightweight | inexpensive | negligible | small}
 - The trace is the main tool; video shows failures to people who do not open traces {trace | stakeholder | product people | audience | non technical | show a failure | show failure}
 
-Verified: 2026-12-01, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you make a failing test easier to read: steps, attachments, annotations?
 
@@ -5927,7 +5927,7 @@ test('checkout with a saved card', async ({ page, request }, testInfo) => {
 3. A failed assertion inside a step is reported with that step as the context.
 
 **Follow-ups:**
-- *Do steps change test behaviour?* No, they only group and label.
+- *Do steps change test behaviour?* Mostly no, they group and label. But a step with a `timeout` can fail the test, and `test.step.skip` does not run its body.
 
 **Trap:** A step per click, with the same text as the locator. It adds noise only.
 
@@ -5939,7 +5939,7 @@ test('checkout with a saved card', async ({ page, request }, testInfo) => {
 - Name steps by intent, not by locator {intent | meaningful | descriptive | readable | business}
 - Steps show in the HTML report and the trace viewer {html report | trace}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you debug a test that fails only when run in parallel or in CI? (scenario)
 
@@ -6638,7 +6638,7 @@ test('menu opens', { tag: '@cross-browser' }, async ({ page }) => {
   await expect(page.getByRole('navigation')).toBeVisible();
 });
 
-test('drag and drop', async ({ page, browserName }) => {
+test('drag and drop', { tag: '@cross-browser' }, async ({ page, browserName }) => {
   test.fixme(browserName === 'webkit', 'Product bug in Safari: drop target does not highlight');
   await page.goto('/board');
 });

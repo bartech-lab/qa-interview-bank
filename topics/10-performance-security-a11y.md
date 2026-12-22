@@ -248,7 +248,7 @@ Topic: performance | Standard | id: q0892
 2. Add the login request. Add a JSON Extractor with the JSON path of the token, for example `$.data.login.token`, and save it in a variable such as `token`.
 3. In a header manager for the next requests, set `Authorization: Bearer ${token}`.
 4. For ids created during the test (an order id), extract them in the same way and use them in the next request.
-5. Check with the View Results Tree in a one-thread debug run that each request used a different value.
+5. Check with the View Results Tree in a one-thread debug run with a few loops that each loop used a new value.
 6. Clean up: delete created data, or use a test environment that is reset.
 
 **Follow-ups:**
@@ -259,7 +259,7 @@ Topic: performance | Standard | id: q0892
 
 **Source:** https://jmeter.apache.org/usermanual/component_reference.html
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you set up performance testing in a team that has none?
 
@@ -387,7 +387,7 @@ Verified: 2026-12-01
 
 Topic: performance | Standard | id: q0897
 
-**Say:** A virtual user is a simulated user that runs the test script in its own thread. Ramp-up is how long the test takes to start all users, so the load grows gradually and the system is not hit all at once, unless you want a spike. Think time is the pause between a user's actions, because real people read and click slowly. Without think time, a hundred users produce a much heavier load than a hundred real people, so the result says nothing about real traffic. These three settings define the workload, so I choose them from real usage.
+**Say:** A virtual user is a simulated user that runs the test script, in JMeter in its own thread. Ramp-up is how long the test takes to start all users, so the load grows gradually and the system is not hit all at once, unless you want a spike. Think time is the pause between a user's actions, because real people read and click slowly. Without think time, a hundred users produce a much heavier load than a hundred real people, so the result says nothing about real traffic. These three settings define the workload, so I choose them from real usage.
 
 **Full process:** In JMeter.
 1. Thread Group: number of threads (virtual users), ramp-up period in seconds, and loop count or duration.
@@ -405,13 +405,13 @@ Topic: performance | Standard | id: q0897
 **Source:** https://jmeter.apache.org/usermanual/best-practices.html
 
 **Key points:**
-- A virtual user is a simulated user that runs the script in its own thread {thread | vuser | simulated user | emulated user | fake user}
+- A virtual user is a simulated user that runs the script, in JMeter as one thread {thread | vuser | simulated user | emulated user | fake user}
 - Ramp-up starts the users gradually so the system is not hit all at once {gradual | slowly | at once | spike | build up | increas}
 - Think time is the pause between a user's actions {pause | delay | wait | sleep | timer | idle | between action | between request}
 - Without think time the load is much heavier than real people produce {heavier | unrealistic | not realistic | hammer | overload | more load | too much load | too heavy}
 - Choose the numbers from real usage in production {real usage | analytic | peak | real traffic | real world | access log | production data | production number | production traffic}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ## Security testing for a QA
 
@@ -452,7 +452,7 @@ Topic: security | Standard | id: q0899
 **Say:** QA security testing is part of normal testing: checking permissions, input validation, session handling and configuration as the test cases are designed, and running automated scans. A penetration test is a focused, time-boxed attack on the system by security specialists, who try to exploit weaknesses with their own tools and techniques, and it produces a report of vulnerabilities. QA catches the common and obvious problems early and cheaply. A pentest goes deeper and is needed before major releases or for compliance. They complement each other.
 
 **Full process:**
-1. QA: add security cases to the test design (roles, invalid input, session), run a scanner such as OWASP ZAP against staging, and add regression tests for each fixed security bug.
+1. QA: add security cases to the test design (roles, invalid input, session), run a scanner such as ZAP against staging, and add regression tests for each fixed security bug.
 2. Pentest: arrange scope, rules and a time window with the security team or an external company. Provide test accounts.
 3. Triage the findings with severity, assign them, and retest after the fix.
 4. Add regression tests for the fixed issues.
@@ -472,7 +472,7 @@ Topic: security | Standard | id: q0899
 - QA catches obvious problems cheaply {cheap | obvious | inexpensive}
 - They complement each other {complement | work together}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What is SQL injection and how do you test for it?
 
@@ -483,13 +483,13 @@ Topic: security | Standard | id: q0900
 **Full process:**
 1. Find the inputs that probably reach a query: search boxes, filters, ids in URLs, login fields, sort parameters.
 2. Send a single quote `'`. A database error message or a 500 suggests the input is placed in the query.
-3. Send a harmless logic probe such as a value that makes a condition always true on a test account, and compare with the normal result. A different result is a finding.
+3. On a test account, send a true condition (`' AND '1'='1`) and then a false one (`' AND '1'='2`), and compare the results. A different result is a finding. Avoid `OR 1=1`: if it reaches an UPDATE or DELETE, it can change all rows.
 4. Report the input, request, response and the risk. Do not extract real data.
 5. Retest after the fix: the same input should now be treated as plain text.
 6. For the developers: parameterised queries and least-privilege database accounts. This follows the OWASP prevention cheat sheets.
 
 **Follow-ups:**
-- *What is blind SQL injection?* The page does not show errors or data, so the attacker infers the result from behaviour such as different responses or timing. Testing needs a scanner or specialist tools.
+- *What is blind SQL injection?* The page does not show errors or data, so the attacker infers the result from behaviour such as different responses or timing. I can test for it by hand with a true and a false condition, or a time delay. Tools such as sqlmap make it faster.
 - *Does an ORM protect you?* Mostly, unless raw queries are built from input.
 
 **Trap:** Proposing escaping as the main fix. Parameterised queries are.
@@ -503,7 +503,7 @@ Topic: security | Standard | id: q0900
 - Impact: leak or change data and bypass login {leak | bypass | steal data | dump}
 - Full coverage needs a scanner or a security specialist {scanner | sqlmap | specialist | pentest | penetration}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What is XSS, and how do you test for it?
 
@@ -704,14 +704,14 @@ Topic: security | Standard | id: q0906
 **Source:** https://gdpr-info.eu/art-5-gdpr/
 
 **Key points:**
-- Data minimisation: limited to what is necessary, kept no longer than needed {minimis | minimiz | limited to what | no longer than}
+- Data minimisation: limited to what is necessary. Storage limitation: kept no longer than needed {minimis | minimiz | limited to what | no longer than}
 - Prefer synthetic data {synthetic | fake data | generated data}
 - Scrub production data before it reaches a test system {scrub | anonymis | anonymiz | mask | redact}
 - Two passes: rules first, then an LLM detector {llm | rule based | regex | second pass | detector}
 - Review a sample by hand {by hand | human review | manual review | sample}
 - Retention date and limited access in the dev environment {retention | limit access | restrict access | limited access | access limited}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you handle secrets and credentials in test code?
 
@@ -789,7 +789,7 @@ Verified: 2026-12-01
 
 Topic: security | Standard | id: q0909
 
-**Say:** The browser developer tools and an API client let you replay requests with changed tokens and ids, and Charles Proxy inspects traffic. For scanning, OWASP ZAP is an open-source proxy and scanner, and Burp Suite is used by security testers for manual testing. Run ZAP against a staging environment as a baseline scan in CI and read the findings, and leave deep exploitation to security specialists. Describe your own use of these tools honestly; if you have not done penetration testing, say so.
+**Say:** The browser developer tools and an API client let you replay requests with changed tokens and ids, and Charles Proxy inspects traffic. For scanning, ZAP (formerly OWASP ZAP) is an open-source proxy and scanner, and Burp Suite is used by security testers for manual testing. Run ZAP against a staging environment as a baseline scan in CI and read the findings, and leave deep exploitation to security specialists. Describe your own use of these tools honestly; if you have not done penetration testing, say so.
 
 **Full process:** A baseline scan I would set up.
 1. Run ZAP against a staging URL that I own, with permission. Use the passive baseline scan first because it does not attack.
@@ -806,14 +806,14 @@ Topic: security | Standard | id: q0909
 **Source:** https://www.zaproxy.org/docs/docker/baseline-scan/
 
 **Key points:**
-- OWASP ZAP is an open-source scanner {zap | zaproxy | owasp zap}
+- ZAP is an open-source scanner {zap | zaproxy | owasp zap}
 - Burp Suite is for manual security testing {burp}
 - Browser developer tools, an API client and Charles Proxy to replay and inspect requests {charles | proxy | devtools | developer tools | postman | api client}
 - Run a passive baseline scan against staging in CI {baseline | passive | staging | nightly | pipeline}
 - Give the scanner an authenticated session or it sees only the login page {authenticated | login script}
 - Be honest about penetration testing; leave deep exploitation to specialists {penetration | pentest | pen test | specialist | honest | exploitation}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What is security misconfiguration, and how do you find it?
 
@@ -1053,7 +1053,7 @@ Topic: a11y | Niche | id: q0918
 3. Move through a form. Each field announces its label, its type and whether it is required. Submit with errors. Expect the error to be announced, and focus to move to the first invalid field or an error summary.
 4. Trigger a dynamic update (a toast, a loaded result). Expect it announced through a live region (`role="status"` or `aria-live="polite"`) without moving focus.
 5. Check custom widgets: a tab list announces "tab, selected, 1 of 3".
-6. Understand modes: browse mode, where arrows read the page, and focus mode, where keys go to a form control. Screen readers switch to focus mode in form fields.
+6. Understand modes: browse mode, where arrows read the page, and focus mode, where keys go to a form control. Windows screen readers such as NVDA switch to focus mode in form fields.
 7. Record which screen reader and browser combination you tested, because behaviour differs.
 
 **Follow-ups:**
@@ -1064,7 +1064,7 @@ Topic: a11y | Niche | id: q0918
 
 **Source:** https://web.dev/learn/accessibility/test-assistive-technology
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you use axe in Playwright, and what does the CI setup look like?
 

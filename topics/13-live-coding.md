@@ -459,7 +459,7 @@ test.afterAll(() => {
 ```
 
 **Follow-ups:**
-- *How many times does a worker fixture run with four workers?* Once per worker, so up to four, not once for the whole run. For once per run I use `globalSetup` or a project dependency.
+- *How many times does a worker fixture run with four workers?* Once per worker process, so up to four if no test fails, not once for the whole run. For once per run I use `globalSetup` or a project dependency.
 - *Is a worker fixture safe for mutable state?* Only if tests do not change it. Tests in one worker run one after another, but tests in different workers do not share it, so it must not carry data that tests depend on.
 - *What does `scope: 'worker'` do after a test fails?* Playwright restarts the worker after a failed test, so the worker fixtures are created again.
 
@@ -1346,7 +1346,7 @@ assert.equal(firstNonRepeating('aabbcc'), undefined);
 console.log('first-unique: ok');
 ```
 
-**Say:** Two passes. First I count each character in a `Map`. Then I walk the string again in the original order and return the first character with a count of one. The second pass needs the order of the input. Walking the map would work too, because a JavaScript `Map` keeps insertion order. It is O(n) time and O(k) space for k distinct characters. If there is none I return `undefined`, and I say that the type tells the caller.
+**Say:** Two passes. First I count each character in a `Map`. Then I walk the string again in the original order and return the first character with a count of one. The second pass needs the order of the input. Walking the map would work too, because a JavaScript `Map` keeps insertion order. It is O(n) time. The counts need O(k) space for k distinct characters, and the array copy of the string needs O(n). If there is none I return `undefined`, and I say that the type tells the caller.
 
 **Full process:**
 1. Spread the string into an array once, so the two passes see the same code points.
@@ -1853,10 +1853,10 @@ SELECT id, name, email FROM customers ORDER BY id;
 ```
 
 4. In MySQL, deleting from a table while selecting from the same table in a subquery fails with error 1093. The workaround is to wrap the subquery in a derived table, or to use a multi-table `DELETE` with a self-join. PostgreSQL accepts the SQLite form above, and also `DELETE ... USING` or a `ctid`-based form.
-5. Then add the constraint (PostgreSQL and MySQL syntax, but in MySQL `email` must be `VARCHAR`, not `TEXT`; SQLite's `ADD CONSTRAINT` takes only `CHECK`, so use `CREATE UNIQUE INDEX` there): `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. If the deleted customer had orders, move them first, or the foreign key blocks the delete. Here customer 4 has none.
+5. Then add the constraint (PostgreSQL and MySQL syntax, but in MySQL `email` must be `VARCHAR`, not `TEXT`; SQLite's `ADD CONSTRAINT` takes only `CHECK`, so use `CREATE UNIQUE INDEX` there): `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. If the deleted customer had orders, move them first. PostgreSQL blocks the delete otherwise, but SQLite by default and MySQL 8.4 with this inline `REFERENCES` do not. Here customer 4 has none.
 
 **Follow-ups:**
-- *What if the duplicate customer had orders?* Here customer 4 has none. With real data I would first move them to the kept customer with an `UPDATE`, in the same transaction, or the foreign key rejects the delete.
+- *What if the duplicate customer had orders?* Here customer 4 has none. With real data I would first move them to the kept customer with an `UPDATE`, in the same transaction, so no order is left without a customer.
 - *Case differences like `Ann@Example.com`?* Group by `LOWER(email)`. A unique index on `LOWER(email)` works in PostgreSQL. In MySQL the default collation is already case-insensitive.
 - *How is this different from `DELETE` versus `TRUNCATE`?* `DELETE` removes the rows you choose with `WHERE`. `TRUNCATE` empties the whole table fast, and a foreign key that points at the table blocks it (PostgreSQL allows it with `CASCADE`). PostgreSQL can roll a `TRUNCATE` back inside a transaction, while MySQL commits it at once.
 
@@ -1989,7 +1989,7 @@ Each task asks for test cases, not code, but the worked solutions below include 
 
 Topic: test-design | Core | id: q1035
 
-**Say:** I split the input into equivalence classes: below 18 is invalid, 18 to 65 is valid, above 65 is invalid, and then non-numbers. Every value in a class should behave the same, so I need one from each. Bugs live at the edges, so I add boundary values: 17, 18, 19 and 64, 65, 66. Then I add the nasty ones the classes do not cover: zero, a negative number, a decimal, empty, text, a very large number. I ask first whether 18 and 65 are inclusive, because the whole table depends on it.
+**Say:** I split the input into equivalence classes: below 18 is invalid, 18 to 65 is valid, above 65 is invalid, and then non-numbers. Every value in a class should behave the same, so I need one from each. Bugs live at the edges, so I add boundary values: 17, 18, 19 and 64, 65, 66. Then I add the nasty ones that one value per class can miss: zero, a negative number, a decimal, empty, text, a very large number. I ask first whether 18 and 65 are inclusive, because the whole table depends on it.
 
 **Full process:**
 1. Ask: "Inclusive? Integers only? What happens on a bad value, an error message or a blocked field?"
@@ -2033,7 +2033,7 @@ console.log(`bva: ${cases.length} cases ok`);
 
 **Trap:** Giving only 17, 18, 65, 66 and nothing for the types of bad input. The other trap is not asking if the boundary is inclusive.
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Whiteboard task, 15 min: shipping and discount rules depend on membership, order total and a coupon. Design the tests with a decision table.
 
@@ -2560,7 +2560,7 @@ Topic: fw-pom | Core | id: q1043
 
 **What you receive:** A repository with Playwright installed and configured, the shop page and the raw test from step 2. You add the page object and fixture files.
 
-**Say:** First I read what the raw test does and list the repeated parts: opening the page, brittle selectors like `nth-child` and `#count`, and the same steps in both tests. I make one page object that holds locators and user actions, and no assertions, so the test still shows what it checks. Then I give the page object to the tests through a fixture, so opening the page is not repeated in each test. I keep the diff small: same two tests, same checks, better locators.
+**Say:** First I read what the raw test does and list the repeated parts: opening the page, brittle selectors like `nth-child` and `#count`, and the same steps in both tests. I make one page object that holds locators and user actions, and no assertions, so the test still shows what it checks. Then I give the page object to the tests through a fixture, so opening the page is not repeated in each test. I keep the diff small: same two tests, better locators, and one more check that the right product stays in the cart.
 
 **Full process:**
 1. Brief as given: "Refactor this. You may create files."
@@ -2883,7 +2883,7 @@ Topic: fw-flaky | Core | id: q1046
 
 **What you receive:** A repository with Playwright installed and configured, the notes page (`notesHtml`) and the flaky test from step 1.
 
-**Say:** I do not guess. I list what in the code depends on timing: two fixed sleeps, an `isVisible()` check that does not wait, and CSS locators. The banner appears after 400 ms, so `isVisible()` after 100 ms says "no" and the test carries on with the banner still to come. The toast appears 200 ms after a 150 ms response, so a 300 ms sleep is too short. I replace each guess with something observable: click the button the page will always show, wait for the save response in the same `Promise.all` as the click, then assert the toast and the list with web-first assertions. Then I run it many times to prove the fix, because one green run proves nothing.
+**Say:** I do not guess. I list what in the code depends on timing: two fixed sleeps, an `isVisible()` check that does not wait, and `textContent()` and `count()` values that I check only once. The banner appears after 400 ms, so `isVisible()` after 100 ms says "no" and the test carries on with the banner still to come. The toast appears 200 ms after a 150 ms response, so a 300 ms sleep is too short. I replace each guess with something observable: click the button the page will always show, wait for the save response in the same `Promise.all` as the click, then assert the toast and the list with web-first assertions. Then I run it many times to prove the fix, because one green run proves nothing.
 
 **Full process:**
 1. Brief as given: "This test fails on CI about half of the time. Fix it." The flaky version (save it as its own file: it is meant to fail):
@@ -3864,7 +3864,7 @@ Topic: pw-api | Core | id: q1055
 
 **Full process:**
 1. Brief as given: "Check the shape of the user response."
-2. Write `isUser(value: unknown): value is User`. Parse from `unknown`, never `any`, so the compiler forces each check.
+2. Write `isUser(value: unknown): value is User`. Parse from `unknown`, never `any`, so the compiler makes me narrow before use. It does not prove that the guard checks every field.
 3. `Object.keys(v).length === 4` fails on any extra field.
 4. Test a single user, then a list of 25 (`pageSize=25`). Filtering the invalid ones and comparing with `[]` prints the bad items in the failure.
 5. Test the envelope with asymmetric matchers inside `toEqual`.
@@ -3923,7 +3923,7 @@ test('the list envelope has the documented shape', async ({ request, api }) => {
 
 **Trap:** `expect(body.name).toBeTruthy()` for every field. A number `1` and a string `"1"` both pass.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: the page calls a GraphQL endpoint. Mock it and test a success and an error.
 

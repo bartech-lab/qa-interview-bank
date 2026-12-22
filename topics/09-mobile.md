@@ -807,7 +807,7 @@ Topic: mobile-appium | Niche | id: q0865
 **Full process:**
 1. Replace sleeps with conditions: `await el.waitForDisplayed({ timeout: 10000 })` or `await driver.waitUntil(async () => (await el.getText()) === 'Done', { timeout: 10000, timeoutMsg: 'status did not become Done' })`.
 2. Give each wait a message so the failure explains what was missing.
-3. Start each test from a known state: fresh install or `noReset` with a known account created via API.
+3. Start each test from a known state: fresh install or cleared app data (not `noReset`, which keeps it), with a known account created via API.
 4. Disable animations on emulators where possible. Dismiss or pre-grant system dialogs.
 5. Capture a screenshot, page source and device log on failure.
 6. Measure: run the suspect test 50 to 200 times and count failures. Fix, and run again to show the rate is zero.
@@ -821,7 +821,7 @@ Topic: mobile-appium | Niche | id: q0865
 
 **Source:** https://www.selenium.dev/documentation/webdriver/waits/
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you handle system alerts and permission dialogs in Appium?
 
@@ -879,7 +879,7 @@ Topic: mobile-appium | Niche | id: q0868
 **Full process:** How I would approach it.
 1. Upload the app (apk or ipa) through the farm's upload API or CLI, and keep the returned app id or URL.
 2. Change the connection options in the config: farm hostname, port and credentials taken from environment variables, never committed.
-3. Add the farm's vendor options object to capabilities (it holds the device, OS version, build name and session name), as the farm documents.
+3. Add the farm's vendor options object to capabilities (it holds the build name and session name, and on some farms the device and OS version), as the farm documents.
 4. Run the same test code. Keep the local config for emulators and the farm config for real devices, selected by an environment variable.
 5. Name the build and session so failures are traceable, and link the farm video from the CI report.
 6. Run a smoke set in parallel on the tier 2 and tier 3 devices.
@@ -892,7 +892,7 @@ Topic: mobile-appium | Niche | id: q0868
 
 **Source:** https://appium.io/docs/en/latest/guides/caps/
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What causes "Session Not Created" or "socket hang up" in Appium, and how do you troubleshoot it?
 
@@ -1029,7 +1029,7 @@ Topic: mobile-appium | Niche | id: q0873
 4. Locate in tests by accessibility id first.
 5. For Detox, use `by.id('...')`, which uses the `testID`.
 6. Make state controllable: a test login route or a seeded account, and a way to reset local storage.
-7. Check lists: virtualised lists render only visible rows, so scroll to the item before asserting.
+7. Check lists: virtualised lists render only the rows near the screen, so scroll to the item before asserting.
 
 **Follow-ups:**
 - *Why does one set of props help both testing and accessibility?* Both read the accessibility layer of the platform.
@@ -1038,7 +1038,7 @@ Topic: mobile-appium | Niche | id: q0873
 
 **Source:** https://reactnative.dev/docs/accessibility
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How would you test a Flutter app?
 

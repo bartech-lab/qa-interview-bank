@@ -1199,14 +1199,14 @@ Verified: 2026-12-22
 
 Topic: ci-azure | Standard | id: q0732
 
-**Say:** Azure DevOps is Microsoft's CI/CD service. The concepts carry over: a YAML pipeline with stages, jobs and steps, a matrix or parallel strategy, and published test results. Map the GitLab setup to it and read the Azure docs for the syntax. If you have used Azure DevOps for CI/CD, name what you built with it; if not, say so plainly.
+**Say:** Azure Pipelines is Microsoft's CI/CD service, part of the Azure DevOps suite. The concepts carry over: a YAML pipeline with stages, jobs and steps, a matrix or parallel strategy, and published test results. Map the GitLab setup to it and read the Azure docs for the syntax. If you have used Azure DevOps for CI/CD, name what you built with it; if not, say so plainly.
 
 **Follow-ups:**
 - *How does sharding look there?* The Playwright docs show an Azure Pipelines matrix where each entry passes `--shard`. The docs example has no merge job; I would add one that runs `merge-reports`, as in GitHub.
 
 **Source:** https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How would you integrate automated tests with cloud platforms such as AWS or Azure?
 
@@ -2033,7 +2033,7 @@ Topic: linux-observability | Core | id: q0766
 3. Page: `less +F app.log` (follow mode, Ctrl-C to scroll, `F` to follow again).
 4. JSON: `jq 'select(.level=="error") | {time, msg}' app.log`.
 5. Service logs: `journalctl -u myservice --since "10 min ago" -f`.
-6. Count: `grep -c ERROR app.log`; top repeated errors: `grep ERROR app.log | sort | uniq -c | sort -rn | head`.
+6. Count: `grep -c ERROR app.log`; top repeated errors: `grep ERROR app.log | sed 's/^.*ERROR //' | sort | uniq -c | sort -rn | head`.
 
 **Follow-ups:**
 - *Why `--line-buffered`?* Without it `grep` buffers output when it writes to another pipe or a file, and shows nothing for a while. In a terminal it prints each line at once either way.
@@ -2220,10 +2220,10 @@ Topic: ops-monitoring | Niche | id: q0775
 
 **Follow-ups:**
 - *What should happen when the configuration cannot be fetched?* The application should fall back to a safe default or the last known configuration, and keep working. I test it by making the fetch fail.
-- *How do you test a gradual rollout?* AppConfig rolls a configuration out to a percentage of targets at a time, over minutes or hours. I test one client that already has the new version and one that still has the old one, and assert that each behaves as its version says. With entity-based deployment a user keeps the version they first received, so I check that as well.
+- *How do you test a gradual rollout?* AppConfig rolls a configuration out to a percentage of targets at a time, over minutes or hours. I test one client that already has the new version and one that still has the old one, and assert that each behaves as its version says. With entity-based deployment a user who has received the new version keeps it for the rest of the deployment, so I check that as well.
 
 **Trap:** Testing only the flag on and off at rest. The defects are in the change: a flag that flips while a user is mid-flow, a fetch that fails, a rollout that shows one user two states. A test that relies on whatever the shared environment holds is another trap.
 
 **Source:** https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html and https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html
 
-Verified: 2026-11-30
+Verified: 2026-12-22

@@ -1487,7 +1487,7 @@ SELECT id, name FROM customers ORDER BY id;     -- 5 rows: id 6 is gone
 ROLLBACK;                                       -- COMMIT only after checking
 ```
 
-3. Prevent it: `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email);` (the seed already has it on `email`).
+3. Prevent it with a unique constraint on the columns that define a duplicate. For email: `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email);` (the seed already has it on `email`).
 
 MySQL differences: the delete form is `DELETE c FROM customers c JOIN (...) d ON d.id = c.id WHERE d.rn > 1`. `array_agg` is `GROUP_CONCAT(id ORDER BY id)`.
 
@@ -1495,7 +1495,7 @@ MySQL differences: the delete form is `DELETE c FROM customers c JOIN (...) d ON
 - *What if the rows are identical in every column, with no id?* In PostgreSQL use the hidden `ctid` as the row identifier. In MySQL, create a new table with `SELECT DISTINCT`, then swap the tables.
 - *What if other tables point to the duplicate you delete?* The foreign key rule applies: it fails with `RESTRICT`, or deletes the child rows with `CASCADE`. Re-point the child rows to the kept row first.
 
-**Trap:** Deleting duplicates without a transaction, or choosing the survivor by a wrong rule. Also: two rows with the same name are not necessarily the same person. Decide what "duplicate" means (here, the same email) before deleting.
+**Trap:** Deleting duplicates without a transaction, or choosing the survivor by a wrong rule. Also: two rows with the same name are not necessarily the same person. Decide what "duplicate" means before deleting. Here the emails differ, so these two may be two people.
 
 **Source:** https://www.postgresql.org/docs/16/sql-delete.html
 
@@ -1505,7 +1505,7 @@ MySQL differences: the delete form is `DELETE c FROM customers c JOIN (...) d ON
 - Run the delete in a transaction, check, then commit or roll back {transaction | rollback | roll back | commit | begin}
 - Add a unique constraint afterwards {unique | constraint}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ## Transactions, ACID, isolation and locks
 
@@ -2453,7 +2453,7 @@ Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 Topic: sql-core | Standard | id: q0460
 
-**Say:** An orphan is a child row whose parent does not exist. I find it with a `LEFT JOIN` from the child to the parent and keep rows where the parent id is `NULL`, or with `NOT EXISTS`. With foreign keys in the database the result must be empty. I run it on migrated data and on tables where constraints were added late, or are off, which is common in imports. The mirror check finds parents that lack an expected child, such as an order with no items.
+**Say:** An orphan is a child row whose parent does not exist. I find it with a `LEFT JOIN` from the child to the parent and keep rows where the parent id is `NULL`, or with `NOT EXISTS`. With a foreign key on a `NOT NULL` column the result must be empty. If the column can be `NULL`, I skip the `NULL` rows. I run it on migrated data and on tables where constraints were added late, or are off, which is common in imports. The mirror check finds parents that lack an expected child, such as an order with no items.
 
 **Full process:**
 
@@ -2494,10 +2494,10 @@ On the seed schema this lists three foreign keys: `customers_referred_by_fkey`, 
 **Key points:**
 - Find an orphan with a LEFT JOIN from child to parent keeping NULL parents, or with NOT EXISTS {left join | not exist | anti join | is null | no parent | without a parent | parent does not exist | parent doesn t exist | no matching | dangling}
 - Run it on migrated data and on tables where constraints were added late or are off {migrat | imports | imported | data import | bulk load | legacy | added late | added later | constraints off | no constraint | without constraint | disabl | turned off | switched off}
-- With foreign keys in place the result must be empty {be empty | is empty | empty result | empty set | zero | 0 row | no row | no result | return nothing | returns nothing}
+- With a foreign key on a NOT NULL column the result must be empty {be empty | is empty | empty result | empty set | zero | 0 row | no row | no result | return nothing | returns nothing}
 - The mirror check finds parents that lack an expected child, such as an order with no items {mirror | opposite | reverse | other direction | other way | both direction | both ways | parent without | parents without | parent with no | parents with no | no item | without item | no children | no child | without child | lack}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Which database-level checks catch bugs that UI tests miss?
 

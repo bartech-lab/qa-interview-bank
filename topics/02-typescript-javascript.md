@@ -141,7 +141,7 @@ const b = first(['x', 'y']);      // b: string | undefined
 const c = first<boolean>([true]); // you can also pass T by hand
 ```
 
-3. TypeScript infers `T` from the argument, so you rarely write `<number>` yourself. When it cannot infer (an empty array, a function that returns a Promise), you pass it by hand.
+3. TypeScript infers `T` from the argument, so you rarely write `<number>` yourself. When it cannot infer (an empty array, `T` that appears only in the return type), you pass it by hand.
 4. Generic types work the same way. A reusable response wrapper:
 
 ```ts
@@ -176,7 +176,7 @@ const res = ok<Todo>({ id: 1, title: 'write tests' }); // res.data.title is a st
 - Without it you would pick any and lose the checks {instead of any | rather than any | using any | lose the check | lose check | lose type | lose the type | loses type | autocomplete | lose safety}
 - In test code: Promise, test.extend fixtures, response wrappers {promise | test extend | fixture | api response | response wrapper | wrapper type}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are generic constraints?
 
@@ -2619,7 +2619,7 @@ log('abc');                 // only this call prints, after 50 ms
 
 **Follow-ups:**
 - *Debounce vs throttle?* Debounce waits for silence. Throttle runs at most once per interval.
-- *How do you test a debounced search in Playwright?* Type, then wait for the result or the request with a web-first assertion or `waitForResponse`. Never a fixed sleep.
+- *How do you test a debounced search in Playwright?* Start `waitForResponse` before typing and await it after, or check the result with a web-first assertion. Never a fixed sleep.
 
 **Trap:** Leaving out `clearTimeout`. Then every call still fires after the delay, and the function is only delayed, not debounced. Also create the debounced function once, because a new one per call has its own timer and debounces nothing.
 
@@ -2632,7 +2632,7 @@ log('abc');                 // only this call prints, after 50 ms
 - A closure holds the timer, and each call cancels the previous one with clearTimeout {closure | cleartimeout | clear timeout | clears the | timer | cancel | resets | reset the}
 - Typical use is a search box that should not call the API on every keystroke {search | keystroke | keypress | key press | every key | each key | typeahead | type ahead | autocomplete | as the user types | while typing | resize | scroll}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the difference between an array and a `Set`? How do you sort them, where does a new value go, and which is faster?
 
@@ -2870,7 +2870,7 @@ Topic: js-async | Core | id: q0235
 **Full process:**
 1. Call stack: the code running now. It must be empty before anything queued runs.
 2. Microtask queue: promise reactions (`then`, `catch`, `finally`, the code after `await`) and `queueMicrotask`. Drained fully, including microtasks queued by microtasks.
-3. Macrotask queue: timers (`setTimeout`, `setInterval`), I/O callbacks, UI events. One per loop turn, with microtasks drained in between.
+3. Macrotask queue: timers (`setTimeout`, `setInterval`), I/O callbacks, UI events. The browser takes one per loop turn, Node can run several in one phase. Microtasks are drained between them.
 4. Prove it with a script, then read the output order (the exercise entry below shows the answer):
 
 ```ts
@@ -2899,7 +2899,7 @@ console.log('D');
 - Promise callbacks go to the microtask queue, which is emptied first {microtask | micro task | promise | queuemicrotask}
 - Timers and I/O run from the macrotask queue, after the microtasks {macrotask | macro task | task queue}
 
-Verified: 2026-11-30, Node 26.13.1
+Verified: 2026-12-22, Node 26.13.1
 
 ### What does this print? (microtasks vs macrotasks)
 
@@ -3247,7 +3247,7 @@ test('adds an item to the cart', async ({ page }) => {
 });
 ```
 
-2. What happens: the click is sent but not waited for, the assertion is created but nothing waits for its result, and the test ends. Playwright 1.65 cuts off the unfinished call and fails with "Test ended", which points at the wrong line. The result depends on timing.
+2. What happens: the click is sent but not waited for, the assertion is created but nothing waits for its result, and the test ends. Playwright 1.65 cuts off the unfinished call and fails with "Test ended", which hides the real cause. The result depends on timing.
 3. The fix is `await` on both lines.
 4. Prevent it. Turn on type-aware linting and the rule `@typescript-eslint/no-floating-promises` (reports a promise that is not awaited, returned or handled). The `eslint-plugin-playwright` rule `missing-playwright-await` checks matchers, `expect.poll`, `test.step` and `waitFor*` calls, and page or locator methods such as `click()` only with `includePageLocatorMethods: true`; `@typescript-eslint/no-floating-promises` catches the rest.
 5. A related slip is an async callback passed where a sync one is expected, such as `array.forEach(async ...)` (see the forEach entry).
@@ -3266,7 +3266,7 @@ test('adds an item to the cart', async ({ page }) => {
 - An assertion without await is the worst case: nothing waits for its result {assertion without | expect locator | nothing waits | never checked | not checked}
 - Catch it with lint rules such as no-floating-promises so it fails in review {eslint | lint | floating promise | missing playwright await}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why does `forEach` with an async callback not work as expected?
 
@@ -5887,7 +5887,7 @@ Output: `all five type checks compile`. Types: `A` is `{ id: number; email?: str
 
 **Follow-ups:**
 - *What is the difference between `Omit` and `Exclude`?* `Omit` removes keys from an object type. `Exclude` removes members from a union.
-- *Why use an `Equal` helper and not assignability?* `readonly` does not affect assignability, and `any` is assignable both ways, so two-way assignment misses real differences.
+- *Why use an `Equal` helper and not assignability?* A `readonly` property does not affect assignability, and `any` is assignable both ways, so two-way assignment misses real differences.
 
 **Trap:** Expecting `Omit<User, 'emial'>` to error on a typo. `Omit` accepts any key name, so a misspelt key silently removes nothing. `Pick` rejects it.
 
@@ -5901,7 +5901,7 @@ Output: `all five type checks compile`. Types: `A` is `{ id: number; email?: str
 - Awaited unwraps the promise returned by the function {awaited | unwrap | return type}
 - An Equal helper makes a wrong claim a compile error {equal helper | compile error | compilation error | static assert}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 20: Write an exhaustive `switch` over a union of three statuses.
 

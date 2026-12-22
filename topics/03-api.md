@@ -420,7 +420,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: api-rest | Standard | id: q0317
 
-**Say:** A request has a method, a URL (path and query), headers, and an optional body. A response has a status code, headers and an optional body. HTTP is stateless. HTTP/1.1 is plain text over TCP, HTTP/2 uses binary frames over TCP, and HTTP/3 runs over QUIC. HTTPS adds TLS so the traffic is encrypted. For a tester, the useful habit is to read all four parts of both sides, not only the status and the JSON body.
+**Say:** A request has a method, a URL (path and query), headers, and an optional body. A response has a status code, headers and an optional body. HTTP is stateless. HTTP/1.1 is plain text over TCP, HTTP/2 uses binary frames over TCP, and HTTP/3 runs over QUIC. HTTPS adds TLS so the traffic is encrypted. For a tester, the useful habit is to read every part of both sides, not only the status and the JSON body.
 
 **Full process:** how I look at one in practice.
 1. `curl -i -v https://api.example.com/health` shows the request line, request headers, response status line, response headers and body.
@@ -457,7 +457,7 @@ Location: /api/bookings/91
 - HTTP/1.1 is plain text over TCP, HTTP/2 uses binary frames, HTTP/3 runs over QUIC {quic | binary | http 2 | http2 | http 3 | http3 | http 1 | http1 | tcp}
 - HTTPS adds TLS so the traffic is encrypted {tls | ssl | encrypt}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Status codes
 
@@ -503,7 +503,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: api-rest | Standard | id: q0319
 
-**Say:** 200 OK means success and the response normally has a body. 201 Created means a new resource exists, and it comes with `Location`. 202 Accepted means the work was accepted and will happen later. 204 No Content means success with no body at all, common after DELETE or an update that returns nothing. I assert the exact one, and for 204 I also assert that the body is empty.
+**Say:** 200 OK means success and the response normally has a body. 201 Created means a new resource exists, and it usually comes with `Location`. 202 Accepted means the work was accepted and will happen later. 204 No Content means success with no body at all, common after DELETE or an update that returns nothing. I assert the exact one, and for 204 I also assert that the body is empty.
 
 **Full process:**
 1. GET returns 200 with a body.
@@ -528,12 +528,12 @@ A common bug is calling `await res.json()` on a 204. It throws a parse error and
 
 **Key points:**
 - 200 OK means success and the response normally has a body {with a body | with body | has a body | has body | returns data | normally has}
-- 201 Created means a new resource exists and comes with Location {location | new resource | new item | new record | new entity | new object}
+- 201 Created means a new resource exists and usually comes with Location {location | new resource | new item | new record | new entity | new object}
 - 202 Accepted means the work was accepted and will happen later {later | async | background | queue | pending | not yet | in progress | long job | poll | status link}
 - 204 No Content means success with no body at all, and I assert the body is empty {no body | without a body | without body | empty | no content | nothing back | nothing returned | doesn t return}
 - Check the status first, then parse, because parsing JSON on a 204 throws {throws | throw | parse error | status first | before pars | before json | then pars | check status first}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between 401 and 403?
 
@@ -1268,7 +1268,7 @@ test('client retries a 503 and succeeds', async ({ page }) => {
   });
   await page.goto('/bookings');
   await expect(page.getByRole('heading', { name: 'Bookings', exact: true })).toBeVisible();
-  expect(calls).toBe(3);
+  await expect.poll(() => calls).toBe(3);
 });
 ```
 
@@ -2609,11 +2609,11 @@ Topic: api-auth | Standard | id: q0369
 **Follow-ups:**
 - *Where does the app find the endpoints?* In the discovery document at `/.well-known/openid-configuration`.
 
-**Trap:** Saying OAuth 2.0 logs the user in. An access token says nothing about who the user is, and the ID token from OpenID Connect does. Do not send the ID token to an API as a credential, and do not read the user's identity out of the access token.
+**Trap:** Saying OAuth 2.0 logs the user in. An access token is not meant to tell the app who the user is, and the ID token from OpenID Connect does. Do not send the ID token to an API as a credential, and do not read the user's identity out of the access token.
 
 **Source:** https://openid.net/specs/openid-connect-core-1_0.html
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between an access token and a refresh token?
 
@@ -3446,7 +3446,7 @@ Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 Topic: messaging | Core | id: q0401
 
-**Say:** A poison message is one the consumer can never process, such as a malformed payload. If the consumer keeps retrying it, it blocks the queue. After a set number of attempts the broker moves it to a dead-letter queue, where people can inspect it. A test sends a bad message and asserts that it ends up there, and that later messages are processed normally.
+**Say:** A poison message is one the consumer can never process, such as a malformed payload. If the consumer keeps retrying it, it blocks the queue. After a set number of attempts the broker or the consumer moves it to a dead-letter queue, where people can inspect it. A test sends a bad message and asserts that it ends up there, and that later messages are processed normally.
 
 **Follow-ups:**
 - *How many retries before the dead-letter queue?* It is a broker or consumer setting, such as `maxReceiveCount` in SQS. I take the value from the configuration and test one below and at the limit.
@@ -3459,10 +3459,10 @@ Topic: messaging | Core | id: q0401
 **Key points:**
 - A poison message can never be processed, for example a malformed payload {malformed | never process | cannot process | can t process | bad message | invalid | corrupt | unprocess}
 - Retrying it forever blocks the queue {block | retry | retries | retrying | stuck | holds up | endless | forever | infinite}
-- After a set number of attempts the broker moves it to the dead-letter queue {attempt | max receive count | redrive | set number | tries}
+- After a set number of attempts the broker or the consumer moves it to the dead-letter queue {attempt | max receive count | redrive | set number | tries}
 - People inspect it, and an alert or replay is needed {inspect | alert | replay | monitor | investigat}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Microservices
 

@@ -546,7 +546,7 @@ Topic: test-design | Core | id: q0518
 1. Partitions (ordered): below 0 | 0 to 12 | 13 to 64 | 65 to 120 | above 120.
 2. Boundary values: 0, 12, 13, 64, 65, 120 (and the outer edges of the invalid groups: -1, 121).
 3. 2-value BVA tests: -1 and 0; 12 and 13; 64 and 65; 120 and 121. Expected: error, price 5; price 5, price 10; price 10, price 6; price 6, error.
-4. 3-value BVA adds the other neighbour: 1; 11; 14; 63; 66; 119. These are not boundary values themselves.
+4. 3-value BVA adds the other neighbour: -2; 1; 11; 14; 63; 66; 119; 122. These are not boundary values themselves.
 5. Why 3-value matters, from the ISTQB syllabus: if the rule `x <= 10` is wrongly coded as `x = 10`, the 2-value tests x = 10 and x = 11 both give the expected result, so the bug hides. x = 9 from 3-value fails and exposes it.
 6. For floating-point or money fields, decide the smallest step (0.01) before choosing neighbours.
 
@@ -588,7 +588,7 @@ Topic: test-design | Core | id: q0519
 | A3 free shipping | X | X | | | X | X | | |
 | A4 coupon rejected | X | | X | | | | | |
 
-4. Eight columns, eight tests. I cannot merge columns here, because C2 changes shipping and C1 and C3 change the discount, so no condition is irrelevant everywhere.
+4. Eight columns, eight tests. I cannot merge columns here, because all eight columns have different actions.
 5. What the table found: the spec does not say whether a coupon is rejected with a message, or silently ignored (A4). Ask the product owner. That is a requirement defect found before any code runs.
 
 **Follow-ups:**
@@ -607,7 +607,7 @@ Topic: test-design | Core | id: q0519
 - It exposes gaps and contradictions in the requirements {gap | contradict | requirement | specification | ambigu | inconsisten}
 - Columns double with each condition, so minimise the table or pick by risk {doubl | exponential | explod | minimi | merge | collapse | simplif | reduce}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is state transition testing? Show a worked example.
 
@@ -1039,7 +1039,7 @@ Topic: test-design | Standard | id: q0533
 1. Questions: single or group control, capacity, floors 0 to 3, any VIP or fire mode, is there a spec.
 2. Safety (highest risk): door sensor stops closing when blocked; the door never opens between floors; overload (above rated weight) refuses to move and warns; the emergency stop and alarm work; fire mode sends the lift down and stops normal calls.
 3. Functional with EP and BVA: floors 0, 1, 2, 3 are valid; there is no floor -1 or 4; pressing the current floor opens the door; pressing a button twice is one request; the top-floor "up" call and the ground-floor "down" call do not exist.
-4. State model: idle, moving up, moving down, doors opening, doors open, doors closing. Events: call, floor button, arrive, timeout, overload. Test invalid transitions: a floor button pressed while the doors are closing; a call pressed mid-travel.
+4. State model: idle, moving up, moving down, doors opening, doors open, doors closing. Events: call, floor button, arrive, timeout, overload. Test invalid transitions: the doors must not open while the lift moves, and it must not move with the doors open. Also test calls at awkward moments: while the doors are closing, or mid-travel.
 5. Two lifts in sync (decision table): conditions are call direction, position of each lift, direction of each lift, whether one lift is out of service. Action is which lift responds. Check the nearest idle lift answers; a lift moving the same way and passing the floor answers; if one lift is out of service the other takes all calls; never two lifts for the same call.
 6. Concurrency: calls from all four floors at once; 20 button presses in a second; a call at the moment a lift arrives.
 7. Non-functional: waiting time under load; noise and ride smoothness; display and voice announcements; accessibility (braille buttons, height, announcements).
@@ -1061,7 +1061,7 @@ Topic: test-design | Standard | id: q0533
 - Model the dispatch logic as a state machine {state machine | state model | state transition | state table | finite state | states | transition}
 - Use a decision table for which lift answers a call, never two for the same call {decision table | dispatch | nearest | closest | same call | duplicate | which elevator | which lift | assign | group control | algorithm}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How would you test a pencil?
 
@@ -1502,7 +1502,7 @@ Verified: 2026-11-30
 
 Topic: test-risk | Standard | id: q0550
 
-**Say:** Exhaustive testing is impossible even with unlimited time, so I always prioritise. I order by risk, then by change impact, then by cost: what can fail badly, what changed, and what is cheap to check. I do smoke first, then the high-risk flows, then the areas touched by the change, then the rest as time allows. I tell stakeholders the plan and the cut line early, and I list what falls below it. If time shrinks again, I move the line, not the honesty of the report.
+**Say:** Exhaustive testing is impossible except in trivial cases, so I always prioritise. I order by risk, then by change impact, then by cost: what can fail badly, what changed, and what is cheap to check. I do smoke first, then the high-risk flows, then the areas touched by the change, then the rest as time allows. I tell stakeholders the plan and the cut line early, and I list what falls below it. If time shrinks again, I move the line, not the honesty of the report.
 
 **Follow-ups:**
 - *Several features compete for limited QA time. How do you choose?* Rank them by risk with the product owner, and test the top ones deeply and the others lightly. Ask developers to add unit tests for the low-risk ones.
@@ -1517,7 +1517,7 @@ Topic: test-risk | Standard | id: q0550
 - Smoke first, then core flows, then the changed areas {smoke | core flow | main flow | key flow | happy path | changed area | areas touched | touched}
 - Tell stakeholders the plan and the cut line early {stakeholder | cut line | cutoff | cut off | communicat | transparen | informed | inform the | product owner | manager | not tested | untested | explain | tell | agree | negotiat}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you identify high-risk areas when you join a project and do not know the codebase?
 
@@ -1864,8 +1864,8 @@ Actual: total shows 81.00 and the discount line reads "-19.00".
 Frequency: 5 of 5 attempts. Does not happen in Firefox 131 (3 of 3 attempts fine).
 Regression: not present in build 2026.10.28.
 Evidence: video 01-refresh-bug.webm; network log showing two POST /cart/coupon requests.
-Impact: customers pay less than intended; money loss on every coupon order in Chrome.
-Severity: major (wrong price). Priority proposed: high (affects all Chrome coupon orders).
+Impact: customers pay less than intended; money loss on coupon orders in Chrome when the cart page is refreshed.
+Severity: major (wrong price). Priority proposed: high (any Chrome coupon order with a page refresh).
 Notes: server log line at 10:42:11 "coupon already applied" is not returned to the UI.
 ```
 
@@ -1885,7 +1885,7 @@ The numbers and names are an invented example. ISTQB lists these elements: ident
 - Exact steps, expected result, and actual result are mandatory {steps | expected | actual}
 - Attach evidence and state impact, severity, and priority {evidence | impact | severity | priority}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between an error, a defect, a bug, a failure and an incident?
 
@@ -2552,7 +2552,7 @@ Verified: 2026-11-30
 
 Topic: web-testing | Core | id: q0590
 
-**Say:** Look at what users feel. Core Web Vitals are Google's three measures: Largest Contentful Paint for loading (good is 2.5 seconds or less), Interaction to Next Paint for responsiveness (200 milliseconds or less), and Cumulative Layout Shift for visual stability (0.1 or less), all at the 75th percentile of real page views. Check them with Lighthouse and DevTools in a lab, throttle the network and CPU, and look at real-user data when it exists. For a service under load, use a different tool, like JMeter, which has been used for baselines on GraphQL APIs. If you have used k6, name what you did with it; if not, say so, and explain that you can learn it quickly.
+**Say:** Look at what users feel. Core Web Vitals are Google's three measures: Largest Contentful Paint for loading (good is 2.5 seconds or less), Interaction to Next Paint for responsiveness (200 milliseconds or less), and Cumulative Layout Shift for visual stability (0.1 or less), all at the 75th percentile of real page views. Check them with Lighthouse and DevTools in a lab, throttle the network and CPU, and look at real-user data when it exists. A normal Lighthouse run does not click anything, so it cannot measure INP; it shows Total Blocking Time instead. For a service under load, use a different tool, like JMeter, which has been used for baselines on GraphQL APIs. If you have used k6, name what you did with it; if not, say so, and explain that you can learn it quickly.
 
 **Follow-ups:**
 - *Lab or field data?* Lab data is repeatable and good for regressions. Field data shows what real users get. You need both.
@@ -2568,7 +2568,7 @@ Topic: web-testing | Core | id: q0590
 - Looks at real-user data when it exists {real user | field data | crux | real world}
 - Service under load needs a different tool such as JMeter {jmeter | load test | under load | gatling}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are the security checks a QA engineer should do on a web application?
 
