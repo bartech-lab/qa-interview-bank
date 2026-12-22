@@ -196,6 +196,17 @@ test('rendering: card Markdown goes through the answer reader (bold, code, lists
   await expect(page.locator('#learn').getByRole('link', { name: 'bare' })).toBeHidden();
 });
 
+test('rendering: a numbered list keeps its numbers after a code block, and bullets under a step belong to that step', async ({ open }) => {
+  const page = await withCards(open, { [A]: card('Steps?', '1. one\n2. two\n   - inner\n\n```\ncode\n```\n\n3. three') });
+  await openCards(page);
+  const lists = page.locator('#reader ol');
+  await expect(lists).toHaveCount(2);
+  await expect(lists.first().locator('> li')).toHaveCount(2);
+  await expect(lists.first().locator('> li').last().locator('> ul > li')).toHaveText(['inner']);
+  await expect(lists.last()).toHaveAttribute('start', '3');
+  await expect(lists.last().locator('> li')).toHaveText(['three']);
+});
+
 // ---------------------------------------------------------------- form
 test('form: fields, names and ids; Cancel saves nothing; #card-company suggests used company names', async ({ open }) => {
   const page = await withCards(open, trio());

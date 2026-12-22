@@ -28,11 +28,13 @@ function md(text) {
     if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
       out.push('<table>' + rows.filter(r => !/^\|[\s:|-]+\|$/.test(r)).map((r, n) => '<tr>' + r.replace(/^\||\|$/g, '').split('|')
         .map(c => `<${n ? 'td' : 'th'}>${inline(c.trim())}</${n ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>'); continue; }
-    if (LIST.test(l)) { const ol = /^\s*\d+\./.test(l), items = [];
+    if (LIST.test(l)) { const ol = /^\s*\d+\./.test(l), from = ol ? parseInt(l, 10) : 1, deep = s => s.search(/\S|$/), items = [];
       while (i < L.length && LIST.test(L[i])) { let it = L[i++].replace(LIST, '');
         while (i < L.length && /^\s{2,}\S/.test(L[i]) && !LIST.test(L[i])) it += ' ' + L[i++].trim();
-        items.push(`<li>${inline(it)}</li>`); }
-      out.push(`<${ol ? 'ol' : 'ul'}>${items.join('')}</${ol ? 'ol' : 'ul'}>`); continue; }
+        const sub = [];  // more deeply indented lines belong to this item
+        while (i < L.length && !/^\s*```/.test(L[i]) && deep(L[i]) > deep(l) + 1) sub.push(L[i++]);
+        items.push(`<li>${inline(it)}${sub.length ? md(sub.join('\n')) : ''}</li>`); }
+      out.push(`<${ol ? 'ol' : 'ul'}${from === 1 ? '' : ` start="${from}"`}>${items.join('')}</${ol ? 'ol' : 'ul'}>`); continue; }
     if (/^#{2,6} /.test(l)) { out.push(`<p><b>${inline(l.replace(/^#+ /, ''))}</b></p>`); i++; continue; }
     if (!l.trim()) { i++; continue; }
     const p = []; while (i < L.length && L[i].trim() && !/^(\s*```|\||\s*([-*]|\d+\.) |#{2,6} )/.test(L[i])) p.push(L[i++]);
