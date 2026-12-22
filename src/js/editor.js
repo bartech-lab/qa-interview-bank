@@ -20,7 +20,8 @@ function compare(btn, i) {
   const box = btn.closest('.editor').querySelector('.cmp'), f = Q[i].f;
   if (box.innerHTML) { box.innerHTML = ''; return; }
   const full = (f['Full process'] || '').match(/```[^\n]*\n[\s\S]*?```/g);
-  const ans = f['In the slot'] || (full ? full[full.length - 1] : '');
+  // A SQL task marks its worked answer; a bonus query may follow it.
+  const ans = f['In the slot'] || (full ? full.find(b => /^```sql answer\b/.test(b)) || full[full.length - 1] : '');
   box.innerHTML = `<div class="lbl">${f['In the slot'] ? 'Enough for the time limit' : 'Worked solution'}</div>${md(ans)}`;
 }
 const timers = {};

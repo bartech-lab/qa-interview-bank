@@ -2,7 +2,7 @@
 // Written from the spec only. "FMn" in a title is failure mode n of the spec.
 import { test, expect, load, reload, bankData, goTo, saved, currentId, PAGE_URL } from './fixtures';
 import {
-  TS_TASKS, SQL_TASKS, LIMIT, norm, blocks, isRunTs, isRunSql, isTs, starterOf, workedTs, okLine, nodeLines,
+  TS_TASKS, SQL_TASKS, LIMIT, norm, blocks, isRunTs, isRunSql, isTs, starterOf, workedTs, workedSql, okLine, nodeLines,
   editor, out, runBtn, lines, errors, status, upgraded, task, run, runCode, waitDone, gapMonitor, corruptParts,
   openById, isTask,
 } from './code-helpers';
@@ -178,11 +178,15 @@ test('editor 5: Reset to starter puts the starter into the code editor; Compare 
   await page.getByRole('button', { name: 'Reset to starter' }).click();
   await expect.poll(async () => norm(await textOf(page))).toBe(norm(starterOf(q)));
   // Compare: a distinctive worked line shows up once more than before the click (the answer itself is already on the page).
-  for (const id of ['q1019', 'q1030']) {
+  // q1034 ends with a bonus query and q1030 with a second way to write it: Compare shows the answer that Check uses.
+  for (const id of ['q1019', 'q1030', 'q1034']) {
     await task(page, id, 'junk');
     await upgraded(page);
-    const worked = id === 'q1019' ? workedTs(bank.find(x => x.id === id)!) : blocks(bank.find(x => x.id === id)!.body).filter(b => b.full).at(-1)!.code;
-    const line = norm(worked.split('\n').filter(l => l.trim().length > 25).at(-3) ?? worked.split('\n')[0]);
+    const q = bank.find(x => x.id === id)!;
+    const last = norm(blocks(q.body).filter(b => b.full).at(-1)!.code);
+    const line = id === 'q1019' ? norm(workedTs(q).split('\n').filter(l => l.trim().length > 25).at(-3)!)
+      : workedSql(q).code.split('\n').map(norm).find(l => l.length > 15 && !last.includes(l))!;
+    expect(line, `${id} has a line that only the worked answer has`).toBeTruthy();
     const count = async () => (norm(await page.locator('body').innerText()).split(line).length - 1);
     const before = await count();
     await page.getByRole('button', { name: 'Compare with the answer' }).click();

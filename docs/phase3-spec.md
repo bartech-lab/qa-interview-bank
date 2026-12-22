@@ -111,7 +111,7 @@ Documented results the tests check: q1030 returns Dan and Eve (ids 4, 5); q1033 
    - Blocks listed in the build's exclusion list, each with a reason, are not marked.
 2. A runnable block shows a `Run` button (class `run-block`) under it; output goes to a `.out` under the button, same rules as above. SQL blocks run on the question's seed when it has one, else on an empty database.
 3. Every runnable TS block, run in the page, finishes with no `.out-error` and prints exactly what Node 26 prints for it as an `.mts` file. Every runnable SQL block finishes with no `.out-error`.
-4. `Compare with the answer` still finds the last code block of the Full process when fences carry extra words.
+4. `Compare with the answer` shows the `sql answer` block of a SQL task, else the last code block of the Full process, also when fences carry extra words.
 
 ## Failure modes
 
