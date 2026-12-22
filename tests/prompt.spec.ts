@@ -197,6 +197,21 @@ test.describe('Prompt text', () => {
     expect(await press(page)).toBe(promptOf(q, 'I would explain it in two steps.\nFirst the idea, then an example.'));
   });
 
+  test('FM66: a mock interview on own cards: the typed answer is in the prompt on the second card too', async ({ open }) => {
+    const page = await open({ seed: seedWith({ cards: { u001: card('First card?', 'Model one'), u002: card('Second card?', 'Model two') } }) });
+    await openSetup(page);
+    await modeBtn(page, 'mock').click();
+    await page.locator('#quiz').getByRole('button', { name: /^My cards/ }).click();
+    await sizeBtn(page, 'All').click();
+    await startBtn(page).click();
+    for (const mine of ['My first answer', 'My second answer']) {
+      await page.locator('#mock-text').fill(mine);
+      await page.locator('#mock-show').click();
+      expect(await press(page)).toContain(`My answer:\n${mine}`);
+      await page.getByRole('button', { name: /^Shaky/ }).click();
+    }
+  });
+
   test('FM66: a mock interview with a blank typed answer gives the fill-in line', async ({ open }) => {
     const page = await open({ seed: oneLeft() });
     await openSetup(page);

@@ -55,7 +55,7 @@ function copyOut(text, field, status, ok, no) {
 const PROMPT_ASK = 'I am practising for a QA job interview. Compare my answer with the model answer below. Tell me what I got right, what is missing or wrong, and how to say it better in an interview. Keep it short.';
 const asWritten = s => (s || '').replace(/^(\s*```.*?)(?: play)?(?: run(?: seed=\S+)?)?$/gm, '$1').trim();  // without the build's play and run marks
 function promptMine(q, box) {
-  const typed = round === 'mock' && view === 'quiz' && deck[pos] === q ? (mock.texts[q.k] || '').trim() : '';
+  const typed = round === 'mock' && view === 'quiz' && deck[pos]?.k === q.k ? (mock.texts[q.k] || '').trim() : '';
   if (typed) return typed;
   const ed = box.querySelector('.editor');
   if (ed) { const code = editorCode(ed); if (code !== starterCode(q) && code.trim()) return code.trim(); }
