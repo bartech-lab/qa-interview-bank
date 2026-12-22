@@ -556,6 +556,9 @@ test('TS 3: a failed assert shows AssertionError and its message', async ({ open
   expect(r.errors[0]).toContain('one plus one is not three');
   expect(r.lines).toEqual(['checking']);
   expect(r.status).toMatch(/^Finished in \d+ ms\.$/);
+  const plain = await runCode(page, 'q1019', "import assert from 'node:assert/strict';\nassert.equal('abc', 'cba');");
+  expect(plain.errors).toHaveLength(1);
+  expect(plain.errors[0]).toMatch(/'abc' !== 'cba' \(line 2\)/);
 });
 
 test('TS 5: the run ends when timers are done and the microtask queue is empty, so late callbacks still print', async ({ open }) => {

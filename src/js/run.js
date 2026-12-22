@@ -65,7 +65,7 @@ function tsWorkerMain() {
     const type = kind === 'AsyncFunction' ? 'AsyncFunction' : kind === 'GeneratorFunction' ? 'GeneratorFunction' : kind === 'AsyncGeneratorFunction' ? 'AsyncGeneratorFunction' : 'Function';
     return v.name ? `[${type}: ${v.name}]` : `[${type} (anonymous)]`;
   }
-  function errText(e) { const s = e.stack && typeof e.stack === 'string' && e.stack.startsWith(`${e.name}: `) ? e.stack.split('\n')[0] : `${e.name || 'Error'}: ${e.message}`; return e.message === '' ? (e.name || 'Error') : s; }
+  function errText(e) { const name = e.name || 'Error'; return e.message === '' ? name : `${name}: ${e.message}`.trimEnd(); }  // the whole message: an assert puts both values on later lines
   function value(ctx, v, depth) {
     if (v === null || (typeof v !== 'object' && typeof v !== 'function')) return primitive(ctx, v);
     if (ctx.seen.includes(v)) return '[Circular *1]';
