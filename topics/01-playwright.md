@@ -824,7 +824,7 @@ await test.step('Log in', async () => {
 
 **Follow-ups:**
 - *Do steps change timeouts?* Not by default: a step runs inside the test timeout. A step's own `timeout` option limits that one step, and a timed-out step fails the test.
-- *Where do diagnostics go?* `testInfo.attach()` instead of `console.log`, so they land in the report.
+- *Where do diagnostics go?* Into `testInfo.attach()`: the report shows a named attachment with its own content type. `console.log` output lands in the HTML report too, but only as one plain text attachment called `stdout`.
 - *Is a step a place for an assertion?* Yes, assertions inside steps are fine, and a failure marks the step.
 
 **Trap:** Using steps to hide long scripts. A step is a label, not a structure for reuse (fixtures and page objects do that).
@@ -836,7 +836,7 @@ await test.step('Log in', async () => {
 - It shows up in the HTML report and the trace viewer {html report | trace viewer | trace | which step broke}
 - A custom message is the second argument of expect, used where the locator does not show the intent {second argument | second parameter | custom message | assertion message | intent}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-21, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Section 2: Locators
 

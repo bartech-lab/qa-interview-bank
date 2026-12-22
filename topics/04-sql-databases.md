@@ -725,7 +725,7 @@ SELECT a.id, b.w FROM a LEFT JOIN b ON a.id = b.id WHERE b.w <> 'b2' ORDER BY 1;
   3 | b3
 ```
 
-Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 and 2 are gone.
+Only one row, and the other two are gone for different reasons. Row 1 has no match, so its `w` is `NULL`, and `NULL <> 'b2'` is not true. Row 2 did match, with `w = 'b2'`, and that is the value the condition removes.
 
 **Follow-ups:**
 - *How do you write "customers with no paid order" correctly?* Put the status in `ON`, then check for `NULL`: `LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid' WHERE o.id IS NULL`. Or use `NOT EXISTS`.
@@ -739,7 +739,7 @@ Only one row. `WHERE b.w <> 'b2'` is never true for the `NULL` rows, so rows 1 a
 - A condition on the right table in WHERE runs after the join and removes those rows {after the join | after joining | afterwards | filters out | filtered out | remov}
 - That turns the LEFT JOIN into an inner join by accident {inner | by accident}
 
-Verified: 2026-11-30
+Verified: 2026-12-21
 
 ### How do NULLs behave in comparisons and aggregates?
 

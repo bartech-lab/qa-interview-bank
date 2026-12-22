@@ -980,7 +980,7 @@ Verified: 2026-12-01, Playwright 1.65.1
 
 Topic: a11y | Niche | id: q0916
 
-**Say:** The first rule is to use a native HTML element when one exists, and add ARIA only when it does not. A real button already has the role, the keyboard behaviour and the focus. A div with `role="button"` has only the label, and the developer must add everything else. The APG says a role is a promise that the keyboard behaviour exists, and that no ARIA is better than bad ARIA. I use ARIA for things HTML cannot express: live regions, expanded and pressed states on custom widgets, labels for icon-only buttons, and landmarks.
+**Say:** The first rule is to use a native HTML element when one exists, and add ARIA only when it does not. A real button already has the role, the keyboard behaviour and the focus. A div with `role="button"` has only the label, and the developer must add everything else. The APG says a role is a promise that the keyboard behaviour exists, and that no ARIA is better than bad ARIA. I use ARIA for things HTML cannot express: live regions, expanded and pressed states on custom widgets, and labels for icon-only buttons.
 
 **Full process:** Checking ARIA in a review.
 1. Find every `role=` and `aria-*` in the changed code.
@@ -998,7 +998,7 @@ Topic: a11y | Niche | id: q0916
 
 **Source:** https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
 
-Verified: 2026-12-01, Playwright 1.65.1
+Verified: 2026-12-21, Playwright 1.65.1
 
 ### How do you test keyboard accessibility? Walk me through your process.
 

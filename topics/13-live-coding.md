@@ -1120,12 +1120,12 @@ console.log('most failing: ok');
 **Follow-ups:**
 - *A test fails twice in one build because of a retry. Should it count twice?* Usually not: count each test once per build. Keep a `Set` of `build + test` keys and skip repeats.
 - *How do you return the counts as well?* Return `{ test, fails }` objects instead of names.
-- *What if the status comes in mixed case, like `FAIL`?* Compare `status.toLowerCase()`, and ask whether other words such as `error` or `timedOut` also count as a failure.
+- *What if the status comes in mixed case, like `FAIL`?* Compare `status?.toLowerCase()`. The `?.` matters: an empty line has no status, and `status.toLowerCase()` would throw on it. Ask whether other words such as `error` or `timedOut` also count as a failure.
 - *How would you test this function?* An empty report, a report with no failures, a tie at the cut-off, fewer than 3 failing tests, and extra spaces around the separator.
 
 **Trap:** Sorting by count alone. `Array.prototype.sort` is stable, so ties keep the order of first appearance, and a test that fails in the same number of builds can win only because it appeared first in the log. A second trap is comparing status without `trim()`.
 
-Verified: 2026-12-04, Node 26.14.0, TypeScript 7.0.2
+Verified: 2026-12-21, Node 26.15.1, TypeScript 7.0.2
 
 ### Live task, 7 min, no AI: review and fix a function that returns the names of active users.
 

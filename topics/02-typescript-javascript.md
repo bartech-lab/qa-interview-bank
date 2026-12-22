@@ -5596,7 +5596,7 @@ Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
 
 Topic: ts-core | Standard | id: q0299
 
-**Say:** A `Set` keeps unique values by identity for primitives. The generic `T` keeps the item type, so the result of `unique([1, 2])` is `number[]`. For objects, `Set` compares references, so two equal-looking objects both stay.
+**Say:** A `Set` compares primitives by value, so each value stays once. The generic `T` keeps the item type, so the result of `unique([1, 2])` is `number[]`. For objects, `Set` compares references, so two equal-looking objects both stay.
 
 **Full process:**
 
@@ -5622,7 +5622,7 @@ Output: `[ 1, 2, 3 ] [ 'a', 'b' ]`.
 - The generic T keeps the item type, so the result is number[] {item type | element type | infer | preserve | same type | number array}
 - For objects a Set compares references, so equal-looking objects both stay {reference | identity | same object | equal looking | deep}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-21, TypeScript 7.0.2, Node 26.15.1
 
 ### Task 13: Write `pick(obj, keys)` that returns an object with only the chosen keys, fully typed.
 

@@ -296,8 +296,8 @@ Topic: mobile-general | Standard | id: q0850
 3. Install the new build over it without uninstalling. On Android: `adb install -r app-new.apk`. On iOS: install the new build from TestFlight or Xcode over the old one.
 4. Open the app. Expect: no logout unless intended, data present, settings kept, no crash on the first launch.
 5. Skip a version: start from the build two versions back.
-6. Minimum version: lower the supported version in the backend config, expect the forced update screen.
-7. Uninstall and reinstall. Expect a clean state, and check whether data is restored from the account.
+6. Minimum version: raise the minimum supported version in the backend config above the installed build, expect the forced update screen.
+7. Uninstall and reinstall. Do not count on an empty app: Android Auto Backup is on by default and can restore app data on any install, and iOS keychain items, often the login token, survive deleting the app. Check what comes back, and whether data is restored from the account.
 8. Automation: with Appium, use `mobile: installApp` and `mobile: terminateApp` style methods or the `noReset` capability, so a session keeps app data between runs.
 
 **Follow-ups:**
@@ -314,9 +314,9 @@ Topic: mobile-general | Standard | id: q0850
 - Any database migration works {migrat | schema}
 - Test skipping versions {skip | two versions back | several versions | multiple versions}
 - A forced update screen appears when the version is too old {forced update | force update | forcing update | forced upgrade | force upgrade | minimum version | mandatory update | update required}
-- Clean reinstall gives a clean state {uninstall | clean install | fresh install | delete the app | remove the app | restor}
+- After a reinstall, check what comes back: Android backup and the iOS keychain can bring data back {uninstall | clean install | fresh install | delete the app | remove the app | restor}
 
-Verified: 2026-12-01
+Verified: 2026-12-21
 
 ### How do TestFlight and Play Console testing tracks work?
 

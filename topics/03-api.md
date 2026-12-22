@@ -980,7 +980,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: api-rest | Standard | id: q0330
 
-**Say:** `HttpOnly` hides the cookie from JavaScript. `Secure` sends it only over HTTPS (browsers make an exception for `localhost`, so it also works on a local test server). `SameSite` controls cross-site sending: `Strict`, `Lax` or `None`. `Domain` and `Path` set the scope. `Expires` or `Max-Age` set the lifetime, and without them it is a session cookie that ends with the browser session (a browser that restores sessions can keep it). A session cookie without `HttpOnly` and `Secure` is a finding I report.
+**Say:** `HttpOnly` hides the cookie from JavaScript. `Secure` sends it only over HTTPS (Chromium and Firefox make an exception for `localhost`, Safari only since version 27). `SameSite` controls cross-site sending: `Strict`, `Lax` or `None`. `Domain` and `Path` set the scope. `Expires` or `Max-Age` set the lifetime, and without them it is a session cookie that ends with the browser session (a browser that restores sessions can keep it). A session cookie without `HttpOnly` and `Secure` is a finding I report.
 
 **Full process:** read `Set-Cookie` from the login response, then check each attribute, as in the test above. In Playwright for a browser test, `await context.cookies()` returns each cookie with `httpOnly`, `secure`, `sameSite` and `expires`.
 
@@ -993,6 +993,7 @@ expect(session?.secure).toBe(true);
 
 **Follow-ups:**
 - *What is a third-party cookie issue in tests?* Embedded widgets across sites may lose cookies under `SameSite` rules, so I test the embedded flow in the real cross-site setup.
+- *Why does the login fail only in WebKit on a local server?* A `Secure` cookie may be missing: the WebKit in Playwright 1.65.1 drops it on `http://localhost`, while Chromium and Firefox keep it. Run the local server over HTTPS.
 
 **Trap:** Forgetting that `HttpOnly` cookies cannot be read in the browser by page scripts, so a test must read them through the context.
 
@@ -1005,7 +1006,7 @@ expect(session?.secure).toBe(true);
 - Domain and Path set the scope {domain | scope}
 - Expires or Max-Age set the lifetime, else a session cookie {expir | max age | session cookie | lifetime}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-21, Playwright 1.65.1
 
 ### What is CORS and how does it affect testing?
 
