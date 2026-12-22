@@ -7,6 +7,7 @@ const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 const companyOf = c => (c.company || '').trim();
 const noteOf = (s, name) => Object.hasOwn(s.companies, name) ? s.companies[name] : null;  // own keys only: a company may be called "constructor"
 function syncCards() {
+  const shown = Q[current]?.k;  // the open card may get a new place in Q
   Q.length = BANK;
   const ids = Object.keys(store.cards).sort((a, b) => {
     const x = store.cards[a], y = store.cards[b], cx = companyOf(x), cy = companyOf(y);
@@ -19,6 +20,8 @@ function syncCards() {
       company: companyOf(c), sec: companyOf(c) || NO_COMPANY });
   }
   byId = Object.fromEntries(Q.map(q => [q.k, q]));
+  if (shown) current = byId[shown]?.i ?? null;
+  if (current === null) cardAsk = false;
 }
 const cardList = () => Q.slice(BANK);
 const cardsOf = company => cardList().filter(q => q.company === company);
@@ -42,6 +45,7 @@ function openCards(company) {
 function cardNew() {
   cardAsk = false;
   if (view !== 'learn' || topic !== CARDS) go('learn', CARDS);
+  if (cardEdit) return;  // a form is open already
   cardEdit = { id: null }; cardWarned = false; renderArticle();
 }
 function cardEditOpen() { cardAsk = false; cardWarned = false; cardEdit = { id: Q[current].k }; renderArticle(); }
@@ -124,6 +128,6 @@ function cardDelete() {
   syncCards();
   const rest = learnList();
   if (!rest.length) return go('home');
-  current = rest[Math.min(at, rest.length - 1)].i;
+  current = rest[Math.max(0, Math.min(at, rest.length - 1))].i;  // at is -1 when the search does not list the card
   overall(); renderSide(); renderArticle();
 }

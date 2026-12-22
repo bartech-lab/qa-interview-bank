@@ -94,7 +94,7 @@ function leechNote(q, box) {
   const n = store.fails[q.k] || 0;
   if (n < LEECH) return '';
   return `<div class="leech callout bad" role="note"><p>You didn't know this ${n} times. Read the whole answer slowly, follow-ups included, and write a note in your own words.</p>
-    ${box ? `<textarea class="note" aria-label="My note" rows="2" placeholder="My note" oninput="noteSave(${q.i}, this.value)">${esc(store.notes[q.k] || '')}</textarea>` : ''}</div>`;
+    ${box ? `<textarea class="note" aria-label="My note" rows="2" placeholder="My note" oninput="noteSave('${q.k}', this.value)">${esc(store.notes[q.k] || '')}</textarea>` : ''}</div>`;
 }
 function reveal() { if (round === 'timed') return txReveal(); if (round === 'mock') return mockShow(); fuShown = 0; shown = true; renderQuiz(); }
 function rate(g) {

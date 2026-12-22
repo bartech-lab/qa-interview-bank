@@ -36,7 +36,10 @@ function refresh() {  // re-filter without rebuilding the search box, so typing 
 }
 function renderArticle() {
   setAddress(current !== null && !cardEdit && !Q[current].own ? Q[current].id : '');
-  if (topic === CARDS && cardEdit) { $('reader').innerHTML = cardForm(); $('card-q').focus(); return; }
+  if (topic === CARDS && cardEdit) {  // an open form is drawn once, so a search or another card beside it keeps what is typed
+    if (cardEdit.drawn) return;
+    cardEdit.drawn = true; $('reader').innerHTML = cardForm(); $('card-q').focus(); return;
+  }
   if (current === null) { $('reader').innerHTML = '<div class="article muted">No question matches.</div>'; return; }
   const list = learnList(), q = Q[current], idx = list.indexOf(q), prev = list[idx - 1], next = list[idx + 1];
   $('reader').innerHTML = `<article class="article">${crumbs(q)}<h2 class="q-title">${inline(q.q)}</h2>${given(q)}${leechNote(q, false)}${isPredict(q) ? `<details class="block panel predict-answer"><summary>Show the answer <span class="hint">run it first</span></summary><div class="inner">${answer(q)}</div></details>` : answer(q)}
@@ -48,12 +51,12 @@ function renderArticle() {
       <button class="btn" ${prev ? '' : 'disabled'} onclick="pick(${prev ? prev.i : ''})">← Previous</button>
       <button class="btn primary" ${next ? '' : 'disabled'} onclick="pick(${next ? next.i : ''})">Next →</button>
     </div><p class="muted small right">Tip: the ← and → keys work too</p>
-    <label class="notebox"><span>My note</span><textarea class="note" aria-label="My note" rows="3" placeholder="What to remember, an example from your own work, a link" oninput="noteSave(${q.i}, this.value)">${esc(store.notes[q.k] || '')}</textarea></label>${q.own ? cardTools(q) : ''}</article>`;
+    <label class="notebox"><span>My note</span><textarea class="note" aria-label="My note" rows="3" placeholder="What to remember, an example from your own work, a link" oninput="noteSave('${q.k}', this.value)">${esc(store.notes[q.k] || '')}</textarea></label>${q.own ? cardTools(q) : ''}</article>`;
   $('reader').scrollTop = 0;
 }
 function pick(i) { current = i; renderSide(); renderArticle(); const el = $('side').querySelector('.qlink.on'); if (el) el.scrollIntoView({ block: 'nearest' });
   if (matchMedia('(max-width:860px)').matches) $('reader').scrollIntoView({ block: 'start' }); }  // phones: the list sits above; show the question
 // Marks made while reading count for spaced review like quiz answers; pressing a pressed mark again clears it.
 function toggleMark(m) { const q = Q[current]; update(s => { if (s[m][q.k]) unmark(s, q.k); else grade(s, q.k, m); }); overall(); renderSide(); renderArticle(); }
-function noteSave(i, value) { update(s => { if (value.trim()) s.notes[Q[i].k] = value; else delete s.notes[Q[i].k]; }); }
+function noteSave(id, value) { update(s => { if (value.trim()) s.notes[id] = value; else delete s.notes[id]; }); }
 

@@ -18,7 +18,7 @@ window.addEventListener('storage', e => {
   overall();
   if (view === 'home') renderHome();
   if (view === 'review') renderReview();
-  if (view === 'learn') renderSide();
+  if (view === 'learn') { if (current === null) refresh(); else renderSide(); }
 });
 // Two themes (docs/phase2-spec.md, "Light and dark"): a saved choice, else the system's theme when the page opens.
 const THEME_ICONS = {  // sun, moon

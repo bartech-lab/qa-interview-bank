@@ -229,6 +229,23 @@ test('form: fields, names and ids; Cancel saves nothing; #card-company suggests 
   expect(await rawStore(page)).toBe(before);
 });
 
+test('form: a search, another card in the list or a second "Add a card" beside the open form keeps what is typed', async ({ open }) => {
+  const page = await withCards(open, trio());
+  await openCards(page);
+  await page.locator('#card-add-side').click();
+  await page.locator('#card-q').fill('Half a question');
+  await page.locator('#card-a').fill('Half an answer');
+  await page.locator('#card-company').fill('Acme');
+  await page.locator('#lsearch').pressSequentially('Zeta');
+  await expect(page.locator('#lsearch')).toBeFocused();
+  await expect(page.locator('#lsearch')).toHaveValue('Zeta');
+  await page.locator('#side-list .qlink').filter({ hasText: 'Zeta question?' }).click();
+  await page.locator('#card-add-side').click();
+  await expect(page.locator('#card-q')).toHaveValue('Half a question');
+  await expect(page.locator('#card-a')).toHaveValue('Half an answer');
+  await expect(page.locator('#card-company')).toHaveValue('Acme');
+});
+
 test('save: Learn shows the saved card; stored as { q, a, company, created } with a new id u + 1 to 16 characters of [0-9a-z]', async ({ open }) => {
   const page = await open({ time: NOW });
   await addCardViaForm(page, { q: 'What is flaky?', a: 'A test that passes and fails on the same code.', company: 'Acme' });
@@ -531,6 +548,37 @@ test('FM10 a second tab adds a card: the first tab shows it after the storage ev
   await expect(b.locator('#my-cards .card-company')).toHaveText(['Acme · 1 card', 'Beta · 1 card']);
 });
 
+test('FM10 a card added in a second tab: a note, a mark and a delete in the first tab stay on the card it shows', async ({ bank: a, secondTab: b }) => {
+  await addCardViaForm(a, { q: 'Beta question?', company: 'Beta' });
+  await addCardViaForm(b, { q: 'Acme question?', company: 'Acme' });
+  await expect(a.locator('#side-list')).toContainText('Acme question?');
+  await expect(a.locator('#reader')).toContainText('Beta question?');
+  const cards = (await store(a)).cards as Record<string, { q: string }>;
+  const idOf = (q: string) => Object.keys(cards).find(id => cards[id].q === q)!;
+  await a.getByRole('textbox', { name: 'My note', exact: true }).fill('for Beta');
+  expect((await store(a)).notes).toEqual({ [idOf('Beta question?')]: 'for Beta' });
+  await a.locator('.known-btn').click();
+  expect(Object.keys((await store(a)).known)).toEqual([idOf('Beta question?')]);
+  await a.locator('#card-delete').click();
+  await a.locator('#card-delete-yes').click();
+  await expect(a.locator('#reader')).toContainText('Acme question?');
+  expect(Object.keys((await store(a)).cards)).toEqual([idOf('Acme question?')]);
+});
+
+test('FM10 a second tab deletes the card while the first asks "Delete this card?": the question goes, the next card stays', async ({ bank: a, secondTab: b }) => {
+  await addCardViaForm(a, { q: 'First question?', company: 'Acme' });
+  await addCardViaForm(a, { q: 'Second question?', company: 'Beta' });
+  await pickCard(a, 'First question?');
+  await a.locator('#card-delete').click();
+  await goTo(b, 'learn', 'my-cards');
+  await pickCard(b, 'First question?');
+  await b.locator('#card-delete').click();
+  await b.locator('#card-delete-yes').click();
+  await expect(a.locator('#side-list')).not.toContainText('First question?');
+  await expect(a.locator('#card-delete-ask')).toBeHidden();
+  await expect(a.locator('#reader')).toContainText('Second question?');
+});
+
 test('FM10 a stale tab marking a bank question does not drop the other tab\'s cards', async ({ bank: a, secondTab: b }) => {
   await addCardViaForm(a, { q: 'From tab A?' });
   await goTo(b, 'learn', '01-playwright');
@@ -581,6 +629,21 @@ test('delete a card that is not the company\'s last: short ask, the company note
   expect(s.known?.[A]).toBeUndefined();
   await goTo(page, 'home');
   await expect(page.locator('#my-cards .card-company')).toHaveText(['Acme · 1 card', 'Zeta · 1 card', 'No company · 1 card']);
+});
+
+test('FM11 deleting a card that the search beside it does not list removes only that card', async ({ open }) => {
+  const page = await withCards(open, trio());
+  await openCards(page);
+  await page.locator('#lsearch').fill('Zeta');
+  await page.locator('#card-add-side').click();
+  await page.locator('#card-q').fill('Fresh question?');
+  await page.locator('#card-save').click();
+  await expect(page.locator('#reader')).toContainText('Fresh question?');
+  await page.locator('#card-delete').click();
+  await page.locator('#card-delete-yes').click();
+  await expect(page.locator('#card-delete-ask')).toBeHidden();
+  await expect(page.locator('#reader')).toContainText('Zeta question?');
+  expect(Object.keys((await store(page)).cards).sort()).toEqual([A, B, C, D]);
 });
 
 test('delete the only card: Learn goes home and the empty My cards text is back', async ({ open }) => {
