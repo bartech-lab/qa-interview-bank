@@ -66,7 +66,7 @@ What it produces: three requests that prove the difference, and a cleanup call a
 - PATCH changes only the fields sent and the rest stays as it was {partial | only the field | only field | only what | just the field | unchanged | untouched | stays | stay the same}
 - PUT is idempotent: sending it twice leaves the same state {idempotent by definition | put is idempotent | put idempotent | twice | same state | same result}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between 201 and 202?
 
@@ -168,7 +168,7 @@ What it produces: a create, a read-back and a delete. Header names in `res.heade
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What are the HTTP methods and what does each one do?
 
@@ -273,7 +273,7 @@ What it produces: a passing test that documents the difference. If the second PU
 - All safe methods are idempotent, but not the other way around {other way | vice versa | subset | converse}
 - A client can retry an idempotent request safely when it does not know if the first one arrived {retry | retries | retried | retrying}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between POST and PUT?
 
@@ -313,7 +313,7 @@ The first returns `201` with a `Location`. The second returns `200` or `204` and
 - PUT targets one exact URL and replaces the full resource {replac | full state | whole resource | exact url | known url | overwrit}
 - PUT can create only when the client is allowed to choose the ID {allowed to choose | client choose | client pick | client decide}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Is DELETE idempotent if the second call returns 404?
 
@@ -336,7 +336,7 @@ Topic: api-rest | Standard | id: q0314
 
 **Source:** https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What makes an API RESTful?
 
@@ -414,7 +414,7 @@ What it produces: a call to `/api/bookings?status=paid&page=2`. Playwright build
 - The body carries the data for POST, PUT and PATCH {payload | json | post | put | patch | data sent | data being sent}
 - Test each with its own bad cases: nonexistent ID 404, malformed ID 400, wrong Content-Type 415 {404 | 400 | 415 | 401 | malformed | nonexist | invalid | edge case | negative | not exist | wrong format}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is in an HTTP request and response?
 
@@ -497,7 +497,7 @@ What it produces: one call and two assertions. The allowed codes depend on the A
 
 **Source:** https://www.rfc-editor.org/rfc/rfc9110.html
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between 200, 201, 202 and 204?
 
@@ -704,7 +704,7 @@ What it produces: Playwright does not follow the redirect, so I see the 301 itse
 - 304 Not Modified answers a conditional GET: the cached copy is valid, no body {not modified | conditional | cach | if none match | if modified since}
 - Test with redirects off and assert the Location header {max redirects | redirect chain}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between 500, 502, 503 and 504?
 
@@ -734,7 +734,7 @@ Topic: api-rest | Standard | id: q0324
 - Gateway timeout: waited too long for the service {gateway timeout | timed out | too long}
 - Retry only safe requests, with back off {retries | back off | backoff | idempotent}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Is a 200 response always a success?
 
@@ -854,7 +854,7 @@ What it produces: lower-case header names. `res.headers()` lower-cases every nam
 - Security headers and CORS {strict transport | x content type | security | cors}
 - Headers that must be absent because they leak information {leak | server version | x powered | absent | absence}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does HTTP caching work, and what is the difference between no-cache and no-store?
 
@@ -924,7 +924,7 @@ Topic: api-rest | Standard | id: q0328
 - Concurrency: If-Match gives 412 and prevents lost updates {if match | 412 | lost update | overwrit | concurren}
 - It identifies a version of a resource {version | identifier | hash | fingerprint}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Cookies vs tokens: how do they differ and which do you test?
 
@@ -1006,7 +1006,7 @@ expect(session?.secure).toBe(true);
 - Domain and Path set the scope {domain | scope}
 - Expires or Max-Age set the lifetime, else a session cookie {expir | max age | session cookie | lifetime}
 
-Verified: 2026-12-21, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is CORS and how does it affect testing?
 
@@ -1239,7 +1239,7 @@ What it produces: eleven sequential calls and one 429. It only works when the li
 - For the client or UI, mock a 429 and check it backs off and shows a sensible message {back off | backs off | backoff | sensible message}
 - Use a dedicated token and never hammer a shared or production environment {token | hammer | production}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is a safe way to retry a failed API call?
 
@@ -1430,7 +1430,7 @@ What it produces: one multipart request and one download. I do not set the `Cont
 - Negative cases: wrong type, file over the size limit, empty file, missing field {oversize | too large | size limit | empty | 413 | 415 | wrong type | missing field}
 - Security: a dangerous file name such as ../x {dangerous | traversal | malicious}
 
-Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, Node 26.13.1
 
 ## Testing an endpoint, and UI versus API
 
@@ -1489,7 +1489,7 @@ What it produces: one test per invalid body, so a failure names the exact case. 
 - Reliability: repeat the call (idempotency), concurrent calls, dependency failure {idempoten | concurren | race | parallel | dependency}
 - Start from the spec and the risks, not the list of fields {openapi | open api | specification | risk | acceptance criteria}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you assert a response that has dynamic values like IDs and timestamps?
 
@@ -1535,7 +1535,7 @@ What it produces: an exact match on the full set of fields. If the API adds a fi
 - Use toMatchObject so extra fields do not break the test {tomatchobject | match object | partial | subset | extra field | shape}
 - Do not compare to a saved JSON or hard-coded values; remove dynamic fields before comparing two responses {saved json | hard cod | hardcod | snapshot | golden | remove | strip | exclude | omit}
 
-Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, Node 26.13.1
 
 ### How do you test an API when there is no UI yet?
 
@@ -1565,7 +1565,7 @@ Topic: api-rest | Standard | id: q0341
 - Shifts testing earlier so front end and back end agree on the contract before the UI exists {shift left | earlier | early | contract | front end}
 - Add negative and boundary cases from the rules {negative | boundary | edge | invalid | unhappy | corner case | bad input | error case}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### When do you test through the UI and when through the API?
 
@@ -1615,7 +1615,7 @@ What it produces: one UI action, and three API calls around it. The `request` fi
 - This keeps UI tests short and less flaky {flak | brittle | unstable | shorter}
 - A few end-to-end tests prove the UI and backend work together {end to end | e2e | integrat | work together | full flow}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you troubleshoot a 4xx or 5xx response?
 
@@ -1655,7 +1655,7 @@ What it produces: the status line, all response headers and the body, in one pas
 - Reduce to the smallest failing request in curl so a developer can reproduce it {curl | smallest | minimal | reproduc | one line | reduce}
 - Report the request, response, time and environment {bug report | ticket | environment | timestamp | jira | write the bug}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### The API returns 200 but the UI shows old data. What do you check?
 
@@ -1858,7 +1858,7 @@ What it produces: a fresh logged-in client per test that is disposed afterwards.
 
 **Source:** https://playwright.dev/docs/api/class-apirequest
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Playwright `request` in practice
 
@@ -1962,7 +1962,7 @@ What it produces: a role comparison in one test, with two independent cookie jar
 - newContext creates a new client where I choose baseURL, headers, proxy and storage state, and dispose it myself {base url | extrahttpheaders | proxy | storage state | storagestate | dispose}
 - Use newContext for a different user or service in one test, such as admin and member {different user | two users | multiple user | several user | another user | other user | admin | member | role | different service | different token | different auth | different account | different header}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you mock an API response in a UI test?
 
@@ -2004,7 +2004,7 @@ What it produces: the page loads and receives the 500 for that URL only. Other r
 - Record a HAR file and replay it with routeFromHAR {har file | record | replay}
 - A mock tests the UI reaction, not proof the backend works; keep real API tests for that {proof | prove | real api | real backend | real back end}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you validate a response with a JSON Schema in Playwright?
 
@@ -2060,7 +2060,7 @@ What it produces: a failure message like `data/nights must be integer`. Ajv over
 
 **Source:** https://ajv.js.org/guide/getting-started.html
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## API tools: Postman, Bruno, Swagger and OpenAPI, Charles, curl
 
@@ -2141,7 +2141,7 @@ What it produces: a green or red line per `pm.test`, and an environment variable
 - Chain requests by saving a value to a variable and reusing it in the next request {environment | variable | save | store | extract | bookingid}
 - A pre-request script runs before the request and prepares data such as a timestamp or signature {pre request | prerequest | pre req | timestamp | signature | before the request}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you run Postman tests from the command line and in CI?
 
@@ -2225,7 +2225,7 @@ What it produces: one result per row. A data variable shadows an environment var
 - One request covers many inputs, which suits validation rules {one request | many input | many case | multiple input | multiple case | different input | validation | invalid}
 - Put the expected status in the file so the test is generic {expected status | expectedstatus | expected result | expected outcome}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Postman or Playwright for API tests? When would you use each?
 
@@ -2253,7 +2253,7 @@ Topic: api-tools | Core | id: q0357
 - Same runner and one report as the UI tests, with fixtures and parallel runs {same runner | same framework | same tool | one report | single report | one tool | fixture | parallel}
 - Explore first, then automate the stable checks {explor | stable | prototype | graduat | then automat | then move | then convert}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is Bruno and how does it compare with Postman?
 
@@ -2285,7 +2285,7 @@ What it produces: a pass or fail per `test`, in the app or in the CLI output. Fr
 
 **Source:** https://docs.usebruno.com/bru-cli/overview
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between Swagger and OpenAPI?
 
@@ -2332,7 +2332,7 @@ paths:
 - Swagger is also the tools around it: Swagger UI, Editor and Codegen {tool | editor | codegen | try it out | interactive doc}
 - As a tester I use the spec as the source of truth and for contract tests {source of truth | contract}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use an OpenAPI spec for testing?
 
@@ -2360,7 +2360,7 @@ Topic: api-tools | Standard | id: q0360
 - Compare versions to find breaking changes {breaking change | compar | old and new | backward compatib}
 - Contract tests in CI catch a spec that drifts from the real API {drift | contract | out of date | outdated}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is Charles Proxy and how do you use it?
 
@@ -2448,7 +2448,7 @@ Topic: api-auth | Core | id: q0363
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between a session and a JWT?
 
@@ -2511,7 +2511,7 @@ What it produces: a decoded header and payload. I do not check the signature in 
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc8725
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you test JWT handling on the server?
 
@@ -2575,7 +2575,7 @@ Topic: api-auth | Standard | id: q0367
 
 **Source:** https://oauth.net/2/grant-types/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How does the Authorization Code flow with PKCE work?
 
@@ -2643,7 +2643,7 @@ Topic: api-auth | Standard | id: q0371
 
 **Source:** https://datatracker.ietf.org/doc/html/rfc9700
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you test authorization and role permissions?
 
@@ -2689,7 +2689,7 @@ What it produces: one named test per cell, so a failure shows which role and end
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you test a login flow that uses OAuth or a JWT in an E2E test?
 
@@ -2754,7 +2754,7 @@ Topic: api-contract | Niche | id: q0374
 
 **Source:** https://docs.pact.io/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are consumer-driven contracts and Pact?
 
@@ -2769,7 +2769,7 @@ Topic: api-contract | Niche | id: q0375
 
 **Source:** https://docs.pact.io/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What OpenAPI contract tests have you written?
 
@@ -2795,7 +2795,7 @@ Topic: api-contract | Niche | id: q0377
 
 **Source:** https://docs.pact.io/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is a breaking change in an API and how do you catch it?
 
@@ -2821,7 +2821,7 @@ Topic: api-contract | Niche | id: q0379
 
 **Source:** https://json-schema.org/understanding-json-schema/about
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Integrations and webhooks
 
@@ -3097,7 +3097,7 @@ What it produces: the UI works against my stub, and the test verifies both the U
 - In browser tests, use Playwright page.route or HAR replay for stubs {page route | har replay | har file | routefromhar | playwright}
 - A small local HTTP server or WireMock can act as the service {wiremock | http server | local server}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What are sandboxes and test modes in third-party APIs, and what are their limits?
 
@@ -3198,7 +3198,7 @@ Topic: api-integration | Standard | id: q1058
 - After the switch, nothing is still sent to the old partner and its order history still shows {still sent | history | legacy}
 - Edge cases in the overlap: split orders, stock from each partner, cancellations of old orders {split order | stock | cancel | refund}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## GraphQL
 
@@ -3213,7 +3213,7 @@ Topic: api-graphql | Niche | id: q0389
 
 **Source:** https://www.graphql.org/learn/serving-over-http/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you test a GraphQL API, and why is a 200 not enough?
 
@@ -3263,7 +3263,7 @@ What it produces: a success check and an error check. The error status code depe
 
 **Source:** https://graphql.github.io/graphql-over-http/draft/
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is `operationName`, and why does it matter in tests?
 
@@ -3298,7 +3298,7 @@ Topic: api-graphql | Niche | id: q0392
 
 **Source:** https://graphql.org/learn/schema-design/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### The backend removes a field. How do you catch that before it breaks the frontend?
 
@@ -3313,7 +3313,7 @@ Topic: api-graphql | Niche | id: q0393
 
 **Source:** https://graphql.org/learn/schema-design/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Why can the UI show old data after a GraphQL mutation?
 
@@ -3328,7 +3328,7 @@ Topic: api-graphql | Niche | id: q0394
 
 **Source:** https://www.apollographql.com/docs/react/caching/overview
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you do performance testing on a GraphQL API?
 
@@ -3341,7 +3341,7 @@ Topic: api-graphql | Niche | id: q0395
 
 **Source:** https://www.graphql.org/learn/serving-over-http/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## SOAP and gRPC
 
@@ -3363,7 +3363,7 @@ Topic: api-soap | Niche | id: q0397
 
 **Source:** https://grpc.io/docs/guides/status-codes/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Messaging
 
@@ -3387,7 +3387,7 @@ Topic: messaging | Core | id: q0398
 - Delivery is usually at-least-once, so consumers can see the same message twice {at least once | twice | same message}
 - Queue messages are removed after acknowledgement; Kafka events persist for retention time {acknowledg | retention | re read}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are at-most-once, at-least-once and exactly-once delivery?
 
@@ -3409,7 +3409,7 @@ Topic: messaging | Core | id: q0399
 - Exactly-once is hard; Kafka offers it with transactions {kafka | transaction}
 - Practical answer is an idempotent consumer, tested by sending the same message twice {idempoten | dedup | same result | message id}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you test an asynchronous, message-based flow?
 
@@ -3477,7 +3477,7 @@ Topic: microservices | Niche | id: q0402
 
 **Source:** https://martinfowler.com/articles/microservices.html
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is eventual consistency and how does it affect tests?
 
@@ -3490,7 +3490,7 @@ Topic: microservices | Niche | id: q0403
 
 **Source:** https://microservices.io/patterns/data/saga
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you test across microservices without running them all?
 
