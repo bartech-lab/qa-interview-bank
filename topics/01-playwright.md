@@ -260,13 +260,13 @@ export default defineConfig({
 - *Does a slow `beforeEach` count against the test?* Yes. The test function, fixture setup and `beforeEach` all share the test timeout.
 - *When do you raise a timeout?* Rarely, for a known slow step such as a big import, and only on that test with `test.slow()` or `test.setTimeout()`. Raising it globally hides slowness.
 - *On which levels can you set a timeout?* From widest to narrowest: the config for the whole suite, one project in the config, one file or `describe` group, one test, and one action or assertion. A narrower setting replaces the wider one for the same kind of timeout.
-- *One action needs more time. Where do you set it?* On that action: `click({ timeout: 10_000 })`, or on that assertion: `toHaveText('...', { timeout: 10_000 })`. The test timeout stays as it is.
+- *One action needs more time. Where do you set it?* On that action: `click({ timeout: 10_000 })`, or on that assertion: `toHaveText('...', { timeout: 10_000 })`. The test timeout stays as it is. An action gets more time this way only when the config sets a shorter `actionTimeout`: by default it has no limit.
 - *Three of sixty tests need more time. Where?* On those three. Put them in a `describe` group with `test.describe.configure({ timeout: 90_000 })`, or call `test.slow()` in each.
-- *Why is raising the global timeout to three minutes a problem?* Every test now needs three minutes to report a real hang, so a broken build takes far longer to fail. The 57 tests that were fine lose their limit, so a test that gets slower goes unnoticed. And the reason those three tests are slow is never looked at.
+- *Why is raising the test timeout to three minutes for every test a problem?* Every test now needs three minutes to report a real hang, so a broken build takes far longer to fail. The 57 tests that were fine lose their limit, so a test that gets slower goes unnoticed. And the reason those three tests are slow is never looked at.
 
 | Who needs more time | Where to set it | Code |
 |---|---|---|
-| One action | on the action | `click({ timeout: 10_000 })` |
+| One action, if the config sets a shorter `actionTimeout` | on the action | `click({ timeout: 10_000 })` |
 | One assertion | on the assertion | `toHaveText('Potwierdzono', { timeout: 10_000 })` |
 | One test | in the test | `test.slow()` or `test.setTimeout(90_000)` |
 | A group of tests | in the `describe` | `test.describe.configure({ timeout: 90_000 })` |
@@ -320,7 +320,7 @@ Run on Playwright 1.65.1 with a local page in place of `/booking/summary`: all f
 - Global timeout for the whole run is optional {global timeout | globaltimeout | whole run | entire run | whole suite | entire suite}
 - Raise timeouts narrowly, with test.slow or setTimeout, not globally {test slow | setslow | triple | settimeout | not global | narrow | only that test | only those}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does `expect.poll` do and when do you use it?
 
@@ -419,7 +419,7 @@ await expect(async () => {
 
 **Follow-ups:**
 - *What goes wrong with a click inside `toPass`?* It repeats on every retry, so you can create duplicates or toggle a state back.
-- *So when is it legitimate?* Waiting for an external system such as an email or a queue, where no locator or single value exists. Even then I prefer `expect.poll` on one value.
+- *So when is it legitimate?* Waiting for an external system such as an email or a queue, where no locator or single value exists. If one value is enough, I use `expect.poll`.
 - *Where does `toPass` come from?* From `expect`, not from `page` and not from a locator. The form is `expect(async () => { ... }).toPass(options)`: `expect` receives a function instead of a value, and `toPass` is the matcher. There is no `page.toPass()`.
 - *What exactly does it retry?* The whole function, from its first line, on every attempt. So the block holds only reads and assertions.
 
@@ -435,7 +435,7 @@ test('a booking sent through the queue ends as confirmed', async ({ request }) =
     const read = await request.get(`/bookings/${id}`);
     expect(read.status()).toBe(200);
     expect(await read.json()).toEqual({ id, status: 'confirmed' });
-  }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 120_000 });
+  }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 20_000 });
 });
 ```
 
@@ -453,7 +453,7 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 - Do not use it to turn a flaky UI test green: it can hide a race or a product bug {hide | mask | green | race condition | product bug | real bug | false pass | false positive}
 - For one value use expect.poll, for the UI use a web-first matcher {expect poll | poll | web first | one value | single value}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What are soft assertions and when are they a good idea?
 
@@ -490,7 +490,7 @@ await page.getByRole('link', { name: 'next page', exact: true }).click();
 - Use for many independent checks on one page, such as fields on a summary card {independent | several field | multiple field | summary card | unrelated}
 - Do not use when a later step depends on an earlier one {depend | later step | noise | cascad | next step}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Why can a test be flaky even though Playwright has auto-waiting?
 
@@ -635,7 +635,7 @@ await expect(page.getByRole('row')).toHaveCount(10);
 - waitFor takes a state such as attached or detached, for example a loader that must be gone {attached | detached | loader | spinner | disappear | gone | not in the dom}
 - waitFor is for a precondition, an assertion for what you want to prove {precondition | pre condition | prerequisite | prove}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you wait for a network response triggered by a click without a race?
 
@@ -661,7 +661,7 @@ expect(response.status()).toBe(201);
 **Follow-ups:**
 - *Why not `await` the click first?* Because the response can arrive during the click, before `waitForResponse` is called.
 - *Is a response wait always needed?* No. If a visible effect follows the response, a web-first assertion on it is enough and simpler. I use the response wait when the effect is not visible, or when I want to assert on the status.
-- *`expect(response).toBeOK()`?* Not on the `Response` from `waitForResponse`: `toBeOK` takes only an `APIResponse` from the `request` fixture. Here I assert `expect(response.status()).toBe(201)`, which reports the status in the failure.
+- *`expect(response).toBeOK()`?* Not on the `Response` from `waitForResponse`: `toBeOK` takes only an `APIResponse`, the result of a call like `request.get()` or `page.request.get()`. Here I assert `expect(response.status()).toBe(201)`, which reports the status in the failure.
 
 **Trap:** `await click(); await waitForResponse(...)`. It works on a laptop and fails on CI.
 
@@ -673,7 +673,7 @@ expect(response.status()).toBe(201);
 - Create the promise first, click, then await it, or put both in Promise.all {promise all | promise}
 - Use a predicate on URL and method {predicate | url and method | method and url | http method | endswith}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does `timeout: 0` mean, and how do you check the current state once without waiting?
 
@@ -701,7 +701,7 @@ Topic: pw-waits-assertions | Standard | id: q0013
 - For a single read, call count() and assert on the number with a plain matcher {count | plain matcher | plain expect | single read | one shot read}
 - Only when the value is final, because that read does not retry {retry | retries | retrying | is final | value is final | final value | auto wait | settled | stale}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Why is `networkidle` a bad wait, and what do you wait for instead?
 
@@ -748,7 +748,7 @@ Topic: pw-waits-assertions | Standard | id: q0015
 1. Set retries: `retries: process.env.CI ? 2 : 0`.
 2. In the report, a flaky test shows each attempt, with trace of the retry when `trace: 'on-first-retry'`.
 3. To gate the pipeline on flakiness, pass `--fail-on-flaky-tests` (or `failOnFlakyTests: true` in the config).
-4. Count flaky tests across runs (the list reporter prints them); default JUnit keeps only the final result, so flaky-then-passed tests disappear there. Since 1.59 `includeRetries: true`, or `PLAYWRIGHT_JUNIT_INCLUDE_RETRIES=1` on `merge-reports`, adds a `<flakyFailure>` for each failed attempt.
+4. Count flaky tests across runs (the list reporter prints them); default JUnit keeps only the final result, so flaky-then-passed tests disappear there. Since 1.59 `includeRetries: true`, or `PLAYWRIGHT_JUNIT_INCLUDE_RETRIES=1` on `merge-reports`, adds a `<flakyFailure>` for each attempt that failed an assertion, and a `<flakyError>` for any other failure, such as a click that timed out.
 
 **Follow-ups:**
 - *Why not just retry?* Retries are a policy for infrastructure noise. They hide races and product bugs, and they make suites slower.
@@ -765,7 +765,7 @@ Topic: pw-waits-assertions | Standard | id: q0015
 - --fail-on-flaky-tests makes the run fail on them {fail on flaky | fail the run | gate the pipeline}
 - It is a smell about the test or the product, not a pass {smell | hide | hiding | product bug | race}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Does an assertion on a negated state need anything special, for example "the dialog is closed"?
 
@@ -837,7 +837,7 @@ await test.step('Log in', async () => {
 - It shows up in the HTML report and the trace viewer {html report | trace viewer | trace | which step broke}
 - A custom message is the second argument of expect, used where the locator does not show the intent {second argument | second parameter | custom message | assertion message | intent}
 
-Verified: 2026-12-21, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Section 2: Locators
 
@@ -845,7 +845,7 @@ Verified: 2026-12-21, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-locators | Core | id: q0018
 
-**Say:** The recommended order is `getByRole` first, then `getByText`, `getByLabel`, `getByPlaceholder`, `getByAltText` and `getByTitle`, then `getByTestId`, and CSS or XPath last. Role and text locators describe what a user sees and what assistive technology reads, so they survive markup changes and they fail when the product's accessibility breaks. Test ids are stable but not user-facing. CSS and XPath are tied to the DOM structure and break on a refactor. A good rule is: user-facing first, and I add no new test ids.
+**Say:** The recommended order is `getByRole` first, then `getByText`, `getByLabel`, `getByPlaceholder`, `getByAltText` and `getByTitle`, then `getByTestId`, and CSS or XPath last. Role and text locators describe what a user sees and what assistive technology reads, so they survive markup changes, and role locators also fail when the product's accessibility breaks. Test ids are stable but not user-facing. CSS and XPath are tied to the DOM structure and break on a refactor. A good rule is: user-facing first, and I add no new test ids.
 
 **Full process:**
 1. Interactive element: `getByRole(role, { name })`. Add `exact: true` so a shorter name does not match a longer one.
@@ -875,7 +875,7 @@ await expect(page.getByText('Order placed', { exact: true })).toBeVisible();
 - CSS and XPath are tied to DOM structure and break on refactors {css | xpath | dom structure | refactor}
 - Test ids are stable but not user-facing, so they are a fallback {test id | testid | not user-facing}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How does `getByRole` work, and how do you find the accessible name?
 
@@ -898,8 +898,8 @@ await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveAcce
 
 **Follow-ups:**
 - *Does `getByRole` find hidden elements?* By default it matches only elements in the accessibility tree, so hidden ones are excluded. The `includeHidden` option includes them.
-- *What happens if I rename a button in the product?* Every `getByRole` using the old name matches nothing. Retries cannot fix a locator that matches nothing, so I grep the old name across specs and page objects before merging.
-- *Role locator for a checkbox or its label?* I locate the control itself (`getByRole('checkbox', { name })`), not its label text, because a label locator keeps passing when the control is broken.
+- *What happens if I rename a button in the product?* Every `getByRole` using the old name matches nothing, unless the new name still contains the old one and the locator has no `exact: true`. Retries cannot fix a locator that matches nothing, so I grep the old name across specs and page objects before merging.
+- *Role locator for a checkbox or its label?* I locate the control itself (`getByRole('checkbox', { name })`), not its label text, because a locator for the label text keeps passing when the control is broken.
 
 **Trap:** Forgetting that the name match is a substring by default. A button "Save" and one called "Save and close" both match without `exact: true`.
 
@@ -912,7 +912,7 @@ await expect(page.getByRole('button', { name: 'Send', exact: true })).toHaveAcce
 - Find the name via codegen, the Inspector, or an ariaSnapshot {codegen | inspector | ariaSnapshot | snapshot}
 - Anchored regex handles dynamic names; assert with toHaveAccessibleName {regex | dynamic | toHaveAccessibleName}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is strictness in Playwright locators? What do you do on a "strict mode violation"?
 
