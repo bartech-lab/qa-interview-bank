@@ -199,7 +199,7 @@ function longest<T extends { length: number }>(a: T, b: T): T {
   return a.length >= b.length ? a : b;
 }
 
-longest('abc', 'de');      // string
+longest('abc', 'de');      // 'abc' | 'de'
 longest([1, 2], [1, 2, 3]); // number[]
 // @ts-expect-error number has no length
 longest(1, 2);
@@ -237,7 +237,7 @@ getProp(user, 'nmae');
 - K extends keyof T means K must be a property name of T {keyof | key of | property name | indexed access}
 - A wrong key name becomes a compile error {compile error | typo | misspell}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use generics in Playwright fixtures or typed test helpers?
 
@@ -457,7 +457,7 @@ type Y = Unwrap<string>;          // string
 4. Conditional types distribute over unions: `IsString<string | number>` is `'yes' | 'no'`.
 
 **Follow-ups:**
-- *What is the `never` doing in `: never`?* It marks "this branch cannot happen".
+- *What is the `never` doing in `: never`?* It is the result when `F` is not a function, so `MyReturnType<string>` is `never`, the type with no values.
 - *Why is the built-in `Awaited` more complex than `Unwrap`?* It also handles nested promises and thenables.
 
 **Trap:** claiming conditional types run at runtime. They exist only in the type checker.
@@ -469,7 +469,7 @@ type Y = Unwrap<string>;          // string
 - infer captures a part of a type in the true branch {captur | extract | pull out | grab | get the type}
 - ReturnType and Awaited are built this way; I read them but do not write them {return type | awaited | utilit | built in}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What does `Awaited<T>` do, and where does it show up?
 
@@ -874,7 +874,7 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 - *`type` or `interface` here?* Either. Only `type` can also name a list of allowed values (`'adult' | 'child'`), and only `interface` can be declared twice and merged. For a plain data object the choice is the team's convention.
 - *Why a factory and not one shared constant?* A shared object gets changed by one test and read by another. A factory returns a fresh object each time.
 
-**Trap:** One shared test-data object imported by many tests. It is shared state, and it breaks under parallel runs.
+**Trap:** One shared test-data object imported by many tests. It is shared state: a change in one test leaks into the next test in the same worker, and in parallel runs its fixed email collides.
 
 **Source:** https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype
 
@@ -885,7 +885,7 @@ Run on Playwright 1.65.1 against a local backend that accepts a child age from 0
 - Unique values such as an email are generated in the factory {unique | uuid | random | collision | collid}
 - Keep field types wide, because I need to send invalid values too {wide | broad | loose | invalid | narrow}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should the types of your test data implement business rules, for example a value from 0 to 18?
 
@@ -899,7 +899,7 @@ Topic: ts-core | Standard | id: q0190
 | Valid value 18 | compiles | compiles |
 | Negative value 19 | compile error | compiles, and the test expects 422 |
 | Boundary minus 1 | compile error | compiles, and the test expects 422 |
-| Rule changes to 0 to 17 | the type and every test change | one row changes |
+| Rule changes to 0 to 17 | the type and each test that uses 18 change | two rows change: 18 becomes 17, 19 becomes 18 |
 | Who checks the rule | the compiler, on my own test code | the test, on the product |
 
 The narrow type, and what the compiler says (TypeScript 7.0.2):
@@ -955,13 +955,13 @@ Run on Playwright 1.65.1 against a local backend with that rule: four pass, and 
 - Someone forces the value through with as any, and the type protects nothing {as any | force | bypass}
 - The rule lives in the test data: one row per equivalence class and boundary, each with the expected result {equivalence | row | table | parameteri | data driven}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Enums or a union of string literals?
 
 Topic: ts-core | Standard | id: q0191
 
-**Say:** I prefer a union of string literals, or a const object with `as const`. They are erased at runtime, easy to print in logs and in test names, and work with Node's type stripping. A regular `enum` generates real JavaScript code, and it does not run under Node's type stripping or with `erasableSyntaxOnly`. Numeric enums accept any `number` value that is not a literal, and before TypeScript 5.0 out-of-range literals too. An enum is fine if the codebase already uses them. I follow the codebase.
+**Say:** I prefer a union of string literals, or a const object with `as const`. The union is erased at runtime and the const object is plain JavaScript. Both are easy to print in logs and in test names, and work with Node's type stripping. A regular `enum` generates real JavaScript code, and it does not run under Node's type stripping or with `erasableSyntaxOnly`. Numeric enums accept any `number` value that is not a literal, and before TypeScript 5.0 out-of-range literals too. An enum is fine if the codebase already uses them. I follow the codebase.
 
 **Full process:**
 
@@ -992,11 +992,11 @@ const s: Status = Status.Sent;
 
 **Key points:**
 - Prefer string literals or a const object with as const {as const | const object | const array | iterate}
-- Literals are erased and work with Node's type stripping, unlike enums {eras | strip | erasable | no runtime | nothing at runtime | no javascript}
+- A literal union is erased and works with Node's type stripping, unlike enums {eras | strip | erasable | no runtime | nothing at runtime | no javascript}
 - A regular enum generates real JavaScript code, a runtime footprint {generates code | generates real | real javascript | real code | footprint | emits code | extra code | runtime object | extra javascript}
 - An enum is fine if the codebase already uses them: follow the codebase {codebase | code base | already uses | consisten | convention}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### What does `as const` do?
 
@@ -1219,7 +1219,7 @@ Topic: ts-core | Standard | id: q0196
 **Follow-ups:**
 - *What does `strictNullChecks` change in practice?* `string` no longer accepts `null` or `undefined`. A `Locator | undefined` must be checked before use.
 - *What is `skipLibCheck`?* It skips type-checking all `.d.ts` files, your own included. It speeds up the run and hides errors in libraries you cannot fix, and also in your own declaration files.
-- *`strictPropertyInitialization`?* A class property must be assigned in the constructor, or marked with `!` or `?`.
+- *`strictPropertyInitialization`?* A class property needs a value where it is declared or in the constructor. Otherwise mark it with `!` or `?`.
 
 **Trap:** claiming strict is optional "because tests are not production". Tests that lie about types fail in confusing ways.
 
@@ -1231,7 +1231,7 @@ Topic: ts-core | Standard | id: q0196
 - Since TypeScript 6.0 it is on by default, so a new project gets it {typescript 6 | ts 6 | tsc 6 | new project | on by default}
 - For an old suite, turn it on and fix the errors gradually {gradual | incremental | by folder | ts expect error | count the errors}
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-12-22, TypeScript 7.0.2
 
 ### Walk me through a tsconfig.json for a Playwright or Node test project.
 
@@ -1797,7 +1797,7 @@ const cheap = buildProduct({ price: 1 });
 void admin; void cheap;
 ```
 
-Add variation: random or counter-based values in `defaults` keep tests from sharing one sample.
+Add variation: random or counter-based values make every build different, but `defaults` must then be a function that runs on each call. The object above is created only once.
 
 **Follow-ups:**
 - *Builder pattern vs factory function?* The function above covers most needs. A builder class fits when steps depend on each other (see the builder entry in the OOP section).
@@ -1806,7 +1806,7 @@ Add variation: random or counter-based values in `defaults` keep tests from shar
 
 **Source:** https://www.typescriptlang.org/docs/handbook/2/generics.html
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-12-22, TypeScript 7.0.2
 
 ### What is an indexed access type, `T['key']`?
 
@@ -1875,7 +1875,7 @@ test('shows todos from a mocked API', async ({ page }) => {
 
 1. Register the route before the action that triggers the request, here before `goto`.
 2. `route.fulfill({ json })` sets the body, serialises it and adds a JSON content type.
-3. `satisfies Todo[]` keeps the literal types of the mock while checking it against the interface.
+3. `satisfies Todo[]` checks the mock against the interface, and the mock keeps its own inferred type.
 4. A mock does not prove the real API sends this shape. A contract or API test does.
 
 **Follow-ups:**
@@ -1890,7 +1890,7 @@ test('shows todos from a mocked API', async ({ page }) => {
 - Check the mock object with satisfies {satisf}
 - If the real type changes, the mock stops compiling instead of silently drifting {compil | type error | drift}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What does `typeof` return at runtime in JavaScript, and what is its odd case?
 
@@ -2179,7 +2179,7 @@ console.log(arrow());              // 3: the arrow keeps this from the instance
 - *What does `this` equal at the top of an ES module?* `undefined`. In a CommonJS file it is `module.exports`.
 - *Where does this bite in tests?* Passing `page.goto` or `locator.click` as a bare callback, or a class method used as a handler.
 
-**Trap:** "this is the object the function is defined in". A regular function gets `this` from how it is called. An arrow function takes `this` from the enclosing scope, which is not the object that holds it.
+**Trap:** "this is the object the function is defined in". A regular function gets `this` from how it is called. An arrow function takes `this` from the enclosing scope, which is not always the object that holds it.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
 
@@ -2191,7 +2191,7 @@ console.log(arrow());              // 3: the arrow keeps this from the instance
 - Passing a method as a callback loses this {callback | detach | loses this | lose this}
 - new makes a fresh object that becomes this {fresh object | new object | new keyword | constructor}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Arrow functions vs regular functions: what are the differences?
 
@@ -2829,7 +2829,7 @@ console.log(reply.email === null, reply.phone === undefined);   // true true
 console.log('email' in reply, 'phone' in reply);                // true false
 ```
 
-2. In an API test, check the key and the value, not only the value. `body.phone` is `undefined` both when the key is absent and when a client wrote `undefined` into it, so a plain value check cannot tell the two apart:
+2. In an API test, check the key and the value, not only the value. `body.phone == null` is true both when the key is absent and when its value is `null`, so a loose check cannot tell the two apart:
 
 ```ts
 import { test, expect } from '@playwright/test';
@@ -2857,7 +2857,7 @@ What it produces: the first line prints `undefined object`, which is the `typeof
 - JSON drops a property set to the missing value but keeps the empty one {json | dropped | drops | stringif}
 - In an API response a missing key and an empty key mean different things {missing key | absent | contract | toHaveProperty | key is there}
 
-Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2, Node 26.15.0
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2, Node 26.15.0
 
 ## Async, Promises and the event loop (js-async)
 
@@ -3110,7 +3110,7 @@ Typed result: for a tuple input, TypeScript gives a tuple output, so `a` is `str
 - *Empty array?* It resolves immediately with `[]`.
 - *When not to use it?* When the operations share state or must be ordered, such as creating a record, then updating it.
 
-**Trap:** `Promise.all` on thousands of requests at once. It starts them all. Use a concurrency limit.
+**Trap:** Building thousands of request promises for one `Promise.all`. They all start at once. Use a concurrency limit.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
 
@@ -3119,7 +3119,7 @@ Typed result: for a tuple input, TypeScript gives a tuple output, so `a` is `str
 - Rejects immediately when any promise rejects {reject | at once}
 - Other results are lost; promises cannot be cancelled {cancel | lost | ignored | keep running}
 
-Verified: 2026-11-30, TypeScript 7.0.2
+Verified: 2026-12-22, TypeScript 7.0.2
 
 ### What is the difference between `Promise.all`, `allSettled`, `race` and `any`?
 
@@ -3837,7 +3837,7 @@ Verified: 2026-11-30
 
 Topic: oop-patterns | Core | id: q0250
 
-**Say:** A class has fields, a constructor and methods. `public` is the default, `private` and `protected` limit access in the type system, and `#field` is a real runtime private field in JavaScript. `readonly` allows assignment only in the constructor. A constructor parameter with a modifier declares and assigns a field in one go. `abstract` classes cannot be instantiated and force subclasses to implement some methods. `implements` makes a class promise to match an interface.
+**Say:** A class has fields, a constructor and methods. `public` is the default, `private` and `protected` limit access in the type system, and `#field` is a real runtime private field in JavaScript. `readonly` allows assignment only at the declaration or in the constructor. A constructor parameter with a modifier declares and assigns a field in one go. `abstract` classes cannot be instantiated and force subclasses to implement some methods. `implements` makes a class promise to match an interface.
 
 **Full process:**
 
@@ -3881,13 +3881,13 @@ new ConsoleReporter().report(String(client.calls));
 **Source:** https://www.typescriptlang.org/docs/handbook/2/classes.html
 
 **Key points:**
-- readonly allows assignment only in the constructor {only in the constructor | assigned in the constructor | reassign | cannot be changed | constructor}
+- readonly allows assignment only at the declaration or in the constructor {only in the constructor | assigned in the constructor | reassign | cannot be changed | constructor}
 - private and protected limit access in the type system; #field is a real runtime private {public | private | protected | runtime private | compile time | compiler}
 - Abstract classes cannot be instantiated and force subclasses to implement methods {instantiat | subclass | must implement | force}
 - implements makes a class promise to match an interface {interface | contract | promise to match}
 - A constructor parameter with a modifier declares and assigns a field in one go {parameter propert | declares and assigns | declare and assign | one go | shorthand}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### Composition vs inheritance: which do you prefer in test code?
 
@@ -3995,7 +3995,7 @@ console.log(buildUser());                    // { id: 1, email: 'user1@example.t
 console.log(buildUser({ role: 'admin' }));   // { id: 2, ... role: 'admin' }
 ```
 
-The counter makes each call return different data, which avoids tests sharing one sample.
+The counter makes each call in one worker return different data. Each Playwright worker starts again at 1, so for parallel tests add a UUID to values that must be unique.
 
 **Follow-ups:**
 - *Factory vs fixture?* A fixture sets up and tears down an environment. A factory only builds objects.
@@ -4009,7 +4009,7 @@ The counter makes each call return different data, which avoids tests sharing on
 - In tests it builds users with sensible, varied defaults and overrides only what matters {overrid | build user | sensible | valid user | valid object | varied | random | unique | faker | fake data | mock data | dummy data | sample data | seed data}
 - It hides which concrete class is created, such as an API client or page object per environment {concrete | api client | page object | environment | implementation | subclass | polymorph | which class | which type | which object | which implementation | different class | different implementation | right class | right implementation | hides which | hide which}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### What is the Builder pattern, and how is it different from a factory?
 
@@ -4411,7 +4411,7 @@ Verified: 2026-11-30, TypeScript 7.0.2, Vitest 5.1.2
 
 Topic: unit-frameworks | Niche | id: q0265
 
-**Say:** Unit tests cover logic with many cases: calculations, parsing, formatting, state transitions. They are fast, isolated, and run on every commit. E2E tests cover a user flow across the UI, API and database, a few high-value paths. Before adding an E2E test I check whether a unit or API test already covers the same behaviour, because a duplicate E2E only adds flake and CI time. The exception is something only a real browser shows, such as focus, layout or a time zone and DST behaviour.
+**Say:** Unit tests cover logic with many cases: calculations, parsing, formatting, state transitions. They are fast, isolated, and run on every commit. E2E tests cover a user flow across the UI, API and database, a few high-value paths. Before adding an E2E test I check whether a unit or API test already covers the same behaviour, because a duplicate E2E only adds flake and CI time. The exception is something only a real browser shows, such as focus or layout.
 
 **Follow-ups:**
 - *Test pyramid?* Many unit tests, fewer API or integration tests, few E2E.
@@ -4419,7 +4419,7 @@ Topic: unit-frameworks | Niche | id: q0265
 
 **Source:** https://playwright.dev/docs/best-practices
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you know unit tests are good? What is mutation testing?
 
@@ -5181,7 +5181,7 @@ Verified: 2026-11-30
 
 Topic: java-dotnet | Core | id: q0286
 
-**Say:** The structure is the same: a test is a method marked with an annotation or attribute (`@Test` in JUnit 5 and 6, `[Test]` in NUnit, `[Fact]` in xUnit), setup and teardown have their own annotations, and assertions come from a library. Dependency injection and parameterised tests exist in all of them. The difference from TypeScript is the heavier build and types, and no `async` event loop, because Java and C# use threads (and `async/await` with `Task` in C#). I would map concepts one to one: fixtures to setup methods or constructor injection, `test.each` to parameterised tests.
+**Say:** The structure is the same: a test is a method marked with an annotation or attribute (`@Test` in JUnit 5 and 6, `[Test]` in NUnit, `[Fact]` in xUnit), setup and teardown have their own annotations (xUnit uses the constructor and `Dispose`), and assertions come from a library. Parameterised tests exist in all of them. JUnit and xUnit also have dependency injection, but NUnit has none built in. The difference from TypeScript is the heavier build and types, and no `async` event loop, because Java and C# use threads (and `async/await` with `Task` in C#). I would map concepts one to one: fixtures to setup methods or constructor injection, `test.each` to parameterised tests.
 
 **Follow-ups:**
 - *What carries over directly?* Page objects, test data builders, flaky-test analysis, CI design, API contract thinking.
@@ -5190,12 +5190,12 @@ Topic: java-dotnet | Core | id: q0286
 
 **Key points:**
 - The test frameworks share one structure: a test is a method marked with an annotation or attribute {annotation | attribute}
-- Setup and teardown get their own annotations, and assertions come from a library {setup | set up | teardown | tear down | assert}
-- Dependency injection and parameterised tests exist in these frameworks too {injection | parameteris | parameteriz}
+- Setup and teardown get their own annotations (xUnit uses the constructor and Dispose), and assertions come from a library {setup | set up | teardown | tear down | assert}
+- Parameterised tests exist in these frameworks too, and dependency injection in JUnit and xUnit {injection | parameteris | parameteriz}
 - Java and C# use threads rather than an event loop, with async/await in C# {thread | async await | event loop}
 - Fixtures map to setup methods or constructor injection, and test.each maps to parameterised tests {constructor | test each}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Which language would you choose for a new test suite, and why?
 
@@ -5696,10 +5696,10 @@ Output: `[ [ 1, 2 ], [ 3, 4 ], [ 5 ] ]`, then `[]`.
 
 **Key points:**
 - Loop in steps of size and take a slice {slice | step | increment | stride}
-- Guard against a size below 1 or a non-integer, or it loops forever {infinite | forever | guard | validat | rangeerror | throw | integer | zero | positive}
+- Guard against a size below 1 or a non-integer: 0 loops forever, 1.5 gives wrong groups {infinite | forever | guard | validat | rangeerror | throw | integer | zero | positive}
 - An empty array gives an empty result {empty array | empty list | empty input | empty result | empty arrays}
 
-Verified: 2026-11-30, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, TypeScript 7.0.2, Node 26.13.1
 
 ### Task 15: Write `flatten` for arbitrarily nested arrays (and name the built-in).
 

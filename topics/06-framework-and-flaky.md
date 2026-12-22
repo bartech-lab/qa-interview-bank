@@ -347,7 +347,7 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: fw-architecture | Standard | id: q0624
 
-**Say:** CI has three jobs of work: run the tests sharded, keep the evidence of failures, and give one report to people. Each shard writes a blob report. A final job merges the blobs into one HTML report and uploads it, even when some shards failed. Traces and screenshots are kept only for failures, so storage stays small. I also keep the raw logs, because artifacts expire and merged reports lose the history of what happened inside a run.
+**Say:** CI has three jobs of work: run the tests sharded, keep the evidence of failures, and give one report to people. Each shard writes a blob report. A final job merges the blobs into one HTML report and uploads it, even when some shards failed. Traces and screenshots are kept only for failures, so storage stays small. I also keep the raw logs, because artifacts expire and the merged report has no output from outside the tests, such as global setup or the app server.
 
 **Full process:**
 1. Config: `reporter: process.env.CI ? 'blob' : 'html'`.
@@ -367,7 +367,7 @@ Topic: fw-architecture | Standard | id: q0624
 
 **Source:** https://playwright.dev/docs/test-sharding
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How do you keep test scripts maintainable and scalable?
 
@@ -598,7 +598,7 @@ Topic: fw-pom | Core | id: q0631
 4. Branching: a page method that does `if (await x.isVisible())` races rendering, because `isVisible()` does not wait. Decide the branch from known state, or assert with a web-first assertion.
 5. Locator strings: expose `Locator` fields, not selector strings.
 6. Deep inheritance: use composition. A page object takes a component in its constructor.
-7. State: a page object must not keep test data in fields that tests change, because parallel tests would share it. Create one per test through a fixture.
+7. State: a page object must not keep test data in fields that tests change, because the next test in the same worker sees it when both use one object. Create one per test through a fixture.
 
 **Follow-ups:**
 - *Is `nth()` in a page object an anti-pattern?* It is a smell: it says the locator has no meaningful relationship. Scope from a stable parent instead, with `filter({ has, hasText })`.
@@ -616,7 +616,7 @@ Topic: fw-pom | Core | id: q0631
 - Deep inheritance from a BasePage instead of composition {inherit | base page | composition | hierarch | extends}
 - Raw CSS or XPath selector strings exposed publicly {xpath | css | selector string}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Why does the Page Object Model fail at scale, and what do you do instead?
 
@@ -734,7 +734,7 @@ test('favourites page: the same search form shows the empty message', async ({ f
 });
 ```
 
-Each class has three parts: the fields (locators and components), the constructor that fills them, and the methods that act. Run on Playwright 1.65.1 with two local pages in place of `/oferty` and `/ulubione`: both tests pass, and both fail when the button name inside `SearchForm` is changed, which shows the one component serves both pages.
+Each class has fields (locators and components) and a constructor that fills them. `SearchForm` also has a method that acts. Run on Playwright 1.65.1 with two local pages in place of `/oferty` and `/ulubione`: both tests pass, and both fail when the button name inside `SearchForm` is changed, which shows the one component serves both pages.
 
 **Trap:** Throwing POM away completely. Then the same locator appears in 30 files.
 
@@ -747,7 +747,7 @@ Each class has three parts: the fields (locators and components), the constructo
 - Make the product accessible so role and name locators are short and stable {accessib | role | aria | user facing}
 - Use plain functions or inline steps for one-offs {plain function | inline | one off | helper}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Should assertions be inside page objects?
 
@@ -853,7 +853,7 @@ for (const { name, email, error } of cases) {
   });
 }
 ```
-1. Each case becomes its own test, so retries, traces and parallelism work per case.
+1. Each case becomes its own test, so retries and traces work per case. With `fullyParallel` the cases also run in parallel.
 2. Keep the data next to the test when it is short. Move to `data/` when many tests share it.
 3. Do not read Excel at runtime unless the business owns the sheet. Typed data gets compile checks.
 
@@ -871,7 +871,7 @@ for (const { name, email, error } of cases) {
 - Keep cases varied: locales, lengths, special characters {varied | locale | special char}
 - Each case is its own test, not a loop inside one test {own test | separate test | stops the rest | first failing}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Test data and environments
 
@@ -2087,7 +2087,7 @@ Verified: 2026-11-30
 
 Topic: fw-automation | Standard | id: q0671
 
-**Say:** Tests that locate by test id, XPath or copy break whenever markup changes, and they say nothing about users. So make the product expose what a user, and assistive technology, perceives: roles, accessible names, landmarks and keyboard support. Then the tests locate by `getByRole` with the name. A missing name becomes a test failure, and a real accessibility bug. It fixes flakiness at the source and improves the product in one move.
+**Say:** Tests that locate by XPath break when the markup changes, and tests that locate by copy break when the text changes. Test ids are stable, but they say nothing about users. So make the product expose what a user, and assistive technology, perceives: roles, accessible names, landmarks and keyboard support. Then the tests locate by `getByRole` with the name. A missing name becomes a test failure, and a real accessibility bug. It fixes flakiness at the source and improves the product in one move.
 
 **Full process:**
 1. Find the gaps: elements with no accessible name, wrong roles, no landmarks. Check against WCAG criteria, for example 1.3.1 (info and relationships), 2.1.1 (keyboard) and 4.1.2 (name, role, value).
@@ -2103,7 +2103,7 @@ Topic: fw-automation | Standard | id: q0671
 **Follow-ups:**
 - *Why `exact: true`?* Without it, `name: 'Save'` also matches 'Save as draft'. Exact makes the contract precise.
 - *Test ids?* A fallback for elements with no user-facing locator, and I do not add new ones.
-- *Do the tests find accessibility bugs?* Yes: a wrapper with `role="button"` around a real control makes two tab stops; this shows up when you try to locate by role.
+- *Do the tests find accessibility bugs?* Yes: a wrapper with `role="button"` and `tabindex="0"` around a real control makes two tab stops; this shows up when you try to locate by role.
 
 **Trap:** Doing it as a test id sprint. It moves the problem, and tells you nothing about users.
 
@@ -2111,12 +2111,12 @@ Topic: fw-automation | Standard | id: q0671
 
 **Key points:**
 - Locate by role and accessible name {getbyrole | by role | accessible name | aria}
-- Test ids, XPath and copy are brittle when markup changes {test id | testid | xpath | brittle | markup}
+- XPath breaks when the markup changes, copy when the text changes, and test ids say nothing about users {test id | testid | xpath | brittle | markup}
 - A missing name becomes a failing test and a real a11y bug {a11y | wcag | missing name | screen reader | assistive}
 - Fixes flakiness at the source {flak | at the source | source of}
 - The product exposes landmarks and keyboard support {landmark | keyboard | tab stop}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Tell me about migrating an E2E suite to a product redesign.
 
@@ -2130,7 +2130,7 @@ Topic: fw-automation | Standard | id: q0672
 3. Migrate suites lane by lane, run each lane repeated before moving on.
 4. Guard regression: tests for the reverted bug first.
 5. Add new coverage for new screens.
-6. Remove old-design branches when the old design is gone, with the compiler listing the dead code.
+6. Remove old-design branches when the old design is gone: delete the old option, and the compiler lists the code that still uses it.
 
 **Follow-ups:**
 - *Why not a flag per test?* Per-test toggles drift, and a test can pass on the old design while customers see the new one.
@@ -2140,7 +2140,7 @@ Topic: fw-automation | Standard | id: q0672
 
 **Source:** https://playwright.dev/docs/test-configuration
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use AI in test automation, and how do you stay in control?
 
@@ -2401,7 +2401,7 @@ Topic: tools-other-e2e | Standard | id: q0681
 
 **Full process:**
 1. iframe (Selenium): `driver.switchTo().frame(...)`, work, then `driver.switchTo().defaultContent()`. Playwright: `page.frameLocator('...').getByRole('button', { name: 'Pay', exact: true })`.
-2. Download (Playwright): `const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);` Start the wait in the same `Promise.all` as the click, otherwise the event can be missed.
+2. Download (Playwright): `const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);` Start the wait before the click, as here, otherwise the event can be missed.
 3. Dropdown (Playwright): `await page.getByLabel('Country', { exact: true }).selectOption('Poland');`.
 4. Hidden elements: a user cannot use them; I would ask why the test needs them.
 
@@ -2420,7 +2420,7 @@ Topic: tools-other-e2e | Standard | id: q0681
 - Check the current docs and say honestly if you have not done it {docs | documentation | honest | say so}
 - Do not use a JavaScript click or executeScript around hidden elements {execute script | javascript click | js click | hidden element}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ## Migrating between tools
 

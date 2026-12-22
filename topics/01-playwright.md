@@ -34,7 +34,7 @@ test('web-first versus one-shot', async ({ page }) => {
 Other web-first matchers: `toHaveText`, `toContainText`, `toHaveURL`, `toHaveTitle`, `toBeEnabled`, `toHaveCount`, `toHaveValue`, `toBeChecked`.
 
 **Follow-ups:**
-- *Is `expect(x).toBe(y)` web-first?* No. It is a generic matcher: it checks once and does not retry. Only the web-specific async matchers on a locator, page, or response retry.
+- *Is `expect(x).toBe(y)` web-first?* No. It is a generic matcher: it checks once and does not retry. Only the web-specific async matchers on a locator or page retry.
 - *What if I need retries for something that is not a locator?* Use `expect.poll` for a value you can read in a function, for example an API status. `expect().toPass()` exists for blocks of code, but I avoid it in my own suites.
 - *Can the timeout be changed?* Yes: `expect: { timeout: 10_000 }` in the config, or `{ timeout }` on one assertion, or `expect.configure({ timeout })` for a custom instance.
 
@@ -48,7 +48,7 @@ Other web-first matchers: `toHaveText`, `toContainText`, `toHaveURL`, `toHaveTit
 - A one-time check can run too early on an async page and make the test flaky {flak | too early | async | asynchron | one time | check once}
 - Use await expect(locator).toBeVisible, not a boolean you read once with isVisible {tobevisible | isvisible | boolean | already read | plain value}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is auto-waiting, and what exactly does Playwright check before a click?
 
@@ -107,14 +107,14 @@ expect(await page.getByRole('listitem').count()).toBe(3);
 
 **Follow-ups:**
 - *Why is the second line worse?* `count()` returns the number at that instant, so if the list is still rendering, it fails and a retry of the whole test is the only fix.
-- *Is `await` required?* Yes for the async matchers. A missing `await` makes the test pass before the assertion runs, and there is an ESLint rule (`@typescript-eslint/no-floating-promises`) that catches it.
+- *Is `await` required?* Yes for the async matchers. Without it the test does not wait for the check: when the test function ends first, it fails with "Test ended", even if the text is right. The ESLint rule `@typescript-eslint/no-floating-promises` catches it.
 - *Does `expect(locator).not.toBeVisible()` retry?* Yes, a negated web-first matcher retries until the negation holds.
 
 - *A page object method reads the text from a locator and returns it, and you assert on that value. Does it retry?* No. `textContent()` reads the text once and returns a string. `expect(string).toBe(...)` compares that one string once. The retry lives in the matcher, and the matcher can only re-read something it can ask again: a locator. So the page object should return the locator, and the test should use `toHaveText`. When a method must return a value, `expect.poll` calls the method again until the matcher passes.
 
 | | Auto-retrying | Non-retrying |
 |---|---|---|
-| Works on | a locator (or the page, or a response) | a value already read: string, number, object |
+| Works on | a locator (or the page) | a value already read: string, number, object |
 | Example | `await expect(locator).toHaveText('Majorka, 7 nocy')` | `expect(await locator.textContent()).toBe('Majorka, 7 nocy')` |
 | How many reads | again and again until it matches or 5 s pass | one |
 | `await` | needed | not needed on the matcher |
@@ -170,7 +170,7 @@ test('a method that returns a value can still be retried with expect.poll', asyn
 
 Run on Playwright 1.65.1 as written: the first test fails, the other two pass.
 
-**Trap:** Thinking every `expect` in Playwright retries. Only the matchers on locators, pages and responses retry. `expect(value).toBe(...)` is the plain Jest-style matcher.
+**Trap:** Thinking every `expect` in Playwright retries. Only the matchers on locators and pages retry. `expect(value).toBe(...)` is the plain Jest-style matcher.
 
 **Source:** https://playwright.dev/docs/test-assertions
 
@@ -178,7 +178,7 @@ Run on Playwright 1.65.1 as written: the first test fails, the other two pass.
 - Web-specific matchers like toHaveText and toBeVisible re-check the locator until they pass {tohave | tobevisible | tobeenabled | web first | locator | re read | keeps check}
 - Generic matchers like toEqual and toBeTruthy check a value only once {toequal | tobetruthy | generic | check once | only once | one time | jest}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Why should you not use `waitForTimeout`, and what do you use instead?
 
@@ -363,6 +363,7 @@ test('record shows up in the API after saving', async ({ page, request }) => {
 import { test, expect } from '@playwright/test';
 
 test('a booking sent through the queue is readable within 2 minutes', async ({ request }) => {
+  test.setTimeout(150_000);                    // longer than the poll: the default 30 s would stop it
   const created = await request.post('/bookings', { data: { offer: 'Majorka' } });
   expect(created.status()).toBe(202);          // accepted, not yet written
   const { id } = await created.json();
@@ -396,7 +397,7 @@ Run on Playwright 1.65.1 against a backend that writes the booking 3 seconds aft
 - You give it an async function that returns a value and chain a normal matcher {function | matcher | callback}
 - Tune the timeout and intervals for a slow backend {timeout | interval}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is `expect().toPass()` and why would you avoid it?
 
@@ -495,7 +496,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-waits-assertions | Standard | id: q0009
 
-**Say:** Auto-waiting covers one element for one action. It does not cover everything around it. A missing `await` makes the test run ahead. A one-shot check such as `isVisible()` or `count()` reads state at one instant. A request that starts after the click can finish after my assertion. A locator that matches two elements, or an overlay in an exit animation, makes an action hit the wrong thing. Shared test data between parallel tests is a common cause too. So I classify the failure from the trace first: race, ambiguity, overlay, environment, or product bug.
+**Say:** Auto-waiting covers one element for one action. It does not cover everything around it. A missing `await` makes the test run ahead. A one-shot check such as `isVisible()` or `count()` reads state at one instant. A request that starts after the click can finish after my assertion. A locator that matches two elements makes the action throw, and an overlay in an exit animation can block the click until it times out. Shared test data between parallel tests is a common cause too. So I classify the failure from the trace first: race, ambiguity, overlay, environment, or product bug.
 
 **Full process:**
 1. Reproduce with tracing and one worker: `npx playwright test file.spec.ts --trace on -j 1 --repeat-each=20`.
@@ -517,11 +518,11 @@ Topic: pw-waits-assertions | Standard | id: q0009
 - A missing await makes the test run ahead {missing await | missed await | miss await | forgot to await | forgot await | forget to await | forgotten to await | without await | no await | not await | unawaited | floating promise}
 - A one-shot check such as isVisible() or count() reads state at one instant {isvisible | is visible | one shot | instant | count}
 - A request that starts after the click can finish after the assertion {request | response | race}
-- A locator matching two elements or an overlay in an animation hits the wrong thing {ambigu | two element | more than one | multiple element | strict mode | overlay | animation | intercept}
+- A locator matching two elements throws, and an overlay in an animation blocks the click {ambigu | two element | more than one | multiple element | strict mode | overlay | animation | intercept}
 - Shared test data between parallel tests {share | parallel | account}
 - Classify the failure from the trace first {trace | classif}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is poor hydration, and how does it make a test flaky?
 
@@ -531,7 +532,7 @@ Topic: pw-waits-assertions | Standard | id: q1061
 
 **Full process:**
 1. Recognise the symptom: the trace shows the click succeeded, but no request followed and the page did not change.
-2. Reproduce by hand: Chrome DevTools, Network, "Slow 3G", reload, click as soon as the button appears. The click is ignored or typed text is reset.
+2. Reproduce by hand: Chrome DevTools, Network, "3G", reload, click as soon as the button appears. The click is ignored or typed text is reset.
 3. Report it as a product bug with that reproduction.
 4. Suggest the fix to developers: render the control `disabled` until the page is hydrated, or make the form work without JavaScript.
 5. Until it is fixed, wait in the test for an explicit signal the app sets after hydration, and record the workaround in the bug.
@@ -562,13 +563,13 @@ await expect(page.locator('body')).toHaveAttribute('data-hydrated', 'true');
 - The fix is in the app: keep controls disabled until the page is ready {disabled | disable | disabling | without javascript | no js}
 - Do not hide it with a sleep or a retried click {sleep | waitfortimeout | wait for timeout | topass | hide | hides | hiding | retry the click | retry click | retrying the click | retrying click | retried click}
 
-Verified: 2026-12-03, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between `toHaveText` and `toContainText`, and what does `toHaveText` normalize?
 
 Topic: pw-waits-assertions | Standard | id: q0010
 
-**Say:** `toHaveText` matches the full text of the element, so use it when the whole message is the contract. `toContainText` matches a part, so use it when extra or dynamic text is expected. A string is compared after whitespace is normalized, and a string match is case sensitive unless I pass a regular expression with `i`. Because of the normalization, `toHaveText` cannot see a whitespace or line-break bug, so for that I compare `textContent` exactly.
+**Say:** `toHaveText` matches the full text of the element, so use it when the whole message is the contract. `toContainText` matches a part, so use it when extra or dynamic text is expected. A string is compared after whitespace is normalized, and a string match is case sensitive unless I pass `{ ignoreCase: true }` or a regular expression with `i`. Because of the normalization, `toHaveText` cannot see a whitespace or line-break bug, so for that I compare `textContent` exactly.
 
 **Full process:**
 1. Whole message is fixed: `toHaveText('Saved')`.
@@ -595,10 +596,10 @@ await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveVa
 **Key points:**
 - toHaveText matches the full text, toContainText only a part {full text | whole | entire | partial | substring | part of the text}
 - A string is compared after whitespace is normalized {white space | normalis | collaps | trim | line break}
-- A string match is case sensitive unless a regular expression has the i flag {case sensitiv | case insensitiv | ignore case | uppercase | upper case}
+- A string match is case sensitive unless ignoreCase is true or a regular expression has the i flag {case sensitiv | case insensitiv | ignore case | uppercase | upper case}
 - To see a whitespace bug, compare textContent exactly {text content | inner text | raw text}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### When is an explicit wait the right tool? What is `locator.waitFor`?
 
@@ -706,7 +707,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: pw-waits-assertions | Standard | id: q0014
 
-**Say:** `networkidle` means no network connections for at least 500 ms. Modern apps poll, stream, send analytics, or hold a WebSocket, so the state can arrive late or never. Even when it arrives, it says nothing about the element I need to use. The Playwright docs discourage it for testing. I wait for the narrowest observable fact: the URL, a heading, a row, a response. If a tracker is the only thing keeping the page busy, waiting on the element removes the problem.
+**Say:** `networkidle` means no network connections for at least 500 ms. Modern apps poll, stream, or send analytics, so the state can arrive late or never. Even when it arrives, it says nothing about the element I need to use. The Playwright docs discourage it for testing. I wait for the narrowest observable fact: the URL, a heading, a row, a response. If a tracker is the only thing keeping the page busy, waiting on the element removes the problem.
 
 **Full process:**
 1. After `goto`, wait for the page's main landmark or heading with an assertion.
@@ -731,11 +732,11 @@ await expect(page.getByRole('row')).toHaveCount(11);
 
 **Key points:**
 - Idle means no network connections for 500 ms {500 ms | half a second | half second | no connection | no network connection}
-- Polling, streaming, analytics or a WebSocket keep the network busy, so it can arrive late or never {poll | websocket | web socket | analytic | tracker | stream | never arriv}
+- Polling, streaming or analytics keep the network busy, so it can arrive late or never {poll | websocket | web socket | analytic | tracker | stream | never arriv}
 - Instead assert on the narrowest observable fact, such as a heading, row or landmark {heading | landmark | row | visible | tobevisible | assert}
 - After navigating, check the URL {waitforurl | wait for url | tohaveurl | to have url | url}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is the difference between a failing and a flaky test in the Playwright report?
 
@@ -789,7 +790,7 @@ await expect(dialog).toBeHidden();
 **Follow-ups:**
 - *`toBeHidden` or `not.toBeVisible`?* Equivalent in effect. `toBeHidden` also passes when the element is not in the DOM.
 - *`toBeInViewport` versus `toBeVisible`?* `toBeVisible` checks the box and visibility, `toBeInViewport` checks intersection with the viewport. I assert visible first, so a missing element and an off-screen element fail differently.
-- *Do these two pass for clipped content?* `toBeVisible` passes for content clipped by a too-short container, because its box is not empty. `toBeInViewport` fails for it, because the clipped part does not intersect the viewport. To see the clipping itself, I compare the bounding box with the container.
+- *Do these two pass for clipped content?* `toBeVisible` passes for content clipped by a too-short container, because its box is not empty. `toBeInViewport` fails only when the whole element is clipped, because by default any visible part is enough. To see the clipping itself, I compare the bounding box with the container.
 
 **Trap:** A single `toBeHidden()` after an action that may have done nothing.
 
@@ -801,7 +802,7 @@ await expect(dialog).toBeHidden();
 - After the close action, assert it is hidden {hidden | tobehidden | not attached | tobeattached}
 - The pair gives two different failure messages, which speeds diagnosis; it is not duplication {failure message | error message | diagnos | pair | not duplication | different message}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do `test.step` and a custom `expect` message help reporting?
 
@@ -1127,7 +1128,7 @@ Topic: pw-locators | Standard | id: q0026
 **Full process:**
 1. Create the locator once: `const row = page.getByRole('row', { name: /Invoice 1042/ });` Nothing is queried yet.
 2. At each `click()` or `expect(row)...`, Playwright queries the page, checks actionability, and acts.
-3. A handle from `page.$()` or `locator.elementHandle()` is bound to one node, so after a re-render it points at nothing.
+3. A handle from `page.$()` or `locator.elementHandle()` is bound to one node, so after a re-render it can still point at the old, detached element.
 4. In page objects, store `Locator` objects, never handles.
 
 ```ts
@@ -1151,7 +1152,7 @@ await expect(status).toHaveText('Saved');    // query 2, fresh node
 - After a re-render the handle goes stale or detached {stale | detach | rerender | re render | render | replaced | outdated}
 - The docs recommend locators and discourage handles {recommend | discourage | page object | survive | prefer}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How do you assert on a list or a table with locators?
 
@@ -1225,7 +1226,7 @@ Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 Topic: pw-general | Core | id: q0029
 
-**Say:** A test script talks to a Playwright server process through a JSON-based channel, and that server talks to each browser with that browser's own protocol. For Chromium it is the Chrome DevTools Protocol, over a pipe. Firefox and WebKit are builds that Playwright patches and ships with its own version, with protocol extensions added, so Playwright does not work with branded Firefox or Safari. Because the browser is controlled out of process through a protocol, not through code injected into the page, tests can handle several tabs, origins and contexts. Tests in the runner run in separate worker processes, each with its own browser.
+**Say:** A test script sends messages to the Playwright driver. In Node.js the driver runs in the same process as the script, and in Python, Java and .NET it is a separate process. The driver talks to each browser with that browser's own protocol. For Chromium it is the Chrome DevTools Protocol, over a pipe. Firefox and WebKit are builds that Playwright patches and ships with its own version, with protocol extensions added, so Playwright does not work with branded Firefox or Safari. Because the browser is controlled out of process through a protocol, not through code injected into the page, tests can handle several tabs, origins and contexts. Tests in the runner run in separate worker processes, each with its own browser.
 
 **Full process:**
 1. Your test code uses the client API (`page.click`, `locator`), and each call becomes a message to the Playwright driver.
@@ -1244,13 +1245,13 @@ Topic: pw-general | Core | id: q0029
 **Source:** https://playwright.dev/docs/api/class-browsertype
 
 **Key points:**
-- A test script talks to a Playwright driver through a JSON channel {json | driver}
+- A test script sends messages to the Playwright driver, which in Node.js runs in the same process {json | driver}
 - Chromium is controlled via the Chrome DevTools Protocol over a pipe {chrome devtools | cdp}
 - Firefox and WebKit are Playwright-patched builds, not branded browsers {patched}
 - Out-of-process control lets tests handle several tabs and contexts {out of process | out-of-process | several tabs}
 - Each Playwright release pins its own browser builds {pinned | pins | playwright install | browser builds}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is a browser context, and why does it matter for tests?
 
@@ -1347,7 +1348,7 @@ Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
 
 Topic: tools-other-e2e | Core | id: q0032
 
-**Say:** Cypress runs the test code inside the browser, in JavaScript only, and its own docs list the trade-offs: it controls one browser at a time, each test is bound to one superdomain (with `cy.origin` for cross-origin), and iframe support is limited. Playwright controls the browser from outside through a protocol, so multiple tabs, contexts and origins in one test are normal, it supports WebKit, and the runner is multi-process. It would be reasonable to pick Cypress if a team already has a Cypress suite and good reasons to keep it. If you have used Cypress in depth, name the suite; if you know it only from the docs, say so.
+**Say:** Cypress runs the test code inside the browser, in JavaScript only, and its own docs list the trade-offs: it controls one browser at a time, each test is bound to one origin (with `cy.origin` for cross-origin), and iframe support is limited. Playwright controls the browser from outside through a protocol, so multiple tabs, contexts and origins in one test are normal, it supports WebKit, and the runner is multi-process. It would be reasonable to pick Cypress if a team already has a Cypress suite and good reasons to keep it. If you have used Cypress in depth, name the suite; if you know it only from the docs, say so.
 
 **Full process:** For a comparison answer, hold five points and say them in this order:
 1. Where the test code runs: in the browser (Cypress), outside through a protocol (Playwright).
@@ -1372,7 +1373,7 @@ Topic: tools-other-e2e | Core | id: q0032
 - Playwright supports Node.js, Python, Java and .NET; Cypress uses JavaScript or TypeScript {python | language | dotnet | dot net | node}
 - Playwright supports WebKit as well as Chromium and Firefox {webkit | firefox | chromium | safari}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Compare Playwright and Selenium.
 
@@ -1839,7 +1840,7 @@ Verified: 2026-11-30
 
 Topic: pw-fixtures | Standard | id: q0044
 
-**Say:** A worker fixture can depend on the worker-scoped `browser` fixture, so I can open my own page or context inside it. I use that to create an account or sign in once per worker, and then save a storage state file that the test-scoped `storageState` option reads. I make sure to authenticate in a clean environment by passing `storageState: undefined` to `newPage`, otherwise the project's state is applied. A page I open from `browser` does not get the config's `baseURL`, so I pass it too.
+**Say:** A worker fixture can depend on the worker-scoped `browser` fixture, so I can open my own page or context inside it. I use that to create an account or sign in once per worker, and then save a storage state file that the test-scoped `storageState` option reads. I make sure to authenticate in a clean environment by passing `storageState: undefined` to `newPage`, so no saved state is used. This fixture runs before the config's `use` options are applied, so I pass the `baseURL` too.
 
 **Full process:**
 1. Declare a worker fixture that depends on `browser`.
@@ -1891,9 +1892,9 @@ export const test = baseTest.extend<{}, { workerStorageState: string }>({
 - Sign in or create the account once per worker inside the fixture {sign in | log in | login | authenticat | once per}
 - Save a storage state file that the storageState option reads {storage state | save state}
 - Pass storageState undefined to authenticate in a clean environment {undefined | clean environment | already logged in}
-- A page opened from the browser does not get the config baseURL, so pass it {baseurl | base url}
+- The fixture runs before the config options are applied, so pass the baseURL {baseurl | base url}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## Section 5: Config and projects
 
@@ -3296,7 +3297,7 @@ Topic: pw-waits-assertions | Standard | id: q0077
 
 **Follow-ups:**
 - *Why not `force`?* It skips the checks, so the test passes even when a real user could not click.
-- *What if the element is off-screen?* Playwright scrolls into view for the click. If it still fails, something covers it.
+- *What if the element is off-screen?* Playwright scrolls into view for the click. If it still fails, the call log says why: something covers it, or it stays outside of the viewport.
 - *And `dispatchEvent('click')`?* It skips checks too. I use it only when the interaction is not a real user action.
 
 **Trap:** Adding `{ force: true }`, `waitForTimeout`, or `.first()` until it passes.
@@ -3310,7 +3311,7 @@ Topic: pw-waits-assertions | Standard | id: q0077
 - Never use force: it skips the checks {force | forcing}
 - Open the trace at the failing action to see what covered the target {trace | snapshot}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### How would you start automating a new web application from scratch with Playwright?
 
@@ -3396,7 +3397,7 @@ test('saves the profile', async ({ page }) => {
 });
 ```
 
-**Say:** Two things. The assertion has no `await`, so the test function ends before it finishes. The test then fails with a "Test ended" error instead of the real text difference, even when the text is right. Second, `click()` is not awaited either, so the next line can run before the click, and nothing reports it. The fix is to await every Playwright call and every async matcher. I also turn on the lint rule for floating promises so the compiler catches it.
+**Say:** Two things. The assertion has no `await`, so the test function ends before it finishes. The test then fails with a "Test ended" error instead of the real text difference, even when the text is right. Second, `click()` is not awaited either, so the next line can run before the click, and nothing reports it. The fix is to await every Playwright call and every async matcher. I also turn on the lint rule for floating promises so ESLint catches it.
 
 **Full process:**
 Buggy code:
@@ -3437,7 +3438,7 @@ test('saves the profile', async ({ page }) => {
 - click() is not awaited either; await every Playwright call and async matcher {click | next line | await every | add await}
 - Turn on the lint rule for floating promises {lint | eslint | floating}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this test? (one-shot check and sleep)
 
@@ -3615,7 +3616,7 @@ test('saves settings', async ({ page }) => {
 
 **Follow-ups:**
 - *What if several requests match the URL?* Use a predicate with URL and method, so you wait for the right one.
-- *Is the `Promise.all` order important?* The wait must be created before the action in the array.
+- *Is the `Promise.all` order important?* Not for this pair: JavaScript starts both calls before any response can arrive. I still put the wait first, so the code reads in the right order.
 - *Same pattern for others?* Yes: `popup`, `download`, `filechooser`.
 
 **Trap:** Thinking the order of two awaited lines does not matter.
@@ -3627,7 +3628,7 @@ test('saves settings', async ({ page }) => {
 - Create the wait first, then click, both inside one Promise.all {promise all | wait first | before the click | before click | start the wait | create the wait | register the wait}
 - Better still, assert the visible effect in the UI and skip the response wait {visible | saved | toast | user see | on screen | the ui | ui assert}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is wrong with this fixture and test? (shared state and teardown)
 
@@ -3690,7 +3691,7 @@ const test = base.extend<{ project: { id: string; name: string } }>({
     await expect(res).toBeOK();
     const { id } = await res.json();
     await use({ id, name });
-    await request.delete(`/api/projects/${id}`);
+    await request.delete(`/api/projects/${id}`, { failOnStatusCode: true });
   },
 });
 
@@ -3704,7 +3705,7 @@ test('renames the project', async ({ page, project }) => {
 
 **Follow-ups:**
 - *Why does `beforeAll` hurt in parallel?* `beforeAll` runs once per worker process. With `fullyParallel`, the tests of one file spread over several workers, so each worker runs its own `beforeAll`, and module variables are not shared across workers.
-- *What if the fixture's own delete fails?* It fails the teardown and is visible in the report.
+- *What if the fixture's own delete fails?* With `failOnStatusCode: true` it fails the teardown and is visible in the report. Without it, a 500 passes silently.
 - *Is the failure of the first buggy version deterministic?* No, it depends on order and workers, so it looks like flakiness.
 
 **Trap:** Sharing created data across tests to "save time".
@@ -3717,7 +3718,7 @@ test('renames the project', async ({ page, project }) => {
 - The fixed project name collides when runs happen in parallel on one account {unique | collid | collision | same name | fixed name}
 - Fix: a test-scoped fixture that creates the project before use and deletes it after {test scoped | test scope | before use | after use | base extend}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this config? (CI settings)
 
@@ -3987,7 +3988,7 @@ export class LoginPage {
 }
 ```
 
-**Say:** The page object stores a handle from `page.$`, which goes stale on a re-render. It also asserts inside the object, so the test hides its own contract, and it exposes one method per click. In 1.65 there is a fourth problem: the field initializer reads a constructor parameter property, which now throws a TypeError because TypeScript class fields follow `useDefineForClassFields`. The fix is to hold `Locator`s, initialize them in the constructor, expose user actions, and keep the assertions in the test.
+**Say:** The page object clicks through a handle from `page.$`, which does not wait for the button and can go stale on a re-render. It also asserts inside the object, so the test hides its own contract, and it exposes one method per click. In 1.65 there is a fourth problem: the field initializer reads a constructor parameter property, which now throws a TypeError because TypeScript class fields follow `useDefineForClassFields`. The fix is to hold `Locator`s, initialize them in the constructor, expose user actions, and keep the assertions in the test.
 
 **Full process:**
 Buggy code:
@@ -4060,13 +4061,13 @@ test('wrong password shows an error', async ({ page }) => {
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
 **Key points:**
-- Stored handle from page.$ goes stale on re-render {stale | re-render}
+- A handle from page.$ does not wait and can go stale on re-render {stale | re-render}
 - Assertions inside the page object hide the test's contract {expect | contract | hides}
 - One method per click instead of user-level actions {per click | user action | one method | signIn}
 - Field initializer reads constructor param, throws TypeError in 1.65 {TypeError | initializer | useDefineForClassFields | parameter property}
 - Fix: hold Locators, initialize in constructor, keep assertions in test {Locator | constructor | keep assertions}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is wrong with this time-zone and date test?
 
@@ -4349,7 +4350,7 @@ test('freeze only the pricing call, the rest hits the real backend', async ({ pa
 3. Risk of `fallback`: a missing entry is silent. The test passes by using the live API, and you think it is isolated when it is not.
 
 **Follow-ups:**
-- *How would you notice silent fallbacks?* Listen with `page.on('request', ...)` and fail on calls to the real backend, or keep `abort` and fix the missing entry.
+- *How would you notice silent fallbacks?* Register a `page.route` for the same URL before `routeFromHAR`. Only requests missing from the HAR reach it, so the test can fail on them. Or keep `abort` and fix the missing entry.
 
 **Trap:** Setting `fallback` to make a red test green. That hides the missing recording and removes the isolation you wanted.
 
@@ -4362,7 +4363,7 @@ test('freeze only the pricing call, the rest hits the real backend', async ({ pa
 - Use fallback for partial mocks with a narrow url filter {partial | narrow | url filter | mostly real}
 - fallback can silently hide missing entries and break isolation {silent | isolation | hides}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Does `routeFromHAR` apply until the test ends, or only for the next request?
 
@@ -4778,7 +4779,7 @@ test('retry after one 503 succeeds', async ({ page }) => {
 **Follow-ups:**
 - *Why not `unroute` in the test body?* It works too, but `times` states the intent in one line.
 
-**Trap:** A global counter shared between tests. Parallel tests then see each other's count.
+**Trap:** A global counter shared between tests. The next test in the same worker then starts with the old count.
 
 **Source:** https://playwright.dev/docs/api/class-page#page-route
 
@@ -4789,7 +4790,7 @@ test('retry after one 503 succeeds', async ({ page }) => {
 - After the first hit the request falls through to the next handler or the real backend {fall through | falls through | next handler | real backend}
 - Use it to test retry logic: first call fails with 503, second succeeds {retry | retries | 503}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Glob URL patterns in `page.route`: how do they work and what goes wrong?
 
@@ -5278,12 +5279,12 @@ Verified: 2026-11-30
 
 Topic: pw-network | Standard | id: q0117
 
-**Say:** Aborted means the request passed the URL filter but had no matching entry. So something differs between the two runs. I open the CI trace, find the aborted request in the Network tab and compare it to the HAR entry: the URL, the query string, the method and the body. The usual causes are a different base URL in CI, a date or random id in the request, a different working directory so the HAR path is wrong, and a changed app version that makes a new call. I fix the cause, not with `notFound: 'fallback'`.
+**Say:** Aborted means the request passed the URL filter but had no matching entry. So something differs between the two runs. I open the CI trace, find the aborted request in the Network tab and compare it to the HAR entry: the URL, the query string, the method and the body. The usual causes are a different base URL in CI, a date or random id in the request, and a changed app version that makes a new call. I fix the cause, not with `notFound: 'fallback'`.
 
 **Full process:**
 1. Download the CI trace and open `npx playwright show-trace trace.zip`. Look for requests with an error status.
 2. Compare to the HAR: `node -e "const h=JSON.parse(require('fs').readFileSync('./tests/hars/offers.har','utf8'));for (const e of h.log.entries) console.log(e.request.method, e.request.url)"`.
-3. Check the cwd: the HAR path is resolved against the current working directory. Print `process.cwd()` in a debug run.
+3. If the test fails with `ENOENT` instead, check the cwd: the HAR path is resolved against the current working directory. Print `process.cwd()` in a debug run.
 4. Check the base URL: the HAR holds absolute URLs. A different host in CI means no match. Record on the same host that CI uses.
 5. Check volatile values: timestamps, ids, cache busters. Make them deterministic or move that endpoint to `page.route`.
 6. Re-record if the app changed, and review the HAR diff.
@@ -5295,7 +5296,7 @@ Topic: pw-network | Standard | id: q0117
 
 **Source:** https://playwright.dev/docs/mock
 
-Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, Node 26.13.1
 
 ### How do you block third-party scripts to make tests faster and more stable?
 
@@ -5332,9 +5333,9 @@ export { expect };
 - call route.abort() or fulfill an empty response {abort | empty response | fulfil}
 - do it in a fixture or beforeEach so all tests get it {beforeeach | before each | fixture}
 - it removes chat widgets, trackers and ad scripts that slow the page and cause overlays {tracker | widget | overlay}
-- keep one smoke test without the block, to check the product still works without them {smoke | works without}
+- keep one smoke test without the block, to check the product still works with the real scripts {smoke | works without}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## API testing in Playwright (`pw-api`)
 
@@ -5672,7 +5673,7 @@ export default defineConfig({
 });
 ```
 2. Local run: `npx playwright test --trace on`, then `npx playwright show-report`, and click the trace icon. Or open directly: `npx playwright show-trace test-results/<test>/trace.zip`.
-3. Viewer tabs: Actions list, a timeline with screenshots, a DOM snapshot you can inspect, Source, Call (the call log with actionability), Log, Errors, Console, Network, Metadata and Attachments.
+3. Viewer tabs: Actions list, a timeline with screenshots, a DOM snapshot you can inspect, Source, Call (time, parameters and return value), Log (the call log with actionability), Errors, Console, Network, Metadata and Attachments.
 4. Since 1.63 you can also capture aria and screen snapshots per action with `trace: { mode: 'on', snapshots: { dom: true, aria: true, screen: true } }`, and the viewer has a Display Aria mode.
 
 **Follow-ups:**
@@ -5690,7 +5691,7 @@ export default defineConfig({
 - Turn it on with an option such as retain-on-failure or on-first-retry {retain on failure | retain | first retry | trace option}
 - It helps debug failures where you cannot attach a debugger {debug | post mortem | postmortem | after the fact}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Which trace modes exist, and which do you use in CI and why?
 
@@ -5715,7 +5716,7 @@ Topic: pw-debug | Core | id: q0127
 
 **Follow-ups:**
 - *What does a trace cost?* Recording time and disk. It adds some overhead per action and a zip of a few MB for a long test. Measure on your own suite.
-- *Can you set it per test?* Yes, `test.use({ trace: 'on' })` in a file or describe.
+- *Can you set it per test?* Only per file: `test.use({ trace: 'on' })` at the top level of the file. In a `describe` it is an error, because `trace` needs a new worker.
 
 **Trap:** `trace: 'on'` in CI for thousands of tests. It slows the suite and fills the artifact storage.
 
@@ -5729,7 +5730,7 @@ Topic: pw-debug | Core | id: q0127
 - Retain-on-failure records every run but keeps traces only of failed runs {failed runs | runs that failed | keeps only the failed | only failed}
 - Retain-on-failure gives a trace from the first failure, fitting a strict no-retries rule {no global retries | strict rule | without retries | no retries}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### A test failed in CI. How do you read its trace?
 
@@ -6191,12 +6192,12 @@ Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-visual | Standard | id: q0141
 
-**Say:** The diff images in the report show what changed. If the entire page differs a bit, it is the environment: fonts or the browser version. I confirm by running the same test in the CI Docker image locally. If it passes there, the baseline was made in a different environment, and I regenerate it in the CI image. If one component differs, it may be a real change, and I decide with the team whether it is intended before I update anything.
+**Say:** The diff images in the report show what changed. If the entire page differs a bit, it is the environment: fonts or the browser version. I confirm by running the same test in the CI Docker image locally. If it fails there too, the baseline was made in a different environment, and I regenerate it in the CI image. If one component differs, it may be a real change, and I decide with the team whether it is intended before I update anything.
 
 **Full process:**
 1. Open the HTML report. Check the expected, actual and diff images.
 2. Run in the CI image: `docker run --rm -it --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test tests/visual`.
-3. Same result as CI: reproduced, and the cause is rendering in that image. Different result: the baselines are from another environment.
+3. Same result as CI: reproduced, and the cause is rendering in that image. Different result: the CI job and my container are not the same environment, so compare the image tag, fonts and hardware.
 4. Regenerate in the CI image with `--update-snapshots`, review the diff in git, and commit.
 5. Prevent: pin the image version and run baseline updates only through a CI job.
 
@@ -6214,7 +6215,7 @@ Topic: pw-visual | Standard | id: q0141
 - Regenerate the baseline in the CI image {regenerat | update snapshot | baseline}
 - One differing component may be intended, so decide with the team {intend | intention | real change}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ## Component testing (`pw-component`)
 
@@ -6642,7 +6643,7 @@ test('drag and drop', async ({ page, browserName }) => {
   await page.goto('/board');
 });
 ```
-1. Run the subset everywhere: `npx playwright test --project="*"`.
+1. Run all projects: `npx playwright test --project="*"`. Chromium runs every test, WebKit only the subset.
 2. A `fixme` with a reason shows in the report as skipped, so the gap stays visible.
 
 **Follow-ups:**
@@ -6658,7 +6659,7 @@ test('drag and drop', async ({ page, browserName }) => {
 - Use test.fixme with a browser-name condition for a known engine failure {fixme}
 - Known-failure skips keep a reason and owner, so the gap stays visible {reason | owner}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What does device emulation not cover?
 

@@ -703,7 +703,7 @@ report:
 What each part does:
 1. `workflow:rules` runs pipelines for merge requests, the default branch and schedules, which prevents duplicate branch and merge request pipelines. `auto_cancel: on_new_commit: interruptible` cancels older runs of jobs marked `interruptible: true`.
 2. `parallel: 4` makes jobs `e2e 1/4` to `e2e 4/4`; GitLab sets `CI_NODE_INDEX` and `CI_NODE_TOTAL` in each.
-3. `artifacts:when: always` keeps the blob report and traces even when tests fail. Without it, a failed job uploads nothing.
+3. `artifacts:when: always` keeps the blob report and traces even when tests fail. Without it, a failed job uploads only the JUnit file, because GitLab always uploads `artifacts:reports`.
 4. The `report` job is in a later stage with `when: always`, so it runs after failed shards. By default a job fetches the artifacts of all jobs in earlier stages, so `blob-report/` from every shard lands in one folder; blob file names contain the shard number, so they do not overwrite each other.
 5. `reports:junit` feeds the test summary in the merge request. It accepts files and patterns, not directories.
 6. The cache holds the npm download cache, keyed on `package-lock.json` through `cache:key:files`.
@@ -725,7 +725,7 @@ What each part does:
 - A later job with when always merges the blob reports into one HTML report {merge reports | merge report | html | combine | single report | one report | when always}
 - JUnit file shows results in the merge request {junit | xml | merge request | test summary}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is the difference between cache and artifacts in GitLab CI?
 
@@ -890,7 +890,7 @@ Verified: 2026-11-30
 
 Topic: ci-gitlab | Standard | id: q0722
 
-**Say:** The job writes a JUnit XML file and declares it under `artifacts:reports:junit`. GitLab then shows a test summary in the merge request with failed tests. For the rich HTML report and traces I keep those folders as normal artifacts that people can browse or download. Both need `artifacts:when: always`, or a failed run uploads nothing.
+**Say:** The job writes a JUnit XML file and declares it under `artifacts:reports:junit`. GitLab then shows a test summary in the merge request with failed tests. For the rich HTML report and traces I keep those folders as normal artifacts that people can browse or download. Those folders need `artifacts:when: always`, or a failed run does not upload them. GitLab always uploads the JUnit file.
 
 **Follow-ups:**
 - *Does `reports:junit` accept a directory?* No. It accepts a filename, a pattern or a list.
@@ -901,9 +901,9 @@ Topic: ci-gitlab | Standard | id: q0722
 - The job writes a JUnit XML file declared under artifacts:reports:junit {junit | xml}
 - GitLab shows a test summary with failed tests in the merge request {summary | failed test}
 - The HTML report and traces are kept as normal artifacts people can browse or download {html | trace | browse}
-- Both need artifacts:when always, or a failed run uploads nothing {when always | always | failed run | on failure}
+- The folders need artifacts:when always, or a failed run does not upload them; the JUnit file is always uploaded {when always | always | failed run | on failure}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you handle a manual approval, scheduled run or environment in GitLab CI?
 
@@ -1044,7 +1044,7 @@ Topic: ci-github | Standard | id: q0726
 
 **Follow-ups:**
 - *What is the risk of `pull_request_target`?* It runs with secrets in the context of the base repository; running untrusted pull request code there is a known way to leak them.
-- *What does `GITHUB_TOKEN` have?* Only the permissions the workflow gives it through `permissions:`; I set the minimum.
+- *What does `GITHUB_TOKEN` have?* The default from the repository or organization settings, unless the workflow sets `permissions:`; I set the minimum.
 
 **Trap:** Giving the workflow write access to everything by default.
 
@@ -1055,7 +1055,7 @@ Topic: ci-github | Standard | id: q0726
 - They are not passed to workflows triggered from forks by default {fork}
 - For cloud access use OpenID Connect with id-token: write, so no long-lived key is stored {openid | open id | id token | long lived | short lived}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you cache dependencies in GitHub Actions?
 
@@ -1181,7 +1181,7 @@ Topic: ci-jenkins | Standard | id: q0731
 **Say:** Secrets go into the Jenkins credentials store and are injected with `credentials()` or `withCredentials`, which masks them in logs. Reusable steps live in a shared library that pipelines import.
 
 **Follow-ups:**
-- *Can a secret still leak?* Yes. Masking hides only the exact value, so a changed form, such as base64, shows in the log. Groovy double quotes also put the secret into the command text; use single quotes: `sh 'curl -H "Authorization: Bearer $TOKEN" ...'`.
+- *Can a secret still leak?* Yes. Masking hides the exact value and some encoded forms, such as base64, but another changed form, such as hex, shows in the log. Groovy double quotes also put the secret into the command text; use single quotes: `sh 'curl -H "Authorization: Bearer $TOKEN" ...'`.
 - *How does a pipeline use a shared library?* `@Library('qa-steps') _` at the top of the Jenkinsfile. Custom steps live in the library's `vars/` folder, for example `runPlaywright()`.
 
 **Source:** https://www.jenkins.io/doc/book/using/using-credentials/ ; https://www.jenkins.io/doc/book/pipeline/shared-libraries/ ; https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#string-interpolation
@@ -1191,7 +1191,7 @@ Topic: ci-jenkins | Standard | id: q0731
 - Secrets are masked in logs {mask | asterisk | stars | hidden | hide | obscur | redact}
 - Reusable steps live in a shared library that pipelines import {librar | vars}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Azure DevOps
 
@@ -1260,7 +1260,7 @@ Topic: docker-k8s | Standard | id: q0735
 
 **Follow-ups:**
 - *Why does the exit code matter for CI?* A test command that exits non-zero makes `docker run` return non-zero, and the job fails.
-- *Why `--init`?* Process 1 gets special signal handling, so zombie processes can pile up. Playwright's docs recommend `--init` for that reason.
+- *Why `--init`?* Process 1 must clean up child processes that lost their parent. Most apps do not do that, so zombie processes can pile up. Playwright's docs recommend `--init` for that reason.
 
 **Trap:** Ending the container command with a step that always succeeds, such as `npx playwright test; echo done`. The container exits with the code of the last command, 0, so CI passes while tests fail.
 
@@ -1273,7 +1273,7 @@ Topic: docker-k8s | Standard | id: q0735
 - The image's command starts as process 1 {process 1 | process one | pid 1 | pid one | pid}
 - When that process exits the container stops and the exit code is the result {exit code | exit status | non zero}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Write a Dockerfile to run a Playwright suite.
 
@@ -1361,7 +1361,7 @@ Verified: 2026-11-30
 
 Topic: docker-k8s | Standard | id: q0738
 
-**Say:** Containers on the same user-defined network resolve each other by service name, and only ports I publish with `-p` are reachable from the host. Volumes keep data outside the container's life; bind mounts map a host folder. For tests I use a bind mount to get reports out, and I avoid volumes for the database in throwaway runs so each run starts clean.
+**Say:** Containers on the same user-defined network resolve each other by service name, and I publish a port with `-p` to make it reachable on the host's `localhost` or from another machine. Volumes keep data outside the container's life; bind mounts map a host folder. For tests I use a bind mount to get reports out, and I avoid volumes for the database in throwaway runs so each run starts clean.
 
 **Follow-ups:**
 - *Container needs the host's service?* Use `host.docker.internal`, or add `--add-host` with `host-gateway` on Linux.
@@ -1372,12 +1372,12 @@ Topic: docker-k8s | Standard | id: q0738
 
 **Key points:**
 - Containers on the same user-defined network resolve each other by service name {service name | dns | user defined | resolve | bridge}
-- Only ports you publish with -p are reachable from the host {publish | expos | ports | reachable | forward | map a port}
+- Publish a port with -p to make it reachable on the host's localhost or from another machine {publish | expos | ports | reachable | forward | map a port}
 - Volumes keep data outside the container's life {persist | outlive | outside | survive | lifecycle | lifetime | keep data | keeps data | after the container | deleted | destroyed}
 - A bind mount maps a host folder, used to get reports out {bind | host folder | host directory | host path | report}
 - Skip volumes for the database so each run starts clean {throwaway | ephemeral | disposable | fresh | clean | leftover | stale state | without volume | no volume | avoid volume | skip volume}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you get logs from a crashed container?
 
@@ -1408,13 +1408,13 @@ Topic: docker-k8s | Standard | id: q0740
 **Say:** Docker builds images and runs containers on one machine. Kubernetes runs containers across a cluster of machines: it schedules them, restarts failures, exposes them through Services and manages configuration and scaling. As QA I use Docker to make a repeatable test runner and Kubernetes when the application under test lives in a cluster.
 
 **Follow-ups:**
-- *When to graduate from Compose to Kubernetes?* When you need per-branch isolated environments, resource limits, or the product itself runs on Kubernetes so test environments should match it.
+- *When to graduate from Compose to Kubernetes?* When the per-branch environments no longer fit on one machine, or the product itself runs on Kubernetes so test environments should match it.
 
 **Trap:** Calling them competitors, or saying Kubernetes dropped Docker so Docker images no longer run there. Kubernetes removed only its Docker runtime adapter; images built with Docker still run on containerd.
 
 **Source:** https://kubernetes.io/docs/concepts/overview/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is a Pod, a Deployment and a Service in Kubernetes?
 
@@ -1466,7 +1466,7 @@ Verified: 2026-11-30
 
 Topic: docker-k8s | Standard | id: q0743
 
-**Say:** A Job runs a Pod to completion. Set the test image and command, `restartPolicy: Never` so a failed test is not endlessly restarted inside the Pod, a low `backoffLimit`, and `ttlSecondsAfterFinished` so finished Jobs clean themselves up. Read the result with `kubectl wait` and `kubectl logs`. Many teams run the same suite from CI instead; say which you have done.
+**Say:** A Job runs a Pod to completion. Set the test image and command, `restartPolicy: Never` so a failed test is not restarted inside the Pod, a low `backoffLimit`, and `ttlSecondsAfterFinished` so finished Jobs clean themselves up. Read the result with `kubectl wait` and `kubectl logs`. Many teams run the same suite from CI instead; say which you have done.
 
 **Full process:**
 ```yaml
@@ -1505,7 +1505,7 @@ spec:
 - ttlSecondsAfterFinished so finished Jobs clean themselves up {ttl | clean up | auto delete | delete finished}
 - Read the result with kubectl wait and kubectl logs {kubectl wait | kubectl logs | for condition}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Why are containers useful for parallel and repeatable test execution?
 
@@ -2036,7 +2036,7 @@ Topic: linux-observability | Core | id: q0766
 6. Count: `grep -c ERROR app.log`; top repeated errors: `grep ERROR app.log | sort | uniq -c | sort -rn | head`.
 
 **Follow-ups:**
-- *Why `--line-buffered`?* Without it `grep` buffers output in a pipe and shows nothing for a while.
+- *Why `--line-buffered`?* Without it `grep` buffers output when it writes to another pipe or a file, and shows nothing for a while. In a terminal it prints each line at once either way.
 - *Compressed logs?* `zgrep` and `zcat`.
 
 **Trap:** Opening a huge log in an editor.
@@ -2050,7 +2050,7 @@ Topic: linux-observability | Core | id: q0766
 - Read systemd service logs with journalctl {journalctl | systemd | service logs}
 - Parse JSON logs with jq {json | jq command}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### A test failed. How do you use logs to find the cause?
 
@@ -2083,11 +2083,11 @@ Topic: linux-observability | Core | id: q0768
 **Follow-ups:**
 - *What goes in a bug report from Sentry?* The issue link, release, environment, count and the steps from the breadcrumbs.
 
-**Trap:** Reading "no Sentry issue" as "no bug". Sentry sees only errors that were thrown and captured (and sampled). A wrong total or a broken layout produces no event.
+**Trap:** Reading "no Sentry issue" as "no bug". Sentry sees mostly errors that were thrown and captured (and sampled). A wrong total or a broken layout produces no event.
 
 **Source:** https://docs.sentry.io/product/issues/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use Kibana?
 
@@ -2141,14 +2141,14 @@ Topic: linux-observability | Standard | id: q0771
 **Say:** OpenTelemetry has not been used. It is known as a vendor-neutral standard for traces, metrics and logs, with SDKs that instrument the application and a collector that sends data to a backend. For QA, the value would be a trace id that can be followed from a test request through services. Sentry, Kibana and Grafana have been used instead.
 
 **Follow-ups:**
-- *What are a trace and a span?* A trace is one request's path through the system. It is made of spans, and each span is one unit of work with a start, a duration and a parent.
+- *What are a trace and a span?* A trace is one request's path through the system. It is made of spans, and each span is one unit of work with a start, a duration and a parent. Only the first one, the root span, has no parent.
 - *What does the collector do?* It receives telemetry from the applications, processes it, and exports it to one or more backends.
 
 **Trap:** Claiming it because you know the name.
 
 **Source:** https://opentelemetry.io/docs/what-is-opentelemetry/
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is observability, and how does it help testing?
 

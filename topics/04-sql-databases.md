@@ -222,7 +222,7 @@ ROLLBACK;
 MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled back, it always resets `AUTO_INCREMENT`, and it refuses a table that a foreign key references, even if the child table is empty (unless `FOREIGN_KEY_CHECKS` is 0). There is no `TRUNCATE ... CASCADE` in MySQL.
 
 **Follow-ups:**
-- *What does DROP do compared with these two?* `DROP TABLE` removes the table itself, its structure, indexes and privileges. `DELETE` and `TRUNCATE` keep the table and remove only rows.
+- *What does DROP do compared with these two?* `DROP TABLE` removes the table itself, its structure, indexes and privileges (MySQL keeps the privileges). `DELETE` and `TRUNCATE` keep the table and remove only rows.
 - *Why is TRUNCATE faster?* It does not scan or log each row. It discards the table's storage and takes an `ACCESS EXCLUSIVE` lock, so no other session can read the table while it runs.
 - *When is DELETE the better choice?* When you need `WHERE`, when row-level triggers must fire, or when you cannot take an exclusive lock on a busy table.
 
@@ -238,7 +238,7 @@ MySQL differences: `TRUNCATE` always commits implicitly and cannot be rolled bac
 - PostgreSQL can roll TRUNCATE back; MySQL cannot because it is DDL with an implicit commit {mysql | ddl | implicit | commit}
 - DELETE fires row triggers {trigger}
 
-Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.15, MySQL 8.4.13
 
 ### What is the difference between UNION and UNION ALL?
 
@@ -774,7 +774,7 @@ SELECT id, COALESCE(coupon, 'none') AS coupon FROM orders WHERE id IN (101, 102)
 -- 102 | none
 ```
 
-Other places `NULL` behaves oddly: `GROUP BY` and `DISTINCT` put all `NULL`s in one group. `ORDER BY ... ASC` puts `NULL` last in PostgreSQL and first in MySQL (`NULLS FIRST` and `NULLS LAST` are PostgreSQL only). A `UNIQUE` column allows many `NULL`s in PostgreSQL (PostgreSQL 15 added `NULLS NOT DISTINCT`) and in MySQL.
+Other places `NULL` behaves oddly: `GROUP BY` and `DISTINCT` put all `NULL`s in one group. `ORDER BY ... ASC` puts `NULL` last in PostgreSQL and first in MySQL (PostgreSQL has `NULLS FIRST` and `NULLS LAST`, MySQL does not). A `UNIQUE` column allows many `NULL`s in PostgreSQL (PostgreSQL 15 added `NULLS NOT DISTINCT`) and in MySQL.
 
 MySQL difference: `FILTER (WHERE ...)` does not exist, use `SUM(coupon IS NULL)` or `COUNT(CASE WHEN ... END)`. The null-safe equals in MySQL is `<=>`.
 
@@ -793,13 +793,13 @@ MySQL difference: `FILTER (WHERE ...)` does not exist, use `SUM(coupon IS NULL)`
 - SUM over only NULLs gives NULL, not 0; wrap it in COALESCE {coalesce | ifnull | nvl}
 - In WHERE, unknown is treated like false, so a <> filter also drops NULL rows; IS DISTINCT FROM is NULL-safe {like false | as false | null safe | distinct from}
 
-Verified: 2026-11-30, PostgreSQL 16.15, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.15, MySQL 8.4.13
 
 ### Why can NOT IN return no rows, and what do you use instead?
 
 Topic: sql-core | Standard | id: q0424
 
-**Say:** If the list inside `NOT IN (...)` contains a single `NULL`, the whole condition becomes unknown for every row, and the query returns nothing. It is a classic silent bug. I use `NOT EXISTS` instead, which is safe with `NULL`, and which the planner can turn into an efficient anti join.
+**Say:** If the list inside `NOT IN (...)` contains a single `NULL`, the whole condition becomes unknown for every row without a match and false for the rest, and the query returns nothing. It is a classic silent bug. I use `NOT EXISTS` instead, which is safe with `NULL`, and which the planner can turn into an efficient anti join.
 
 **Full process:** Using the tiny `a` (1, 2, 3) and `b` (2, 3, 4) tables.
 
@@ -819,11 +819,11 @@ SELECT * FROM a WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.id = a.id);    -- (1, 
 **Source:** https://www.postgresql.org/docs/16/functions-subquery.html
 
 **Key points:**
-- A single NULL in the list makes the condition unknown for every row {unknown | three valued | 3 valued | tri state}
+- A single NULL in the list makes the condition unknown for every row without a match, so no row passes {unknown | three valued | 3 valued | tri state}
 - Use NOT EXISTS (an anti join) instead {not exist | anti join | left join}
 - It is a silent bug that passes on data without NULLs {silent | classic bug | quiet bug}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are the rules for GROUP BY, and why does "must appear in the GROUP BY clause" happen?
 
@@ -939,7 +939,7 @@ SELECT id, email FROM customers WHERE email LIKE 'anna_@%';   -- 0 rows (undersc
 SELECT id, name FROM customers WHERE name ILIKE 'ANNA%';      -- ids 1 and 6 (PostgreSQL only)
 ```
 
-To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME\_10' ESCAPE '\'`.
+To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME!_10' ESCAPE '!'`.
 
 **Follow-ups:**
 - *Why does a prefix LIKE sometimes not use the index?* In a non-C collation, a plain B-tree index cannot serve `LIKE 'abc%'`. Create it with `text_pattern_ops`, or use a `C` collation (shown in the optimization entry).
@@ -954,7 +954,7 @@ To match a real `%` or `_`, escape it: `WHERE coupon LIKE 'WELCOME\_10' ESCAPE '
 - A leading wildcard cannot use a normal B-tree index, so it scans the whole table {leading | index | full scan | whole table | table scan}
 - For contains search on big tables use a trigram index or full-text search {trigram | pg trgm | full text | fulltext}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you write a CASE expression, and where is it useful?
 
@@ -1443,7 +1443,7 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 **Follow-ups:**
 - *How do you get the next value instead?* `LEAD(col)`. The offset is the second argument: `LAG(col, 2)` looks two rows back.
 
-**Trap:** Forgetting `PARTITION BY`, so the first order of customer 3 is compared with the last order of customer 1.
+**Trap:** Forgetting `PARTITION BY`, so the first order of customer 3 is compared with an order of customer 1.
 
 **Source:** https://www.postgresql.org/docs/16/functions-window.html
 
@@ -1453,7 +1453,7 @@ MySQL: same functions in 8.0. Date subtraction is `DATEDIFF(a, b)`, and the name
 - The first row of a partition has nothing before it, so LAG returns NULL or the third-argument default {null | third argument | third parameter | first row | first order}
 - Typical uses: days since the last order and finding gaps {days since | gap | last order | time between | difference between}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you find duplicate rows, and how do you delete them safely?
 
@@ -1583,7 +1583,7 @@ MySQL InnoDB: Repeatable Read is the default, and it uses next-key locks to bloc
 
 **Follow-ups:**
 - *How does PostgreSQL avoid readers blocking writers?* MVCC (multi-version concurrency control): each transaction reads a snapshot, so a reader never blocks a writer and a writer never blocks a reader. Only writers of the same row block each other.
-- *What is a lost update, and how do you stop it?* Two transactions read a value, both compute a new one, the second write overwrites the first. Avoid it with an atomic update (`SET qty = qty - 1`), `SELECT ... FOR UPDATE`, or Repeatable Read or Serializable with a retry.
+- *What is a lost update, and how do you stop it?* Two transactions read a value, both compute a new one, the second write overwrites the first. Avoid it with an atomic update (`SET qty = qty - 1`), `SELECT ... FOR UPDATE`, or Serializable with a retry. Repeatable Read with a retry works in PostgreSQL, but not in MySQL.
 - *Why does a tester care?* Concurrency bugs (two users buying the last item, double submit) only appear under parallel load. I reproduce them with two sessions or parallel requests and check the final state, not the first response.
 
 **Trap:** Reciting the standard's table without knowing that PostgreSQL's Read Uncommitted equals Read Committed and its Repeatable Read has no phantoms. Another trap: believing higher isolation is free, it costs retries and throughput.
@@ -1596,7 +1596,7 @@ MySQL InnoDB: Repeatable Read is the default, and it uses next-key locks to bloc
 - Repeatable Read prevents that, and the standard still allows phantom reads of new rows {phantom | new row}
 - Serializable behaves as if transactions ran one after another {serializab | one after another | sequentially | one by one}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### What kinds of locks exist, and what is a deadlock?
 
@@ -1794,7 +1794,7 @@ Topic: sql-core | Standard | id: q0445
 
 **Full process:** Checks to run in order.
 
-1. `EXPLAIN` the query and read the node: `Seq Scan` with `Filter` and a big `Rows Removed by Filter` means no index was used.
+1. `EXPLAIN ANALYZE` the query and read the node: `Seq Scan` with `Filter` and a big `Rows Removed by Filter` means no index was used.
 2. Check the column is not wrapped: `WHERE lower(email) = ...` needs an index on `lower(email)`. `WHERE ordered_at::date = ...` needs a range instead: `ordered_at >= ... AND ordered_at < ...`.
 3. Check the pattern: `LIKE '%x'` cannot use a B-tree index. A prefix `LIKE 'x%'` needs `text_pattern_ops` in a non-C collation.
 4. Run `ANALYZE table;` and explain again. Stale statistics give a wrong row estimate, and the planner picks a wrong plan.
@@ -1818,7 +1818,7 @@ To prove the planner could use an index, temporarily run `SET enable_seqscan = o
 - The types do not match, so the column is cast {mismatch | do not match | don t match | different type | implicit}
 - The statistics are old, so ANALYZE them and run EXPLAIN again {statistic | stale | outdated | out of date | analyse | analyze}
 
-Verified: 2026-11-30, PostgreSQL 16.16
+Verified: 2026-12-22, PostgreSQL 16.16
 
 ### How do you read the output of EXPLAIN and EXPLAIN ANALYZE?
 
@@ -2191,7 +2191,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO qa_reader;
 -- qa_reader can now SELECT, and INSERT fails: ERROR: permission denied for table orders
 ```
 
-Each line above is DCL. I use a read-only role when a test only needs to check the database, so a bug in the test cannot change data.
+Each `GRANT` line above is DCL. I use a read-only role when a test only needs to check the database, so a bug in the test cannot change data.
 
 **Follow-ups:**
 - *Is TRUNCATE DDL or DML?* It behaves like `DELETE` of all rows, but most databases classify it as DDL. In MySQL it commits implicitly. In PostgreSQL it is transaction-safe.
@@ -2208,7 +2208,7 @@ Each line above is DCL. I use a read-only role when a test only needs to check t
 - TCL (transaction control): BEGIN, COMMIT, ROLLBACK, SAVEPOINT {commit | rollback | savepoint | save point | transaction control}
 - DDL is transactional in PostgreSQL but commits implicitly in MySQL {implicit | transactional | autocommit}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Which data type do you use for money, ids and timestamps?
 
@@ -2408,7 +2408,7 @@ Verified: 2026-11-30, PostgreSQL 16.16
 
 Topic: sql-core | Standard | id: q0459
 
-**Say:** A row count is the fastest check. A checksum goes further: I build one string per row from all the columns in a fixed order, join the rows ordered by key, and hash the result. If the hashes are equal on both sides, the content is the same, and if not, I know which table to look into. It only says "same or different", so I use `EXCEPT` or key-range checks afterwards to find where. I handle `NULL` explicitly, otherwise `NULL` and an empty string look the same.
+**Say:** A row count is the fastest check. A checksum goes further: I build one string per row from all the columns in a fixed order, join the rows ordered by key, and hash the result. If the hashes are equal on both sides, the content is the same, and if not, I know which table to look into. It only says "same or different", so I use `EXCEPT` or key-range checks afterwards to find where. I handle `NULL` explicitly, otherwise it is skipped and two different rows can look the same.
 
 **Full process:**
 
@@ -2443,11 +2443,11 @@ MySQL: `MD5(GROUP_CONCAT(CONCAT_WS('|', ...) ORDER BY id SEPARATOR '\n'))`, and 
 **Key points:**
 - Hash one string built from all columns of every row {hash | md5 | string agg | concat ws | digest | fingerprint}
 - Same or different only, then locate the rows with EXCEPT or key ranges {except | key range | find where | pinpoint | drill down | narrow down | which rows | minus}
-- Handle NULL explicitly, so NULL and an empty string differ {null | coalesce | empty string | ifnull}
+- Handle NULL explicitly, so a skipped NULL cannot make two different rows look the same {null | coalesce | empty string | ifnull}
 - Fixed order inside the aggregate so both sides hash the same {order by | fixed order | same order | sorted | sort | ordering | ordered | deterministic}
 - Cheap aggregates such as SUM, MIN, MAX and distinct counts catch many errors too {aggregat | sums | sum of | min and max | maximum | minimum | max | average | distinct}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### How do you find orphan rows and missing related rows?
 
@@ -2780,7 +2780,7 @@ SELECT id, total FROM ranked WHERE rnk = 2 ORDER BY id;
 ```
 
 **Follow-ups:**
-- *Without window functions?* `SELECT DISTINCT total ... ORDER BY total DESC OFFSET 1 LIMIT 1` gives the value, 220.00.
+- *Without window functions?* `SELECT DISTINCT total ... ORDER BY total DESC LIMIT 1 OFFSET 1` gives the value, 220.00.
 
 **Trap:** `LIMIT 1 OFFSET 1` without `DISTINCT` returns the top value again when two orders tie.
 
@@ -2792,7 +2792,7 @@ SELECT id, total FROM ranked WHERE rnk = 2 ORDER BY id;
 - DENSE_RANK handles ties correctly {tie | same total | equal total | duplicate total}
 - Keep rank 2 {rank 2 | rank two | rnk | rank equal | rank is 2 | rank of 2}
 
-Verified: 2026-11-30, PostgreSQL 16.16, MySQL 8.4.13
+Verified: 2026-12-22, PostgreSQL 16.16, MySQL 8.4.13
 
 ### Task 7: Return the latest order of each customer.
 
@@ -3631,10 +3631,10 @@ SELECT id FROM customers WHERE email IS NULL OR email NOT LIKE '%@%';           
 SELECT email FROM customers GROUP BY email HAVING COUNT(*) > 1;                      -- uniqueness
 SELECT id FROM orders WHERE status NOT IN ('new', 'paid', 'shipped', 'cancelled');   -- allowed values
 SELECT id FROM orders WHERE ordered_at > now();                                      -- sanity of dates
-SELECT MAX(ordered_at) < now() - interval '1 day' AS stale FROM orders;              -- freshness
+SELECT MAX(ordered_at) FROM orders HAVING MAX(ordered_at) < now() - interval '1 day';  -- freshness
 ```
 
-The first four return no rows on the seed data. The freshness query returns `t` on the seed data, because the seed dates are fixed.
+The first four return no rows on the seed data. The freshness query returns one row on the seed data, because the seed dates are fixed.
 
 Tools that run such checks declaratively: dbt tests (`unique`, `not_null`, `accepted_values`, `relationships`) and Great Expectations. I know them by concept, not from using them.
 
@@ -3653,7 +3653,7 @@ Tools that run such checks declaratively: dbt tests (`unique`, `not_null`, `acce
 - Accuracy: it matches the real source {accuracy | accurate | source of truth | source system | real source | real world | reality | ground truth | reconcil | correctness | actual source}
 - Freshness: the data is recent enough {freshness | fresh | recent | stale | up to date | timeliness | timely | outdated | last updated | lag}
 
-Verified: 2026-11-30, PostgreSQL 16.16
+Verified: 2026-12-22, PostgreSQL 16.16
 
 ### How do you test a migration of data from an old system to a new one?
 

@@ -108,7 +108,7 @@ Verified: 2026-11-30
 
 Topic: test-strategy | Core | id: q0502
 
-**Say:** The test pyramid is a picture of how to spread automated tests across layers. Many small, fast, isolated unit tests at the bottom, fewer service or integration tests in the middle, and very few slow end-to-end UI tests at the top. The higher the layer, the slower and more expensive the test, the more things can break it for unrelated reasons, and the harder it is to see what failed. Mike Cohn drew it in his 2009 book, with the layers unit, service and UI. Martin Fowler's rule of thumb is: the more high-level you get, the fewer tests you should have.
+**Say:** The test pyramid is a picture of how to spread automated tests across layers. Many small, fast, isolated unit tests at the bottom, fewer service or integration tests in the middle, and very few slow end-to-end UI tests at the top. The higher the layer, the slower and more expensive the test, the more things can break it for unrelated reasons, and the harder it is to see what failed. Mike Cohn drew it in his 2009 book, with the layers unit, service and UI. Ham Vocke's rule of thumb is: the more high-level you get, the fewer tests you should have.
 
 **Full process:** how I use it in a review, in three questions.
 1. For this new test, what is the smallest layer where the bug it guards against would show up?
@@ -130,7 +130,7 @@ Topic: test-strategy | Core | id: q0502
 - The higher you go, the fewer tests you should have {few | ratio | 70 20 10 | proportion}
 - Put each test at the smallest layer where the bug would show up {smallest layer | lowest layer | lowest level | cheapest | move it down | push it down | move down}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are the criticisms of the test pyramid? Is it still right?
 
@@ -555,7 +555,7 @@ Topic: test-design | Core | id: q0518
 - *Which boundaries do testers forget?* Dates and time (end of month, DST change, midnight), string length, file size, list size (0, 1, many, max) and counts such as "3 failed logins".
 - *Is BVA only for numbers?* No. A list with 0, 1 and the max number of items is a boundary test too.
 
-**Trap:** Testing only the exact boundary value and not its neighbour. The bug is usually "off by one", and you only see it on the other side.
+**Trap:** Testing only the exact boundary value and not its neighbour. The bug is usually "off by one", and you may see it only on the other side.
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 4.2.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
@@ -565,7 +565,7 @@ Topic: test-design | Core | id: q0518
 - 3-value BVA: boundary value plus the neighbour on both sides, stricter and catches more bugs {three value | both sides | either side | stricter}
 - Off-by-one bugs like x <= 10 coded as x = 10 hide if only the exact boundary is tested and not the other side {off by one | exact boundary | other side | hide}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is decision table testing? Show a worked example.
 
@@ -823,7 +823,8 @@ test.describe('GET /api/users/:id negative cases', () => {
   test('malformed id gives 400 and no stack trace', async ({ request }) => {
     const res = await request.get('/api/users/abc');
     expect(res.status()).toBe(400);
-    expect(await res.text()).not.toMatch(/^\s+at /m);
+    // JSON writes a line break as the two characters \n
+    expect(await res.text()).not.toMatch(/(^|\\n)(\\t|\s)+at /m);
   });
 
   test('page size above the maximum is rejected or capped', async ({ request }) => {
@@ -854,7 +855,7 @@ The URLs, header and the cap of 100 are my assumptions for this example. I read 
 - A wrong method gives 405 {405 | wrong method | method not allowed}
 - The error body is consistent and does not leak internals such as a stack trace {stack trace | leak | internals | consistent | error body}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### What is a test oracle, and how do you know the expected result?
 
@@ -1460,7 +1461,7 @@ Topic: test-risk | Standard | id: q0548
 | Search slow at peak | 2 | 2 | 4 |
 | Typo on a product page | 3 | 1 | 3 |
 
-3. Order of testing: wrong price (9), double charge and order lost (6), search (4), data leak and typo (3). Notice the data leak scores only 3 with likelihood 1. If the impact includes legal action, I would raise the impact or treat it as a must-do regardless of the score.
+3. Order of testing: wrong price (9), double charge and order lost (6), search (4), data leak and typo (3). Notice the data leak scores only 3 with likelihood 1. If the impact includes legal action, I would treat it as a must-do regardless of the score.
 4. Map each risk to tests: wrong price gets a decision table and unit tests; double charge an idempotency API test and a failure-path E2E; the typo gets a quick visual review.
 5. Review after each release or incident, and update the scores with real data (defect history, usage).
 
@@ -1473,7 +1474,7 @@ Topic: test-risk | Standard | id: q0548
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.2: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### Explain risk-based testing to a non-technical stakeholder.
 
@@ -1649,7 +1650,7 @@ Topic: test-manual | Core | id: q0556
 Session output: a short session sheet with charter, build, time, notes log, bugs, questions, and a percentage split of design and execution, bug investigation and setup. Then a debrief of 10 minutes: what happened, results, obstacles, outlook, feelings.
 
 **Follow-ups:**
-- *Where did charters come from?* Session-based test management by James and Jonathan Bach, around 2000, and Hendrickson's book Explore It! added the template.
+- *Where did charters come from?* Session-based test management by James and Jonathan Bach, around 2000, and Hendrickson added the template. It is also in her book Explore It!
 - *Recon session?* A first session to map the territory when you know nothing: what the system connects to, the variables you can change, and obvious risks.
 
 **Trap:** A charter that is a script in disguise.
@@ -1663,7 +1664,7 @@ Session output: a short session sheet with charter, build, time, notes log, bugs
 - A test case with fixed input and expected output is not a charter {test case | expected result | expected output | fixed input | script}
 - Sessions usually last 60 to 120 minutes, ending with a debrief {minute | debrief | 60 to 120}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you test an application that has no documentation?
 
@@ -2323,7 +2324,7 @@ Verified: 2026-11-30
 
 Topic: test-uat | Standard | id: q0582
 
-**Say:** A bug is behaviour that differs from what was agreed or from a reasonable expectation. A change request is new or different behaviour that the business now wants. The test: does it contradict the accepted criteria or the specification? If yes, bug. If the spec was silent or the business changed its mind, change request. ISTQB notes that reported anomalies may turn out to be defects or something else, such as a change request or a false positive. I keep the tone neutral and send both to the product owner.
+**Say:** A bug is behaviour that differs from what was agreed or from a reasonable expectation. A change request is new or different behaviour that the business now wants. The test: does it contradict the accepted criteria or the specification? If yes, bug. If the spec was silent and the behaviour is reasonable, or the business changed its mind, change request. ISTQB notes that reported anomalies may turn out to be defects or something else, such as a change request or a false positive. I keep the tone neutral and send both to the product owner.
 
 **Follow-ups:**
 - *Who decides?* The product owner or business owner, using the agreed process. QA gives the evidence: the requirement, the actual behaviour and the gap.
@@ -2333,7 +2334,7 @@ Topic: test-uat | Standard | id: q0582
 
 **Source:** ISTQB CTFL Syllabus v4.0.1, section 5.5: https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Test management tools: Jira, Xray, TestRail, Zephyr
 
@@ -2364,7 +2365,7 @@ Verified: 2026-11-30
 
 Topic: test-mgmt-tools | Core | id: q0584
 
-**Say:** It depends on the team. Automated tests live in the repository with the product code, reviewed in pull requests, and results go to a report. Manual and exploratory tests live in a test management tool if the team needs traceability, shared runs and history, or an audit. For a small team or an early stage, a lightweight list or checklist in the wiki or tracker is fine. A spreadsheet works for a short time but has no versions, no links to bugs and no run history, so it fails when the team grows. The real question is who keeps the cases current and who reads them.
+**Say:** It depends on the team. Automated tests live in the repository with the product code, reviewed in pull requests, and results go to a report. Manual and exploratory tests live in a test management tool if the team needs traceability, shared runs and history, or an audit. For a small team or an early stage, a lightweight list or checklist in the wiki or tracker is fine. A spreadsheet works for a short time but has no versions per test case, no built-in links to bugs and no run history, so it fails when the team grows. The real question is who keeps the cases current and who reads them.
 
 **Follow-ups:**
 - *How do you keep test cases current?* Review them when a story changes, delete cases that guard nothing, and tie cases to stories so a change shows which ones to update.
@@ -2378,10 +2379,10 @@ Topic: test-mgmt-tools | Core | id: q0584
 - Automated tests live in the repository with product code {automated | repository | version control}
 - Manual and exploratory tests go in a test management tool {test management | traceab | audit}
 - Small teams can keep a lightweight checklist in the wiki {checklist | wiki | lightweight | light weight}
-- Spreadsheets lack versions, bug links and run history {spreadsheet | run history | no versions}
+- Spreadsheets lack versions per test case, built-in bug links and run history {spreadsheet | run history | no versions}
 - The key question is who keeps cases up to date and who reads them {who keeps | who reads | maintain | up to date}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use Jira as a QA engineer?
 
@@ -2632,7 +2633,7 @@ The package is `@axe-core/playwright`. The page URL is a placeholder.
 
 **Follow-ups:**
 - *Which standard?* WCAG. Cite criteria 1.3.1 (info and relationships), 2.1.1 (keyboard) and 4.1.2 (name, role, value) in changes.
-- *How does it help automation?* If the product exposes roles and names, tests use `getByRole` and stop depending on XPath or copy.
+- *How does it help automation?* If the product exposes roles and names, tests use `getByRole` and stop depending on XPath or CSS classes.
 
 **Trap:** Believing a green axe scan means accessible.
 
@@ -2645,7 +2646,7 @@ The package is `@axe-core/playwright`. The page URL is a placeholder.
 - Contrast, zoom to 200% and reduced motion {contrast | zoom | reduced motion}
 - Accessible names are also the best locators {accessible name | getbyrole | locator}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What do you check in the browser DevTools when testing?
 

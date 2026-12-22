@@ -70,11 +70,11 @@ Verified: 2026-12-01
 
 Topic: mobile-general | Standard | id: q0843
 
-**Say:** I use all three for different jobs. Emulators and simulators are fast, free and easy to reset, so I use them for development checks and automated runs in CI. Real devices are needed for things the virtual device cannot show honestly: real performance, battery, camera, push on the real service, Bluetooth, biometrics, vendor skins and the real network. Before a release I run a smaller set on a few real devices. One detail for the interview: an Android emulator runs a real Android image, while an iOS simulator runs the app compiled for the Mac, not on iPhone hardware, so it is not the same as a device.
+**Say:** I use all three for different jobs. Emulators and simulators are fast, free and easy to reset, so I use them for development checks and automated runs in CI. Real devices are needed for things the virtual device cannot show honestly: real performance, battery, camera, production push on iOS, Bluetooth, biometrics, vendor skins and the real network. Before a release I run a smaller set on a few real devices. One detail for the interview: an Android emulator runs a real Android image, while an iOS simulator runs the app compiled for the Mac, not on iPhone hardware, so it is not the same as a device.
 
 **Full process:** The decision I apply.
 1. Daily and CI runs: emulator or simulator. Create a fresh virtual device, run the suite, throw it away.
-2. Behaviour that depends on hardware or the real service: real device. Push through the real service, camera and QR scan, biometrics, performance, thermal and battery behaviour, GPS accuracy.
+2. Behaviour that depends on hardware or the production service: real device. Production push on iOS, camera and QR scan, biometrics, performance, thermal and battery behaviour, GPS accuracy.
 3. Vendor-specific Android bugs: real devices from the vendors in the matrix (for example Samsung), because skins change permission dialogs and battery saving.
 4. Release gate: a short smoke set on real devices (one older, one current iPhone, one low-end and one popular Android).
 5. When a bug reproduces only on a device, collect the device model, OS version, build number and logs before closing it.
@@ -87,7 +87,7 @@ Topic: mobile-general | Standard | id: q0843
 
 **Source:** https://developer.android.com/studio/run/emulator
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you choose which devices and OS versions to test on?
 
@@ -229,7 +229,7 @@ Topic: mobile-general | Standard | id: q0848
 3. App killed: open the link. Expect a cold start straight into the screen, or into login and then the screen after login.
 4. App not installed: open the https link. Expect the store page or the website, as the product defines.
 5. Invalid id, another user's id, expired token. Expect a safe error screen and no data leak.
-6. Automation, Android: `await driver.executeScript('mobile: deepLink', [{ url: 'myapp://order/123', package: 'com.example.app' }])`. The `package` field is needed for older driver versions, newer ones default to the app under test.
+6. Automation, Android: `await driver.executeScript('mobile: deepLink', [{ url: 'myapp://order/123', package: 'com.example.app' }])`. The `package` field is needed for older driver versions. In newer ones it is optional, and without it Android picks the app that opens the link.
 7. Automation, iOS: `await driver.executeScript('mobile: deepLink', [{ url: 'myapp://order/123', bundleId: 'com.example.app' }])`. This method needs a recent XCUITest driver and iOS 16.4 or later.
 8. Assert on the screen with an accessible name, not on the URL.
 
@@ -249,7 +249,7 @@ Topic: mobile-general | Standard | id: q0848
 - Another user's object is an access control check, with no data leak {another user | access control | data leak | other user}
 - Know the link types: custom scheme, verified links, intent filters {verified | custom scheme | intent filter | assetlinks | disambiguation}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you test offline mode and bad network conditions?
 
@@ -516,7 +516,7 @@ Topic: mobile-general | Standard | id: q0856
 1. On every pull request: unit tests and API tests, plus lint and type checks. Minutes, no devices.
 2. On merge to main: build debug apps, run critical-path E2E on one Android emulator and one iOS simulator, parallel. Target under 15 minutes.
 3. Nightly: wider E2E on emulators and simulators across OS versions.
-4. Release candidate (once a week): signed build to TestFlight and the Play internal track. Run the smoke set on the tier 2 real devices. Run the full manual exploratory charter on the new features.
+4. Release candidate (once a week): signed build to TestFlight and the Play internal track. Run the full regression set on the tier 2 real devices. Run the full manual exploratory charter on the new features.
 5. Device farm: run the smoke set on the long-tail profiles in parallel.
 6. Go or no-go: crash-free sessions in the beta, no open blockers, upgrade path checked.
 7. After release: watch crash and error dashboards, and keep a rollback or a hotfix path ready.
@@ -537,13 +537,13 @@ Topic: mobile-general | Standard | id: q0856
 - Beta build via TestFlight and the internal track first {testflight | internal track | beta}
 - Monitoring and crash reporting after release {crash report | monitor | rollback | hotfix}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you test mobile web, and what does device emulation in a browser miss?
 
 Topic: mobile-general | Standard | id: q0857
 
-**Say:** For mobile web I start with a desktop browser that emulates a phone: viewport, user agent, touch, locale and geolocation. In Playwright that is a device descriptor in the project config. It is fast and good for layout and responsive checks in CI. But it does not run the real mobile engine or the real hardware, so I confirm on a real iPhone with Safari and a real Android device with Chrome for things like the virtual keyboard, scrolling and viewport quirks, touch gestures and performance.
+**Say:** For mobile web I start with a desktop browser that emulates a phone: viewport, user agent, touch, locale and geolocation. In Playwright a device descriptor in the project config sets the first three, and `locale` and `geolocation` are separate options. Emulation is fast and good for layout and responsive checks in CI. But it does not run the real mobile engine or the real hardware, so I confirm on a real iPhone with Safari and a real Android device with Chrome for things like the virtual keyboard, scrolling and viewport quirks, touch gestures and performance.
 
 **Full process:**
 1. Configure mobile projects in `playwright.config.ts`:
@@ -572,7 +572,7 @@ export default defineConfig({
 
 **Source:** https://playwright.dev/docs/emulation
 
-Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What would you check for mobile app performance?
 
@@ -858,7 +858,7 @@ Topic: mobile-appium | Niche | id: q0867
 4. Use a different test account per worker, so state does not collide.
 5. Configure the runner to start N workers (for example in WebdriverIO a `maxInstances` setting) and map worker index to device.
 6. Collect per-worker logs and screenshots in separate folders.
-7. Check that the total run is faster and not flakier. Parallel runs hide shared-state bugs until they fail.
+7. Check that the total run is faster and not flakier. Serial runs hide shared-state bugs, and parallel runs bring them out.
 
 **Follow-ups:**
 - *Why unique ports?* The driver helper processes would otherwise try to bind the same port.
@@ -868,7 +868,7 @@ Topic: mobile-appium | Niche | id: q0867
 
 **Source:** https://appium.github.io/appium-uiautomator2-driver/latest/guides/parallel-tests/
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you integrate Appium with a device farm such as BrowserStack or Sauce Labs?
 
@@ -985,7 +985,7 @@ Verified: 2026-12-01
 
 Topic: mobile-appium | Niche | id: q0872
 
-**Say:** Maestro is a mobile UI testing tool where flows are YAML files: launch the app, tap on a text, type a value, assert something is visible. It runs on Android, iOS and web from the same flow. It has no code to write, so it is quick to start, and manual testers and developers can both read it. For complex logic, loops or API setup I would prefer code in TypeScript with Appium. For simple critical-path smoke flows, Maestro is attractive. If you have used Maestro in production, describe the flows you ran; if not, say so, then explain how it works.
+**Say:** Maestro is a mobile UI testing tool where flows are YAML files: launch the app, tap on a text, type a value, assert something is visible. It runs on Android, iOS and web with the same commands, but a web flow starts with `url` instead of `appId`. It has no code to write, so it is quick to start, and manual testers and developers can both read it. For complex logic, loops or API setup I would prefer code in TypeScript with Appium. For simple critical-path smoke flows, Maestro is attractive. If you have used Maestro in production, describe the flows you ran; if not, say so, then explain how it works.
 
 **Full process:** A first flow.
 1. Start an emulator or simulator and install the app.
@@ -1014,7 +1014,7 @@ appId: com.example.app
 
 **Source:** https://docs.maestro.dev/maestro-flows
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you make a React Native app testable, and what do you do when you test one?
 

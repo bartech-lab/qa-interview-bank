@@ -531,7 +531,7 @@ Verified: 2026-12-01
 
 Topic: agile | Standard | id: q0962
 
-**Say:** Yes, teams combine them, and it is commonly called Scrumban. A typical form keeps Sprints, planning and a retro, and adds a WIP limit and flow metrics. The Kanban Guide says Kanban works with other approaches. The Scrum Guide says that only the whole of Scrum is Scrum, so a mix is not Scrum, and I would not call it that. I would say "we use Sprints with a WIP limit on testing" and name exactly what we do.
+**Say:** Yes, teams combine them, and it is commonly called Scrumban. A typical form keeps Sprints, planning and a retro, and adds a WIP limit and flow metrics. The Kanban Guide says Kanban works with other approaches. The Scrum Guide says that only the whole of Scrum is Scrum, so a mix that drops a part is not Scrum, and I would not call it that. I would say "we use Sprints with a WIP limit on testing" and name exactly what we do.
 
 **Follow-ups:**
 - *Why might a QA team prefer it?* Testing gets its own WIP limit, which protects against a last-day pile, while Sprint Goals keep the focus.
@@ -543,10 +543,10 @@ Topic: agile | Standard | id: q0962
 **Key points:**
 - Yes, teams combine or mix them {combine | hybrid | mix | blend}
 - Keep Sprints and add a WIP limit and flow metrics {wip | work in progress | flow metric}
-- Only the whole of Scrum is Scrum, so a mix is not Scrum {only the whole | whole of scrum | not scrum | only parts}
+- Only the whole of Scrum is Scrum, so a mix that drops a part is not Scrum {only the whole | whole of scrum | not scrum | only parts}
 - Do not call it Scrum; name what you actually do {call it | label | honest | name it}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ## Scaling and SAFe at a concept level
 

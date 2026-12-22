@@ -50,7 +50,7 @@ Topic: performance | Core | id: q0886
 6. Compare with the previous baseline, not only with the target.
 
 **Follow-ups:**
-- *Why not the average?* One slow request in twenty barely moves the average, but the user who waits sees it. Percentiles show that.
+- *Why not the average?* One slow request in twenty can hide in an average that still looks fine, but the user who waits sees it. A high percentile such as p99 shows that.
 - *What is latency versus response time?* Latency is the time to the first byte. Response time includes the full response. JMeter reports both.
 
 **Trap:** Reporting only the average response time.
@@ -63,7 +63,7 @@ Topic: performance | Core | id: q0886
 - How many requests the system handles per second {per second | per sec | a second | rps | tps | requests sec | request sec | transactions per | requests per}
 - Error rate: the share of failed requests {error | fail | 5xx | timeouts}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What is JMeter, and how do you run a load test with it?
 
@@ -561,7 +561,7 @@ Topic: security | Standard | id: q0902
 
 **Follow-ups:**
 - *Does JSON-only API prevent CSRF?* Not automatically. It depends on how authentication is sent, and cookie-based sessions still need protection.
-- *CSRF versus XSS?* CSRF abuses the browser's trust in the cookie. XSS runs attacker code inside the site.
+- *CSRF versus XSS?* CSRF abuses the site's trust in the user's browser. XSS runs attacker code inside the site.
 
 **Trap:** Mixing up CSRF and XSS.
 
@@ -574,7 +574,7 @@ Topic: security | Standard | id: q0902
 - Defence: check the request origin or referrer {request origin | origin header | origin check | referrer | referer}
 - Test: replay a state-changing request without a valid token and expect a rejection {without a valid token | without the token | without token | without a token | missing token | no token | wrong token | state changing}
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### What is IDOR / broken access control, and how do you test it?
 
@@ -1209,12 +1209,12 @@ Verified: 2026-12-01
 
 Topic: a11y | Niche | id: q0924
 
-**Say:** WCAG 2.2 added nine success criteria and removed 4.1.1 Parsing. The ones I would add to a test plan: Focus Not Obscured (2.4.11, level AA), meaning a focused element must not be hidden entirely by a sticky banner; Target Size Minimum (2.5.8, AA), where pointer targets should be at least 24 by 24 CSS pixels with some exceptions; Dragging Movements (2.5.7, AA), so anything done by dragging also has a simple alternative; Consistent Help (3.2.6, A); Redundant Entry (3.3.7, A); and Accessible Authentication (3.3.8, AA), which means a login must not depend only on remembering or solving a puzzle.
+**Say:** WCAG 2.2 added nine success criteria and removed 4.1.1 Parsing. The ones I would add to a test plan: Focus Not Obscured (2.4.11, level AA), meaning a focused element must not be hidden entirely by a sticky banner; Target Size Minimum (2.5.8, AA), where pointer targets should be at least 24 by 24 CSS pixels with some exceptions; Dragging Movements (2.5.7, AA), so anything done by dragging can also be done with clicks or taps; Consistent Help (3.2.6, A); Redundant Entry (3.3.7, A); and Accessible Authentication (3.3.8, AA), which means a login must not depend only on remembering or solving a puzzle.
 
 **Full process:**
 1. Focus not obscured: tab through a page with a sticky header or cookie banner and check that each focused element is at least partly visible.
 2. Target size: inspect small icon buttons and links in dense toolbars and confirm size or spacing.
-3. Dragging: for a drag and drop list or slider, check there is a button or keyboard way to do the same.
+3. Dragging: for a drag and drop list or slider, check there is a way to do the same with clicks or taps, for example buttons. A keyboard way alone is not enough.
 4. Consistent help: the help link or chat sits in the same place on each page.
 5. Redundant entry: a multi-step form does not ask for the same data twice in one session.
 6. Accessible authentication: the login allows paste into the password field and password managers, and offers a method that is not a cognitive test.
@@ -1227,7 +1227,7 @@ Topic: a11y | Niche | id: q0924
 
 **Source:** https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
 
-Verified: 2026-12-01
+Verified: 2026-12-22
 
 ### How do you integrate accessibility testing into a CI/CD pipeline and a team's process?
 
@@ -1339,7 +1339,7 @@ Verified: 2026-12-01, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: a11y | Niche | id: q0929
 
-**Say:** A screen reader user cannot see a toast appear, so the page must announce it. The tool for this is a live region: an element with `role="status"` or `aria-live="polite"` that exists in the page before its text changes, so the change is read out without moving focus. Urgent messages use `role="alert"`. In tests I do not wait for the toast by timing. I assert on the live region text after the user action. That test also proves the announcement exists.
+**Say:** A screen reader user cannot see a toast appear, so the page must announce it. The tool for this is a live region: an element with `role="status"` or `aria-live="polite"` that exists in the page before its text changes, so the change is read out without moving focus. Urgent messages use `role="alert"`. In tests I do not wait for the toast by timing. I assert on the live region text after the user action. That test proves the text is in a live region, but only a check with a screen reader proves it is read out.
 
 **Full process:**
 1. In the app: render an empty live region container at page load, and put the message text into it when the event happens.
@@ -1365,7 +1365,7 @@ test('saving shows a status message', async ({ page }) => {
 
 **Source:** https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22
 
-Verified: 2026-12-01, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What are good accessible names for icon buttons and images?
 

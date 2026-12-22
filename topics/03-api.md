@@ -352,7 +352,7 @@ Topic: api-rest | Standard | id: q0315
 5. Pagination, filtering and sorting work the same way on every list endpoint.
 
 **Follow-ups:**
-- *What does stateless mean for a test?* Each request is independent, so I can run any request alone and in any order, as long as I send the credentials.
+- *What does stateless mean for a test?* Each request is independent, so I can run any request alone and in any order, as long as I send the credentials and the data it needs exists.
 - *Is GraphQL REST?* No. It uses one endpoint, and the client chooses the fields.
 - *Is REST the only kind of API?* No. REST is one style, next to GraphQL (one endpoint, the client picks the fields), SOAP (XML messages with a strict contract), gRPC (binary messages over HTTP/2) and WebSocket (a long-lived two-way connection). I test each style in its own way: status codes and resources for REST, operation names and the `errors` array for GraphQL.
 - *What does stateless mean, exactly?* The server keeps no client state between requests, so each request carries what it needs, such as an `Authorization: Bearer` token. Any server instance can then answer any request, which is why REST services scale behind a load balancer. Fielding's dissertation puts it as: each request must contain all of the information necessary to understand the request. The server may still store data in a database. Stateless is about the conversation, not about storage.
@@ -368,7 +368,7 @@ Topic: api-rest | Standard | id: q0315
 - Correct status codes and predictable error bodies {status code | error bod | error format | error shape}
 - Responses state their cacheability {cach | cacheab}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between path parameters, query parameters, headers and body?
 
@@ -807,7 +807,7 @@ const xml = await request.get('/api/bookings/1', { headers: { Accept: 'applicati
 expect([200, 406]).toContain(xml.status());
 ```
 
-What it produces: two negative checks. When `data` is an object, Playwright sets the JSON content type for me, so for this test I pass a string.
+What it produces: two negative checks. When `data` is an object, Playwright sets the JSON content type for me. A header I set myself wins, so here the server gets `text/plain`.
 
 **Follow-ups:**
 - *Other negotiation headers?* `Accept-Language` for language, `Accept-Encoding` for compression such as gzip.
@@ -817,7 +817,7 @@ What it produces: two negative checks. When `data` is an object, Playwright sets
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### Which request and response headers do you check in API tests?
 
@@ -1067,7 +1067,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: api-rest | Standard | id: q1067
 
-**Say:** A cookie is usually created by the server: its response carries a `Set-Cookie` header, for example after a login. The browser stores it and adds it to every matching request in a `Cookie` header, until it expires or the server removes it. Attributes such as `Path`, `Domain`, `Expires`, `Secure`, `HttpOnly` and `SameSite` decide when the browser sends it back. JavaScript can create one with `document.cookie`, but not an `HttpOnly` one. In Playwright I read the `Set-Cookie` headers of the response, and the stored result with `context.cookies()`.
+**Say:** A cookie is usually created by the server: its response carries a `Set-Cookie` header, for example after a login. The browser stores it and adds it to every matching request in a `Cookie` header, until it expires or the server removes it. Attributes such as `Path`, `Domain`, `Expires`, `Secure` and `SameSite` decide when the browser sends it back, and `HttpOnly` hides it from JavaScript. JavaScript can create one with `document.cookie`, but not an `HttpOnly` one. In Playwright I read the `Set-Cookie` headers of the response, and the stored result with `context.cookies()`.
 
 **Trap:** Saying the browser creates the cookie, or that the server sends the cookie in every response. The server sets it once with `Set-Cookie`, and after that the browser sends it back on its own. The server sends `Set-Cookie` again only to change or delete it. A second trap in tests: `headers()` joins several `Set-Cookie` lines into one string, so read them one by one with `headersArray()`.
 
@@ -1110,10 +1110,10 @@ What it produces: both tests pass against a server whose login answers with `sid
 **Key points:**
 - The server creates it with a Set-Cookie header in a response {set-cookie | response header | server sets | server creates}
 - The browser stores it and sends it back in the Cookie request header {request header | stores | sends back | sent back | cookie header}
-- Attributes such as Path, Expires, Secure, HttpOnly and SameSite decide when it is sent {attribute | path | expires | samesite | httponly}
+- Attributes such as Path, Expires, Secure and SameSite decide when it is sent, and HttpOnly hides it from JavaScript {attribute | path | expires | samesite | httponly}
 - In Playwright, read the headers of the response and context.cookies() for the stored result {context.cookies | headersarray | headervalues | stored}
 
-Verified: 2026-12-15, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ## API design topics: pagination, versioning, limits, retries, async
 
@@ -1245,7 +1245,7 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Topic: api-rest | Standard | id: q0335
 
-**Say:** Retry only when it makes sense: network errors, 429, 502, 503 and 504. Never retry a 4xx such as 400, 401, 403 or 404, because the same request fails the same way. Retry only idempotent requests, or a POST that carries an idempotency key. Wait between attempts with exponential backoff and random jitter, respect `Retry-After`, and cap the number of attempts. Without those rules, retries turn a small outage into a retry storm.
+**Say:** Retry only when it makes sense: network errors, 429, 502, 503 and 504. Never retry other 4xx codes such as 400, 401, 403 or 404, because the same request fails the same way. Retry only idempotent requests, or a POST that carries an idempotency key. Wait between attempts with exponential backoff and random jitter, respect `Retry-After`, and cap the number of attempts. Without those rules, retries turn a small outage into a retry storm.
 
 **Full process:** a small client helper and how I test it.
 1. Retry on the listed codes only, up to 3 attempts.
@@ -1283,13 +1283,13 @@ What it produces: the app sees two failures and then a success, and the test cou
 **Source:** https://playwright.dev/docs/api/class-apirequestcontext
 
 **Key points:**
-- Retry only on network errors and 429, 502, 503, 504, never on a 4xx {503 | 429 | 502 | 504 | 4xx | 400 | client error | network error | 5xx}
+- Retry only on network errors and 429, 502, 503, 504, never on other 4xx codes {503 | 429 | 502 | 504 | 4xx | 400 | client error | network error | 5xx}
 - Retry only idempotent requests, or a POST with an idempotency key {idempoten | duplicate payment | double charge}
 - Wait with exponential backoff and random jitter {backoff | back off | jitter | exponential | random delay}
 - Respect Retry-After and cap the number of attempts, or retries become a storm {retry after | attempt | max retries | maximum | retry limit | retry storm}
 - Test with a stub or mocked route that fails twice then succeeds, and count the calls {mock | stub | page route | intercept | fulfill}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is an idempotency key and how do you test it?
 
@@ -1665,7 +1665,7 @@ Topic: api-rest | Standard | id: q0344
 
 **Full process:**
 1. Network tab: find the request, and read the status, the size column ("from disk cache"), and the response body. Check `Cache-Control` and `ETag`.
-2. Repeat the request with curl using the same token. Add `Cache-Control: no-cache` to rule out a cache between us.
+2. Repeat the request with curl using the same token. Add `Cache-Control: no-cache` to ask any cache between us for a fresh copy.
 3. Compare the body with the database, if I have access.
 4. If the API is right and the UI is wrong: check whether the page fetches once on load and never again, a client cache such as React Query with a long stale time, or an old service worker. Hard reload and compare.
 5. If the API is old: check the replica lag, a CDN cache, and whether the write was a 202 that is still processing. Wait and call again after the job finishes.
@@ -1679,34 +1679,34 @@ test('new order shows up in the list', async ({ page, request }) => {
   const { id } = await created.json();
 
   await expect
-    .poll(async () => (await request.get(`/api/orders/${id}`)).status(), {
+    .poll(async () => (await (await request.get('/api/orders')).json()).items, {
       intervals: [250, 500, 1_000],
       timeout: 15_000,
     })
-    .toBe(200);
+    .toContainEqual(expect.objectContaining({ id }));
 
   await page.goto('/orders');
   await expect(page.getByRole('link', { name: `Order ${id}`, exact: true })).toBeVisible();
 });
 ```
 
-What it produces: the test waits until the backend has the order, so the page load does not race the write.
+What it produces: the test waits until the list endpoint has the order, so the page load does not race the write.
 
 **Follow-ups:**
 - *What if the API is eventually consistent?* Then a short delay is by design, and the test polls for it. If the UI promises "instant", the delay is a bug.
-- *How do you tell a browser cache from a server cache?* A request answered "from disk cache" never reached the server. A curl call with `Cache-Control: no-cache` shows what the server holds.
+- *How do you tell a browser cache from a server cache?* A request answered "from disk cache" never reached the server. A curl call with `Cache-Control: no-cache` shows what the server holds, unless a CDN ignores that header.
 
 **Trap:** Adding `waitForTimeout` until the test passes. It hides the cause and fails again on a slower runner.
 
 **Source:** https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### The POST returned 201, but the GET does not show the new item. Why?
 
 Topic: api-rest | Standard | id: q0345
 
-**Say:** The create worked, but the read side has not caught up, or it reads a different place. Typical causes: a read replica with lag, a search index or cache that updates asynchronously, a GET with a filter that hides the new item, such as a different user or a default date range, or a list cache. I confirm with GET by ID on the `Location` URL, then the list. If GET by ID works and the list does not, it is the index or cache. If neither works, the write is not committed, and I look at the transaction and the response.
+**Say:** The create worked, but the read side has not caught up, or it reads a different place. Typical causes: a read replica with lag, a search index or cache that updates asynchronously, a GET with a filter that hides the new item, such as a different user or a default date range, or a list cache. I confirm with GET by ID on the `Location` URL, then the list. If GET by ID works and the list does not, it is a filter, the index or a cache. If neither works after a short wait, the write is probably not committed, and I look at the transaction and the response.
 
 **Full process:**
 1. GET the `Location` URL. 200 means the resource exists.
@@ -1726,9 +1726,9 @@ Topic: api-rest | Standard | id: q0345
 - A search index or cache that updates asynchronously {search index | cache | eventual | async}
 - A GET filter hides the item, such as a different user or default date range {filter | different user | date range}
 - Confirm with GET by ID on the Location URL {location | by id}
-- If neither works the write is not committed, so check the transaction {transaction | not committed | uncommitted}
+- If neither works after a short wait, the write is probably not committed, so check the transaction {transaction | not committed | uncommitted}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### A user clicks "Submit" twice and gets two records. How do you test and prevent it?
 
@@ -1749,17 +1749,18 @@ import { randomUUID } from 'node:crypto';
 
 test('two parallel submits create one record', async ({ request }) => {
   const key = randomUUID();
+  const sku = `A-${key}`;
   const send = () =>
-    request.post('/api/orders', { headers: { 'Idempotency-Key': key }, data: { sku: 'A-1', qty: 1 } });
+    request.post('/api/orders', { headers: { 'Idempotency-Key': key }, data: { sku, qty: 1 } });
   const [a, b] = await Promise.all([send(), send()]);
 
   expect([a.status(), b.status()].every((s) => s < 500)).toBe(true);
-  const list = await (await request.get('/api/orders', { params: { sku: 'A-1' } })).json();
+  const list = await (await request.get('/api/orders', { params: { sku } })).json();
   expect(list.items).toHaveLength(1);
 });
 ```
 
-What it produces: a race test on the server. It needs a clean state for `sku: 'A-1'`, so I create a unique SKU per run.
+What it produces: a race test on the server. It needs a clean state for the SKU, so I create a unique SKU per run.
 
 **Follow-ups:**
 - *Is disabling the button enough?* No. A retry, a second tab or a script bypasses it.
@@ -1774,7 +1775,7 @@ What it produces: a race test on the server. It needs a clean state for `sku: 'A
 - Test the server directly by sending the same request in parallel {parallel | simultaneous | concurren | same time | same moment | promise all | race condition}
 - Assert that only one record exists and the second response is the same result or a 409 {409 | one record | single record | exactly one | 1 record | same result | conflict}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### An API test passes locally and fails in CI. What do you check?
 
@@ -2146,7 +2147,7 @@ Verified: 2026-11-30
 
 Topic: api-tools | Core | id: q0355
 
-**Say:** With Newman, the open-source command-line runner for Postman collections. Export the collection and the environment as JSON, and run `newman run collection.json -e env.json`. A failed assertion makes Newman exit with code 1, so the CI job fails; it was run on Newman 6.2.3 to confirm. The Postman docs mention the exit code only under `--bail`, which stops the run at the first failure, so it can be added to fail fast. Add a reporter such as JUnit so the CI shows the results. Check the exit code in the pipeline once, with a deliberately failing test. Postman now says Newman will not receive updates and points to its own Postman CLI, so for a new pipeline that should be checked first.
+**Say:** With Newman, the open-source command-line runner for Postman collections. Export the collection and the environment as JSON, and run `newman run collection.json -e env.json`. A failed assertion makes Newman exit with code 1, so the CI job fails; it was run on Newman 6.2.3 to confirm. The Postman docs for Newman mention exit code 1 only under `--bail`, which stops the run at the first failure, so it can be added to fail fast. Add a reporter such as JUnit so the CI shows the results. Check the exit code in the pipeline once, with a deliberately failing test. Postman now says Newman will not receive updates and points to its own Postman CLI, so for a new pipeline that should be checked first.
 
 **Full process:**
 1. `npm install -g newman`. It needs Node.js 16 or later.
@@ -2178,7 +2179,7 @@ What it produces: a console summary table, a JUnit XML file, and a non-zero exit
 - A failed assertion makes Newman exit with code 1 and fail CI {exit code | non zero | nonzero}
 - Add a JUnit reporter so CI shows results; verify with a deliberate failure {junit | reporter | deliberate}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you run a data-driven test in Postman?
 
@@ -2370,7 +2371,7 @@ Topic: api-tools | Standard | id: q0361
 **Full process:** inspecting HTTPS traffic of a browser or a device.
 1. Start Charles. It listens on port 8888 by default.
 2. Install and trust the Charles root certificate on the machine or the device.
-3. In Proxy Settings, SSL tab, add the host you want to decrypt, for example `api.example.com`. Without this step, HTTPS shows only the host, with no content.
+3. In the Proxy menu, open SSL Proxying Settings and add the host you want to decrypt, for example `api.example.com`. Without this step, HTTPS shows only the host, with no content.
 4. Run the flow in the app and read the request list, with the structure view grouped by host.
 5. To fake a response, right click a request, choose Map Local, and point to a file with the body I want. The app now gets my response.
 6. To test a slow network, turn on Throttle, and run the flow again.
@@ -2391,7 +2392,7 @@ Topic: api-tools | Standard | id: q0361
 - Throttle simulates a slow network {throttl | slow network | bandwidth | network condition | latency}
 - For a phone: same Wi-Fi, proxy set to the computer's IP and port 8888, install the certificate {phone | wi fi | 8888 | mobile device | ios | android}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### How do you use curl for API testing?
 
@@ -2774,14 +2775,14 @@ Verified: 2026-11-30
 
 Topic: api-contract | Niche | id: q0376
 
-**Say:** OpenAPI contract tests check API responses against the OpenAPI definition, so a changed field type or a missing field fails the test. It is also common to remove tests that duplicate what the API repository already tested, because a duplicate only adds cost and flakiness. If you have used Pact, name what you tested with it; if not, say so plainly.
+**Say:** OpenAPI contract tests check API responses against the OpenAPI definition, so a changed field type or a missing required field fails the test. It is also common to remove tests that duplicate what the API repository already tested, because a duplicate only adds cost and flakiness. If you have used Pact, name what you tested with it; if not, say so plainly.
 
 **Follow-ups:**
 - *What would you check first for a new endpoint?* The success response schema, then the error response schema, since clients often rely on the error shape.
 
 **Source:** https://spec.openapis.org/oas/latest.html
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What is the difference between contract, integration and end-to-end tests?
 
@@ -2837,7 +2838,7 @@ Topic: api-integration | Core | id: q0380
 4. POST an invalid signature: expect 400 or 401 and no effect.
 5. POST the same event ID again: expect 2xx and no second effect.
 6. POST events in a wrong order, for example "updated" before "created", and check the system recovers.
-7. Make the downstream fail (mock a 500) and check the handler returns a non-2xx, so the sender retries.
+7. Make saving the event fail (mock a database error) and check the handler returns a non-2xx, so the sender retries.
 
 ```ts
 import { createHmac, randomUUID } from 'node:crypto';
@@ -2875,7 +2876,7 @@ What it produces: one valid delivery, a replay with the same event ID, and a for
 
 **Follow-ups:**
 - *Why must the receiver answer fast?* The sender waits for a 2xx and times out after a few seconds, then retries. The receiver should store the event, answer 2xx, and process it asynchronously.
-- *What status means "retry"?* Any non-2xx, or a timeout. Providers retry with backoff for a limited period.
+- *What status means "retry"?* Any non-2xx, or a timeout. Many providers retry with backoff for a limited period, but GitHub does not.
 
 **Trap:** Testing only that the endpoint returns 200. The effect, the duplicate and the signature are where the bugs are.
 
@@ -2889,7 +2890,7 @@ What it produces: one valid delivery, a replay with the same event ID, and a for
 - Check duplicates {duplicat | idempoten | dedup | same event | replay}
 - Check events that arrive in the wrong order {out of order | wrong order | reorder | updated before | sequenc}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2, Node 26.13.1
 
 ### How do you verify a webhook signature, and how do you test it?
 
@@ -3039,7 +3040,7 @@ Topic: api-integration | Core | id: q0384
 
 **Follow-ups:**
 - *What breaks most often?* Credentials expiring, rate limits, schema changes, and shared test accounts that accumulate old data.
-- *How do you keep a real-store test clean?* The test creates what it needs and removes it, so the account is empty after each run.
+- *How do you keep a real-store test clean?* The test creates what it needs and removes it, and a scheduled job cleans up what a crashed run leaves behind.
 
 **Trap:** Running the whole regression suite against the real third party.
 
@@ -3052,7 +3053,7 @@ Topic: api-integration | Core | id: q0384
 - Test the failure side: 429, 5xx, timeouts, malformed body, expired credentials {429 | 5xx | 500 | timeout | rate limit | malformed | expired | revoked | slow answer | slow response | throttl}
 - Keep real third-party calls out of the main suite {main suite | regression suite | schedul | nightly}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### What are test doubles and which do you use for APIs?
 
@@ -3523,7 +3524,7 @@ Verified: 2026-11-30
 
 Topic: api-rest | Standard | id: q0406
 
-**Say:** Postman is not a browser, so it skips CORS and sends only the headers I set. The usual causes are CORS (the server does not allow the page's origin, so the browser blocks the response), a cookie or token the page does not send, a different `Content-Type`, or a mixed-content block when an HTTPS page calls an HTTP API. I copy the real request from the DevTools Network tab as cURL, run it, and compare it header by header with my Postman request. If curl works too, the problem is CORS or the page's own code.
+**Say:** Postman is not a browser, so it skips CORS and sends the headers I set plus some it adds itself. The usual causes are CORS (the server does not allow the page's origin, so the browser blocks the response), a cookie or token the page does not send, a different `Content-Type`, or a mixed-content block when an HTTPS page calls an HTTP API. I copy the real request from the DevTools Network tab as cURL, run it, and compare it header by header with my Postman request. If curl works too, the problem is CORS or the page's own code.
 
 **Full process:**
 1. Open the console: a CORS error names the missing header.
@@ -3545,7 +3546,7 @@ Topic: api-rest | Standard | id: q0406
 - Copy the real request from DevTools as cURL, run it and compare with Postman {curl | devtools}
 - Check whether the preflight OPTIONS request failed and read the Access-Control headers {preflight | options request | access control}
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ### An API test fails with 500 only sometimes. How do you investigate?
 

@@ -277,7 +277,7 @@ test('first', async ({ page }) => {
 });
 ```
 
-**Say:** Playwright reads the test file once, before any test runs, and builds the list of tests from the calls to `test()` at that moment. A `beforeEach` runs later, once per test, inside a worker, so a `test()` call there is too late and it throws "Playwright Test did not expect test() to be called here". The hook should do setup only. If I want several tests from a list of data, I loop at the file or `describe` level, and the loop creates the tests. If I want stages inside one test, I use `test.step`.
+**Say:** Playwright loads the test file before any test runs, and builds the list of tests from the calls to `test()` at that moment. A `beforeEach` runs later, once per test, inside a worker, so a `test()` call there is too late and it throws "Playwright Test did not expect test() to be called here". The hook should do setup only. If I want several tests from a list of data, I loop at the file or `describe` level, and the loop creates the tests. If I want stages inside one test, I use `test.step`.
 
 **In the slot:** the explanation matters more than the code. Say why it fails, then move the loop out of the hook. `test.step` is the follow-up, not part of the minimum.
 
@@ -366,12 +366,12 @@ test('one test can group its stages with test.step', async ({ page }) => {
 
 **Follow-ups:**
 - *Can `describe` be async?* No. Tests must be registered synchronously. The same error text names it.
-- *How do I generate tests from data read from a file?* Read the file synchronously at the top of the module (`readFileSync` and `JSON.parse`), then loop. An async read at that point cannot create tests.
+- *How do I generate tests from data read from a file?* Read the file synchronously at the top of the module (`readFileSync` and `JSON.parse`), then loop. An async read works there too, but only with a top-level `await` in an ES module.
 - *When is a step better than a separate test?* When later stages depend on earlier ones and splitting would repeat expensive setup. Otherwise separate tests give better isolation and parallelism.
 
 **Trap:** Believing a hook can "generate" tests at run time. A second trap is a `test.describe` callback marked `async`.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Live task, 15 min: write a fixture with worker scope and explain when it runs.
 
@@ -417,7 +417,7 @@ test('gets the shared run id', async ({ runId }) => {
 2. Declare two types, one for test fixtures and one for worker fixtures, and pass both to `extend<TestFixtures, WorkerFixtures>`.
 3. A worker fixture is a tuple: `[async ({}, use) => {...}, { scope: 'worker' }]`.
 4. The test fixture `userName` depends on the worker fixture `runId`. That direction is allowed.
-5. The counters show the behaviour. `test.describe.configure({ mode: 'serial' })` puts both tests in one worker, so they create one `runId` and two users, and the `afterAll` check asserts exactly that. Without it, parallel workers each create their own `runId`.
+5. The counters show the behaviour. `test.describe.configure({ mode: 'serial' })` puts both tests in one worker, so they create one `runId` and two users, and the `afterAll` check asserts exactly that. Without it, and with `fullyParallel: true`, parallel workers each create their own `runId`.
 6. The wrong direction: a worker fixture that asks for `page`. Playwright stops with `worker fixture "sharedToken" cannot depend on a test fixture "page" defined in <builtin>.` The TypeScript compiler also reports that `page` does not exist on the worker fixture arguments.
 
 ```ts
@@ -465,7 +465,7 @@ test.afterAll(() => {
 
 **Trap:** Putting a database reset in a worker fixture and expecting a clean database for each test. That needs test scope, or the data must be unique per test.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Live task, 15 min: a page shows a spinner while a report loads. Write a test that does not break on slow loads.
 
@@ -565,12 +565,12 @@ test('waits for the report, not for the spinner', async ({ page }) => {
 
 **Follow-ups:**
 - *What if the spinner appears after a delay?* Do not assert it unless the spinner is the subject. If it is the subject, control the response with the gate as above, so its timing is not random.
-- *Why not `networkidle`?* Polling, analytics or websockets keep the network busy, and the wait then hangs or ends early. It also says nothing about what the user sees.
+- *Why not `networkidle`?* Polling or analytics requests keep the network busy, and the wait then hangs or ends early. It also says nothing about what the user sees.
 - *What does web-first mean?* The assertion retries until the condition is true or the timeout ends, unlike `expect(await locator.isVisible()).toBe(true)`, which reads once.
 
 **Trap:** `await page.waitForTimeout(3000)` or `waitForLoadState('networkidle')`. Another one is `await expect(spinner).toBeHidden()` as the only check after the click: it can pass before the spinner appears, and the test then reads the old table.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Live task, 20 min: on https://demo.playwright.dev/todomvc add todos, complete one and check the filters.
 
@@ -1284,7 +1284,7 @@ console.log('anagram: ok');
 **Say:** I ask whether case, spaces and punctuation count. I decide that only letters and digits count, case does not, and accents are ignored by normalising to NFD. The fast way counts characters in a `Map`: add for the first string, subtract for the second, and fail if anything goes below zero. That is O(n), against O(n log n) for sorting both strings. I add a length check first, as a quick exit.
 
 **Full process:**
-1. Write `normalise`, which lower-cases and removes non-letters.
+1. Write `normalise`, which lower-cases and removes everything except letters and digits.
 2. Count the first string, then walk the second and decrement. Return false when a count is missing or zero.
 3. Because the lengths are equal after normalising, no leftovers are possible, so no final check is needed. I say why.
 4. Asserts: classic pair, phrase with spaces, one letter different, same letters with different counts, empty strings.
@@ -1325,7 +1325,7 @@ console.log('anagram: ok');
 
 **Trap:** Comparing only the sets of characters. `aab` and `abb` have the same set and are not anagrams.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-12-22, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 10 min: find the first non-repeating character in a string.
 
@@ -1346,7 +1346,7 @@ assert.equal(firstNonRepeating('aabbcc'), undefined);
 console.log('first-unique: ok');
 ```
 
-**Say:** Two passes. First I count each character in a `Map`. Then I walk the string again in the original order and return the first character with a count of one. The second pass over the string, and not over the map, is the key point, because I need the order of the input. It is O(n) time and O(k) space for k distinct characters. If there is none I return `undefined`, and I say that the type tells the caller.
+**Say:** Two passes. First I count each character in a `Map`. Then I walk the string again in the original order and return the first character with a count of one. The second pass needs the order of the input. Walking the map would work too, because a JavaScript `Map` keeps insertion order. It is O(n) time and O(k) space for k distinct characters. If there is none I return `undefined`, and I say that the type tells the caller.
 
 **Full process:**
 1. Spread the string into an array once, so the two passes see the same code points.
@@ -1378,7 +1378,7 @@ console.log('first-unique: ok');
 
 **Trap:** Deciding on a character before the whole string is counted, which gives a wrong answer for input like `aab`. The count must be complete before the search starts.
 
-Verified: 2026-11-30, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-12-22, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 15 min: write a function that polls until a condition is true or a timeout ends.
 
@@ -1420,7 +1420,7 @@ async function main(): Promise<void> {
 void main();
 ```
 
-**Say:** Take a `read` function, a predicate, and the timeout and interval. Loop: read, check, and if not done and there is time left, sleep for the interval. When time runs out, throw an error that includes the last value seen, because "timed out" alone is useless in a CI log. Compute a deadline once from the start time, so slow reads do not stretch the total. In a Playwright test, one would use `expect.poll` and not a custom helper, and say that.
+**Say:** Take a `read` function, a predicate, and the timeout and interval. Loop: read, check, and if not done and there is time left, sleep for the interval. When time runs out, throw an error that includes the last value seen, because "timed out" alone is useless in a CI log. Compute a deadline once from the start time, so the time of slow reads counts too. One slow read can still run past the deadline. In a Playwright test, one would use `expect.poll` and not a custom helper, and say that.
 
 **Full process:**
 1. Compute `deadline = Date.now() + timeoutMs`.
@@ -1478,7 +1478,7 @@ void main();
 
 **Trap:** A loop with no deadline, or a `while (true)` that waits forever when the condition never comes true.
 
-Verified: 2026-11-30, Playwright 1.65.1, Node 26.13.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, Node 26.13.1, TypeScript 7.0.2
 
 ### Live task, 15 min: implement `debounce` with a `cancel` method.
 
@@ -1799,11 +1799,11 @@ ORDER BY customer_id;
 **Follow-ups:**
 - *`ROW_NUMBER`, `RANK` or `DENSE_RANK`?* `ROW_NUMBER` gives exactly one row. `RANK` returns all tied rows with number one. For "latest" I want one row, so `ROW_NUMBER` with a tie-break.
 - *How do you get the top 3 orders per customer?* Change `rn = 1` to `rn <= 3`.
-- *What if the table has 100 million rows?* An index on `(customer_id, created_at DESC)` lets the engine read only the newest rows per customer.
+- *What if the table has 100 million rows?* An index on `(customer_id, created_at DESC, id DESC)` can save the sort, but `ROW_NUMBER` still reads every order. In PostgreSQL, a `LATERAL` subquery with `LIMIT 1` per customer reads only the newest rows.
 
 **Trap:** `GROUP BY customer_id` with `MAX(created_at)` and then selecting other columns. Other columns come from an unspecified row, or the query is rejected, depending on the engine and its settings. SQLite is the exception for a single `MAX`: it returns the row that holds the maximum, but still picks one row on a tie.
 
-Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+Verified: 2026-12-22, SQLite 3.54.1, MySQL 8.4
 
 ### Whiteboard task, 15 min: find duplicate emails, then delete the duplicates and keep the oldest row.
 
@@ -1853,7 +1853,7 @@ SELECT id, name, email FROM customers ORDER BY id;
 ```
 
 4. In MySQL, deleting from a table while selecting from the same table in a subquery fails with error 1093. The workaround is to wrap the subquery in a derived table, or to use a multi-table `DELETE` with a self-join. PostgreSQL accepts the SQLite form above, and also `DELETE ... USING` or a `ctid`-based form.
-5. Then add the constraint (PostgreSQL and MySQL syntax; SQLite has no `ADD CONSTRAINT`): `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. If the deleted customer had orders, move them first, or the foreign key blocks the delete. Here customer 4 has none.
+5. Then add the constraint (PostgreSQL and MySQL syntax, but in MySQL `email` must be `VARCHAR`, not `TEXT`; SQLite's `ADD CONSTRAINT` takes only `CHECK`, so use `CREATE UNIQUE INDEX` there): `ALTER TABLE customers ADD CONSTRAINT customers_email_key UNIQUE (email)`. If the deleted customer had orders, move them first, or the foreign key blocks the delete. Here customer 4 has none.
 
 **Follow-ups:**
 - *What if the duplicate customer had orders?* Here customer 4 has none. With real data I would first move them to the kept customer with an `UPDATE`, in the same transaction, or the foreign key rejects the delete.
@@ -1862,7 +1862,7 @@ SELECT id, name, email FROM customers ORDER BY id;
 
 **Trap:** Running the delete without a `WHERE`-checked select first, and keeping `MAX(id)` when the business wants the oldest.
 
-Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+Verified: 2026-12-22, SQLite 3.54.1, MySQL 8.4
 
 ### Whiteboard task, 15 min: revenue per month for the last months, only paid or shipped orders, only months with at least 300 revenue.
 
@@ -1888,7 +1888,7 @@ CREATE TABLE orders (
 -- your query here
 ```
 
-**Say:** I filter rows with `WHERE`: status and date. I group by month and aggregate with `COUNT` and `SUM`. Then I filter the groups with `HAVING`, because the sum does not exist yet at `WHERE` time. That difference is the main point. In SQLite I get the month with `strftime('%Y-%m', created_at)`. In PostgreSQL I use `date_trunc('month', created_at)`, in MySQL `DATE_FORMAT(created_at, '%Y-%m')`. The result: October 590 with 3 orders and November 320 with 2 orders. September is dropped by `HAVING`, because its only counted order is 100.
+**Say:** I filter rows with `WHERE`: status and date. I group by month and aggregate with `COUNT` and `SUM`. Then I filter the groups with `HAVING`, because the sum does not exist yet at `WHERE` time. That difference is the main point. In SQLite I get the month with `strftime('%Y-%m', created_at)`. In PostgreSQL I use `date_trunc('month', created_at::date)`, with a cast because the column is text, and in MySQL `DATE_FORMAT(created_at, '%Y-%m')`. The result: October 590 with 3 orders and November 320 with 2 orders. September is dropped by `HAVING`, because its only counted order is 100.
 
 **Full process:**
 1. Clarify: which statuses count, which time zone the dates are in, and whether months with no sales must appear with zero (that needs a calendar table and a `LEFT JOIN`).
@@ -1916,7 +1916,7 @@ ORDER BY month;
 
 **Trap:** Putting `SUM(total) >= 300` in `WHERE`, which is an error, and counting cancelled orders into revenue.
 
-Verified: 2026-11-30, SQLite 3.54.1, MySQL 8.4
+Verified: 2026-12-22, SQLite 3.54.1, MySQL 8.4
 
 ### Whiteboard task, 15 min: per customer, show a running total of their orders and the change from the previous order, ignoring cancelled orders.
 
@@ -2311,7 +2311,7 @@ Topic: pw-general | Core | id: q1040
 **Full process:**
 1. Brief as given: "Open the shop, add a product, check the cart count. Structure it the way you would in a real suite."
 2. Write a helper `addToCart(page, product)` that returns the locator. It is a small function, not a class, because one helper does not need a page object yet.
-3. Structure: `describe('Cart')` holds `beforeEach` and the "starts empty" test. Nested `describe('adding')` and `describe('removing')` hold the cases. Nested hooks run after the outer ones.
+3. Structure: `describe('Cart')` holds `beforeEach` and the "starts empty" test. Nested `describe('adding')` and `describe('removing')` hold the cases. Nested `beforeEach` hooks run after the outer ones.
 4. Use `toHaveText` with an array on the list items: it checks both the count and the order.
 
 ```ts
@@ -2371,7 +2371,7 @@ test.describe('Cart', () => {
 
 **Trap:** Sharing a `let` cart or product list between tests, or running tests in the order they are written and relying on the cart from the previous test. Each test must start empty and pass alone.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: test a search box that waits for the user to stop typing (debounce). Prove only one request goes out.
 
@@ -2668,9 +2668,9 @@ test('add two products then remove one', async ({ shopPage }) => {
 - *When is a page object too much?* For a one-off flow. A helper function is enough until the second use. Large page classes with one method per click are the other failure.
 - *Where do component objects fit?* A header, a modal or a chat widget that appears on many pages becomes its own class, and a page object composes it.
 
-**Trap:** Wrapping every Playwright call in a method (`click(selector)`, `type(selector, text)`). That adds a layer and removes the auto-wait and error messages. A second trap is storing element handles instead of locators.
+**Trap:** Wrapping every Playwright call in a method (`click(selector)`, `type(selector, text)`). That adds a layer and gives nothing back, because Playwright already has auto-wait and clear error messages. A second trap is storing element handles instead of locators.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: the page calls `/api/orders`. Test it with the API mocked: data, empty list, server error, network failure, slow response.
 
@@ -2937,7 +2937,7 @@ test('FLAKY: save a note', async ({ page }) => {
 2. Triage by cause, as the failure report would show it:
    - `waitForTimeout(100)` and `waitForTimeout(300)`: a guess about speed, wrong on a slow machine.
    - `if (await ...isVisible())`: `isVisible()` returns at once and does not wait, so the branch decides on a race. Here the banner is always shown to a new browser context, so the right fix is to click it without a condition.
-   - `count()` right after the action reads the list before it changed. Use `toHaveCount` or `toHaveText`.
+   - `count()` reads the list once and does not wait for it to change. Use `toHaveCount` or `toHaveText`.
    - `#toast`, `#ok`, `#save`: ids are an implementation detail. Use role and name.
 3. Fixed version. The save request is awaited together with the click, the status code is asserted, and the UI is asserted with retrying assertions:
 
@@ -2997,7 +2997,7 @@ test('save a note', async ({ page }) => {
 
 **Trap:** Replacing `waitForTimeout(300)` with `waitForTimeout(1000)`. It is slower and still a guess. A second trap is removing the assertion that fails, which turns the test into a pass that proves nothing.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: two users chat. Write a test where one user sends a message and the other sees it.
 
@@ -3117,7 +3117,7 @@ Topic: pw-fixtures | Core | id: q1048
 
 **What you receive:** A repository with Playwright installed and configured, and the cart tests written with `let` and `beforeEach` from step 1.
 
-**Say:** Variables assigned in hooks have three problems. They are typed as possibly unset, so I need `!` or a guard. They run for every test in the scope, even tests that do not use them. And when I share one page through `beforeAll`, state leaks from one test to the next. A fixture is set up only for the tests that ask for it, it has setup and teardown in one place around `use`, it is fully typed, and fixtures can depend on each other. So I move the page object and the "cart with a mug" state into fixtures and let the tests list what they need.
+**Say:** Variables assigned in hooks have three problems. They can be unset without a compile error, so I see the mistake only when the test runs. They run for every test in the scope, even tests that do not use them. And when I share one page through `beforeAll`, state leaks from one test to the next. A fixture is set up only for the tests that ask for it, it has setup and teardown in one place around `use`, it is fully typed, and fixtures can depend on each other. So I move the page object and the "cart with a mug" state into fixtures and let the tests list what they need.
 
 **Full process:**
 1. Brief as given: "Our cart tests use `let` and `beforeEach`. A colleague says fixtures are better. Show me why." The `let` version with a page shared in `beforeAll` is the worst case:
@@ -3150,7 +3150,7 @@ test('expects an empty cart, but the page is shared', async () => {
 ```
 
 2. Run it with one worker. `adds a mug` passes. `expects an empty cart` fails with `Expected: "Cart: 0 items"` and `Received: "Cart: 1 item"`, because the second test inherits the first test's page. It only passes when run alone, so it is also order dependent.
-3. The common softer version is `let cart: Cart;` assigned in `beforeEach`. That one does not leak state, but it is still typed as possibly unset in strict mode, and it runs for every test in the file.
+3. The common softer version is `let cart: Cart;` assigned in `beforeEach`. That one does not leak state, but the compiler still does not warn when it is unset, and it runs for every test in the file.
 4. The fixture version. `cart` builds the page object after opening the page. `cartWithMug` depends on `cart` and puts one mug in it. A test asks for exactly the state it needs. The third test does not use `cart` at all, so no shop is opened for it.
 
 ```ts
@@ -3209,7 +3209,7 @@ test('a test that needs no shop does not pay for one', async ({ page }) => {
 
 **Trap:** Sharing a `page` created in `beforeAll` across tests to save time. It saves milliseconds and costs isolation. The failure shows up as "flaky" tests that fail only in a certain order.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: a form posts JSON to `/api/orders`. Test the request payload and the error from the server.
 
@@ -3783,7 +3783,7 @@ Topic: pw-auth | Core | id: q1054
 
 **What you receive:** A repository with Playwright installed and configured, and the local users API from `tests/support/api.ts` with its `api` fixture, plus the login email and password.
 
-**Say:** I log in once through the API, take the token from the response, and build a second request context that sends the token in a header on every call. I put it in a fixture, so a test just asks for `authed` and gets a client that is already signed in, and the fixture disposes both contexts at the end. I also test the other side: no token gives 401, and a wrong password gives 401 and no token in the body. I check the login status before I read the body, so a failed login shows up as a failed login and not as a confusing parse error.
+**Say:** I log in once through the API, take the token from the response, and build a second request context that sends the token in a header on every call. I put it in a fixture, so a test just asks for `authed` and gets a client that is already signed in, and the fixture disposes each context when it is no longer needed. I also test the other side: no token gives 401, and a wrong password gives 401 and no token in the body. I check the login status before I read the body, so a failed login shows up as a failed login and not as a confusing parse error.
 
 **Full process:**
 1. Brief as given: "Log in with email and password, then fetch a user with the token."
@@ -3852,7 +3852,7 @@ test('a wrong password returns 401 and no token', async ({ playwright, api }) =>
 
 **Trap:** Copying a token from the browser into the test file. It expires, and it ends up in git.
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Home task: verify the response schema, not just a few fields.
 

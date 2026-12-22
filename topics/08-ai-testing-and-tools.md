@@ -526,7 +526,7 @@ Verified: 2026-11-30
 
 Topic: ai-prompting | Niche | id: q0798
 
-**Say:** The context window is everything the model sees in one go: instructions, files, tool results, the chat so far. The model knows only that. Context engineering means choosing what goes in: the rules file, the right files, short tool outputs, a clear task. Too little and it guesses. Too much and it loses the point or costs more. Each Claude Code session starts empty, so I keep the durable rules in CLAUDE.md.
+**Say:** The context window is everything the model sees in one go: instructions, files, tool results, the chat so far. Apart from its training data, the model knows only that. Context engineering means choosing what goes in: the rules file, the right files, short tool outputs, a clear task. Too little and it guesses. Too much and it loses the point or costs more. Each Claude Code session starts empty, so I keep the durable rules in CLAUDE.md.
 
 **Follow-ups:**
 - *What do you do on a long task?* Split it, start fresh sessions with a short brief, and keep notes in a file.
@@ -535,7 +535,7 @@ Topic: ai-prompting | Niche | id: q0798
 
 **Source:** https://code.claude.com/docs/en/memory
 
-Verified: 2026-11-30
+Verified: 2026-12-22
 
 ## Prompting
 
