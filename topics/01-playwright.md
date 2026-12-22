@@ -1410,7 +1410,7 @@ Verified: 2026-12-22, Playwright 1.65.1
 
 Topic: pw-general | Core | id: q0034
 
-**Say:** The latest is 1.65, and a few things matter for a QA suite. Test locks (1.63) let tests that share a resource avoid running at the same time, and 1.65 adds a built-in exclusive lock for tests that must run alone. `--shuffle` (1.64) randomizes the order to find hidden dependencies between tests. `locator.within()` (1.64) and `locator.visible()` (1.63) improve locators. In 1.65, actions wait for the element to be not inert, a sharded run fails if no tests match in any shard, and there is a `failures` reporter and an `onlyFailures` option. I read the release notes for each upgrade, because breaking changes touch real suites.
+**Say:** In the versions up to 1.65, a few things matter for a QA suite. Test locks (1.63) let tests that share a resource avoid running at the same time, and 1.65 adds a built-in exclusive lock for tests that must run alone. `--shuffle` (1.64) randomizes the order to find hidden dependencies between tests. `locator.within()` (1.64) and `locator.visible()` (1.63) improve locators. In 1.65, actions wait for the element to be not inert, a sharded run fails if no tests match in any shard, and there is a `failures` reporter and an `onlyFailures` option. I read the release notes for each upgrade, because breaking changes touch real suites.
 
 **Full process:**
 1. Test locks: `test('...', { lock: 'user-settings' }, ...)`. Tests that share a lock name never run at the same time, across files, workers and projects. `{ lock: '-exclusive-' }` (1.65) runs a test only when nothing else is running.
@@ -1422,7 +1422,7 @@ Topic: pw-general | Core | id: q0034
 
 **Follow-ups:**
 - *Which breaking change would hit a page-object suite first?* The class fields change: a field like `readonly submit = this.page.getByRole(...)` with `constructor(private readonly page: Page)` throws. Move the initialization into the constructor.
-- *What does `test.skip('reason')` do now?* As of 1.65 `skip`, `fixme`, `fail` and `slow` accept only a description and record it in the annotation.
+- *What does `test.skip('reason')` do now?* As of 1.65 `skip`, `fixme`, `fail` and `slow` also accept a description alone, without a condition, and record it in the annotation.
 - *How do you upgrade safely?* Read the release notes, bump in a branch, run the suite with a repeat on the base and the branch, and update snapshots only after reviewing diffs.
 
 **Trap:** Quoting features from memory without a version. I check the release notes and the repo's pinned version.
@@ -1430,13 +1430,13 @@ Topic: pw-general | Core | id: q0034
 **Source:** https://github.com/microsoft/playwright/releases/tag/v1.65.0
 
 **Key points:**
-- Latest release is 1.65, with test locks and shuffle for suite stability {1.65}
+- Versions up to 1.65 bring test locks and shuffle for suite stability {1.65}
 - Test locks stop tests sharing a resource from running concurrently {lock | shared resource | concurrent | same time}
 - Shuffle randomizes test order to expose hidden dependencies between tests {shuffle | random | order}
-- Class-field change in 1.65 breaks page objects using constructor parameter properties {class field | useDefineForClassFields | page object | constructor}
+- Class-field change in 1.65 breaks page objects whose fields read a constructor parameter property {class field | useDefineForClassFields | page object | constructor}
 - Read release notes and upgrade in a branch, comparing suite runs before merging {breaking | upgrade | branch}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### How does the Playwright test runner execute tests: processes, files and order?
 
@@ -1601,7 +1601,7 @@ type Project = { id: string };
 
 export const test = base.extend<{ project: Project }>({
   project: async ({ request }, use, testInfo) => {
-    const res = await request.post('/api/projects', { data: { name: `p-${testInfo.testId}` } });
+    const res = await request.post('/api/projects', { data: { name: `p-${testInfo.testId}-${Date.now()}` } });
     expect(res.ok()).toBeTruthy();
     const project: Project = await res.json();
 
@@ -1616,7 +1616,7 @@ export const test = base.extend<{ project: Project }>({
 **Follow-ups:**
 - *What if the test fails?* Teardown still runs.
 - *Order with several fixtures?* Reverse of setup: the fixture set up last is torn down first.
-- *What about a crash of the worker?* Teardown may not run, so unique names and a sweep job for leftover data are a good safety net.
+- *What about a crash of the worker?* Teardown may not run, so unique names and a sweep job for leftover data are a good safety net. The test id alone is not enough, because a retry and the next run have the same id.
 
 **Trap:** Cleaning up inside the test body. A failing assertion skips the cleanup.
 
@@ -1628,7 +1628,7 @@ export const test = base.extend<{ project: Project }>({
 - Keeps creation and cleanup together, better than beforeEach and afterEach {beforeEach | afterEach | together | next to each other}
 - Cleanup inside the test body is a trap, since failing assertions skip it {test body | skip | assertion | inside the test}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is an automatic fixture?
 
@@ -1790,11 +1790,11 @@ export const test = base.extend({
 ```
 
 **Follow-ups:**
-- *How do `beforeEach` hooks relate?* Hooks run after the fixtures that the hook arguments need, and fixture time counts in the test timeout.
+- *How do `beforeEach` hooks relate?* Hooks run after the fixtures that the hook arguments need, and the setup time of test-scoped fixtures counts in the test timeout. Their teardown has a separate timeout of the same size.
 - *Can an override replace a fixture completely?* Yes, for example `storageState` can be replaced with your own value.
 - *What if two fixtures depend on each other?* That is a cycle and Playwright reports an error.
 
-**Trap:** Assuming fixtures run in the order you list them in the test arguments.
+**Trap:** Assuming fixtures always run in the order you list them in the test arguments.
 
 **Source:** https://playwright.dev/docs/test-fixtures
 
@@ -1805,7 +1805,7 @@ export const test = base.extend({
 - A fixture can use the same or a wider scope, never a narrower one {scope | wider | narrower | worker fixture}
 - An override can still use the built-in fixture {overrid}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### Fixtures versus hooks versus page objects: how do you decide?
 
@@ -2575,10 +2575,10 @@ export default defineConfig({
 
 **Follow-ups:**
 - *What happens when a test fails?* The worker is shut down and a new one starts, so state cannot leak.
-- *Can you push workers to the maximum?* I do not. More workers raise load on the app under test and on shared backends, and create flakiness. I prefer sharding across machines and `--shuffle`.
-- *Should serial tests ever run in parallel?* No, serial is a separate mode.
+- *Can you push workers to the maximum?* I do not. More workers raise load on the app under test and on shared backends, and create flakiness. If the test machine is the limit, I shard across machines, but shards do not take load off a shared app or backend.
+- *Should serial tests ever run in parallel?* Not with each other, serial is a separate mode. A serial group still runs in parallel with other files.
 
-**Trap:** Believing `workers` can exceed useful limits for free. Past the CPU count it only adds contention.
+**Trap:** Believing `workers` can exceed useful limits for free. Past the CPU count it mostly adds contention.
 
 **Source:** https://playwright.dev/docs/test-parallel
 
@@ -2589,7 +2589,7 @@ export default defineConfig({
 - Default worker count is half the CPU cores, capped on CI with workers {cpu | half | core}
 - Workers cannot communicate, so tests must not share state {shared state | share state | cannot talk | communicat}
 
-Verified: 2026-11-30, Playwright 1.65.1, TypeScript 7.0.2
+Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 ### What is serial mode and why do you avoid it?
 
@@ -2683,7 +2683,7 @@ Verified: 2026-12-22, Playwright 1.65.1, TypeScript 7.0.2
 
 Topic: pw-parallel | Core | id: q0063
 
-**Say:** Sharding splits the suite across machines: `--shard=2/4` runs the second quarter. In CI each shard is a separate job in a matrix, and the jobs run in parallel. Each shard writes a blob report, and a final job downloads all blob files into one folder and runs `npx playwright merge-reports --reporter html` to produce one HTML report. I use `fullyParallel: true` so tests, not whole files, are balanced across shards. The merge job should run even if shards failed, and it should fail when a shard report is missing.
+**Say:** Sharding splits the suite across machines: `--shard=2/4` runs the second quarter. In CI each shard is a separate job in a matrix, and the jobs run in parallel. Each shard writes a blob report, and a final job downloads all blob files into one folder and runs `npx playwright merge-reports --reporter html` to produce one HTML report. I use `fullyParallel: true` so tests, not whole files, are balanced across shards. The merge job should run even if shards failed, and it should fail when a shard report is missing. `merge-reports` does not check that, so the job needs its own step that counts the blob files.
 
 **Full process:**
 1. Config: `reporter: process.env.CI ? 'blob' : 'html'`.
@@ -2752,7 +2752,7 @@ jobs:
 - The merge job should still run when a shard fails, not be skipped {cancelled | canceled | even if | still run}
 - fullyParallel balances individual tests across shards rather than whole files {fullyparallel | fully parallel | balanc | individual test | whole file}
 
-Verified: 2026-11-30, Playwright 1.65.1
+Verified: 2026-12-22, Playwright 1.65.1
 
 ### What is a test lock, and when do you use it?
 
