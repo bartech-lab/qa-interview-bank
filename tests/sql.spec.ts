@@ -1,6 +1,6 @@
 // Phase 3: SQL runner and SQL judging (docs/phase3-spec.md). Written from the spec only; "FMn" is failure mode n.
 import { test, expect, bankData } from './fixtures';
-import { SQL_TASKS, LIMIT, workedSql, starterOf, editor, out, runBtn, status, errors, task, run, runCode, check, judge, tableRows, gapMonitor, openById } from './code-helpers';
+import { SQL_TASKS, LIMIT, workedSql, starterOf, editor, out, runBtn, status, errors, task, run, runIsLive, runsOver, runCode, check, judge, tableRows, gapMonitor, openById } from './code-helpers';
 
 test.use({ actionTimeout: 8_000 });
 
@@ -321,9 +321,10 @@ test('judging 6: Check pressed while a slow Run is going stops the Run and shows
   await task(bank, 'q1030', slow);
   await runBtn(bank).click();
   await expect(runBtn(bank)).toHaveText('Stop');
+  await runIsLive(bank);
   await bank.locator('.check-btn').click();
   await expect(bank.locator('.verdict')).toHaveAttribute('data-verdict', 'match', { timeout: 15_000 });
   await expect(runBtn(bank)).toHaveText('Run');
-  await bank.waitForTimeout(500);
+  await runsOver(bank);   // or the stopped run could still write
   await expect(bank.getByText('Running…')).toHaveCount(0);
 });

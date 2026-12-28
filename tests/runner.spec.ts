@@ -3,7 +3,7 @@
 import { test, expect, load, reload, bankData, goTo, saved, currentId, PAGE_URL } from './fixtures';
 import {
   TS_TASKS, SQL_TASKS, LIMIT, norm, blocks, isRunTs, isRunSql, isTs, starterOf, workedTs, workedSql, okLine, nodeLines,
-  editor, out, runBtn, lines, errors, status, upgraded, task, run, runCode, waitDone, gapMonitor, corruptParts,
+  editor, out, runBtn, lines, errors, status, upgraded, task, run, runCode, waitDone, runIsLive, runsOver, gapMonitor, corruptParts,
   openById, isTask,
 } from './code-helpers';
 
@@ -97,7 +97,9 @@ test('FM15 editor part cannot be unpacked: the plain text box stays and saves; R
   await load(page);
   await openById(page, 'q1019');
   await expect(editor(page)).toBeVisible();
-  await page.waitForTimeout(1500);   // an upgrade would have happened by now
+  // The page asked for the editor part when the task was drawn. Its own handlers for the outcome ran before this one.
+  const upgrade = await page.evaluate(() => (window as unknown as { eval: (s: string) => unknown }).eval("loaded.codemirror?.then(() => 'loaded', () => 'failed')"));
+  expect(upgrade, 'the page tried to load the editor').toBe('failed');
   expect(await editor(page).evaluate(el => el.tagName)).toBe('TEXTAREA');
   await editor(page).fill("console.log('plain box');");
   await expect.poll(() => savedCode(page, 'q1019')).toBe("console.log('plain box');");
@@ -225,10 +227,11 @@ test('run bar 2, 3: Run turns into Stop while running; Stop ends the run with "S
   await expect(runBtn(page)).toHaveText('Stop');
   await expect(out(page)).toContainText('Running…');
   await expect(out(page).locator('.out-line')).toHaveText(['first line'], { timeout: 15_000 });
+  await runIsLive(page);
   await runBtn(page).click();
   await expect(status(out(page))).toHaveText('Stopped.');
   await expect(runBtn(page)).toHaveText('Run');
-  await page.waitForTimeout(2000);
+  await runsOver(page);   // or the late line could still come
   expect(await lines(out(page))).toEqual(['first line']);
   await expect(status(out(page))).toHaveText('Stopped.');
   // the last element of the output is the status
@@ -241,19 +244,20 @@ test('run bar 2, 3: Run turns into Stop while running; Stop ends the run with "S
 test('FM13 run again while a slow run is going: the first run never adds output after the second started', async ({ open }) => {
   const page = await open();
   await task(page, 'q1019', "console.log('start');\nawait new Promise(r => setTimeout(r, 1200));\nconsole.log('end');");
+  await upgraded(page);   // a swap of the editor during the run would take the focus away from the keys below
   await runBtn(page).click();
   await expect(out(page).locator('.out-line').first()).toHaveText('start', { timeout: 15_000 });
-  await page.waitForTimeout(600);
+  await runIsLive(page);
   await editor(page).click();
-  await page.keyboard.press('ControlOrMeta+Enter');   // runs again (or stops, if Run reads Stop): either way the first run is over
-  await page.waitForTimeout(900);                     // the first run's 'end' would have printed by now
-  expect(await lines(out(page)), 'output of the first run after the second began').not.toContain('end');
+  await page.keyboard.press('ControlOrMeta+Enter');   // Run reads Stop: this ends the first run
+  await expect(status(out(page))).toHaveText('Stopped.');
+  await expect(runBtn(page)).toHaveText('Run');
+  await page.keyboard.press('ControlOrMeta+Enter');   // the second run; the first one's 'end' would come before its 'end'
   const r = await waitDone(out(page));
-  expect(r.lines.filter(l => l === 'start')).toHaveLength(1);
-  expect(r.lines.filter(l => l === 'end').length).toBeLessThanOrEqual(1);
-  if (/^Finished/.test(r.status)) expect(r.lines).toEqual(['start', 'end']);
-  await page.waitForTimeout(1500);
-  expect((await lines(out(page))).filter(l => l === 'end').length).toBeLessThanOrEqual(1);
+  expect(r.status).toMatch(/^Finished in \d+ ms\.$/);
+  expect(r.lines, 'only the output of the second run').toEqual(['start', 'end']);
+  await runsOver(page);
+  expect(await lines(out(page)), 'nothing comes after the end').toEqual(['start', 'end']);
 });
 
 for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the question'] as const) {
@@ -262,12 +266,13 @@ for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the q
     const code = "console.log('started');\nsetTimeout(() => console.log('late'), 1500);";
     await task(page, how === 'Previous' ? 'q1020' : 'q1019', code);
     await runBtn(page).click();
-    await expect(out(page).locator('.out-line')).toHaveText(['started'], { timeout: 15_000 });   // the run is live
+    await expect(out(page).locator('.out-line')).toHaveText(['started'], { timeout: 15_000 });
+    await runIsLive(page);
     if (how === 'Next') await page.getByRole('button', { name: 'Next →' }).click();
     else if (how === 'Previous') await page.getByRole('button', { name: /Previous/ }).click();
     else if (how === 'another tab') await page.locator('#tab-quiz').click();
     else await page.locator('.known-btn').click();
-    await page.waitForTimeout(2500);
+    await runsOver(page);   // or the late line could still come
     const anywhere = await page.evaluate(() => /(^|\n)late(\n|$)/.test(document.body.innerText) || [...document.querySelectorAll('.out-line')].some(e => e.textContent === 'late'));
     expect(anywhere, "'late' on the page").toBe(false);
     await page.locator('#tab-learn').click();

@@ -13,9 +13,11 @@ const say = (q: Q) => /\*\*Say:\*\*([\s\S]*?)(?:\n\s*\n\*\*|$)/.exec(q.body)?.[1
 const plain = (t: string) => t.replace(/[`*]/g, '');
 const has = (text: string, word: string) => text.toLowerCase().includes(word.toLowerCase());
 
+// Types the text and waits until the list was drawn again: a mark put into the old list is gone then.
 async function search(page: Page, text: string) {
+  await page.locator('#side-list').evaluate(list => list.insertAdjacentHTML('beforeend', '<i id="old-list"></i>'));
   await page.locator('#lsearch').fill(text);
-  await page.waitForTimeout(100);   // a debounced box settles; the assertions below poll anyway
+  await expect(page.locator('#old-list'), 'the list was drawn again').toHaveCount(0);
 }
 const listed = (page: Page) => page.locator('#side-list .qlink');
 const titlesListed = async (page: Page) => (await listed(page).allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());

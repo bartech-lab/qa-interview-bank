@@ -252,29 +252,43 @@ test('FM5 a string that contains page. keeps it', async ({ bank }) => {
 
 // ---------------------------------------------------------------- behaviour 2: timing
 test('FM6 fast typing evaluates only the final text; no result for an older text shows after a newer one', async ({ bank }) => {
-  await openOn(bank, 'orders');
+  // Once told to, holds back one answer of the frame, so that it surely comes after a newer one: __late() hands it to the page
+  // and returns its count. Set up before the page listens.
   await bank.evaluate(() => {
-    const w = window as unknown as { __log: (string | null)[] };
+    const w = window as unknown as { __hold: boolean; __late?: () => number };
+    const listen = window.addEventListener.bind(window) as (type: string, fn: (e: MessageEvent) => void) => void;
+    (window as unknown as { addEventListener: typeof listen }).addEventListener = (type, fn) => listen(type, type !== 'message' ? fn : e => {
+      if (!w.__hold || !e.data?.ids) { fn(e); return; }
+      w.__hold = false;
+      w.__late = () => { fn(e); return e.data.ids.length; };
+    });
+  });
+  await openOn(bank, 'orders');
+  // The new frame listens and has answered everything sent before, so the log below starts empty and stays the test's own.
+  await bank.waitForFunction(() => (window as unknown as { eval: (s: string) => boolean }).eval('loc.ready'), null, { timeout: 10_000 });
+  await typeLoc(bank, "getByRole('heading')");
+  await bank.evaluate(() => {
+    const w = window as unknown as { __log: (string | null)[]; __hold: boolean };
     w.__log = [];
     new MutationObserver(() => w.__log.push(document.getElementById('loc-state')!.getAttribute('data-input')))
       .observe(document.getElementById('loc-state')!, { attributes: true, attributeFilter: ['data-input'] });
+    w.__hold = true;   // the next answer is the one to the slow text
   });
   const slow = "locator('*:has(*:has(*:has(*:has(*:has(*:has(*:has(*)))))))')";
   const fast = "getByText('Page 1 of 3', { exact: true })";
   await bank.locator('#loc-input').fill(slow);
-  // the slow text is evaluated (more than 150 ms pass), then the fast text replaces it before the slow result is guaranteed back
-  await bank.evaluate(() => new Promise(r => setTimeout(r, 250)));
+  await bank.waitForFunction(() => !!(window as unknown as { __late?: () => number }).__late, null, { timeout: 10_000 });   // the slow text was evaluated
   await bank.locator('#loc-input').fill(fast);
   await expect(state(bank)).toHaveAttribute('data-input', fast);
   await expect(state(bank)).toHaveAttribute('data-count', '1');
-  await bank.evaluate(() => new Promise(r => setTimeout(r, 600)));
+  await expect(marks(bank)).toHaveCount(1);
+  const lateCount = await bank.evaluate(() => (window as unknown as { __late: () => number }).__late());
+  expect(lateCount, 'the slow text has another count, so its result could be told apart').not.toBe(1);
   await expect(state(bank)).toHaveAttribute('data-input', fast);
   await expect(state(bank)).toHaveAttribute('data-count', '1');
   await expect(marks(bank)).toHaveCount(1);
   const log = await bank.evaluate(() => (window as unknown as { __log: string[] }).__log);
-  expect(log.at(-1)).toBe(fast);
-  const lastSlow = log.lastIndexOf(slow);
-  expect(lastSlow, 'the slow result never shows after the fast one').toBeLessThan(log.indexOf(fast));
+  expect(log, 'only the fast result ever shows').toEqual([fast]);
 });
 
 test('FM6 typing key by key evaluates once, 150 ms after the last key, not at every key', async ({ bank }) => {

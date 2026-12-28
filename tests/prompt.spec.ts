@@ -88,6 +88,14 @@ async function stubClipboard(page: Page, ok: boolean) {
     if (!accept) document.execCommand = () => false;
   }, ok);
 }
+// "No request": the test lets every timer of the next minute fire, then sends this request last and waits for its answer.
+// A request of the page would stand before it in the list. Needs page.clock.install() before the page loads.
+const OWN = 'http://sent-by-the-test.invalid/';
+async function sendOwn(page: Page) {
+  await page.clock.runFor(60_000);
+  await page.route(OWN, r => r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await page.evaluate(url => fetch(url), OWN);
+}
 // The one question the seeded progress leaves open, so a round shows it at once: it has no follow-up chain.
 const oneLeft = () => seedWith({ known: knownExcept([NO_FU.id]) });
 
@@ -342,6 +350,7 @@ test.describe('Pressing the button', () => {
 
   test('FM69: pressing the button twice makes no network request and no page error', async ({ watched: page }) => {
     await stubClipboard(page, true);
+    await page.clock.install();
     await load(page, PAGE_URL + '#' + Q_FULL.id);
     await expect(btn(page)).toHaveCount(1);
     const requests: string[] = [];
@@ -350,12 +359,13 @@ test.describe('Pressing the button', () => {
     await expect(status(page)).toHaveText(OK_STATUS);
     await press(page);
     await expect(status(page)).toHaveText(OK_STATUS);
-    await page.waitForTimeout(300);
-    expect(requests).toEqual([]);
+    await sendOwn(page);
+    expect(requests, "only the test's own request, sent last").toEqual([OWN]);
   });
 
   test('FM69: when the clipboard refuses, the status reads Copy the text above., the text stays in the box and nothing errors or goes out', async ({ watched: page }) => {
     await stubClipboard(page, false);
+    await page.clock.install();
     await load(page, PAGE_URL + '#' + Q_FULL.id);
     await expect(btn(page)).toHaveCount(1);
     const requests: string[] = [];
@@ -365,8 +375,8 @@ test.describe('Pressing the button', () => {
     await press(page);
     await expect(status(page)).toHaveText(REFUSED_STATUS);
     await expect(box(page)).toHaveValue(promptOf(Q_FULL));
-    await page.waitForTimeout(300);
-    expect(requests).toEqual([]);
+    await sendOwn(page);
+    expect(requests, "only the test's own request, sent last").toEqual([OWN]);
   });
 });
 

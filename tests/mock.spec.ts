@@ -436,14 +436,16 @@ for (const title of ['Why would you test a login page?', 'Explain how would you 
 }
 
 test('FM139 typed HTML is shown as text in the typed answer and counted by words: no element, no dialog', async ({ open }) => {
-  const html = '<img src=x onerror=alert(1)>';
+  const html = '<img src=data:, onerror=alert(1)>';   // an address that fails without a console message
   const page = await mockWith(open, { keyPoints: [{ text: 'Names the tag', terms: ['img', 'onerror'] }, { text: 'Another point', terms: ['zebra', 'giraffe'] }] });
   await showWith(page, html);
   await expect(page.locator('#mock-mine')).toContainText(html);
   await expect(page.locator('#mock-keys')).toContainText('Key points: 1 of 2 found in your answer');
   expect(await page.locator('#quiz img').count(), 'no img made from the typed text').toBe(0);
   expect(await page.locator('#mock-mine *').count(), 'typed answer has no child elements except its label').toBeLessThan(5);
-  await page.waitForTimeout(300);   // an onerror would fire a dialog; the fixture fails the test on any dialog or page error
+  // An onerror would open a dialog, and the fixture fails the test on any dialog. An image made from the typed text would have
+  // failed before this one, which has the same address and is made later.
+  await page.evaluate(() => new Promise<void>(failed => { const later = new Image(); later.onerror = () => failed(); later.src = 'data:,'; }));
 });
 
 // The page's own questions carry the key points the build wrote to questions.json, for every question (none injected here).

@@ -121,6 +121,11 @@ export async function runCode(page: Page, id: string, code: string, timeout = 15
   return run(page, timeout);
 }
 
+// Every run has a worker of its own, and only that worker sends output. runIsLive: a run is going, so ending it means something.
+// runsOver: no worker is left, so nothing of an earlier run can still come.
+export const runIsLive = (page: Page) => expect.poll(() => page.workers().length, { message: 'the run has its worker', intervals: [50] }).toBe(1);
+export const runsOver = (page: Page) => expect.poll(() => page.workers().length, { message: 'no worker of a run is left' }).toBe(0);
+
 // SQL judging
 export async function check(page: Page, timeout = 20_000) {
   await expect(page.locator('.check-btn')).toBeVisible();
