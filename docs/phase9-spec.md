@@ -61,7 +61,7 @@ The rules of the section heading, question title, panel title, sub-heading, rule
 | Chip, small | `.chip.small` | every link in `.sources` | 13 px; corner pill; padding 2 px 10 px; 1 px border |
 | Bar | `.bar` | every `.bar`, and the header's `.meter` | background `--track`; 6 px high; `#plan-bar` 10 px; no corner |
 | Tag | `.tag` | every `.tag`, every `.tier`, `#tab-review .badge` | 12 px, 600; corner pill |
-| Field | `.field-box` | every `input` that is not a checkbox or a file input, every `select`, every `textarea`; not the code editor | 1 px border `--muted`; background `--card`; corner 6 px; padding 8 px 12 px; 16 px sans, or 13 px monospace for the fields of "Fonts" rule 3 |
+| Field | `.field-box` | every `input` that is not a checkbox or a file input, every `select`, every `textarea`; not the code editor | 1 px border `--muted`; background `--card`; corner 6 px; padding 8 px 12 px; 16 px sans, or 13 px monospace for the fields of "Fonts" rule 3. A `select` is drawn by the page in every browser (`appearance:none`): its own arrow in the text colour, padding right 32 px, 39 px high; in high contrast (`forced-colors: active`) the browser draws the arrow |
 | Panel | `.panel` | `.card`, `.loc-panel`, `.block` | background `--card`; 1 px border `--line`; corner 4 px |
 | Callout | `.callout` | `.say`, `.trap`, `.backlog`, `.leech`, `.tx-ask`, `.rh-prompt-row`, `.mock-guide-box`, `.casebook`, `#save-error` | left border 3 px; other borders none; corners 0 4 px 4 px 0; padding 14 px 20 px; tone below |
 | Table, lined | `.table` | every `table` outside `.out` and `.judge` (answers, cheat sheet, `.mock-times`, `#tx-topics`) | sans 14 px; cells: padding 8 px 10 px, bottom border 1 px `--line`, no side borders; `th` 600 on `--soft` |
