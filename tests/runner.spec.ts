@@ -262,9 +262,12 @@ test('FM13 run again while a slow run is going: the first run never adds output 
 
 for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the question'] as const) {
   test(`FM14 leaving mid-run (${how}): the late line never shows on any question`, async ({ open }) => {
-    const page = await open();
-    const code = "console.log('started');\nsetTimeout(() => console.log('late'), 1500);";
+    // Only the page's stop can end this run: the code never finishes by itself, and the page's clock stands still, so the
+    // 5 s limit never comes. The worker's own timers go on.
+    const page = await open({ time: new Date(2026, 0, 15, 12, 0) });
+    const code = "console.log('started');\nsetTimeout(() => console.log('late'), 1500);\nsetInterval(() => {}, 1000);";
     await task(page, how === 'Previous' ? 'q1020' : 'q1019', code);
+    await page.clock.pauseAt(new Date(2026, 0, 15, 13, 0));
     await runBtn(page).click();
     await expect(out(page).locator('.out-line')).toHaveText(['started'], { timeout: 15_000 });
     await runIsLive(page);
@@ -272,7 +275,7 @@ for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the q
     else if (how === 'Previous') await page.getByRole('button', { name: /Previous/ }).click();
     else if (how === 'another tab') await page.locator('#tab-quiz').click();
     else await page.locator('.known-btn').click();
-    await runsOver(page);   // or the late line could still come
+    await runsOver(page);   // leaving must stop the run, or its late line could still come
     const anywhere = await page.evaluate(() => /(^|\n)late(\n|$)/.test(document.body.innerText) || [...document.querySelectorAll('.out-line')].some(e => e.textContent === 'late'));
     expect(anywhere, "'late' on the page").toBe(false);
     await page.locator('#tab-learn').click();
