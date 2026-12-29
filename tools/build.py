@@ -11,6 +11,8 @@ Exit 1 when a question has no id, an id repeats, a question has no Topic line, a
 ```sql answer block, src/casebook.json links an unknown question or case, src/locators/tasks.json does not match the frozen
 pages, or dist/index.html is larger than BUDGET bytes (the size budget in docs/feasibility.md).
 """
+from __future__ import annotations  # Python 3.9, the oldest the README names, does not know "str | None"
+
 import base64
 import gzip
 import hashlib
