@@ -64,7 +64,7 @@ const Q_LONG = bankQ.map(q => [q, Math.max(...q.body.split('\n').map(l => l.leng
 const btn = (p: Page) => p.locator('.prompt-btn');
 const box = (p: Page) => p.locator('.prompt-text');
 const status = (p: Page) => p.locator('.prompt-status');
-const editor = (p: Page) => p.locator('.editor').getByRole('textbox', { name: 'Code editor' });
+const editor = (p: Page) => p.locator('.editor').getByRole('textbox', { name: 'Code editor', exact: true });
 const gsearch = (p: Page) => p.locator('#gsearch');
 // A fresh load of Learn on a bank question (a hop through about:blank so the page reads the address on load).
 async function learnAt(page: Page, id: string) {
@@ -112,7 +112,7 @@ test.describe('Prompt text', () => {
     await expect(btn(page)).toHaveText('Copy prompt for a chat');
     await expect(box(page)).toHaveCount(0);
     await btn(page).click();
-    const field = page.getByRole('textbox', { name: 'Prompt for a chat' });
+    const field = page.getByRole('textbox', { name: 'Prompt for a chat', exact: true });
     await expect(field).toBeVisible();
     await expect(field).toHaveValue(promptOf(Q_FULL));
     const text = await field.inputValue();
@@ -181,7 +181,7 @@ test.describe('Prompt text', () => {
     await page.goto('about:blank');
     await load(page, PAGE_URL + '#' + Q_PREDICT.id);
     await page.locator('summary', { hasText: 'Show the answer' }).click();   // Learn folds the answer of a predict question
-    const prediction = page.locator('.predict').getByRole('textbox', { name: 'Your prediction' });
+    const prediction = page.locator('.predict').getByRole('textbox', { name: 'Your prediction', exact: true });
     await expect(prediction).toBeVisible();
     expect(await press(page)).toBe(promptOf(Q_PREDICT));
     await prediction.fill('   \n ');
@@ -321,7 +321,7 @@ test.describe('Where the button shows', () => {
     await expect(btn(page), 'Learn has the button, so its absence in the sheet means something').toHaveCount(1);
     await page.locator('#sheet-open').click();
     await expect(page.locator('#sheet')).toBeVisible();
-    await page.locator('#sheet').getByRole('group', { name: 'Questions' }).getByRole('button', { name: 'Everything', exact: true }).click();
+    await page.locator('#sheet').getByRole('group', { name: 'Questions', exact: true }).getByRole('button', { name: 'Everything', exact: true }).click();
     await expect(page.locator('#sheet .sheet-item').first()).toBeVisible();
     expect(await page.locator('#sheet .sheet-item').count()).toBeGreaterThan(20);
     await expect(page.locator('#sheet .prompt-btn')).toHaveCount(0);

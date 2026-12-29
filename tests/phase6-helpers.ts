@@ -51,7 +51,7 @@ export const chip = (page: Page, name: string) => setupRoot(page).locator('.chip
 export const TIERS = { core: 'Core only (most asked)', std: 'Core + Standard', all: 'Everything' } as const;
 export const tierBtn = (page: Page, t: keyof typeof TIERS) => setupRoot(page).getByRole('button', { name: TIERS[t], exact: true });
 export const sizeBtn = (page: Page, n: string) => setupRoot(page).getByRole('button', { name: n, exact: true });
-export const skipKnown = (page: Page) => setupRoot(page).getByRole('checkbox', { name: 'Skip questions I already know' });
+export const skipKnown = (page: Page) => setupRoot(page).getByRole('checkbox', { name: 'Skip questions I already know', exact: true });
 export async function poolOf(page: Page): Promise<number> {   // the number the start button shows with size "All"
   await sizeBtn(page, 'All').click();
   const t = (await startBtn(page).textContent())!;

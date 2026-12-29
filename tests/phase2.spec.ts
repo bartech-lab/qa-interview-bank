@@ -345,14 +345,14 @@ test('mode 16: when saving works again the next change saves every change made w
   await firstTopicFirstQuestion(page);
   const first = (await currentId(page))!;
   await page.locator('.known-btn').click();
-  await page.getByRole('button', { name: 'Next →' }).click();
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
   const second = (await currentId(page))!;
   await page.locator('.known-btn').click();
   await expect(page.locator('#ov-text')).toHaveText(/^2 \//);
   await expect(page.locator('#save-error')).toBeVisible();
   expect(await raw(page)).toBe(before);
   await setFull(page, false);
-  await page.getByRole('button', { name: 'Next →' }).click();
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
   const third = (await currentId(page))!;
   await page.locator('.known-btn').click();
   await expect(page.locator('#save-error')).toBeHidden();
@@ -366,7 +366,7 @@ test('mode 16: a note typed while saving failed is saved by the next successful 
   const page = await open({ fullStorage: true });
   await setFull(page, true);
   await firstTopicFirstQuestion(page);
-  await page.getByRole('textbox', { name: 'My note' }).fill('typed while full');
+  await page.getByRole('textbox', { name: 'My note', exact: true }).fill('typed while full');
   await expect(page.locator('#save-error')).toBeVisible();
   await setFull(page, false);
   await page.locator('.known-btn').click();
@@ -525,7 +525,7 @@ test('mode 24: a note written in tab A survives a stale tab B marking another qu
   const all = await ids(a);
   await openQuestion(b, all[1]);
   await openQuestion(a, all[0]);
-  await a.getByRole('textbox', { name: 'My note' }).fill('keep me');
+  await a.getByRole('textbox', { name: 'My note', exact: true }).fill('keep me');
   await expect.poll(async () => (await saved(a)).notes?.[all[0]]).toBe('keep me');
   await b.locator('.known-btn').click();
   const s = await saved(a);
@@ -585,7 +585,7 @@ test('mode 25: Review with filters, topic select and many rows fits', { tag: '@n
 test('mode 25: Learn with the shaky button and the note fits', { tag: '@narrow' }, async ({ bank, fitsScreen }) => {
   await firstTopicFirstQuestion(bank);
   await bank.locator('.shaky-btn').click();
-  await bank.getByRole('textbox', { name: 'My note' }).fill(longNote);
+  await bank.getByRole('textbox', { name: 'My note', exact: true }).fill(longNote);
   await expect(bank.locator('.known-btn')).toBeVisible();
   await expect(bank.locator('.shaky-btn')).toBeVisible();
   await fitsScreen();
@@ -904,7 +904,7 @@ test('learn: the shaky mark survives a reload and lands in Review under Shaky', 
 
 test('learn: a note is saved on input, removed when emptied, and shows after reload and in Review', async ({ bank }) => {
   await firstTopicFirstQuestion(bank);
-  const note = bank.getByRole('textbox', { name: 'My note' });
+  const note = bank.getByRole('textbox', { name: 'My note', exact: true });
   const text = 'check "quotes", <tags> & line\nbreak';
   await note.fill(text);
   await expect.poll(async () => (await saved(bank)).notes?.q0001).toBe(text);
@@ -921,7 +921,7 @@ test('learn: a note is saved on input, removed when emptied, and shows after rel
 
 test('learn: a note on its own does not count as known', async ({ bank }) => {
   await firstTopicFirstQuestion(bank);
-  await bank.getByRole('textbox', { name: 'My note' }).fill('only a note');
+  await bank.getByRole('textbox', { name: 'My note', exact: true }).fill('only a note');
   await expect(bank.locator('#ov-text')).toHaveText(/^0 \//);
   await expect(bank.locator('.known-btn')).toHaveAttribute('aria-pressed', 'false');
   await expect(bank.locator('.shaky-btn')).toHaveAttribute('aria-pressed', 'false');
@@ -1066,7 +1066,7 @@ test('review: clicking a row opens that question in the Learn view', async ({ op
   await page.locator(`.rq-row[data-id="${f3}"]`).click();
   await expect(page.locator('.known-btn')).toBeVisible();
   expect(await currentId(page)).toBe(f3);
-  await expect(page.getByRole('textbox', { name: 'My note' })).toHaveValue('only a note');
+  await expect(page.getByRole('textbox', { name: 'My note', exact: true })).toHaveValue('only a note');
 });
 
 test('review: empty queue says so and offers no quiz of zero questions', async ({ open }) => {
@@ -1412,7 +1412,7 @@ async function expectMeanings(page: Page, p: Record<string, unknown>, theme: str
   await ok('known', async () => {
     for (const id of ['q0001', 'q0005']) { await openById(page, id); await expect(page.locator('.known-btn'), `key known: ${id}`).toHaveAttribute('aria-pressed', 'true'); }
   });
-  await ok('notes', async () => { await openById(page, 'q0006'); await expect(page.getByRole('textbox', { name: 'My note' }), label('notes')).toHaveValue(String((p.notes as Record<string, string>).q0006)); });
+  await ok('notes', async () => { await openById(page, 'q0006'); await expect(page.getByRole('textbox', { name: 'My note', exact: true }), label('notes')).toHaveValue(String((p.notes as Record<string, string>).q0006)); });
   await ok('fails', async () => { await openById(page, 'q0004'); await expect(page.locator('#reader .leech'), label('fails')).toContainText('You didn\'t know this 3 times.'); });
   await ok('code', async () => {
     await openById(page, 'q1013');

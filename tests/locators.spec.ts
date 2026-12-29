@@ -67,27 +67,27 @@ test('parts: header button, view, picker, frame, box, result line, task list, ve
   await goTo(bank, 'locators');
   await expect(bank.locator('#locators')).toBeVisible();
 
-  const picker = bank.getByRole('combobox', { name: 'Frozen page' });
+  const picker = bank.getByRole('combobox', { name: 'Frozen page', exact: true });
   await expect(picker).toHaveAttribute('id', 'loc-page');
   expect(await picker.locator('option').evaluateAll(os => os.map(o => [(o as HTMLOptionElement).value, o.textContent]))).toEqual(info.pages.map(p => [p.id, p.title]));
   await expect(bank.locator('#loc-frame')).toHaveAttribute('sandbox', 'allow-scripts');
   await expect(bank.locator('#loc-frame')).toHaveAttribute('title', `Frozen page: ${info.pages[0].title}`);
   expect(await bank.locator('#loc-frame').evaluate(e => e.tagName)).toBe('IFRAME');
-  await expect(bank.getByRole('textbox', { name: 'Locator' })).toHaveAttribute('id', 'loc-input');
+  await expect(bank.getByRole('textbox', { name: 'Locator', exact: true })).toHaveAttribute('id', 'loc-input');
   await expect(bank.getByRole('status').and(bank.locator('#loc-state'))).toHaveCount(1);
   await expect(bank.getByRole('status').and(bank.locator('#loc-verdict'))).toHaveCount(1);
   await expect(verdict(bank)).toHaveText('');
-  const list = bank.getByRole('list', { name: 'Tasks on this page' });
+  const list = bank.getByRole('list', { name: 'Tasks on this page', exact: true });
   await expect(list).toHaveAttribute('id', 'loc-tasks');
   await expect(list.getByRole('listitem')).toHaveCount(tasksOf(info.pages[0].id).length);
-  await expect(bank.getByRole('button', { name: 'Show an answer' })).toBeHidden();
+  await expect(bank.getByRole('button', { name: 'Show an answer', exact: true })).toBeHidden();
 });
 
 test('parts: task list shows one item per task of the page, each with a button named by the task text', async ({ bank }) => {
   await openLoc(bank);
   for (const p of info.pages) {
     await choosePage(bank, p.id);
-    const items = bank.getByRole('list', { name: 'Tasks on this page' }).getByRole('listitem');
+    const items = bank.getByRole('list', { name: 'Tasks on this page', exact: true }).getByRole('listitem');
     await expect(items).toHaveCount(tasksOf(p.id).length);
     for (const [i, t] of tasksOf(p.id).entries()) await expect(items.nth(i).getByRole('button')).toHaveAccessibleName(t.task);
     const link = bank.locator('#loc-case');
@@ -360,8 +360,8 @@ test('FM8 clicks on links, buttons and submit buttons and a form submit change n
   const pageUrl = bank.url();
   const frameUrl = bank.frames().find(f => f !== bank.mainFrame())!.url();
   // Phase 6: signup lost its links with the case menu; the shop page's own links are clicked below.
-  await frame.getByRole('button', { name: 'Create account' }).click();
-  await frame.getByRole('button', { name: 'Show password' }).click();
+  await frame.getByRole('button', { name: 'Create account', exact: true }).click();
+  await frame.getByRole('button', { name: 'Show password', exact: true }).click();
   await frame.getByLabel('Email').fill('a@b.c');
   await frame.getByLabel('Email').press('Enter');
   await bank.locator('#loc-input').fill("getByRole('button')");
@@ -415,13 +415,13 @@ test('tasks 1: choosing a task sets aria-pressed, keeps the typed text and check
   const t = taskById('signup-1');
   await typeLoc(bank, t.answer);
   await expect(verdict(bank)).toHaveText('');
-  await expect(bank.getByRole('button', { name: 'Show an answer' })).toBeHidden();
+  await expect(bank.getByRole('button', { name: 'Show an answer', exact: true })).toBeHidden();
   await taskBtn(bank, 'signup-1').click();
   await expect(taskBtn(bank, 'signup-1')).toHaveAttribute('aria-pressed', 'true');
   for (const o of tasksOf('signup').filter(x => x.id !== 'signup-1')) await expect(taskBtn(bank, o.id)).toHaveAttribute('aria-pressed', 'false');
   await expect(bank.locator('#loc-input')).toHaveValue(t.answer);
   await expect(verdict(bank)).toHaveAttribute('data-verdict', 'pass');
-  await expect(bank.getByRole('button', { name: 'Show an answer' })).toBeVisible();
+  await expect(bank.getByRole('button', { name: 'Show an answer', exact: true })).toBeVisible();
   await taskBtn(bank, 'signup-2').click();
   await expect(taskBtn(bank, 'signup-1')).toHaveAttribute('aria-pressed', 'false');
   await expect(taskBtn(bank, 'signup-2')).toHaveAttribute('aria-pressed', 'true');
@@ -540,7 +540,7 @@ test('tasks 5 FM11: Show an answer reveals the answer only; the box and the save
   await taskBtn(bank, t.id).click();
   await typeLoc(bank, "getByText('nothing')");
   await expect(bank.locator('#loc-answer')).not.toContainText(t.answer);
-  await bank.getByRole('button', { name: 'Show an answer' }).click();
+  await bank.getByRole('button', { name: 'Show an answer', exact: true }).click();
   await expect(bank.locator('#loc-answer')).toContainText(t.answer);
   await expect(bank.locator('#loc-input')).toHaveValue("getByText('nothing')");
   await expect(verdict(bank)).not.toHaveAttribute('data-verdict', 'pass');

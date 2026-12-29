@@ -100,7 +100,7 @@ test.describe('Sharing', () => {
     await expect(page.locator('#gsearch-share-note')).toBeHidden();
     await expect(shareLink(page)).toHaveCount(0);
     await shareBtn(page).click();
-    const link = page.getByRole('textbox', { name: 'Link to these questions' });
+    const link = page.getByRole('textbox', { name: 'Link to these questions', exact: true });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('id', 'share-link');
     await expect(link).toHaveValue(SITE + '#set=' + expected);

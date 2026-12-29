@@ -24,9 +24,9 @@ const withCards = (open: (o?: import('./fixtures').OpenOpts) => Promise<Page>, c
 // ---------------------------------------------------------------- home
 test('home: with no cards #my-cards says how to start and offers #card-add', async ({ bank }) => {
   const box = bank.locator('#my-cards');
-  await expect(box.getByRole('heading', { name: 'My cards' })).toBeVisible();
+  await expect(box.getByRole('heading', { name: 'My cards', exact: true })).toBeVisible();
   await expect(box).toContainText('Add your own questions, for example one a company asked you. They stay in this browser and go into Export progress.');
-  await expect(box.getByRole('button', { name: 'Add a card' })).toHaveAttribute('id', 'card-add');
+  await expect(box.getByRole('button', { name: 'Add a card', exact: true })).toHaveAttribute('id', 'card-add');
   await expect(box.locator('.card-company')).toBeHidden();
   // it sits below the topics
   const topics = await bank.locator('.topic').last().boundingBox();
@@ -61,7 +61,7 @@ test('Learn on cards: side title "My cards", #card-add-side, one section per com
   const page = await withCards(open, trio());
   await openCards(page);
   await expect(side(page).locator('.side-title')).toHaveText('My cards');
-  await expect(side(page).getByRole('button', { name: 'Add a card' })).toHaveAttribute('id', 'card-add-side');
+  await expect(side(page).getByRole('button', { name: 'Add a card', exact: true })).toHaveAttribute('id', 'card-add-side');
   const t = await side(page).innerText();
   const at = ['Acme', 'Zeta', 'No company'].map(n => t.indexOf(n));
   expect(at.every(i => i >= 0), 'every company is a section: ' + t).toBe(true);
@@ -77,7 +77,7 @@ test('card article: crumbs "My card" and company, no tier badge, question headin
   const text = await learnText(page);
   expect(text).toContain('My card');
   expect(text).toContain('Acme answer two');
-  await expect(page.locator('#learn').getByRole('heading', { name: 'Acme question two?' })).toBeVisible();
+  await expect(page.locator('#learn').getByRole('heading', { name: 'Acme question two?', exact: true })).toBeVisible();
   expect(await page.locator('#learn .tier').evaluateAll(els => els.filter(e => !e.closest('#side')).length)).toBe(0);
   await expect(page.locator('#card-edit')).toHaveAccessibleName('Edit card');
   await expect(page.locator('#card-delete')).toHaveAccessibleName('Delete card');
@@ -91,9 +91,9 @@ test('FM12 a card never shows a Report link or an e2e-casebook block; card text 
   const page = await withCards(open, { [A]: card('Locator strictness getByRole?', 'Use getByRole', 'Acme') });
   await openCards(page);
   await expect(page.locator('#learn')).toContainText('Locator strictness');
-  await expect(page.getByRole('link', { name: 'Report a problem with this answer' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Report a problem with this answer', exact: true })).toBeHidden();
   await expect(page.locator('.casebook')).toBeHidden();
-  await expect(page.getByRole('region', { name: 'Practise on e2e-casebook' })).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Practise on e2e-casebook', exact: true })).toBeHidden();
   await expect(page.locator('.drill-link')).toBeHidden();
   const issueLinks = () => page.evaluate(() => [...document.querySelectorAll('#learn a[href]')].map(a => (a as HTMLAnchorElement).href).filter(h => /\/issues\/new|issues\?|[?&]title=/.test(h)));
   expect(await issueLinks()).toEqual([]);
@@ -107,27 +107,27 @@ test('FM12 a card never shows a Report link or an e2e-casebook block; card text 
   expect(await page.evaluate(() => [...document.querySelectorAll('#learn a[href]')].some(a => (a as HTMLAnchorElement).href.includes('Locator'))), 'card text in a link').toBe(false);
   // control: a bank question still carries its Report link
   await goTo(page, 'learn', '01-playwright');
-  await expect(page.getByRole('link', { name: 'Report a problem with this answer' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Report a problem with this answer', exact: true })).toHaveCount(1);
 });
 
 test('company note: a text box "Note for <company>" shared by the company\'s cards, saved, emptied = deleted', async ({ open }) => {
   const page = await withCards(open, trio(), { companies: { Acme: 'Remote first', Zeta: 'Zeta note' } });
   await openCards(page);
   await pickCard(page, 'Acme question one?');
-  const note = page.getByRole('textbox', { name: 'Note for Acme' });
+  const note = page.getByRole('textbox', { name: 'Note for Acme', exact: true });
   await expect(note).toHaveClass(/company-note/);
   await expect(note).toHaveValue('Remote first');
   await note.fill('Asks about locators');
   await expect.poll(async () => (await store(page)).companies.Acme).toBe('Asks about locators');
   expect((await store(page)).companies.Zeta, 'another company is untouched').toBe('Zeta note');
   await pickCard(page, 'Acme question two?');
-  await expect(page.getByRole('textbox', { name: 'Note for Acme' })).toHaveValue('Asks about locators');
-  await page.getByRole('textbox', { name: 'Note for Acme' }).fill('');
+  await expect(page.getByRole('textbox', { name: 'Note for Acme', exact: true })).toHaveValue('Asks about locators');
+  await page.getByRole('textbox', { name: 'Note for Acme', exact: true }).fill('');
   await expect.poll(async () => Object.keys((await store(page)).companies)).toEqual(['Zeta']);
   await reload(page);
   await openCards(page);
   await pickCard(page, 'Acme question one?');
-  await expect(page.getByRole('textbox', { name: 'Note for Acme' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Note for Acme', exact: true })).toHaveValue('');
 });
 
 test('marks, My note, Next and Previous work for a card and use its id', async ({ open }) => {
@@ -136,7 +136,7 @@ test('marks, My note, Next and Previous work for a card and use its id', async (
   await pickCard(page, 'Acme question one?');
   await page.locator('.known-btn').click();
   await expect(page.locator('.known-btn')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('textbox', { name: 'My note' }).fill('card note');
+  await page.getByRole('textbox', { name: 'My note', exact: true }).fill('card note');
   await expect.poll(async () => (await store(page)).notes?.[A]).toBe('card note');
   let s = await store(page);
   expect(s.known).toEqual({ [A]: 1 });
@@ -193,7 +193,7 @@ test('rendering: card Markdown goes through the answer reader (bold, code, lists
   await expect(page.locator('#learn code').filter({ hasText: 'code' }).first()).toBeVisible();
   await expect(page.locator('#learn li').filter({ hasText: 'two' })).toHaveCount(1);
   await expect(page.locator('#learn').getByRole('link', { name: 'http', exact: true })).toHaveAttribute('href', 'http://example.com/p');
-  await expect(page.locator('#learn').getByRole('link', { name: 'bare' })).toBeHidden();
+  await expect(page.locator('#learn').getByRole('link', { name: 'bare', exact: true })).toBeHidden();
 });
 
 test('rendering: a numbered list keeps its numbers after a code block, and bullets under a step belong to that step', async ({ open }) => {
@@ -216,8 +216,8 @@ test('form: fields, names and ids; Cancel saves nothing; #card-company suggests 
   await expect(form.getByRole('textbox', { name: 'Question', exact: true })).toHaveAttribute('id', 'card-q');
   await expect(form.getByRole('textbox', { name: 'Answer', exact: true })).toHaveAttribute('id', 'card-a');
   await expect(form.getByLabel('Company (optional)')).toHaveAttribute('id', 'card-company');
-  await expect(form.getByRole('button', { name: 'Save card' })).toHaveAttribute('id', 'card-save');
-  await expect(form.getByRole('button', { name: 'Cancel' })).toHaveAttribute('id', 'card-cancel');
+  await expect(form.getByRole('button', { name: 'Save card', exact: true })).toHaveAttribute('id', 'card-save');
+  await expect(form.getByRole('button', { name: 'Cancel', exact: true })).toHaveAttribute('id', 'card-cancel');
   await expect(page.locator('#card-msg')).toHaveAttribute('role', 'alert');
   const listId = await page.locator('#card-company').getAttribute('list');
   expect(listId, 'the company box has a suggestion list').toBeTruthy();
@@ -790,7 +790,7 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     await page.locator('#card-company').fill('Globex');
     await page.locator('#card-save').click();
-    const note = page.getByRole('textbox', { name: 'Note for Globex' });
+    const note = page.getByRole('textbox', { name: 'Note for Globex', exact: true });
     await expect(note).toHaveValue('A');
     const s = await store(page);
     expect(s.cards[A].company).toBe('Globex');
@@ -799,7 +799,7 @@ test.describe('company change', () => {
     await reload(page);
     await openCards(page);
     await pickCard(page, 'Moving question?');
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('A');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('A');
   });
 
   test('FM33 a change of case only counts as another company: the note follows the new spelling', async ({ open }) => {
@@ -807,7 +807,7 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     await page.locator('#card-company').fill('ACME');
     await page.locator('#card-save').click();
-    await expect(page.getByRole('textbox', { name: 'Note for ACME' })).toHaveValue('A');
+    await expect(page.getByRole('textbox', { name: 'Note for ACME', exact: true })).toHaveValue('A');
     expect((await store(page)).companies).toEqual({ ACME: 'A' });
   });
 
@@ -816,7 +816,7 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     await page.locator('#card-company').fill('Globex');
     await page.locator('#card-save').click();
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('A');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('A');
     expect((await store(page)).companies).toEqual({ Globex: 'A' });
   });
 
@@ -825,13 +825,13 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     await page.locator('#card-company').fill('Globex');
     await page.locator('#card-save').click();
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('G\n\nA');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('G\n\nA');
     const s = await store(page);
     expect(s.companies).toEqual({ Globex: 'G\n\nA' });
     expect(s.cards[A].company).toBe('Globex');
     // the other Globex card shows the same joined note
     await pickCard(page, 'Globex question?');
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('G\n\nA');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('G\n\nA');
   });
 
   test('FM35 joined notes over 10,000 characters: the message shows, nothing changes in the card or in either note', async ({ open }) => {
@@ -928,13 +928,13 @@ test.describe('company change', () => {
     await page.locator('#card-company').fill('Globex');
     await page.locator('#card-save').click();
     await expect(page.locator('#card-form')).toBeHidden();
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('');
     const s = await store(page);
     expect(s.cards[A].company).toBe('Globex');
     expect(s.cards[B].company).toBe('Acme');
     expect(s.companies).toEqual({ Acme: 'A' });
     await pickCard(page, 'Staying question?');
-    await expect(page.getByRole('textbox', { name: 'Note for Acme' })).toHaveValue('A');
+    await expect(page.getByRole('textbox', { name: 'Note for Acme', exact: true })).toHaveValue('A');
   });
 
   test('FM37 moving a card of Acme to Globex (which has a note) while another Acme card remains changes neither note', async ({ open }) => {
@@ -942,7 +942,7 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     await page.locator('#card-company').fill('Globex');
     await page.locator('#card-save').click();
-    await expect(page.getByRole('textbox', { name: 'Note for Globex' })).toHaveValue('G');
+    await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('G');
     expect((await store(page)).companies).toEqual({ Acme: 'A', Globex: 'G' });
   });
 

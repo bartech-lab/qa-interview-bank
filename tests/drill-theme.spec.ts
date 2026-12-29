@@ -60,7 +60,7 @@ test('dark theme: locators match exactly as in light', async ({ bank }) => {
 // The highlight tints over an element's own background instead of replacing it, so matched text stays readable.
 test('a matched element keeps its own background and text colour under the highlight', async ({ bank }) => {
   await openDrill(bank, 'signup');
-  const button = frame(bank).getByRole('button', { name: 'Create account' });
+  const button = frame(bank).getByRole('button', { name: 'Create account', exact: true });
   const before = await button.evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
   await bank.locator('#loc-input').fill("getByRole('button', { name: 'Create account' })");
   await expect(button).toHaveAttribute('data-qa-match', /.*/);

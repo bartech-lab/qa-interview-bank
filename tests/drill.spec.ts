@@ -59,7 +59,7 @@ test('entry 1: Learn on the Playwright topic shows #drill-open "Locator drill"; 
   await goTo(bank, 'learn', '03-api');
   await expect(bank.locator('#drill-open')).toBeHidden();
   await goTo(bank, 'learn', '01-playwright');
-  await expect(bank.getByRole('button', { name: 'Locator drill' })).toHaveAttribute('id', 'drill-open');
+  await expect(bank.getByRole('button', { name: 'Locator drill', exact: true })).toHaveAttribute('id', 'drill-open');
   await bank.locator('#drill-open').click();
   await expect(bank.locator('#locators')).toBeVisible();
   await expect(bank.locator('#tab-learn')).toHaveClass(/\bon\b/);

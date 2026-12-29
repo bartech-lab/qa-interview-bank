@@ -55,7 +55,7 @@ const cardOrder = ['u001', 'u002', 'u003'];
 const sheet = (p: Page) => p.locator('#sheet');
 const item = (p: Page, id: string) => p.locator(`#sheet .sheet-item[data-id="${id}"]`);
 const sheetIds = (p: Page) => p.locator('#sheet .sheet-item').evaluateAll(els => els.map(e => e.getAttribute('data-id')));
-const sheetGroup = (p: Page) => sheet(p).getByRole('group', { name: 'Questions' });
+const sheetGroup = (p: Page) => sheet(p).getByRole('group', { name: 'Questions', exact: true });
 async function openSheet(page: Page, file: string) {
   await goTo(page, 'learn', file);
   await page.locator('#sheet-open').click();
@@ -503,7 +503,7 @@ test.describe('Timed exam (idea 26)', () => {
   test('FM20: setup has the four modes in order, 30 min pressed, the same choices as Quiz, and the start text with N and M', async ({ open }) => {
     const page = await open({ time: NOW });
     await openSetup(page);
-    const modes = setupRoot(page).getByRole('group', { name: 'Mode' }).getByRole('button');
+    const modes = setupRoot(page).getByRole('group', { name: 'Mode', exact: true }).getByRole('button');
     await expect(modes).toHaveText(['Quiz', 'Mock interview', 'Timed exam', 'Live-coding rehearsal']);
     await expect(page.locator('#mode-timed')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#tx-min-30')).toHaveCount(0);                        // the time limit belongs to Timed exam only
@@ -513,7 +513,7 @@ test.describe('Timed exam (idea 26)', () => {
     await expect(setupRoot(page)).toContainText('Time limit');
     await expect(page.locator('#tx-min-15, #tx-min-30, #tx-min-60')).toHaveText(['15 min', '30 min', '60 min']);
     for (const [m, on] of [[15, 'false'], [30, 'true'], [60, 'false']] as const) await expect(page.locator(`#tx-min-${m}`)).toHaveAttribute('aria-pressed', on);
-    await expect(setupRoot(page).getByRole('group', { name: 'Pick topics by' })).toBeVisible();
+    await expect(setupRoot(page).getByRole('group', { name: 'Pick topics by', exact: true })).toBeVisible();
     await expect(skipKnown(page)).toBeChecked();
     const core = bankQ.filter(q => q.tier === 'Core').length;
     await expect(startBtn(page)).toHaveText('Start timed exam (20 questions, 30 min)');
@@ -614,7 +614,7 @@ test.describe('Timed exam (idea 26)', () => {
     const page = await pausedPage(open, examOf(ids));
     await startExam(page);
     const names = ['not rated', 'not rated', 'not rated', 'not rated', 'not rated'];
-    await expect(page.getByRole('navigation', { name: 'Question map' })).toHaveAttribute('id', 'tx-map');
+    await expect(page.getByRole('navigation', { name: 'Question map', exact: true })).toHaveAttribute('id', 'tx-map');
     await expect(page.locator('#tx-map button')).toHaveText(['1', '2', '3', '4', '5']);
     await expectMap(page, names, 1);
     await expect(page.locator('#tx-prev')).toBeDisabled();
@@ -819,7 +819,7 @@ test.describe('Timed exam (idea 26)', () => {
     await goTo(page, 'home');
     await startExam(page);
     await expect(page.getByText('How sure are you?')).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'How sure are you?' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'How sure are you?', exact: true })).toHaveCount(0);
     await expect(page.locator('#quiz .leech')).toHaveCount(0);  // Learn's hidden reader keeps its own banner; the exam lives in #quiz
     await expect(showBtn(page)).toBeVisible();
     await showBtn(page).click();
@@ -1015,7 +1015,7 @@ test.describe('Search across all topics (idea 29)', () => {
   test('FM35: tier:core is:shaky lists exactly the Core questions marked Shaky, in bank order', async ({ open }) => {
     const page = await searchPage(open);
     await expect(gsearch(page)).toHaveAttribute('type', 'search');
-    await expect(page.getByRole('searchbox', { name: 'Search all topics' })).toHaveAttribute('id', 'gsearch');
+    await expect(page.getByRole('searchbox', { name: 'Search all topics', exact: true })).toHaveAttribute('id', 'gsearch');
     await expect(page.locator('#gsearch-help')).toHaveText('Filters: tier:core, is:shaky, is:due, topic:sql. Put a minus sign (-) before a word or filter to leave it out.');
     await expectSearch(page, 'tier:core is:shaky', [cp[0], cp[1], cp[2], ca[0], ca[1]]);
     await expect(page.locator('#gsearch-results .rq-row').first()).toHaveAttribute('data-id', cp[0]);
@@ -1285,7 +1285,7 @@ test.describe('Cheat sheet (idea 30)', () => {
     const page = await openWith(open, { notes: { [n0.id]: 'my own words', [n1.id]: 'second note' } });
     await openSheet(page, file);
     const traps = page.locator('#sheet .sheet-trap');
-    const box = page.getByRole('checkbox', { name: 'Include common traps' });
+    const box = page.getByRole('checkbox', { name: 'Include common traps', exact: true });
     await expect(box).toHaveAttribute('id', 'sheet-traps');
     await expect(box).toBeChecked();
     await expect(traps).toHaveCount(withTrap.length);

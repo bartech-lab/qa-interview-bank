@@ -8,8 +8,8 @@ test.use({ actionTimeout: 8_000 });
 const MATCH = 'You got it: the output matches.';
 const DIFFER = 'Not quite: compare your lines with the output.';
 const predict = (page: Page) => page.locator('.predict');
-const box = (page: Page) => predict(page).getByRole('textbox', { name: 'Your prediction' });
-const go = (page: Page) => predict(page).getByRole('button', { name: 'Run and compare' });
+const box = (page: Page) => predict(page).getByRole('textbox', { name: 'Your prediction', exact: true });
+const go = (page: Page) => predict(page).getByRole('button', { name: 'Run and compare', exact: true });
 const verdict = (page: Page) => predict(page).locator('.predict-verdict[data-verdict]');
 
 // Types a prediction, presses Run and compare, and waits for a fresh verdict.

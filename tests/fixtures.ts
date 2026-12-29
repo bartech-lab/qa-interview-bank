@@ -158,7 +158,7 @@ export const goTo = (page: Page, view: string, arg?: string) =>
   page.evaluate(([v, a]) => (window as unknown as Win).go(v, a), [view, arg] as [string, string | undefined]);
 
 export async function currentId(page: Page): Promise<string | null> {
-  const href = await page.getByRole('link', { name: 'Report a problem with this answer' }).first().getAttribute('href');
+  const href = await page.getByRole('link', { name: 'Report a problem with this answer', exact: true }).first().getAttribute('href');
   return href ? /^\[(q\d+)\]/.exec(new URL(href).searchParams.get('title') || '')?.[1] ?? null : null;
 }
 
@@ -173,7 +173,7 @@ export async function openQuestion(page: Page, id: string) {
   await goTo(page, 'learn', q.file);
   for (let i = 0; i < 400; i++) {
     if ((await currentId(page)) === id) return;
-    await page.getByRole('button', { name: 'Next →' }).click();
+    await page.getByRole('button', { name: 'Next →', exact: true }).click();
   }
   throw new Error('could not reach ' + id);
 }

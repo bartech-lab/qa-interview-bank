@@ -201,7 +201,7 @@ test('roles: starting a role quiz asks only questions of that role', async ({ ba
 test('job ad: #job-text "Paste a job ad", the privacy line, #job-match "Find topics"', async ({ bank }) => {
   await openSetup(bank);
   await bank.locator('#src-job').click();
-  await expect(bank.getByRole('textbox', { name: 'Paste a job ad' })).toHaveAttribute('id', 'job-text');
+  await expect(bank.getByRole('textbox', { name: 'Paste a job ad', exact: true })).toHaveAttribute('id', 'job-text');
   await expect(setupRoot(bank)).toContainText('The ad stays in this browser.');
   await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toHaveAttribute('id', 'job-match');
 });

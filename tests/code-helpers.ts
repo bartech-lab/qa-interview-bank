@@ -60,7 +60,7 @@ export function nodeLines(code: string): string[] {
 }
 
 // ---- page parts ----
-export const editor = (page: Page) => page.locator('.editor').getByRole('textbox', { name: 'Code editor' });
+export const editor = (page: Page) => page.locator('.editor').getByRole('textbox', { name: 'Code editor', exact: true });
 export const out = (page: Page) => page.locator('.out').first();
 export const runBtn = (page: Page) => page.locator('.run-btn');
 export const lines = (o: Locator) => o.locator('.out-line').allTextContents();

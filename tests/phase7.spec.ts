@@ -32,7 +32,7 @@ const mixOf = (ids: string[], day = D(0)) => ({ mix: { day, ids }, mixSize: G })
 const entry = (box: number, dueOff: number, extra: Record<string, unknown> = {}) => ({ box, last: D(dueOff - 3), due: D(dueOff), ...extra });
 
 // ---- quiz helpers ----
-const conf = (p: Page) => p.locator('#quiz').getByRole('group', { name: 'How sure are you?' });
+const conf = (p: Page) => p.locator('#quiz').getByRole('group', { name: 'How sure are you?', exact: true });
 const pickBtn = (p: Page, n: 'Sure' | 'Unsure' | 'Guess') => conf(p).getByRole('button', { name: n, exact: true });
 const showBtn = (p: Page) => p.getByRole('button', { name: /Show answer/ });
 type Pick = 'Sure' | 'Unsure' | 'Guess' | 'space' | 'button';
@@ -502,7 +502,7 @@ test('FM17: a mock interview shows no confidence group, a quiz round does', asyn
   await startBtn(page).click();
   await expect(page.locator('#mock-timer')).toBeVisible();
   await expect(page.getByText('How sure are you?')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'How sure are you?' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'How sure are you?', exact: true })).toHaveCount(0);
   await page.locator('#mock-show').click();
   await expect(ratingButton(page, 'known')).toBeVisible();
   await expect(page.locator('#conf-said')).toHaveCount(0);
@@ -532,7 +532,7 @@ test('FM18: fails 2 shows no banner in the quiz or Learn; fails 3 shows it in bo
   await expect(learn).toHaveAttribute('role', 'note');
   await expect(learn).toContainText(leech(3));
   await expect(learn.locator('textarea')).toHaveCount(0);
-  await expect(page.locator('#reader').getByRole('textbox', { name: 'My note' })).toHaveCount(1);   // Learn's own box stays
+  await expect(page.locator('#reader').getByRole('textbox', { name: 'My note', exact: true })).toHaveCount(1);   // Learn's own box stays
 });
 
 test('FM19: Didn\'t know from 2 makes 3, Knew it deletes fails, Shaky keeps it', async ({ open }) => {
@@ -567,13 +567,13 @@ test('FM20: a note typed in the quiz banner is saved to notes and shows in Learn
   const { page, a } = await openWith(open, a => ({ fails: { [a[0]]: 3 }, notes: { [a[0]]: 'saved earlier' }, ...mixOf(a.slice(0, 5)) }));
   await startMix(page);
   await reveal(page, 'button');
-  const box = page.locator('#quiz .leech').getByRole('textbox', { name: 'My note' });
+  const box = page.locator('#quiz .leech').getByRole('textbox', { name: 'My note', exact: true });
   await expect(box).toHaveValue('saved earlier');
   await box.fill('in my own words');
   await expect.poll(async () => (await store(page)).notes[a[0]]).toBe('in my own words');
   await page.getByRole('button', { name: /^End/ }).click();
   await openById(page, a[0]);
-  await expect(page.locator('#reader').getByRole('textbox', { name: 'My note' })).toHaveValue('in my own words');
+  await expect(page.locator('#reader').getByRole('textbox', { name: 'My note', exact: true })).toHaveValue('in my own words');
 });
 
 test('FM21: a mock interview shows no banner on a question with fails 3, and still counts and clears fails and sure', async ({ open }) => {

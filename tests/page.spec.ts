@@ -37,10 +37,10 @@ test('progress saved by the old version (file and question text) is kept and mov
 
 test('the live-coding editor saves an edit', async ({ bank, fitsScreen }) => {
   await bank.evaluate(() => (window as unknown as { go: (v: string, a: string) => void }).go('learn', '13-live-coding'));
-  for (let i = 0; i < 60 && !(await bank.locator('.editor').count()); i++) await bank.getByRole('button', { name: 'Next →' }).click();
+  for (let i = 0; i < 60 && !(await bank.locator('.editor').count()); i++) await bank.getByRole('button', { name: 'Next →', exact: true }).click();
   // The editor's editable part is named "Code editor": a text box first, CodeMirror once unpacked (docs/phase3-spec.md).
   await expect(bank.locator('.editor .cm-editor')).toBeVisible();
-  await bank.getByRole('textbox', { name: 'Code editor' }).first().fill('// my edit');
+  await bank.getByRole('textbox', { name: 'Code editor', exact: true }).first().fill('// my edit');
   await expect.poll(async () => Object.keys((await saved(bank)).code).length).toBe(1);
   await fitsScreen();
 });
@@ -75,7 +75,7 @@ test('reset asks in the page, Cancel keeps progress, Yes clears it for good', as
 
 test('each answer links a prefilled issue that names the question id', async ({ bank }) => {
   await bank.locator('.topic').first().click();
-  const link = bank.getByRole('link', { name: 'Report a problem with this answer' });
+  const link = bank.getByRole('link', { name: 'Report a problem with this answer', exact: true });
   const href = new URL((await link.getAttribute('href'))!);
   expect(href.origin + href.pathname).toBe('https://github.com/bartech-lab/qa-interview-bank/issues/new');
   expect(href.searchParams.get('title')).toMatch(/^\[q0001\] /);

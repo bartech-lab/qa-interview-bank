@@ -39,8 +39,8 @@ test('card: crumbs and question, #mock-timer from 0:00, #mock-text "Your answer 
   const page = await pausedMock(open);
   await expect(timer(page)).toHaveText('0:00');
   await expect(timer(page)).not.toHaveClass(/\bover\b/);
-  await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)' })).toHaveAttribute('id', 'mock-text');
-  await expect(page.getByRole('button', { name: 'Show structure guide' })).toHaveAttribute('id', 'mock-guide-btn');
+  await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toHaveAttribute('id', 'mock-text');
+  await expect(page.getByRole('button', { name: 'Show structure guide', exact: true })).toHaveAttribute('id', 'mock-guide-btn');
   await expect(page.getByRole('button', { name: /^Show answer/ })).toHaveAttribute('id', 'mock-show');
   await expect(page.locator('#mock-guide')).toBeHidden();
   expect(await askedId(page)).toMatch(/^q\d+$/);
@@ -239,7 +239,7 @@ test('summary: when anything was typed there is #mock-copy "Copy my answers" tha
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t: string) => { (window as unknown as { __copied: string[] }).__copied.push(t); return Promise.resolve(); } } });
   });
   const questions = await finishMock(page, { 0: 'alpha <b>one</b> answer', 2: 'gamma answer' });
-  const btn = page.getByRole('button', { name: 'Copy my answers' });
+  const btn = page.getByRole('button', { name: 'Copy my answers', exact: true });
   await expect(btn).toHaveAttribute('id', 'mock-copy');
   await btn.click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.length)).toBe(1);

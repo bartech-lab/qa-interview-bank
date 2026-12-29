@@ -28,7 +28,7 @@ async function pick(page: Page) {
     unlinked: unlinked[0],
   };
 }
-const block = (page: Page) => page.getByRole('region', { name: 'Practise on e2e-casebook' });
+const block = (page: Page) => page.getByRole('region', { name: 'Practise on e2e-casebook', exact: true });
 
 async function expectBlock(page: Page, id: string) {
   const b = block(page);
@@ -79,7 +79,7 @@ test('51: the block holds one pair of links per linked case and the Codespaces l
   expect(multi, 'a question linked to two cases').toBeTruthy();
   await openById(bank, multi.id);
   await expectBlock(bank, multi.id);
-  await expect(block(bank).getByRole('link', { name: 'Run real Playwright in GitHub Codespaces' })).toHaveCount(1);
+  await expect(block(bank).getByRole('link', { name: 'Run real Playwright in GitHub Codespaces', exact: true })).toHaveCount(1);
 });
 
 test('51: a Playwright question without links shows no block', async ({ bank }) => {
@@ -88,7 +88,7 @@ test('51: a Playwright question without links shows no block', async ({ bank }) 
   await expect(bank.getByRole('heading').first()).toBeVisible();
   await expect(bank.locator('.casebook')).toHaveCount(0);
   await expect(block(bank)).toHaveCount(0);
-  await expect(bank.getByRole('link', { name: 'Run real Playwright in GitHub Codespaces' })).toHaveCount(0);
+  await expect(bank.getByRole('link', { name: 'Run real Playwright in GitHub Codespaces', exact: true })).toHaveCount(0);
 });
 
 test('51: the block shows in the quiz only after Show answer', async ({ open }) => {

@@ -87,8 +87,8 @@ test('FM15 runner part cannot be unpacked: Run shows the runner message, the pag
   await runBtn(page).click();
   await expect(out(page)).toContainText(RUNNER_MSG, { timeout: 10_000 });
   await expect(runBtn(page)).toHaveText('Run');
-  await expect(page.getByRole('button', { name: 'Next →' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next →' }).click();
+  await expect(page.getByRole('button', { name: 'Next →', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
   await expect.poll(() => currentId(page)).toBe('q1020');
 });
 
@@ -177,7 +177,7 @@ test('editor 5: Reset to starter puts the starter into the code editor; Compare 
   const q = bank.find(x => x.id === 'q1019')!;
   await task(page, 'q1019', 'junk that is not the starter');
   await upgraded(page);
-  await page.getByRole('button', { name: 'Reset to starter' }).click();
+  await page.getByRole('button', { name: 'Reset to starter', exact: true }).click();
   await expect.poll(async () => norm(await textOf(page))).toBe(norm(starterOf(q)));
   // Compare: a distinctive worked line shows up once more than before the click (the answer itself is already on the page).
   // q1034 ends with a bonus query and q1030 with a second way to write it: Compare shows the answer that Check uses.
@@ -191,7 +191,7 @@ test('editor 5: Reset to starter puts the starter into the code editor; Compare 
     expect(line, `${id} has a line that only the worked answer has`).toBeTruthy();
     const count = async () => (norm(await page.locator('body').innerText()).split(line).length - 1);
     const before = await count();
-    await page.getByRole('button', { name: 'Compare with the answer' }).click();
+    await page.getByRole('button', { name: 'Compare with the answer', exact: true }).click();
     await expect.poll(count, { message: `worked line of ${id} appears after Compare` }).toBeGreaterThan(before);
   }
 });
@@ -271,7 +271,7 @@ for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the q
     await runBtn(page).click();
     await expect(out(page).locator('.out-line')).toHaveText(['started'], { timeout: 15_000 });
     await runIsLive(page);
-    if (how === 'Next') await page.getByRole('button', { name: 'Next →' }).click();
+    if (how === 'Next') await page.getByRole('button', { name: 'Next →', exact: true }).click();
     else if (how === 'Previous') await page.getByRole('button', { name: /Previous/ }).click();
     else if (how === 'another tab') await page.locator('#tab-quiz').click();
     else await page.locator('.known-btn').click();
@@ -410,12 +410,12 @@ test('FM6 Worker constructor throws: blocked message, nothing runs on the page, 
   await task(page, 'q1030', 'SELECT 1;');
   await runBtn(page).click();
   await expect(out(page)).toContainText(BLOCKED_MSG, { timeout: 10_000 });
-  await page.getByRole('button', { name: 'Compare with the answer' }).click();
+  await page.getByRole('button', { name: 'Compare with the answer', exact: true }).click();
   // the page still works: Next, marks
   await openById(page, 'q1019');
   await page.locator('.known-btn').click();
   expect(Object.keys((await saved(page)).known)).toContain('q1019');
-  await page.getByRole('button', { name: 'Next →' }).click();
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
   await expect.poll(() => currentId(page)).toBe('q1020');
 });
 
