@@ -3,6 +3,7 @@
 Each test plants small question files in a temp directory and runs the tool on them. Run from the repository root:
 python3 -m unittest discover -s tests/tools -t .
 """
+import datetime
 import re
 import shutil
 import subprocess
@@ -10,9 +11,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "content_check.py"
+sys.path.insert(0, str(TOOL.parent))
+import content_check  # noqa: E402
 
 
 CHECKED = "Verified: 2026-11-30"
@@ -272,6 +276,18 @@ class VerifiedLine(Base):
                 code, out, text = self.one(bad)
                 self.assertEqual(code, 1, out)
                 self.names_line(out, line_of(text, "### Checked one?"), line_of(text, bad), "q9002", "notes.md")
+
+    def test_fm120_rule_3_a_date_may_be_one_day_ahead_and_no_more(self):
+        # GitHub's clock is UTC: a line written just after midnight east of it carries a date that GitHub does not have yet.
+        class NewYearsEve(datetime.date):
+            @classmethod
+            def today(cls):
+                return cls(2026, 12, 31)
+
+        for day, problems in (("2026-12-31", 0), ("2027-01-01", 0), ("2027-01-02", 1)):
+            with self.subTest(day=day), mock.patch.object(datetime, "date", NewYearsEve):
+                found = content_check.verified_problems(f"**Say:** Short.\n\nVerified: {day}", {})
+                self.assertEqual(len(found), problems, found)
 
     def test_fm120_rule_4_a_tool_that_is_not_in_the_table_or_is_written_in_another_case(self):
         for bad in ("Verified: 2026-11-30, Playwrite 1.65", "Verified: 2026-11-30, playwright 1.65", "Verified: 2026-11-30, Playwright 1.65.1, Cypress 13"):

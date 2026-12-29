@@ -84,7 +84,7 @@ Every ` ```ts ` code block in an answer gets a link `Open in TypeScript Playgrou
 
 1. has a line starting `Verified:` that is not its last non-blank line;
 2. has a Verified line that does not match the format of section 1;
-3. names a date that does not exist (2026-02-30) or lies after today;
+3. names a date that does not exist (2026-02-30) or lies more than one day ahead (one day of room, because GitHub's clock is UTC);
 4. names a tool not in the tool table;
 5. names a version higher than the tool table's entry, compared at the entry's precision (the table is behind: raise it);
 6. has no Verified line (every topic file is a reviewed file).

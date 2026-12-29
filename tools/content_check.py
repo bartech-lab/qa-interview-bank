@@ -6,7 +6,7 @@ Fails (exit 1, naming file, line and id) when:
 - two question titles are equal after lowercasing and keeping only letters, digits and spaces;
 - a **Source:** part holds a link that does not start with http:// or https://;
 - the Verified line (docs/phase11-spec.md, section 6) is not the question's last line, does not match its format, names a date
-  that does not exist or lies after today, names a tool not in src/tool-versions.json or a version above the table's entry;
+  that does not exist or lies more than a day ahead, names a tool not in src/tool-versions.json or a version above the table's entry;
 - a question has no Verified line (gate 4 is met, so every topic file is a reviewed file);
 - a key-points block (docs/phase18-spec.md) that is not right before the Verified line or does not match its format, has fewer
   than 2 or more than 6 points or a term under 3 characters, or holds a point its own answer does not contain or its title does.
@@ -75,8 +75,9 @@ def verified_problems(body: str, tools: dict) -> list[str]:
         return [f"Verified line does not match 'Verified: YYYY-MM-DD[, <Tool> <version>...]': {line}"]
     out = []
     try:
-        if datetime.date.fromisoformat(v["date"]) > datetime.date.today():
-            out.append(f"Verified date {v['date']} lies after today")
+        # One day of room: GitHub's clock is UTC, and east of it the new day has already begun.
+        if datetime.date.fromisoformat(v["date"]) > datetime.date.today() + datetime.timedelta(days=1):
+            out.append(f"Verified date {v['date']} lies more than a day ahead")
     except ValueError:
         out.append(f"Verified date {v['date']} does not exist")
     for t in v["tools"]:
