@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, addDays, ymd, bankData, marks } from './fixtures';
-import { NOW, topicRows, openSetup, chip, sizeBtn, tierBtn, startBtn, seedWith } from './phase6-helpers';
+import { NOW, openSetup, chip, sizeBtn, tierBtn, startBtn, seedWith } from './phase6-helpers';
 
 // ---- days ----
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -66,9 +66,7 @@ export const bankQ: PQ[] = (() => {
 export const byId = new Map(bankQ.map(q => [q.id, q]));
 export const ALL = bankQ.map(q => q.id);
 export const FILES = [...new Set(bankQ.map(q => q.file))];                 // topic order
-export const inTier = (q: PQ, t: 'core' | 'std' | 'all') => (t === 'core' ? q.tier === 'Core' : t === 'std' ? q.tier !== 'Niche' : true);
 export const scopeOf = (file: string) => bankQ.filter(q => q.file === file && q.tier !== 'Niche');
-export const topicWord = (file: string) => file.replace(/^\d+-/, '');       // 04-sql-databases -> sql-databases
 export const knownExcept = (keep: string[]) => marks(ALL.filter(i => !keep.includes(i)));
 // What Learn's search looks in: the title and the shown answer, not the hidden Topic line.
 // The page searches the shown text: the key-point block is not shown in Learn, so it is not searched (docs/phase18-spec.md).
@@ -225,5 +223,3 @@ export const lowestContrast = (page: Page, selector: string) => page.locator(sel
   }
   return { lowest, checked };
 });
-
-export { topicRows };

@@ -60,7 +60,7 @@ test('mode 0: known marks saved before v get a first review spread over 14 days,
   await expect(page.locator('#tab-review .badge')).toHaveText('2');
   await goTo(page, 'review');
   await page.locator('#review').getByRole('button', { name: 'Due', exact: true }).click();
-  expect(sorted((await rowIds(page)) as string[])).toEqual(sorted([known[0], known[14]]));
+  expect(sorted(await rowIds(page))).toEqual(sorted([known[0], known[14]]));
 });
 
 test('mode 0: progress that already has v keeps a known mark without an srs entry', async ({ open }) => {
@@ -1074,17 +1074,15 @@ test('review: empty queue says so and offers no quiz of zero questions', async (
   await goTo(page, 'review');
   await expect(page.locator('#review')).toHaveText(/nothing to review/i);
   await expect(page.locator('.rq-row')).toHaveCount(0);
-  const btn = quizThese(page);
-  if (await btn.count()) await expect(btn).toBeHidden();
+  await expect(quizThese(page)).toHaveCount(0);
 });
 
-test('review: a filter with no rows hides or disables the quiz button', async ({ open }) => {
+test('review: a filter with no rows shows no quiz button', async ({ open }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ notes: { q0001: 'n' } }) } });
   await goTo(page, 'review');
   await page.locator('#review').getByRole('button', { name: 'Shaky', exact: true }).click();
   await expect(page.locator('.rq-row')).toHaveCount(0);
-  const btn = quizThese(page);
-  if (await btn.count() && await btn.isVisible()) await expect(btn).toBeDisabled();
+  await expect(quizThese(page)).toHaveCount(0);
 });
 
 test('review: tab badge shows the due count only when above 0', async ({ open }) => {
@@ -1372,7 +1370,7 @@ const shown = (t: string) => t.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim()
 async function reviewRows(page: Page, filter: string) {
   await page.locator('#review').getByRole('button', { name: filter, exact: true }).click();
   await expect(page.locator('#review').getByRole('button', { name: filter, exact: true })).toHaveAttribute('aria-pressed', 'true');
-  return sorted((await rowIds(page)) as string[]);
+  return sorted(await rowIds(page));
 }
 
 // Checks, for every key of the fixture table that `p` holds, the visible sign its spec gives (the one a wrong reading would most

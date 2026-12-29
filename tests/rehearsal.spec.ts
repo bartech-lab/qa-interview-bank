@@ -90,7 +90,9 @@ test('FM25 sixth task: at 5 ticked every other box is disabled; unticking one fr
   for (let i = 0; i < 5; i++) await expect(boxes.nth(i)).toBeEnabled();
   await expect(boxes.nth(5)).toBeDisabled();
   await expect(boxes.nth(n - 1)).toBeDisabled();
-  await boxes.nth(5).click({ force: true }).catch(() => undefined);
+  await boxes.nth(5).scrollIntoViewIfNeeded();
+  const at = (await boxes.nth(5).boundingBox())!;
+  await bank.mouse.click(at.x + at.width / 2, at.y + at.height / 2);   // the mouse, because click() waits until the box is enabled
   await expect(boxes.nth(5)).not.toBeChecked();
   expect(await boxes.evaluateAll(els => els.filter(e => (e as HTMLInputElement).checked).length)).toBe(5);
   await boxes.nth(2).uncheck();
@@ -278,7 +280,7 @@ test('FM24 the clock reaches 0 while code runs: the run stops, "Time is up." and
   // nothing lands afterwards: more time passes, the summary is the same
   const before = await page.locator('#rh-summary').innerText();
   await page.clock.runFor(10_000);
-  expect(await page.locator('#rh-summary').innerText()).toBe(before);
+  await expect(page.locator('#rh-summary')).toHaveText(before, { useInnerText: true });
 });
 
 test('FM24 time is up with nothing running: the same summary and the line "Time is up."', async ({ open }) => {

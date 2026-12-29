@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect, load, reload, PAGE_URL, currentId } from './fixtures';
 import { card, seedWith, openSetup, modeBtn, tierBtn, sizeBtn, startBtn, skipKnown } from './phase6-helpers';
+import { upgraded } from './code-helpers';
 import { bankQ, byId, NO_FU, knownExcept, showBtn, askedId, startExam, lowestContrast, type PQ } from './phase8-helpers';
 
 // A missing page part fails an action after 5 s with its locator named, not at the end of the test timeout.
@@ -165,15 +166,12 @@ test.describe('Prompt text', () => {
 
   test('FM65: after the code in the editor is changed, My answer is that code, and pressing again rebuilds', async ({ bank: page }) => {
     await learnAt(page, Q_TASK.id);
-    await expect(editor(page)).toBeVisible();
+    await upgraded(page);   // the page swaps its plain text area for the code editor; what is typed during the swap can get lost
     expect(await press(page)).toBe(promptOf(Q_TASK));
     const code = '// my own solution\nconst answer = 42;';
-    // The page swaps its plain text area for the code editor once that is unpacked; a fill lost in the swap is made again.
-    await expect(async () => {
-      await editor(page).fill(code);
-      await btn(page).click();
-      await expect(box(page)).toHaveValue(promptOf(Q_TASK, code), { timeout: 1_000 });
-    }).toPass({ timeout: 10_000 });
+    await editor(page).fill(code);
+    await btn(page).click();
+    await expect(box(page)).toHaveValue(promptOf(Q_TASK, code));
     expect(await box(page).inputValue()).toMatch(/\n\nMy answer:\n\/\/ my own solution\nconst answer = 42;$/);
   });
 

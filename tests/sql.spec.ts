@@ -75,8 +75,8 @@ test('SQL 4: more than 500 rows show the first 500 and say so; 500 rows show no 
   await runCode(page, 'q1030', series(600));
   const cells = out(page).locator('table td');
   await expect(cells).toHaveCount(500);
-  expect(await cells.first().textContent()).toBe('1');
-  expect(await cells.last().textContent()).toBe('500');
+  await expect(cells.first()).toHaveText('1');
+  await expect(cells.last()).toHaveText('500');
   await expect(out(page)).toContainText(rowsLabel(600));
   await expect(out(page).locator('table th')).toHaveText(['i']);
   await runCode(page, 'q1030', series(500));

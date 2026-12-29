@@ -52,7 +52,6 @@ const tok = (page: Page, name: string) => page.evaluate(n => {
   return c;
 }, name);
 
-type Row = { sig: string; v: Record<string, string> };
 const rowsOf = (page: Page, sel: string, props: string[]) => page.locator(sel).evaluateAll((els, props) => {
   const sig = (e: Element) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${[...e.classList].map(c => '.' + c).join('')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
   return els.filter(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden').map(e => {
@@ -63,7 +62,6 @@ const rowsOf = (page: Page, sel: string, props: string[]) => page.locator(sel).e
 // A wanted value is the exact computed text, or "^text" for "starts with" (quotes in a font name are ignored).
 const matches = (got: string, want: string) => (want.startsWith('^') ? got.replace(/["']/g, '').startsWith(want.slice(1)) : got === want);
 const SANS = '^Public Sans', MONO = '^ui-monospace';
-const px = (...n: number[]) => n.map(x => `${x}px`);
 const padding = (t: number, r: number, b = t, l = r) => ({ paddingTop: `${t}px`, paddingRight: `${r}px`, paddingBottom: `${b}px`, paddingLeft: `${l}px` });
 
 // Soft-checks every visible element of `sel` against `want`; returns how many were checked (0 is allowed: the caller counts coverage).
@@ -227,7 +225,6 @@ async function sqlTask(p: Page, visit: Visit) {
   await visit('SQL verdict');
 }
 const VIEWS = [home, homeSearch, learn, setup, quiz, timed, mock, rehearsal, review, sheet, shared, drill, cardForm, sqlTask];
-const walk = async (p: Page, visit: Visit) => { for (const v of VIEWS) await v(p, visit); };
 const NAMES = ['Home', 'Home search', 'Learn', 'Setup quiz', 'Setup job ad', 'Quiz answer', 'Timed result', 'Mock summary', 'Rehearsal', 'Review', 'Cheat sheet', 'Shared list', 'Drill', 'Own card form', 'SQL task'];
 // Runs `views`; a visit handler gets the name. Fails hard when a view of NAMES was not visited.
 async function walkWith(p: Page, handler: Visit, views = VIEWS) {

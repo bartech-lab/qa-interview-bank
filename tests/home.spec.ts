@@ -22,7 +22,7 @@ async function openWith(open: (o?: import('./fixtures').OpenOpts) => Promise<Pag
   await reload(page);
   return { page, bank, ids };
 }
-const done = (id: string) => ({ box: 0, last: D(0), due: D(1) });
+const done = () => ({ box: 0, last: D(0), due: D(1) });
 const norm = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
 const byId = (bank: Q[], id: string) => bank.find(q => q.id === id)!;
 
@@ -56,7 +56,7 @@ test('#mix-start skips questions done today and keeps the order of the rest', as
   const doneIdx = [1, 4, 5];
   const { page, bank, ids } = await openWith(open, (_b, ids) => ({
     known: marks(doneIdx.map(i => ids[i])),
-    srs: Object.fromEntries(doneIdx.map(i => [ids[i], { ...done(ids[i]), box: 1 }])),
+    srs: Object.fromEntries(doneIdx.map(i => [ids[i], { ...done(), box: 1 }])),
     mix: { day: D(0), ids }, mixSize: 10,
   }));
   await expect(page.locator('#mix-progress')).toHaveText('3 / 10 done today');
@@ -89,7 +89,7 @@ test('#mix-card shows the first mix question that is not done, with its topic na
 
 test('#mix-card skips a first question that is done today', async ({ open }) => {
   const { page, bank, ids } = await openWith(open, (_b, ids) => ({
-    known: marks([ids[0], ids[1]]), srs: { [ids[0]]: done(ids[0]), [ids[1]]: done(ids[1]) },
+    known: marks([ids[0], ids[1]]), srs: { [ids[0]]: done(), [ids[1]]: done() },
     mix: { day: D(0), ids }, mixSize: 10,
   }));
   await cardShows(page, byId(bank, ids[2]));
@@ -110,7 +110,7 @@ test('#mix-card moves to the next mix question after rating the first one', asyn
 
 test('#mix-card shows no mix question text when every mix question is done', async ({ open }) => {
   const { page, bank, ids } = await openWith(open, (_b, ids) => ({
-    known: marks(ids), srs: Object.fromEntries(ids.map(i => [i, done(i)])), mix: { day: D(0), ids }, mixSize: 10,
+    known: marks(ids), srs: Object.fromEntries(ids.map(i => [i, done()])), mix: { day: D(0), ids }, mixSize: 10,
   }));
   await expect(page.locator('#mix-progress')).toHaveText('10 / 10 done today');
   const text = norm(await page.locator('#mix-card').innerText());
@@ -118,55 +118,55 @@ test('#mix-card shows no mix question text when every mix question is done', asy
 });
 
 // ---- 4. Mix intro ----
-const intro = (page: Page) => expect(page.locator('#mix-intro'));
+const intro = (page: Page) => page.locator('#mix-intro');
 for (const size of [5, 10]) {
   test(`#mix-intro with no progress names the mix size (${size})`, async ({ open }) => {
     const { page } = await openWith(open, (_b, ids) => ({ mix: { day: D(0), ids }, mixSize: size }), size);
-    await intro(page).toHaveText(`Today's ${size} questions are Core questions, taken from the topics in turn.`);
+    await expect(intro(page)).toHaveText(`Today's ${size} questions are Core questions, taken from the topics in turn.`);
   });
 }
 test('#mix-intro with no progress follows the size chosen in #mix-size', async ({ open }) => {
   const page = await open({ time: NOW });
   await page.locator('#mix-size').selectOption('5');
-  await intro(page).toHaveText("Today's 5 questions are Core questions, taken from the topics in turn.");
+  await expect(intro(page)).toHaveText("Today's 5 questions are Core questions, taken from the topics in turn.");
   await page.locator('#mix-size').selectOption('20');
-  await intro(page).toHaveText("Today's 20 questions are Core questions, taken from the topics in turn.");
+  await expect(intro(page)).toHaveText("Today's 20 questions are Core questions, taken from the topics in turn.");
 });
 test('#mix-intro when every mix question is done and questions remain', async ({ open }) => {
   const { page } = await openWith(open, (_b, ids) => ({
-    known: marks(ids), srs: Object.fromEntries(ids.map(i => [i, done(i)])), mix: { day: D(0), ids }, mixSize: 5,
+    known: marks(ids), srs: Object.fromEntries(ids.map(i => [i, done()])), mix: { day: D(0), ids }, mixSize: 5,
   }), 5);
-  await intro(page).toHaveText("You reached today's goal. Keep going for more, or stop here.");
+  await expect(intro(page)).toHaveText("You reached today's goal. Keep going for more, or stop here.");
 });
 test('#mix-intro for an empty mix with questions remaining', async ({ open }) => {
   const { page } = await openWith(open, () => ({ mix: { day: D(0), ids: [] }, mixSize: 5 }), 5);
-  await intro(page).toHaveText("You reached today's goal. Keep going for more, or stop here.");
+  await expect(intro(page)).toHaveText("You reached today's goal. Keep going for more, or stop here.");
 });
 test('#mix-intro for an empty mix with other progress saved', async ({ open }) => {
   const { page } = await openWith(open, (_b, ids) => ({ known: marks([ids[0]]), mix: { day: D(0), ids: [] }, mixSize: 5 }), 5);
-  await intro(page).toHaveText("You reached today's goal. Keep going for more, or stop here.");
+  await expect(intro(page)).toHaveText("You reached today's goal. Keep going for more, or stop here.");
 });
 test('#mix-intro when the rest holds questions to review and new ones (done ones do not count)', async ({ open }) => {
   const { page } = await openWith(open, (_b, ids) => ({
-    shaky: marks([ids[0]]), known: marks([ids[3]]), srs: { [ids[3]]: done(ids[3]) },
+    shaky: marks([ids[0]]), known: marks([ids[3]]), srs: { [ids[3]]: done() },
     mix: { day: D(0), ids: ids.slice(0, 4) }, mixSize: 5,
   }), 5);
-  await intro(page).toHaveText("Today's mix starts with questions to review, then new ones.");
+  await expect(intro(page)).toHaveText("Today's mix starts with questions to review, then new ones.");
 });
 test('#mix-intro when the rest holds only questions to review (a new one is already done)', async ({ open }) => {
   const { page } = await openWith(open, (_b, ids) => ({
     shaky: marks([ids[0]]), known: marks([ids[1], ids[2]]),
-    srs: { [ids[1]]: { box: 1, last: D(-3), due: D(-1) }, [ids[2]]: done(ids[2]) },
+    srs: { [ids[1]]: { box: 1, last: D(-3), due: D(-1) }, [ids[2]]: done() },
     mix: { day: D(0), ids: ids.slice(0, 3) }, mixSize: 5,
   }), 5);
-  await intro(page).toHaveText("Today's mix is questions to review.");
+  await expect(intro(page)).toHaveText("Today's mix is questions to review.");
 });
 test('#mix-intro when the rest holds only new questions, even with progress elsewhere', async ({ open }) => {
   const { page } = await openWith(open, (_b, ids) => ({
-    known: marks([ids[0], ids[4]]), srs: { [ids[0]]: done(ids[0]) },
+    known: marks([ids[0], ids[4]]), srs: { [ids[0]]: done() },
     mix: { day: D(0), ids: ids.slice(0, 4) }, mixSize: 5,
   }), 5);
-  await intro(page).toHaveText("Today's mix is new questions, taken from the topics in turn.");
+  await expect(intro(page)).toHaveText("Today's mix is new questions, taken from the topics in turn.");
 });
 
 // ---- 5. No due count on home ----

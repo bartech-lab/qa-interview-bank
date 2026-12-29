@@ -8,7 +8,7 @@ import {
 import { NOW, KEY, exportOf, file, rawStore, store, openSetup, modeBtn, chip, sizeBtn, tierBtn, startBtn, card, seedWith, skipKnown, setupRoot } from './phase6-helpers';
 import { upgraded, editor, runBtn, out, waitDone } from './code-helpers';
 import {
-  D, dayText, longDayOf, levelOf, heatDays, norm, plain, prefixOf, bankQ, byId, ALL, FILES, inTier, scopeOf, topicWord, knownExcept, searchText,
+  D, dayText, longDayOf, levelOf, heatDays, norm, plain, prefixOf, bankQ, byId, ALL, FILES, scopeOf, knownExcept, searchText,
   CHAIN3, NO_FU, entry, seedOf, mixOf, showBtn, rate, press, topicNames, askedId, playRound, chain, showFu, walkChain,
   clockText, mapBtn, txFinish, startExam, candOf, examOrder, rateAt, expectMap, mapCurrent, tableOf, stubPrint, prints, lowestContrast, type PQ, type Cand,
 } from './phase8-helpers';
@@ -435,10 +435,10 @@ test.describe('Follow-up chains (idea 25)', () => {
     await expect(page.locator('#fu-count')).toHaveText('Follow-up 2 of 3');
     expect(await page.evaluate(() => (window as unknown as { __ed: Element }).__ed.isConnected), 'the editor was not redrawn').toBe(true);
     await expect(editor(page)).toContainText('// p8-marker');
-    expect(await out(page).innerText()).toBe(outBefore);
+    await expect(out(page)).toHaveText(outBefore, { useInnerText: true });
     await showFu(page).click();
     await expect(editor(page)).toContainText('// p8-marker');
-    expect(await out(page).innerText()).toBe(outBefore);
+    await expect(out(page)).toHaveText(outBefore, { useInnerText: true });
   });
 
   test('FM18: rating works at every step, the next question starts at step 1, nothing about the chain is saved', async ({ open }) => {
@@ -691,7 +691,7 @@ test.describe('Timed exam (idea 26)', () => {
 
   // ---- scores and the per-topic table (FM24, FM30): nine questions in four topics, one rating missing in two of them ----
   const pick = (file: string, n: number) => bankQ.filter(q => q.file === file && q.tier === 'Core').slice(0, n).map(q => q.id);
-  const PW = pick('01-playwright', 3), API = pick('03-api', 2), SQL = pick('04-sql-databases', 2), CARDS = ['u001', 'u002'];
+  const PW = pick('01-playwright', 3), API = pick('03-api', 2), SQL = pick('04-sql-databases', 2);
   const PLAN: [string, 'known' | 'shaky' | 'missed' | null][] = [
     [PW[0], 'known'], [PW[1], 'shaky'], [PW[2], null], [SQL[0], 'known'], [SQL[1], 'missed'], [API[0], 'known'], [API[1], 'shaky'], ['u001', 'known'], ['u002', null],
   ];
@@ -1319,7 +1319,7 @@ test.describe('Cheat sheet (idea 30)', () => {
     expect(text).not.toContain(prefixOf(q.parts.Starter, 40));
     if (q.parts['Full process']) expect(text).not.toContain(prefixOf(q.parts['Full process'], 40));
     await expect(page.locator('#sheet .sheet-item :is(button, textarea, details, summary, input, .editor, .cm-editor, a.report)')).toHaveCount(0);
-    expect(await item(page, q.id).locator('.sheet-say').count()).toBe(1);
+    await expect(item(page, q.id).locator('.sheet-say')).toHaveCount(1);
   });
 
 

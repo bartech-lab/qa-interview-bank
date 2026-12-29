@@ -441,7 +441,7 @@ test('FM139 typed HTML is shown as text in the typed answer and counted by words
   await showWith(page, html);
   await expect(page.locator('#mock-mine')).toContainText(html);
   await expect(page.locator('#mock-keys')).toContainText('Key points: 1 of 2 found in your answer');
-  expect(await page.locator('#quiz img').count(), 'no img made from the typed text').toBe(0);
+  await expect(page.locator('#quiz img'), 'no img made from the typed text').toHaveCount(0);
   expect(await page.locator('#mock-mine *').count(), 'typed answer has no child elements except its label').toBeLessThan(5);
   // An onerror would open a dialog, and the fixture fails the test on any dialog. An image made from the typed text would have
   // failed before this one, which has the same address and is made later.

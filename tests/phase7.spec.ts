@@ -12,10 +12,9 @@ type Open = (o?: OpenOpts) => Promise<Page>;
 const D = (n: number) => ymd(addDays(NOW, n));
 const G = 5;                                           // daily goal used by the tests that seed a mix
 const norm = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
-const store = (page: Page) => saved(page) as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const store = (page: Page) => saved(page) as Promise<Record<string, any>>;
 
 // ---- the bank, read from topics/ (tiers) and from the page (order) ----
-const tierOf = new Map(topicRows.map(t => [t.id, t.tier]));
 const idsOfTier = (...tiers: string[]) => topicRows.filter(t => tiers.includes(t.tier)).map(t => t.id);
 const PLAN_SCOPE = { 7: idsOfTier('Core'), 30: idsOfTier('Core', 'Standard'), 90: topicRows.map(t => t.id) } as const;
 type Len = 7 | 30 | 90;
@@ -145,7 +144,7 @@ const pickTier = (tier: string, from: number, n: number) => topicRows.filter(t =
 // =====================================================================================================
 
 test('FM1: progress with none of the new keys loads unchanged; no banner, no offer, no plan', async ({ open }) => {
-  let seeded: Record<string, any> = {}; // eslint-disable-line @typescript-eslint/no-explicit-any
+  let seeded: Record<string, any> = {};
   const { page, a } = await openWith(open, a => {
     seeded = {
       known: marks([a[0], a[1]]), shaky: marks([a[2]]), missed: marks([a[3]]), notes: { [a[4]]: 'my note' }, code: { [a[5]]: '// mine' },
@@ -717,7 +716,7 @@ test('FM27: a pulled entry (with was) is spread, and clearing the interview date
   const list = BL.slice(0, 6).map(e => ({ ...e, box: Math.max(e.box, 1) }));
   const pulled: Bl = { p: 50, box: 0, due: -2 };
   const { page, a } = await openWith(open, a => {
-    const p = backlogProgress(a, [pulled, ...list], { exam: D(10) }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const p = backlogProgress(a, [pulled, ...list], { exam: D(10) }) as Record<string, any>;
     p.srs[a[pulled.p]] = { box: 0, last: D(-12), due: D(-2), was: D(30) };
     return p;
   });
@@ -774,7 +773,7 @@ for (const len of LENS) {
 }
 
 test('FM28: Stop the plan sets plan to null and changes nothing else; there is no confirm', async ({ open }) => {
-  const { page, a } = await openWith(open, a => ({ known: marks([a[0], a[1]]), notes: { [a[2]]: 'n' }, plan: { len: 30, start: D(-2), base: 1 } }));
+  const { page } = await openWith(open, a => ({ known: marks([a[0], a[1]]), notes: { [a[2]]: 'n' }, plan: { len: 30, start: D(-2), base: 1 } }));
   const before = await store(page);
   await page.locator('#plan-stop').click();
   await expect(page.locator('#plan-title')).toBeHidden();
@@ -863,7 +862,7 @@ test.describe('FM129: a US-English browser', () => {
 // =====================================================================================================
 
 test('FM33: on a 390 px screen the Review filters, the confidence group, the quiz banner, #backlog and #plan cause no sideways scroll @narrow', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
-  const { page, a } = await openWith(open, a => backlogProgress(a, BL, {
+  const { page } = await openWith(open, a => backlogProgress(a, BL, {
     fails: { [a[0]]: 3 }, plan: { len: 30, start: D(-3), base: 10 },
   }));
   await expect(page.locator('#backlog')).toBeVisible();

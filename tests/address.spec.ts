@@ -1,5 +1,5 @@
 // Phase 6, section 1 rule 8: the address follows the view (docs/phase6-spec.md). User, 2026-11-28: the logo left #q1030 behind.
-import { test, expect, PAGE_URL, load, goTo } from './fixtures';
+import { test, expect, PAGE_URL, load, goTo, currentId } from './fixtures';
 import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -22,10 +22,10 @@ test('in Learn the address names the question shown, after a list pick and after
   await page.locator('.topic').first().click();
   const link = page.locator('#side .qlink').nth(3);
   await link.click();
-  const id = await page.evaluate(() => Q[current].id);
+  const id = await currentId(page);
   expect(await hash(page)).toBe('#' + id);
   await page.locator('.navrow .btn.primary').click();
-  const next = await page.evaluate(() => Q[current].id);
+  const next = await currentId(page);
   expect(next).not.toBe(id);
   expect(await hash(page)).toBe('#' + next);
   expect(await page.evaluate(() => history.length)).toBe(start);

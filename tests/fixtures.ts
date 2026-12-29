@@ -203,7 +203,7 @@ export async function rateAll(page: Page, how: 'missed' | 'shaky' | 'known' = 'k
 }
 
 export const quizThese = (page: Page) => page.getByRole('button', { name: /Quiz these \d+/ });
-export const rowIds = (page: Page) => page.locator('.rq-row').evaluateAll(els => els.map(e => e.getAttribute('data-id')));
+export const rowIds = (page: Page) => page.locator('.rq-row').evaluateAll(els => els.map(e => e.getAttribute('data-id')!));
 export const importFile = (o: unknown) => ({ name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)) });
 export const exportFile = (progressObj: unknown, exported = '2026-01-10T10:00:00.000Z') =>
   ({ app: 'qa-interview-bank', format: 1, exported, progress: progressObj });

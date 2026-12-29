@@ -1,5 +1,5 @@
 // Helpers for the phase 6 tests (docs/phase6-spec.md). They use only the page parts named in the spec and the question files.
-import { expect, goTo, progress, ymd, type Q } from './fixtures';
+import { expect, goTo, progress, ymd } from './fixtures';
 import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,4 +86,3 @@ export const adTopics = (page: Page) => page.locator('#job-result .job-topic');
 
 // ---- reading the page text ----
 export const seconds = (t: string) => { const m = /^(\d+):(\d\d)$/.exec(t.trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
-export type { Q };
