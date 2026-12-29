@@ -32,8 +32,9 @@ PERSONAL = re.compile(
 
 
 def tracked_text_files() -> list[Path]:
-    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
-                         capture_output=True, text=True, check=True).stdout.split()
+    # -z: without it git puts a name with a letter outside ASCII in quotes, and a name with a space falls apart
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
+                         capture_output=True, encoding="utf-8", check=True).stdout.split("\0")
     return [ROOT / p for p in out if p.endswith((".md", ".html", ".py", ".mjs", ".js", ".ts", ".json", ".yml", ".yaml", ".txt"))
             and p != "tools/reviewed-lines.txt" and (ROOT / p).is_file()]
 
