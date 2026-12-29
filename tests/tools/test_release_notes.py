@@ -260,14 +260,13 @@ class UnknownTag(Base):
 
     def test_fm30_the_repo_option_points_the_tool_at_that_work_tree_not_this_one(self):
         repo = self.repo(files={"01-x.md": topics_file(q("q9001", "One?"))}, tag="only-here")
-        code, out, err = self.notes(repo, tag="only-here")
+        code, _out, err = self.notes(repo, tag="only-here")
         self.assertEqual(code, 0, err)
         self.assertEqual(self.notes(repo, tag="v1")[0], 1)
 
 
 # ---- Phase 11, FM119: a Verified line is not a change of the text, but it is part of the data version (docs/phase11-spec.md, section 1) ----
 import importlib.util
-import json
 
 _spec = importlib.util.spec_from_file_location("build_under_test", ROOT / "tools" / "build.py")
 build = importlib.util.module_from_spec(_spec)
@@ -289,14 +288,14 @@ class Verified(Base):
     def test_fm119_a_question_that_gains_only_a_verified_line_is_not_changed(self):
         repo = self.repo(files={"01-x.md": topics_file(q("q9001", "One?"), q("q9002", "Two?"))})
         (repo / "topics" / "01-x.md").write_text(topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"), q("q9002", "Two?")), encoding="utf-8")
-        (n, text), out = self.changed(repo)
+        (n, _text), out = self.changed(repo)
         self.assertEqual(n, 0, out)
         self.assertNotIn("q9001", out)
 
     def test_fm119_a_verified_line_that_only_changes_or_goes_is_not_a_change_either(self):
         repo = self.repo(files={"01-x.md": topics_file(vq("q9001", "One?", "2026-11-30, Playwright 1.65.1"), vq("q9002", "Two?", "2026-11-30"))})
         (repo / "topics" / "01-x.md").write_text(topics_file(vq("q9001", "One?", "2027-01-05, Playwright 1.66.0, Node 26"), q("q9002", "Two?")), encoding="utf-8")
-        (n, text), out = self.changed(repo)
+        (n, _text), out = self.changed(repo)
         self.assertEqual(n, 0, out)
         self.assertNotRegex(out, r"q900[12]")
 

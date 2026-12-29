@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build  # noqa: E402  (the Verified line's parser and the tool table are the build's own)
+import build  # the Verified line's parser and the tool table are the build's own
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPIC = re.compile(r"^Topic: (\S+) \| (Core|Standard|Niche) \| id: (q\d{4})$", re.M)

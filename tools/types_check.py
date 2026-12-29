@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from example_check import units  # noqa: E402
+from example_check import units
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS = sorted(p for p in (ROOT / "topics").glob("*.md") if p.name[:2] <= "10")

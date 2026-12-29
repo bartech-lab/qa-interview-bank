@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import style_check  # noqa: E402
+import style_check
 
 CSS = (ROOT / "src" / "style.css").read_text(encoding="utf-8")
 # FM75 requires this to be empty. Cases compare with it, so a half-migrated stylesheet still shows what each case adds.

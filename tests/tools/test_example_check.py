@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import example_check  # noqa: E402
+import example_check
 
 TEXT = """## Section
 

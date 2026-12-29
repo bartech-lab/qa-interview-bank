@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build  # noqa: E402  (questions() and data_version() are the build's own)
+import build  # questions() and data_version() are the build's own
 
 LIMIT = 50
 

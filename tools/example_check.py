@@ -71,7 +71,7 @@ def units(text, block=BLOCK):
     order."""
     res = []
     for sec in re.split(r"^(?=## )", text, flags=re.M):
-        head, _, rest = sec.partition("\n")
+        head, _, _rest = sec.partition("\n")
         parts = re.split(r"^(?=### )", sec, flags=re.M)
         if head.startswith("## "):
             res.append((head.strip(), block.findall(parts[0])))

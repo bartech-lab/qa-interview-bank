@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "content_check.py"
 sys.path.insert(0, str(TOOL.parent))
-import content_check  # noqa: E402
+import content_check
 
 
 CHECKED = "Verified: 2026-11-30"
