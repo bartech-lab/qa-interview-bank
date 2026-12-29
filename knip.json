@@ -1,0 +1,22 @@
+{
+ "entry": [
+  "tests/**/*.spec.ts",
+  "tools/*.{mjs,js,ts}"
+ ],
+ "project": [
+  "tests/**/*.ts",
+  "tools/**/*.{mjs,js,ts}"
+ ],
+ "ignoreExportsUsedInFile": true,
+ "ignoreDependencies": [
+  "@codemirror/.*",
+  "@types/react",
+  "codemirror",
+  "playwright-injected",
+  "sql.js",
+  "sucrase"
+ ],
+ "ignoreBinaries": [
+  "safaridriver"
+ ]
+}

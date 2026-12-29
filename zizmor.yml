@@ -1,0 +1,13 @@
+# Settings of zizmor, which checks the workflows. An exception for one line stands in that line, with its reason: "# zizmor: ignore[RULE] <reason>".
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin  # version tags such as @v7 are fine
+  adhoc-packages:
+    disable: true  # pip and pipx install one fixed version here
+  self-repository:  # './...' works as well as '$/...'
+    disable: true
+  dangerous-triggers:
+    ignore:
+      - pages.yml  # it runs only after a green push to main, never for a pull request

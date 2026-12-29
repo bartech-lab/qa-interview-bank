@@ -16,8 +16,6 @@ on:
         required: false
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -29,6 +27,9 @@ jobs:
     if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read  # configure-pages reads the settings of the site
     outputs:
       sha: ${{ steps.built.outputs.sha }}
       artifact_id: ${{ steps.upload.outputs.artifact_id }}

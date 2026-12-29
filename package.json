@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "python3 tools/build.py",
+    "lint": "oxlint && tsc -p . && knip",
     "test": "python3 tools/content_check.py && python3 tools/style_check.py && python3 tools/build.py && playwright test"
   },
   "devDependencies": {
@@ -14,6 +15,10 @@
     "@types/react": "19.3.4",
     "codemirror": "6.0.2",
     "esbuild": "0.28.2",
+    "eslint-plugin-playwright": "2.12.3",
+    "knip": "6.57.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "playwright-injected": "1.59.1",
     "sql.js": "1.17.0",
     "sucrase": "3.35.1",

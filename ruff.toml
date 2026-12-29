@@ -1,0 +1,32 @@
+# The Ruff rules for the Python here (tools/, tests/tools/): pipx run ruff==0.17.8 check. An exception stands in its line, with its reason: # noqa: RULE <reason>
+target-version = "py39"  # the build runs with the Python that macOS brings
+preview = true
+
+[lint]
+explicit-preview-rules = true  # so a preview rule needs its whole code below
+select = [
+    "F", "E711", "E712", "E713", "E714", "E721", "E722", "W605",
+    "B002", "B003", "B004", "B005", "B006", "B008", "B009", "B010", "B012", "B013", "B014", "B015", "B016", "B017", "B018", "B019",
+    "B020", "B021", "B022", "B024", "B025", "B026", "B027", "B029", "B030", "B031", "B032", "B033", "B034", "B035", "B039",
+    "PLE", "PLE0211", "PLE1141", "PLE4703", "PLR1704", "PLW0127", "PLW0129", "PLW0131", "PLW0245", "PLW0406", "PLW0602", "PLW0711", "PLW2101",
+    "RUF006", "RUF018", "RUF019", "RUF033", "RUF034", "RUF043", "RUF059", "RUF100",
+    "S110", "S112", "S307", "S604", "S605", "DTZ", "ARG001", "TRY201", "TRY203", "ASYNC", "ASYNC119", "ASYNC401", "YTT", "T100", "PGH", "PIE794", "PIE796",
+    "PT012", "PT015", "G", "LOG", "FA102", "EXE002", "C4", "PERF", "ISC001", "ISC002",
+]
+ignore = [
+    "F621", "PLE0116",  # never report with Python 3.9 as the target
+    "DTZ001", "DTZ002", "DTZ005", "DTZ006", "DTZ007", "DTZ011", "DTZ012", "DTZ901",  # local time is meant
+    "C408", "C420", "PERF203", "PERF401", "PERF403", "G004",  # taste
+]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["pathlib.Path.home"]
+
+[lint.flake8-comprehensions]
+allow-dict-calls-with-keyword-arguments = true
+
+[lint.flake8-unused-arguments]
+ignore-variadic-names = true
+
+[lint.per-file-ignores]
+"tests/**" = ["ARG001"]

@@ -38,6 +38,8 @@ python3 tools/content_check.py  # every question has its Topic line and Say, no 
 npm ci                          # once: installs Playwright (needs Node.js 20 or newer)
 npx playwright install          # once: downloads Chromium, Firefox and WebKit
 npm test                        # builds the page and runs the browser tests
+npm run lint                    # after a change in tests/, tools/ or src/js/ (needs Node.js 22.18 or newer): Oxlint, the types of the tests, exports that nothing uses
+pipx run ruff==0.17.8 check     # after a change in a Python file
 python3 tools/example_check.py  # the code examples of topics/13-live-coding.md run (after a change there)
 npm ci --ignore-scripts --prefix tools/example-types  # once: the other libraries the examples import (Vitest, WebdriverIO and others)
 python3 tools/types_check.py    # the code examples of topics 01 to 10 type-check (after a change there)
