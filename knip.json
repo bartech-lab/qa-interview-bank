@@ -1,13 +1,20 @@
 {
- "entry": [
-  "tests/**/*.spec.ts",
-  "tools/*.{mjs,js,ts}"
- ],
- "project": [
-  "tests/**/*.ts",
-  "tools/**/*.{mjs,js,ts}"
- ],
+ "workspaces": {
+  ".": {
+   "entry": [
+    "tests/**/*.spec.ts",
+    "tools/*.{mjs,js,ts}"
+   ],
+   "project": [
+    "tests/**/*.ts",
+    "tools/**/*.{mjs,js,ts}"
+   ]
+  }
+ },
  "ignoreExportsUsedInFile": true,
+ "ignoreWorkspaces": [
+  "tools/example-types"
+ ],
  "ignoreDependencies": [
   "@codemirror/.*",
   "@types/react",

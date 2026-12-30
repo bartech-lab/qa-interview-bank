@@ -29,27 +29,32 @@ Verified: 2026-11-30, Playwright 1.65.1
 
 Keep the `id` of an existing question when you edit it; saved progress and issue reports point to it. A new question takes the next free id.
 
+The browser tests and the code checks need [Yarn 6](https://v6.yarnpkg.com/getting-started.html). Install it once, then open a new terminal:
+
+- Linux and Macs with Apple silicon: `curl -sS https://repo.yarnpkg.com/install | bash`
+- Windows: `powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"`
+- Macs with an Intel processor: Yarn 6 has no version for them yet. Edit the questions there and run the `python3` checks; GitHub runs the rest on your pull request.
+
 After a change, run the checks:
 
 ```sh
 python3 tools/build.py          # the page builds
 python3 tools/leak_check.py     # no answer states one person's career history
 python3 tools/content_check.py  # every question has its Topic line and Say, no title repeats, Source links are http(s)
-npm ci                          # once: installs Playwright (needs Node.js 20 or newer)
-npx playwright install          # once: downloads Chromium, Firefox and WebKit
-npm test                        # builds the page and runs the browser tests
-npm run lint                    # after a change in tests/, tools/ or src/js/ (needs Node.js 22.18 or newer): Oxlint, the types of the tests, exports that nothing uses
+yarn install                    # once: installs Playwright and the libraries that the code examples import (needs Node.js 20 or newer)
+yarn playwright install         # once: downloads Chromium, Firefox and WebKit
+yarn test                       # builds the page and runs the browser tests
+yarn lint                       # after a change in tests/, tools/ or src/js/ (needs Node.js 22.18 or newer): Oxlint, the types of the tests, exports that nothing uses
 pipx run ruff==0.17.8 check     # after a change in a Python file
 python3 tools/example_check.py  # the code examples of topics/13-live-coding.md run (after a change there)
-npm ci --ignore-scripts --prefix tools/example-types  # once: the other libraries the examples import (Vitest, WebdriverIO and others)
 python3 tools/types_check.py    # the code examples of topics 01 to 10 type-check (after a change there)
 ```
 
 `example_check.py` lists every code block of `13-live-coding.md` in its MANIFEST, with a file path or a reason to skip it. A new block there needs an entry, or the check fails.
 
-`types_check.py` checks every `ts` or `tsx` block in topics 01 to 10. A block without an `import` line gets the Playwright imports and fixtures (`page`, `request` and others) in front, and one with a `...` line is skipped. A library the examples import besides Playwright goes into `tools/example-types/package.json`. The blocks of one answer share a folder: start a block with its file name (`// pages/login.page.ts`) so another block can import it, and give a file the answer imports but does not show a stand-in in EXTRA_FILES. The check accepts a missing package or file, and in such a short block a name an earlier block defines, but no other type error. Mark an error the example shows on purpose in a comment on its line: `// error TS2322: ...`. A block that is wrong on purpose (a buggy example the question asks to fix) goes into its EXPECTED list with the reason.
+`types_check.py` checks every `ts` or `tsx` block in topics 01 to 10. A block without an `import` line gets the Playwright imports and fixtures (`page`, `request` and others) in front, and one with a `...` line is skipped. A library the examples import besides Playwright goes into `tools/example-types/package.json`; then run `yarn install`. The blocks of one answer share a folder: start a block with its file name (`// pages/login.page.ts`) so another block can import it, and give a file the answer imports but does not show a stand-in in EXTRA_FILES. The check accepts a missing package or file, and in such a short block a name an earlier block defines, but no other type error. Mark an error the example shows on purpose in a comment on its line: `// error TS2322: ...`. A block that is wrong on purpose (a buggy example the question asks to fix) goes into its EXPECTED list with the reason.
 
-`npm test` runs every test in three browsers at desktop and phone width. WebKit needs system libraries that Ubuntu and macOS have; on other Linux systems it may not start. Then run only the others: `npx playwright test --project 'chromium-*' --project 'firefox-*'`.
+`yarn test` runs every test in three browsers at desktop and phone width. WebKit needs system libraries that Ubuntu and macOS have; on other Linux systems it may not start. Then run only the others: `yarn playwright test --project 'chromium-*' --project 'firefox-*'`.
 
 `leak_check.py` prints each problem line with a label. `[personal]` means the line states one person's career history, such as "I have used X" or "in a previous job". Reword it as advice ("If you have used X, say how"). If the line is fine as it is, read it once more, then run `python3 tools/leak_check.py --accept`. That stores a fingerprint of the line in `tools/reviewed-lines.txt`; commit that file with your change.
 
@@ -95,7 +100,7 @@ The answers are a script any candidate can read aloud. Never state one person's 
 The page is one file built from `src/` by `tools/build.py`. Each feature has a spec in `docs/` (`phase2-spec.md` to `phase6-spec.md`); the browser tests are written from it. Change the spec first, then the tests, then the code.
 
 - `python3 -m unittest discover -s tests/tools -t .` tests the tools.
-- `npm test` builds the page and runs the browser tests.
+- `yarn test` builds the page and runs the browser tests.
 - The page must keep working when opened by double-click (file://), with nothing loaded from the network.
 
 ## What we keep stable

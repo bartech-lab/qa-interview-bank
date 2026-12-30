@@ -11,3 +11,4 @@ probes/
 safari-results.json
 .example-check/
 tools/example-types/.check/
+.yarn/

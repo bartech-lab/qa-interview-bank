@@ -1,0 +1,18 @@
+name: Packages
+description: Install the packages with the version of Yarn that package.json names, and let the next steps call yarn
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version=$(node -p "require('./package.json').packageManager.replace('yarn@', '')")
+        mkdir "$RUNNER_TEMP/yarn"
+        curl -fsSLo "$RUNNER_TEMP/yarn.zip" "https://github.com/yarnpkg/zpm/releases/download/v$version/yarn-x86_64-unknown-linux-musl.zip"
+        # A new version of Yarn needs its own checksum here.
+        echo "b2e3144884f33e20c25a7ecb8eabebe584ec3f7fed76166e9cc6753053524819  $RUNNER_TEMP/yarn.zip" | sha256sum --check
+        # yarn-bin is Yarn itself. The other file, yarn, only downloads the version that a project names.
+        unzip -p "$RUNNER_TEMP/yarn.zip" yarn-bin > "$RUNNER_TEMP/yarn/yarn"
+        chmod +x "$RUNNER_TEMP/yarn/yarn"
+        [ "$("$RUNNER_TEMP/yarn/yarn" --version)" = "$version" ]
+        echo "$RUNNER_TEMP/yarn" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/yarn/yarn" install --immutable

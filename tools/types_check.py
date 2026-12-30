@@ -18,7 +18,7 @@ An error on a line whose comment names it (`// error TS2322: ...`) is the exampl
 itself checks `// @ts-expect-error`. A block in EXPECTED must still fail, so the list stays honest. Any other error
 fails the check.
 Run from anywhere: python3 tools/types_check.py
-(needs npm ci, and npm ci --ignore-scripts --prefix tools/example-types)
+(needs yarn install)
 """
 import json
 import re

@@ -1,4 +1,4 @@
-// The rules that the code here has to pass: npm run lint. An exception stands in the line above, for one rule, with its reason:
+// The rules that the code here has to pass: yarn lint. An exception stands in the line above, for one rule, with its reason:
 //   // oxlint-disable-next-line <rule> -- <reason>
 import { defineConfig, type OxlintConfig } from 'oxlint';
 

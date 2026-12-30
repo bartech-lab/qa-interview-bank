@@ -2,6 +2,13 @@
   "name": "qa-interview-bank",
   "private": true,
   "type": "module",
+  "packageManager": "yarn@6.0.0-rc.25",
+  "engines": {
+    "npm": "none, run: yarn install"
+  },
+  "workspaces": [
+    "tools/example-types"
+  ],
   "scripts": {
     "build": "python3 tools/build.py",
     "lint": "oxlint && tsc -p . && knip",

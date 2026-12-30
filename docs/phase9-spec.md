@@ -78,7 +78,7 @@ Also fixed here, found on the before pictures: in the job-ad result each topic's
 
 ## The check: `tools/style_check.py`
 
-`python3 tools/style_check.py` prints one line per problem to stderr and exits 1, or prints `style check OK` and exits 0. It runs in CI in every job beside `tools/content_check.py`, at the start of `npm test`, and in `tools/pre-commit`.
+`python3 tools/style_check.py` prints one line per problem to stderr and exits 1, or prints `style check OK` and exits 0. It runs in CI in every job beside `tools/content_check.py`, at the start of `yarn test`, and in `tools/pre-commit`.
 
 Functions (each returns a list of problem strings, empty when clean):
 - `check_css(css)`: `css` is the text of a whole stylesheet with its token block.

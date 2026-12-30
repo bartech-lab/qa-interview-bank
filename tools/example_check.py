@@ -7,7 +7,7 @@ Playwright projects in Chromium and the plain scripts with Node, and fails on:
 - a block that is not in MANIFEST, or a MANIFEST entry whose question has a different number of blocks;
 - a failed Playwright test, a Playwright run that finds no tests, or a script that exits non-zero.
 The page tests already run the 12 TS/JS tasks (FM20) and the SQL answers, so those are skipped here.
-Run from anywhere: python3 tools/example_check.py [topic file]  (needs npm ci and the Chromium browser installed)
+Run from anywhere: python3 tools/example_check.py [topic file]  (needs yarn install and the Chromium browser installed)
 """
 import re
 import shutil

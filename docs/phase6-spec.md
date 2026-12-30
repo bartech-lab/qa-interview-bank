@@ -306,7 +306,7 @@ Code typed in a rehearsal is saved like code typed in Learn.
   - a `**Source:**` part holds a link that does not start with `http://` or `https://`.
 
   It exits 0 otherwise. It prints how many questions lack Trap, Full process, Follow-ups and Source, as information only.
-- **Where it runs:** in CI, in `npm test` and in the pre-commit hook.
+- **Where it runs:** in CI, in `yarn test` and in the pre-commit hook.
 - **`.github/workflows/links.yml`** runs weekly and on manual start. It checks every unique Source link:
   - it fails on 404, 410 or a name that does not resolve, after one retry;
   - 401, 403, 429 and timeouts are listed as `blocked`, and do not fail.
