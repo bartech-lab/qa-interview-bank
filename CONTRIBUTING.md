@@ -33,7 +33,7 @@ The browser tests and the code checks need [Yarn 6](https://v6.yarnpkg.com/getti
 
 - Linux and Macs with Apple silicon: `curl -sS https://repo.yarnpkg.com/install | bash`
 - Windows: `powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"`
-- Macs with an Intel processor: Yarn 6 has no version for them yet. Edit the questions there and run the `python3` checks; GitHub runs the rest on your pull request.
+- Macs with an Intel processor: Yarn 6 has no version for them yet. There you can still edit questions and run `build.py`, `leak_check.py` and `content_check.py` below; GitHub runs the rest on your pull request.
 
 After a change, run the checks:
 
