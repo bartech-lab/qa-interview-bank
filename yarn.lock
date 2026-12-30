@@ -4315,15 +4315,15 @@
         }
       }
     },
-    "formatly@npm:^0.12.3": {
-      "checksum": "fc890b7650dbf06a1ff3458c3eeac5cd875b4c14b05c6800bf78b6872a8c85791d34eb49b0e673fe3c74c75f4f2f1b245dba5558db2720e9a1882acec7e91c54",
+    "formatly@npm:^0.14.0": {
+      "checksum": "e88301b0467fe869590a277a3fda6d41c7a0a0482e96119b1f57ccbe9303379d942784475e9963b9afcce7974d78e7d849afd2c5fb309b98f6eb791851f1dd8e",
       "resolution": {
-        "resolution": "formatly@npm:0.12.3",
-        "version": "0.12.3",
+        "resolution": "formatly@npm:0.14.0",
+        "version": "0.14.0",
         "dependencies": {
           "fd-package-json": "^2.0.0",
           "package-manager-detector": "^1.8.0",
-          "parse-standard-args": "^0.3.0",
+          "parse-standard-args": "^0.6.0",
           "tinyexec": "^1.3.1",
           "zod": "^4.2.0"
         },
@@ -4468,11 +4468,11 @@
         "version": "6.0.1"
       }
     },
-    "get-tsconfig@npm:4.14.7": {
-      "checksum": "645dbc0ce8ff14481b7a4ab52b9984ff118d8d59b2df50402c250542e888db526d64a300d74785005eec80bc0650e9fe148bb9f63cc6294a0b0b570186ae217f",
+    "get-tsconfig@npm:4.14.8": {
+      "checksum": "930fadb83cb102ddd4e8e923e48cb8fc96f3b919970cd70138104265820e132d21d6f55eaeec8aa593b3ec903a92212ebf39c9ca4790d69877a9fba4a6d7976d",
       "resolution": {
-        "resolution": "get-tsconfig@npm:4.14.7",
-        "version": "4.14.7",
+        "resolution": "get-tsconfig@npm:4.14.8",
+        "version": "4.14.8",
         "dependencies": {
           "resolve-pkg-maps": "^1.0.0"
         }
@@ -4965,14 +4965,14 @@
         }
       }
     },
-    "knip@npm:6.57.0": {
-      "checksum": "9ea1a8bcb1f89d6f23377a5fbec198e59f550cc3a9280ea48c322df6277a3506b4ab2d5ce26f8b9dfc95da766c948d343791dd9d65497d7c02f11657a19afd71",
+    "knip@npm:6.58.0": {
+      "checksum": "85195d71a9173906ae8901c49aeafa0707b9d92ecc4215b3a1c546acaa42e2fc3555153676e9ec639c1ab9c39b98d4c4c680b318f07216e3c1c43d403997541b",
       "resolution": {
-        "resolution": "knip@npm:6.57.0",
-        "version": "6.57.0",
+        "resolution": "knip@npm:6.58.0",
+        "version": "6.58.0",
         "dependencies": {
-          "formatly": "^0.12.3",
-          "get-tsconfig": "4.14.7",
+          "formatly": "^0.14.0",
+          "get-tsconfig": "4.14.8",
           "globster": "^1.0.2",
           "jiti": "^2.7.0",
           "oxc-parser": "^0.162.0",
@@ -5737,20 +5737,14 @@
         "version": "1.0.11"
       }
     },
-    "parse-standard-args@npm:^0.3.0": {
-      "checksum": "8474274736f74d3d44a2cf389fe783c0598e2b74039edc66a3866d8e1d881a0a10cd13f034ad69332bb1017e6c666150183a04484e93c3c93e9f8fc22585ed00",
+    "parse-standard-args@npm:^0.6.0": {
+      "checksum": "a6444cbf93754e4c12425d793568083327bcda97802c3b1107c9c14d208becb85f8a759615f35d7a48281b368971ebf45d54de81ad7d447a4218fcbcbc58096d",
       "resolution": {
-        "resolution": "parse-standard-args@npm:0.3.0",
-        "version": "0.3.0",
+        "resolution": "parse-standard-args@npm:0.6.0",
+        "version": "0.6.0",
         "dependencies": {
           "@standard-schema/spec": "^1.1.0"
-        },
-        "peerDependencies": {
-          "@clack/prompts": ">=0.11"
-        },
-        "optionalPeerDependencies": [
-          "@clack/prompts"
-        ]
+        }
       }
     },
     "parse5@npm:^7.0.0, parse5@npm:^7.3.0": {
