@@ -108,7 +108,7 @@ export async function playRound(page: Page, how: 'missed' | 'shaky' | 'known' = 
 }
 
 // ---- follow-up chain ----
-export const chain = (p: Page) => p.locator('#quiz section.fu-chain');
+export const chain = (p: Page) => p.getByRole('region', { name: 'Follow-up questions', exact: true });
 export const showFu = (p: Page) => p.getByRole('button', { name: 'Show follow-up answer', exact: true });
 // Steps through a chain of `fu`, checking each step against the question's own follow-ups.
 export async function walkChain(page: Page, fu: FollowUp[]) {
@@ -138,11 +138,11 @@ export async function walkChain(page: Page, fu: FollowUp[]) {
 // ---- the timed exam ----
 export const clockText = (p: Page) => p.locator('#tx-clock');
 export const mapBtn = (p: Page, k: number) => p.locator('#tx-map button').nth(k - 1);
-export const txFinish = (p: Page) => p.locator('#tx-finish');
+export const txFinish = (p: Page) => p.getByRole('button', { name: 'Finish', exact: true });
 // Opens the Quiz setup, picks Timed exam (and the other choices), starts, and waits for the clock.
 export async function startExam(page: Page, o: { chips?: string[]; tier?: 'core' | 'std' | 'all'; size?: string; minutes?: 15 | 30 | 60 } = {}) {
   await openSetup(page);
-  await page.locator('#mode-timed').click();
+  await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
   for (const c of o.chips ?? []) await chip(page, c).click();
   await tierBtn(page, o.tier ?? 'all').click();
   await sizeBtn(page, o.size ?? 'All').click();

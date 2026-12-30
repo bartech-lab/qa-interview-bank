@@ -8,7 +8,7 @@ const PROMPTS = ['Restate the task in your own words.', 'Say your plan before yo
 const T1 = 'q1019', T2 = 'q1020', SQL = 'q1030';
 const clean = (s: string) => s.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
 const titles: Record<string, string> = {};
-const clock = (p: Page) => p.locator('#rh-clock');
+const clock = (p: Page) => p.getByRole('timer', { name: 'Time left', exact: true });
 const left = async (p: Page) => seconds((await clock(p).textContent())!);
 
 async function rhSetup(page: Page) {
@@ -25,7 +25,7 @@ async function startRehearsal(page: Page, ids: string[], min?: 30 | 45 | 60) {
   await rhSetup(page);
   for (const id of ids) await (await taskBox(page, id)).check();
   if (min) await page.locator('.rh-min', { hasText: `${min} min` }).click();
-  await page.locator('#rh-start').click();
+  await page.getByRole('button', { name: 'Start rehearsal', exact: true }).click();
   await expect(page.locator('#rh')).toBeVisible();
 }
 async function pausedRehearsal(open: (o?: import('./fixtures').OpenOpts) => Promise<Page>, ids: string[], min?: 30 | 45 | 60) {
@@ -72,12 +72,12 @@ test('setup: .rh-min buttons 30, 45, 60 min; 45 is pressed by default; #rh-start
   await expect(bank.getByRole('button', { name: '45 min', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(bank.locator('.rh-min[aria-pressed="true"]')).toHaveCount(1);
   await expect(bank.getByRole('button', { name: 'Start rehearsal', exact: true })).toHaveAttribute('id', 'rh-start');
-  await expect(bank.locator('#rh-start')).toBeDisabled();
+  await expect(bank.getByRole('button', { name: 'Start rehearsal', exact: true })).toBeDisabled();
   const box = await taskBox(bank, T1);
   await box.check();
-  await expect(bank.locator('#rh-start')).toBeEnabled();
+  await expect(bank.getByRole('button', { name: 'Start rehearsal', exact: true })).toBeEnabled();
   await box.uncheck();
-  await expect(bank.locator('#rh-start')).toBeDisabled();
+  await expect(bank.getByRole('button', { name: 'Start rehearsal', exact: true })).toBeDisabled();
 });
 
 test('FM25 sixth task: at 5 ticked every other box is disabled; unticking one frees them again', async ({ bank }) => {
@@ -105,7 +105,7 @@ test('FM25 sixth task: at 5 ticked every other box is disabled; unticking one fr
 // ---------------------------------------------------------------- the rehearsal
 test('view #rh: clock counts down from the chosen minutes, "Task N of M", task text, editor with Run', async ({ open }) => {
   const page = await pausedRehearsal(open, [T1, T2]);
-  await expect(page.locator('#rh-clock')).toHaveText('45:00');
+  await expect(page.getByRole('timer', { name: 'Time left', exact: true })).toHaveText('45:00');
   await expect(page.locator('#rh-step')).toHaveText('Task 1 of 2');
   await expect(page.locator('#rh-prompt')).toHaveText(PROMPTS[0]);
   await expect(page.locator('#rh-next')).toHaveText('Next task');
@@ -115,15 +115,15 @@ test('view #rh: clock counts down from the chosen minutes, "Task N of M", task t
   await expect(page.locator('#rh')).toContainText('reverse');
   await expect(page.locator('.check-btn'), 'a TypeScript task has no Check').toBeHidden();
   await page.clock.runFor(10_000);
-  await expect(page.locator('#rh-clock')).toHaveText('44:50');
+  await expect(page.getByRole('timer', { name: 'Time left', exact: true })).toHaveText('44:50');
   await page.clock.runFor(60_000);
-  await expect(page.locator('#rh-clock')).toHaveText('43:50');
+  await expect(page.getByRole('timer', { name: 'Time left', exact: true })).toHaveText('43:50');
 });
 
 for (const min of [30, 60] as const) {
   test(`${min} min: the clock starts at ${min}:00`, async ({ open }) => {
     const page = await pausedRehearsal(open, [T1], min);
-    await expect(page.locator('#rh-clock')).toHaveText(`${min}:00`);
+    await expect(page.getByRole('timer', { name: 'Time left', exact: true })).toHaveText(`${min}:00`);
     await expect(page.locator('#rh-step')).toHaveText('Task 1 of 1');
     await expect(page.locator('#rh-next')).toHaveText('Finish');
   });
@@ -131,7 +131,7 @@ for (const min of [30, 60] as const) {
 
 test('think-aloud prompts: five stages, Next prompt moves on, disabled after stage 5, back to stage 1 on the next task', async ({ open }) => {
   const page = await pausedRehearsal(open, [T1, T2]);
-  const next = page.locator('#rh-next-prompt');
+  const next = page.getByRole('button', { name: 'Next prompt', exact: true });
   await expect(next).toHaveAccessibleName('Next prompt');
   for (let i = 0; i < 5; i++) {
     await expect(page.locator('#rh-prompt')).toHaveText(PROMPTS[i]);
@@ -179,7 +179,7 @@ test('summary: one row per task with the time spent (m:ss) and the result; Not r
 test('summary: a task not reached before End rehearsal is a row too, with 0:00 and Not run', async ({ open }) => {
   const page = await pausedRehearsal(open, [T1, T2, SQL]);
   await page.clock.runFor(5_000);
-  await page.locator('#rh-end').click();
+  await page.getByRole('button', { name: 'End rehearsal', exact: true }).click();
   const r3 = await row(page, SQL, [T1, T2, SQL]);
   expect(r3).toContain('0:00');
   expect(r3).toMatch(/Not run/);
@@ -194,7 +194,7 @@ test('SQL task: Check gives Correct for the worked answer and "Not correct yet" 
   const wrong = await check(page);
   expect(wrong.verdict).not.toBe('pass');
   await page.locator('#rh-next').click();
-  await page.locator('#rh-end').click();
+  await page.getByRole('button', { name: 'End rehearsal', exact: true }).click();
   expect(await row(page, SQL, [SQL, T1])).toMatch(/Not correct yet/);
   expect(q.id).toBe(SQL);
 });
@@ -286,7 +286,7 @@ test('FM24 the clock reaches 0 while code runs: the run stops, "Time is up." and
 test('FM24 time is up with nothing running: the same summary and the line "Time is up."', async ({ open }) => {
   const page = await pausedRehearsal(open, [T1], 30);
   await page.clock.runFor(29 * 60 * 1000 + 59_000);
-  await expect(page.locator('#rh-clock')).toHaveText('0:01');
+  await expect(page.getByRole('timer', { name: 'Time left', exact: true })).toHaveText('0:01');
   await expect(page.locator('#rh-timeup')).toBeHidden();
   await page.clock.runFor(1_000);
   await expect(page.locator('#rh-timeup')).toHaveText('Time is up.');
@@ -305,7 +305,7 @@ test('FM24 the clock is the time left by the clock, not by ticks: a 10-minute ju
 // Design review 2026-11-28: at 390 px the prompt shrank to a 55 px column between its label and the button, five words on five lines.
 test('the think-aloud prompt keeps a readable width: a short prompt takes at most two lines', { tag: '@narrow' }, async ({ open }) => {
   const page = await pausedRehearsal(open, [T1]);
-  await page.locator('#rh-next-prompt').click();
+  await page.getByRole('button', { name: 'Next prompt', exact: true }).click();
   const prompt = page.locator('#rh-prompt');
   await expect(prompt).toHaveText(PROMPTS[1]);
   const lineHeight = await prompt.evaluate(e => parseFloat(getComputedStyle(e).lineHeight));

@@ -20,7 +20,7 @@ async function setExam(page: Page, n: number) {
   await expect.poll(async () => (await saved(page)).exam).toBe(D(n));
 }
 async function clearExam(page: Page) {
-  await page.locator('#exam-clear').click();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.locator('#exam-line')).toHaveText(lineFor(null));
   await expect.poll(async () => (await saved(page)).exam ?? null).toBeNull();
 }

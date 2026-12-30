@@ -180,7 +180,7 @@ test('FM28 file://: no manifest link, no worker, no #offline-note, no console er
   expect(reg).toEqual([]);
   await page.locator('#tab-quiz').click();
   await page.locator('#tab-review').click();
-  await page.locator('#tab-learn').click();
+  await page.getByRole('button', { name: 'Learn', exact: true }).click();
 });
 
 // ---------------------------------------------------------------- section 7: the footer line

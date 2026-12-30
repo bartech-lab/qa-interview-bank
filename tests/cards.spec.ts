@@ -23,7 +23,7 @@ const withCards = (open: (o?: import('./fixtures').OpenOpts) => Promise<Page>, c
 
 // ---------------------------------------------------------------- home
 test('home: with no cards #my-cards says how to start and offers #card-add', async ({ bank }) => {
-  const box = bank.locator('#my-cards');
+  const box = bank.getByRole('region', { name: 'My cards', exact: true });
   await expect(box.getByRole('heading', { name: 'My cards', exact: true })).toBeVisible();
   await expect(box).toContainText('Add your own questions, for example one a company asked you. They stay in this browser and go into Export progress.');
   await expect(box.getByRole('button', { name: 'Add a card', exact: true })).toHaveAttribute('id', 'card-add');
@@ -94,14 +94,14 @@ test('FM12 a card never shows a Report link or an e2e-casebook block; card text 
   await expect(page.getByRole('link', { name: 'Report a problem with this answer', exact: true })).toBeHidden();
   await expect(page.locator('.casebook')).toBeHidden();
   await expect(page.getByRole('region', { name: 'Practise on e2e-casebook', exact: true })).toBeHidden();
-  await expect(page.locator('.drill-link')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Practise in the locator drill', exact: true })).toBeHidden();
   const issueLinks = () => page.evaluate(() => [...document.querySelectorAll('#learn a[href]')].map(a => (a as HTMLAnchorElement).href).filter(h => /\/issues\/new|issues\?|[?&]title=/.test(h)));
   expect(await issueLinks()).toEqual([]);
-  await page.locator('#card-edit').click();
+  await page.getByRole('button', { name: 'Edit card', exact: true }).click();
   await expect(page.locator('#card-form')).toBeVisible();
   expect(await issueLinks()).toEqual([]);
-  await page.locator('#card-cancel').click();
-  await page.locator('#card-delete').click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
   expect(await issueLinks()).toEqual([]);
   // the page text still holds the card text only in the page: nothing in an href
   expect(await page.evaluate(() => [...document.querySelectorAll('#learn a[href]')].some(a => (a as HTMLAnchorElement).href.includes('Locator'))), 'card text in a link').toBe(false);
@@ -181,9 +181,9 @@ test('FM3 the same text typed in the form is saved as typed, shows as text, and 
   const [id] = Object.keys(s.cards);
   expect(s.cards[id].q).toBe(EVIL_Q);
   expect(s.cards[id].a).toBe(EVIL_A);
-  await page.locator('#card-edit').click();
-  await expect(page.locator('#card-q')).toHaveValue(EVIL_Q);
-  await expect(page.locator('#card-a')).toHaveValue(EVIL_A);
+  await page.getByRole('button', { name: 'Edit card', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Question', exact: true })).toHaveValue(EVIL_Q);
+  await expect(page.getByRole('textbox', { name: 'Answer', exact: true })).toHaveValue(EVIL_A);
 });
 
 test('rendering: card Markdown goes through the answer reader (bold, code, lists); a link needs http:// or https://', async ({ open }) => {
@@ -210,7 +210,7 @@ test('rendering: a numbered list keeps its numbers after a code block, and bulle
 // ---------------------------------------------------------------- form
 test('form: fields, names and ids; Cancel saves nothing; #card-company suggests used company names', async ({ open }) => {
   const page = await withCards(open, trio());
-  await page.locator('#card-add').click();
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
   const form = page.locator('#card-form');
   await expect(form).toBeVisible();
   await expect(form.getByRole('textbox', { name: 'Question', exact: true })).toHaveAttribute('id', 'card-q');
@@ -219,12 +219,12 @@ test('form: fields, names and ids; Cancel saves nothing; #card-company suggests 
   await expect(form.getByRole('button', { name: 'Save card', exact: true })).toHaveAttribute('id', 'card-save');
   await expect(form.getByRole('button', { name: 'Cancel', exact: true })).toHaveAttribute('id', 'card-cancel');
   await expect(page.locator('#card-msg')).toHaveAttribute('role', 'alert');
-  const listId = await page.locator('#card-company').getAttribute('list');
+  const listId = await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).getAttribute('list');
   expect(listId, 'the company box has a suggestion list').toBeTruthy();
   expect(await page.evaluate(id => [...document.querySelectorAll(`#${id} option`)].map(o => (o as HTMLOptionElement).value).sort(), listId!)).toEqual(['Acme', 'Zeta']);
   const before = await rawStore(page);
-  await page.locator('#card-q').fill('Typed but cancelled?');
-  await page.locator('#card-cancel').click();
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill('Typed but cancelled?');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('#card-form')).toBeHidden();
   expect(await rawStore(page)).toBe(before);
 });
@@ -232,18 +232,18 @@ test('form: fields, names and ids; Cancel saves nothing; #card-company suggests 
 test('form: a search, another card in the list or a second "Add a card" beside the open form keeps what is typed', async ({ open }) => {
   const page = await withCards(open, trio());
   await openCards(page);
-  await page.locator('#card-add-side').click();
-  await page.locator('#card-q').fill('Half a question');
-  await page.locator('#card-a').fill('Half an answer');
-  await page.locator('#card-company').fill('Acme');
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill('Half a question');
+  await page.getByRole('textbox', { name: 'Answer', exact: true }).fill('Half an answer');
+  await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Acme');
   await page.locator('#lsearch').pressSequentially('Zeta');
   await expect(page.locator('#lsearch')).toBeFocused();
   await expect(page.locator('#lsearch')).toHaveValue('Zeta');
   await page.locator('#side-list .qlink').filter({ hasText: 'Zeta question?' }).click();
-  await page.locator('#card-add-side').click();
-  await expect(page.locator('#card-q')).toHaveValue('Half a question');
-  await expect(page.locator('#card-a')).toHaveValue('Half an answer');
-  await expect(page.locator('#card-company')).toHaveValue('Acme');
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Question', exact: true })).toHaveValue('Half a question');
+  await expect(page.getByRole('textbox', { name: 'Answer', exact: true })).toHaveValue('Half an answer');
+  await expect(page.getByRole('combobox', { name: 'Company (optional)', exact: true })).toHaveValue('Acme');
 });
 
 test('save: Learn shows the saved card; stored as { q, a, company, created } with a new id u + 1 to 16 characters of [0-9a-z]', async ({ open }) => {
@@ -288,12 +288,12 @@ test('edit: the form shows the card, Save keeps its id and marks, and Learn show
   const page = await withCards(open, trio(), { known: { [A]: 1 }, notes: { [A]: 'keep me' } });
   await openCards(page);
   await pickCard(page, 'Acme question one?');
-  await page.locator('#card-edit').click();
-  await expect(page.locator('#card-q')).toHaveValue('Acme question one?');
-  await expect(page.locator('#card-a')).toHaveValue('Acme answer one');
-  await expect(page.locator('#card-company')).toHaveValue('Acme');
-  await page.locator('#card-q').fill('Acme question one, reworded?');
-  await page.locator('#card-save').click();
+  await page.getByRole('button', { name: 'Edit card', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Question', exact: true })).toHaveValue('Acme question one?');
+  await expect(page.getByRole('textbox', { name: 'Answer', exact: true })).toHaveValue('Acme answer one');
+  await expect(page.getByRole('combobox', { name: 'Company (optional)', exact: true })).toHaveValue('Acme');
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill('Acme question one, reworded?');
+  await page.getByRole('button', { name: 'Save card', exact: true }).click();
   await expect(page.locator('#learn')).toContainText('Acme question one, reworded?');
   const s = await store(page);
   expect(Object.keys(s.cards).sort()).toEqual([A, B, C, D]);
@@ -306,11 +306,11 @@ test('edit: the form shows the card, Save keeps its id and marks, and Learn show
 // ---------------------------------------------------------------- form checks (FM4 to FM6)
 async function tryAdd(page: Page, f: { q: string; a?: string; company?: string }) {
   await goTo(page, 'home');
-  await page.locator('#card-add').click();
-  await page.locator('#card-q').fill(f.q);
-  if (f.a !== undefined) await page.locator('#card-a').fill(f.a);
-  if (f.company !== undefined) await page.locator('#card-company').fill(f.company);
-  await page.locator('#card-save').click();
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill(f.q);
+  if (f.a !== undefined) await page.getByRole('textbox', { name: 'Answer', exact: true }).fill(f.a);
+  if (f.company !== undefined) await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill(f.company);
+  await page.getByRole('button', { name: 'Save card', exact: true }).click();
 }
 for (const [name, q] of [['empty', ''], ['spaces only', '   '], ['spaces and a newline', ' \n\t  ']] as const) {
   test(`FM4 question ${name}: "Write the question first." and nothing saved, even with an answer and a company`, async ({ open }) => {
@@ -461,7 +461,7 @@ test('FM8 boundary: 500 cards and 50 company notes are accepted, with the longes
   const cards = { ...cardsOf(449), ...fCards, ['u' + 'z9'.repeat(8)]: card(str(10_000), str(10_000), str(80), '2026-02-28'), u0: card('Short id?', '', '', '2026-01-01') };
   const companies = { [str(80)]: str(10_000), ...Object.fromEntries(Array.from({ length: 49 }, (_, i) => [`F${i + 1}`, ''])) };
   await bank.locator('#import-input').setInputFiles(file(exportOf({ cards, companies })));
-  await bank.locator('#import-yes').click();
+  await bank.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(bank.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   const s = await store(bank);
   expect(Object.keys(s.cards)).toHaveLength(500);
@@ -481,7 +481,7 @@ test('FM9 import with good cards and marks, notes and code on them: imported, an
     srs: { u1: { box: 1, last: '2026-01-05', due: '2026-01-08' } },
   })));
   await expect(page.locator('#import-ask')).toBeVisible();
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   const msg = page.locator('#import-msg');
   await expect(msg).toHaveAttribute('data-kind', 'ok');
   await expect(msg).not.toHaveText(/not in this version/);
@@ -497,7 +497,7 @@ test('FM9 import with good cards and marks, notes and code on them: imported, an
 test('FM9 control: a card-like id that is not in the file\'s cards still counts as "not in this version"', async ({ open }) => {
   const page = await open({ time: NOW });
   await page.locator('#import-input').setInputFiles(file(exportOf({ cards: { u1: card('Imported?') }, known: { u1: 1, u2: 1, q9999: 1 } })));
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   const msg = page.locator('#import-msg');
   await expect(msg).toHaveAttribute('data-kind', 'ok');
   await expect(msg).toHaveText(/(\d+) questions? in the file (is|are) not in this version/);
@@ -507,7 +507,7 @@ test('FM9 control: a card-like id that is not in the file\'s cards still counts 
 test('export carries the cards and the company notes; export then import round-trips them', async ({ open }) => {
   const page = await withCards(open, trio(), { companies: { Acme: 'n1' } });
   await expect(page.locator('#my-cards .card-company')).toHaveCount(3);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   const exported = JSON.parse(fs.readFileSync((await dl.path())!, 'utf8'));
   expect(exported.format).toBe(1);
   expect(exported.progress.v).toBe(2);
@@ -517,7 +517,7 @@ test('export carries the cards and the company notes; export then import round-t
   await reload(page);
   await expect(page.locator('#my-cards .card-company')).toBeHidden();
   await page.locator('#import-input').setInputFiles(file(exported));
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   expect((await store(page)).cards).toEqual(trio());
   await expect(page.locator('#my-cards .card-company')).toHaveCount(3);
@@ -559,8 +559,8 @@ test('FM10 a card added in a second tab: a note, a mark and a delete in the firs
   expect((await store(a)).notes).toEqual({ [idOf('Beta question?')]: 'for Beta' });
   await a.locator('.known-btn').click();
   expect(Object.keys((await store(a)).known)).toEqual([idOf('Beta question?')]);
-  await a.locator('#card-delete').click();
-  await a.locator('#card-delete-yes').click();
+  await a.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await a.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(a.locator('#reader')).toContainText('Acme question?');
   expect(Object.keys((await store(a)).cards)).toEqual([idOf('Acme question?')]);
 });
@@ -569,11 +569,11 @@ test('FM10 a second tab deletes the card while the first asks "Delete this card?
   await addCardViaForm(a, { q: 'First question?', company: 'Acme' });
   await addCardViaForm(a, { q: 'Second question?', company: 'Beta' });
   await pickCard(a, 'First question?');
-  await a.locator('#card-delete').click();
+  await a.getByRole('button', { name: 'Delete card', exact: true }).click();
   await goTo(b, 'learn', 'my-cards');
   await pickCard(b, 'First question?');
-  await b.locator('#card-delete').click();
-  await b.locator('#card-delete-yes').click();
+  await b.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await b.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(a.locator('#side-list')).not.toContainText('First question?');
   await expect(a.locator('#card-delete-ask')).toBeHidden();
   await expect(a.locator('#reader')).toContainText('Second question?');
@@ -596,11 +596,11 @@ test('FM11 delete the last card of a company: the ask names it, Yes removes card
   const page = await withCards(open, trio(), { companies: { Acme: 'acme n', Zeta: 'zeta n' }, ...everything(C) });
   await openCards(page);
   await pickCard(page, 'Zeta question?');
-  await page.locator('#card-delete').click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
   await expect(page.locator('#card-delete-ask')).toHaveText(ASK + LAST);
   await expect(page.locator('#card-delete-yes')).toHaveText('Yes, delete');
   await expect(page.locator('#card-delete-no')).toHaveText('Cancel');
-  await page.locator('#card-delete-yes').click();
+  await page.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   const s = await store(page);
   expect(Object.keys(s.cards).sort()).toEqual([A, B, D]);
   expect(s.companies).toEqual({ Acme: 'acme n' });
@@ -614,14 +614,14 @@ test('delete a card that is not the company\'s last: short ask, the company note
   await openCards(page);
   await pickCard(page, 'Acme question one?');
   const before = await rawStore(page);
-  await page.locator('#card-delete').click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
   await expect(page.locator('#card-delete-ask')).toHaveText(ASK);
-  await page.locator('#card-delete-no').click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('#card-delete-ask')).toBeHidden();
   expect(await rawStore(page)).toBe(before);
   await expect(page.locator('#learn')).toContainText('Acme question one?');
-  await page.locator('#card-delete').click();
-  await page.locator('#card-delete-yes').click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(page.locator('#learn')).toContainText('Acme question two?');
   const s = await store(page);
   expect(Object.keys(s.cards).sort()).toEqual([B, C, D]);
@@ -635,12 +635,12 @@ test('FM11 deleting a card that the search beside it does not list removes only 
   const page = await withCards(open, trio());
   await openCards(page);
   await page.locator('#lsearch').fill('Zeta');
-  await page.locator('#card-add-side').click();
-  await page.locator('#card-q').fill('Fresh question?');
-  await page.locator('#card-save').click();
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill('Fresh question?');
+  await page.getByRole('button', { name: 'Save card', exact: true }).click();
   await expect(page.locator('#reader')).toContainText('Fresh question?');
-  await page.locator('#card-delete').click();
-  await page.locator('#card-delete-yes').click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(page.locator('#card-delete-ask')).toBeHidden();
   await expect(page.locator('#reader')).toContainText('Zeta question?');
   expect(Object.keys((await store(page)).cards).sort()).toEqual([A, B, C, D]);
@@ -649,11 +649,11 @@ test('FM11 deleting a card that the search beside it does not list removes only 
 test('delete the only card: Learn goes home and the empty My cards text is back', async ({ open }) => {
   const page = await withCards(open, { [D]: card('Alone?') });
   await openCards(page);
-  await page.locator('#card-delete').click();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
   await expect(page.locator('#card-delete-ask')).toHaveText(ASK);
-  await page.locator('#card-delete-yes').click();
+  await page.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(page.locator('#home')).toBeVisible();
-  await expect(page.locator('#my-cards')).toContainText('Add your own questions');
+  await expect(page.getByRole('region', { name: 'My cards', exact: true })).toContainText('Add your own questions');
   expect(Object.keys((await store(page)).cards)).toEqual([]);
 });
 
@@ -737,12 +737,12 @@ test('FM13 header counter counts bank questions only, with cards marked known', 
 
 test('Reset names "N cards" in what goes and deletes cards and company notes', async ({ open }) => {
   const page = await withCards(open, trio(), { companies: { Acme: 'n' } });
-  await page.locator('#reset-btn').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(page.locator('#reset-ask')).toContainText('4 cards');
-  await page.locator('#reset-no').click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   expect(Object.keys((await store(page)).cards)).toHaveLength(4);
-  await page.locator('#reset-btn').click();
-  await page.locator('#reset-yes').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   const s = await store(page);
   expect(Object.keys(s.cards ?? {})).toEqual([]);
   expect(Object.keys(s.companies ?? {})).toEqual([]);
@@ -751,13 +751,13 @@ test('Reset names "N cards" in what goes and deletes cards and company notes', a
 
 test('Reset with one card says "1 card"; a reset with no cards does not mention cards', async ({ open, page }) => {
   await withCards(open, { [A]: card('One?') });
-  await page.locator('#reset-btn').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(page.locator('#reset-ask')).toContainText(/\b1 card\b/);
-  await page.locator('#reset-yes').click();
+  await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   await goTo(page, 'learn', '01-playwright');
   await page.locator('.known-btn').click();
   await goTo(page, 'home');
-  await page.locator('#reset-btn').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(page.locator('#reset-ask')).toContainText('1 known mark');
   await expect(page.locator('#reset-ask')).not.toContainText(/card/i);
 });
@@ -767,8 +767,8 @@ test('a second tab sees a deleted card go: Learn on cards in tab A updates after
   await reload(b);
   await expect(b.locator('#my-cards .card-company')).toHaveText(['Acme · 1 card']);
   await openCards(b);
-  await b.locator('#card-delete').click();
-  await b.locator('#card-delete-yes').click();
+  await b.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await b.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect(a.locator('#my-cards .card-company')).toBeHidden();
 });
 
@@ -780,7 +780,7 @@ test.describe('company change', () => {
   async function openForm(page: Page, q: string) {
     await openCards(page);
     await pickCard(page, q);
-    await page.locator('#card-edit').click();
+    await page.getByRole('button', { name: 'Edit card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeVisible();
   }
   const keep = async (page: Page) => { const s = await store(page); return { cards: s.cards, companies: s.companies }; };
@@ -788,8 +788,8 @@ test.describe('company change', () => {
   test('FM33 last card of Acme (note A) moved to Globex (no note): the note moves, Globex cards show it', async ({ open }) => {
     const page = await withCards(open, withBystander(only()), { companies: { Acme: 'A', Zeta: 'Z' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     const note = page.getByRole('textbox', { name: 'Note for Globex', exact: true });
     await expect(note).toHaveValue('A');
     const s = await store(page);
@@ -805,8 +805,8 @@ test.describe('company change', () => {
   test('FM33 a change of case only counts as another company: the note follows the new spelling', async ({ open }) => {
     const page = await withCards(open, only(), { companies: { Acme: 'A' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('ACME');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('ACME');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Note for ACME', exact: true })).toHaveValue('A');
     expect((await store(page)).companies).toEqual({ ACME: 'A' });
   });
@@ -814,8 +814,8 @@ test.describe('company change', () => {
   test('FM33 the new company already has a card but no note: the note still moves', async ({ open }) => {
     const page = await withCards(open, { ...only(), [G1]: card('Globex question?', '', 'Globex', '2026-01-02') }, { companies: { Acme: 'A' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('A');
     expect((await store(page)).companies).toEqual({ Globex: 'A' });
   });
@@ -823,8 +823,8 @@ test.describe('company change', () => {
   test('FM34 last card of Acme (note A) moved to Globex (note G): Globex note is "G", empty line, "A"; no Acme key', async ({ open }) => {
     const page = await withCards(open, { ...only(), [G1]: card('Globex question?', '', 'Globex', '2026-01-02') }, { companies: { Acme: 'A', Globex: 'G' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('G\n\nA');
     const s = await store(page);
     expect(s.companies).toEqual({ Globex: 'G\n\nA' });
@@ -839,8 +839,8 @@ test.describe('company change', () => {
     const page = await withCards(open, { ...only(), [G1]: card('Globex question?', '', 'Globex', '2026-01-02') }, { companies: { Acme: a, Globex: g } });
     await openForm(page, 'Moving question?');
     const before = await keep(page);
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-msg')).toHaveText('The two company notes together are too long: at most 10,000 characters.');
     await expect(page.locator('#card-form')).toBeVisible();
     expect(await keep(page)).toEqual(before);
@@ -854,8 +854,8 @@ test.describe('company change', () => {
   test('FM35 the joined note is saved when it is exactly 10,000 characters (the empty line counts as 2) and refused at 10,001', async ({ open }) => {
     const fits = await withCards(open, { ...only(), [G1]: card('Globex question?', '', 'Globex', '2026-01-02') }, { companies: { Acme: 'a'.repeat(5000), Globex: 'g'.repeat(4998) } });
     await openForm(fits, 'Moving question?');
-    await fits.locator('#card-company').fill('Globex');
-    await fits.locator('#card-save').click();
+    await fits.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await fits.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(fits.locator('#card-form')).toBeHidden();
     expect((await store(fits)).companies).toEqual({ Globex: 'g'.repeat(4998) + '\n\n' + 'a'.repeat(5000) });
     // one character more
@@ -868,8 +868,8 @@ test.describe('company change', () => {
     await reload(fits);
     await openForm(fits, 'Moving question?');
     const before = await keep(fits);
-    await fits.locator('#card-company').fill('Globex');
-    await fits.locator('#card-save').click();
+    await fits.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await fits.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(fits.locator('#card-msg')).toHaveText('The two company notes together are too long: at most 10,000 characters.');
     expect(await keep(fits)).toEqual(before);
   });
@@ -878,12 +878,12 @@ test.describe('company change', () => {
     const page = await withCards(open, withBystander(only()), { companies: { Acme: 'A', Zeta: 'Z' } });
     await openForm(page, 'Moving question?');
     const before = await keep(page);
-    await page.locator('#card-company').fill('');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-msg')).toHaveText('This was the last card for Acme, so its note will be deleted. Press Save card again to save.');
     await expect(page.locator('#card-form')).toBeVisible();
     expect(await keep(page), 'the first press saves nothing').toEqual(before);
-    await page.locator('#card-save').click();
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeHidden();
     await expect(page.locator('#learn')).toContainText('Moving question?');
     await expect(page.locator('.company-note'), 'the card has no company now').toBeHidden();
@@ -897,18 +897,18 @@ test.describe('company change', () => {
     await openForm(page, 'Moving question?');
     const before = await keep(page);
     const WARN = 'This was the last card for Acme, so its note will be deleted. Press Save card again to save.';
-    await page.locator('#card-company').fill('');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-msg')).toHaveText(WARN);
     // the learner types a name and takes it out again: the field changed in between
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-company').fill('');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeVisible();
     await expect(page.locator('#card-msg')).toHaveText(WARN);
     expect(await keep(page), 'still nothing saved').toEqual(before);
     // a press right after that, with the field unchanged, saves
-    await page.locator('#card-save').click();
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeHidden();
     expect((await store(page)).companies).toEqual({});
   });
@@ -916,8 +916,8 @@ test.describe('company change', () => {
   test('FM36 the warning is only for an emptied company: moving to a new name saves at once and moves the note', async ({ open }) => {
     const page = await withCards(open, only(), { companies: { Acme: 'A' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Initech');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Initech');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeHidden();
     expect((await store(page)).companies).toEqual({ Initech: 'A' });
   });
@@ -925,8 +925,8 @@ test.describe('company change', () => {
   test('FM37 a card of Acme moved while another Acme card remains: the Acme note stays, the new company gets none', async ({ open }) => {
     const page = await withCards(open, { [A]: card('Moving question?', '', 'Acme', '2026-01-01'), [B]: card('Staying question?', '', 'Acme', '2026-01-02') }, { companies: { Acme: 'A' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeHidden();
     await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('');
     const s = await store(page);
@@ -940,8 +940,8 @@ test.describe('company change', () => {
   test('FM37 moving a card of Acme to Globex (which has a note) while another Acme card remains changes neither note', async ({ open }) => {
     const page = await withCards(open, { [A]: card('Moving question?', '', 'Acme', '2026-01-01'), [B]: card('Staying question?', '', 'Acme', '2026-01-02'), [G1]: card('Globex question?', '', 'Globex', '2026-01-03') }, { companies: { Acme: 'A', Globex: 'G' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('Globex');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('Globex');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Note for Globex', exact: true })).toHaveValue('G');
     expect((await store(page)).companies).toEqual({ Acme: 'A', Globex: 'G' });
   });
@@ -949,8 +949,8 @@ test.describe('company change', () => {
   test('FM37 emptying the company of one of two Acme cards saves at once, without a warning, and keeps the note', async ({ open }) => {
     const page = await withCards(open, { [A]: card('Moving question?', '', 'Acme', '2026-01-01'), [B]: card('Staying question?', '', 'Acme', '2026-01-02') }, { companies: { Acme: 'A' } });
     await openForm(page, 'Moving question?');
-    await page.locator('#card-company').fill('');
-    await page.locator('#card-save').click();
+    await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill('');
+    await page.getByRole('button', { name: 'Save card', exact: true }).click();
     await expect(page.locator('#card-form')).toBeHidden();
     const s = await store(page);
     expect(s.cards[A].company).toBe('');
@@ -969,7 +969,7 @@ test.describe('notes with no card', () => {
   }
   const exportJson = async (page: Page) => {
     await goTo(page, 'home');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
     return JSON.parse(fs.readFileSync((await dl.path())!, 'utf8'));
   };
 
@@ -992,7 +992,7 @@ test.describe('notes with no card', () => {
     await expect(page.locator('#import-ask')).toContainText('Replace');
     await expect(page.locator('#import-msg[data-kind="error"]')).toHaveCount(0);
     await expect(page.locator('#import-ask')).not.toContainText(/companies|Initech/);
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     const s = await store(page);
     expect(s.cards).toEqual(acme());
@@ -1008,7 +1008,7 @@ test.describe('notes with no card', () => {
     await page.locator('#import-input').setInputFiles(file(exportOf({ cards, companies })));
     await expect(page.locator('#import-ask')).toBeVisible();
     await expect(page.locator('#import-msg[data-kind="error"]')).toHaveCount(0);
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     const s = await store(page);
     expect(Object.keys(s.companies).sort()).toEqual([...names].sort());

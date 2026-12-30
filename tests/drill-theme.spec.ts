@@ -11,8 +11,8 @@ const frameText = (p: Page) => frame(p).locator('body').evaluate(e => getCompute
 const submitColours = (p: Page) => frame(p).locator('button[type="submit"]').first().evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
 async function openDrill(p: Page, id: string) {
   await goTo(p, 'learn', '01-playwright');
-  await p.locator('#drill-open').click();
-  await p.locator('#loc-page').selectOption(id);
+  await p.getByRole('button', { name: 'Locator drill', exact: true }).click();
+  await p.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption(id);
   // Wait for the chosen page itself: any element would also match the page shown before the pick (WebKit, run 46271014379).
   await expect(frame(p).locator('h1')).toHaveText((await p.locator('#loc-page option:checked').textContent())!);
 }
@@ -51,9 +51,9 @@ test('no saved choice on a dark system: the frozen page is dark', async ({ bank 
 test('dark theme: locators match exactly as in light', async ({ bank }) => {
   await bank.locator('#theme-btn').evaluate(b => { if (document.documentElement.dataset.theme !== 'dark') (b as HTMLButtonElement).click(); });
   await openDrill(bank, 'billing-details');
-  await bank.locator('#loc-input').fill("getByLabel('Email')");
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill("getByLabel('Email')");
   await expect(frame(bank).locator('[data-qa-match]')).toHaveCount(2);
-  await bank.locator('#loc-input').fill("getByLabel('Email', { exact: true })");
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill("getByLabel('Email', { exact: true })");
   await expect(frame(bank).locator('[data-qa-match]')).toHaveCount(1);
 });
 
@@ -62,7 +62,7 @@ test('a matched element keeps its own background and text colour under the highl
   await openDrill(bank, 'signup');
   const button = frame(bank).getByRole('button', { name: 'Create account', exact: true });
   const before = await button.evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
-  await bank.locator('#loc-input').fill("getByRole('button', { name: 'Create account' })");
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill("getByRole('button', { name: 'Create account' })");
   await expect(button).toHaveAttribute('data-qa-match', /.*/);
   expect(await button.evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color])).toEqual(before);
 });

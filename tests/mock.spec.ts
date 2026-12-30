@@ -11,7 +11,7 @@ const readsBefore = async (a: Locator, b: Locator) =>
 
 const GUIDE = ['Direct answer in one sentence.', 'How it works, or the technique.', 'An example from your own work.', 'The trade-off, or when not to use it.'];
 const norm = (s: string) => s.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
-const timer = (p: Page) => p.locator('#mock-timer');
+const timer = (p: Page) => p.getByRole('timer', { name: 'Time on this question', exact: true });
 
 // A mock interview of 10 Playwright questions on a clock that only moves when the test moves it.
 async function startMock(page: Page) {
@@ -70,16 +70,16 @@ test('timer restarts at 0:00 on the next question and loses "over"', async ({ op
   const page = await pausedMock(open);
   await page.clock.runFor(95_000);
   await expect(timer(page)).toHaveClass(/\bover\b/);
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await ratingButton(page, 'known').click();
   await expect(timer(page)).toHaveText('0:00');
   await expect(timer(page)).not.toHaveClass(/\bover\b/);
-  await expect(page.locator('#mock-text')).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toHaveValue('');
 });
 
 test('structure guide: Show structure guide reveals #mock-guide, an ordered list of four lines', async ({ open }) => {
   const page = await pausedMock(open);
-  await page.locator('#mock-guide-btn').click();
+  await page.getByRole('button', { name: 'Show structure guide', exact: true }).click();
   const guide = page.locator('#mock-guide');
   await expect(guide).toBeVisible();
   expect(await guide.evaluate(e => e.tagName)).toBe('OL');
@@ -91,7 +91,7 @@ test('Show answer stops the timer, shows the answer and the three rating buttons
   const page = await pausedMock(open);
   await page.clock.runFor(7_000);
   await expect(timer(page)).toHaveText('0:07');
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   for (const how of ['missed', 'shaky', 'known'] as const) await expect(ratingButton(page, how)).toBeVisible();
   const stopped = await timer(page).textContent();
   await page.clock.runFor(60_000);
@@ -108,15 +108,15 @@ test('Show answer stops the timer, shows the answer and the three rating buttons
 
 test('Space reveals the answer while no text box has focus; Space and 1/2/3 typed in the text box stay in the text box', async ({ open }) => {
   const page = await pausedMock(open);
-  await page.locator('#mock-text').click();
+  await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).click();
   await page.keyboard.type('a 1 b');
-  await expect(page.locator('#mock-text')).toHaveValue('a 1 b');
+  await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toHaveValue('a 1 b');
   await expect(ratingButton(page, 'known')).toBeHidden();
-  await expect(page.locator('#mock-show')).toBeVisible();
-  await page.locator('#mock-timer').click();   // focus leaves the text box
+  await expect(page.getByRole('button', { name: 'Show answer Space', exact: true })).toBeVisible();
+  await page.getByRole('timer', { name: 'Time on this question', exact: true }).click();   // focus leaves the text box
   await page.keyboard.press('Space');
   await expect(ratingButton(page, 'known')).toBeVisible();
-  await expect(page.locator('#mock-show')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Show answer Space', exact: true })).toBeHidden();
   await page.keyboard.press('3');
   await expect.poll(async () => Object.keys((await saved(page)).known).length).toBe(1);
 });
@@ -126,7 +126,7 @@ test('rating after the answer saves like Quiz: Didn\'t know, Shaky and Knew it s
   const ids: string[] = [];
   for (const how of ['missed', 'shaky', 'known'] as const) {
     ids.push(await askedId(page));
-    await page.locator('#mock-show').click();
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await ratingButton(page, how).click();
   }
   const s = await saved(page);
@@ -168,8 +168,8 @@ for (const hide of [true, false]) {
 const TYPED = 'My own words: retries are not a fix, ZZtypedZZ';
 test('FM21 typed answer: shown above the answer in #mock-mine under the label "Your answer"; the box stays empty on the next question', async ({ open }) => {
   const page = await pausedMock(open);
-  await page.locator('#mock-text').fill(TYPED);
-  await page.locator('#mock-show').click();
+  await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill(TYPED);
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   const mine = page.locator('#mock-mine');
   await expect(mine).toBeVisible();
   await expect(mine).toContainText('Your answer');
@@ -181,13 +181,13 @@ test('FM21 typed answer: shown above the answer in #mock-mine under the label "Y
   const body = norm(await page.locator('#quiz').innerText());
   expect(body.indexOf(TYPED), 'typed text before the answer text').toBeLessThan(body.indexOf(say));
   await ratingButton(page, 'known').click();
-  await expect(page.locator('#mock-text')).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toHaveValue('');
   await expect(page.locator('#mock-mine')).toBeHidden();
 });
 
 test('FM21 no typed text: no #mock-mine after Show answer', async ({ open }) => {
   const page = await pausedMock(open);
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await expect(ratingButton(page, 'known')).toBeVisible();
   await expect(page.locator('#mock-mine')).toBeHidden();
 });
@@ -195,8 +195,8 @@ test('FM21 no typed text: no #mock-mine after Show answer', async ({ open }) => 
 test('FM21 typed text is never saved: not in storage after rating, after the summary, or after a reload', async ({ open }) => {
   const page = await pausedMock(open);
   for (let i = 0; i < 10; i++) {
-    await page.locator('#mock-text').fill(`${TYPED} ${i}`);
-    await page.locator('#mock-show').click();
+    await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill(`${TYPED} ${i}`);
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await ratingButton(page, i % 2 ? 'known' : 'shaky').click();
     const dump = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
     expect(dump).not.toContain('ZZtypedZZ');
@@ -214,8 +214,8 @@ async function finishMock(page: Page, typed: Record<number, string>, times: Reco
     const id = await askedId(page);
     questions.push(norm((await bankData(page)).find(q => q.id === id)!.q));
     if (times[i]) await page.clock.runFor(times[i]);
-    if (typed[i]) await page.locator('#mock-text').fill(typed[i]);
-    await page.locator('#mock-show').click();
+    if (typed[i]) await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill(typed[i]);
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await ratingButton(page, 'known').click();
   }
   return questions;
@@ -224,7 +224,7 @@ async function finishMock(page: Page, typed: Record<number, string>, times: Reco
 test('summary: the Quiz summary plus a time per question (m:ss)', async ({ open }) => {
   const page = await pausedMock(open);
   await finishMock(page, {}, { 0: 7_000, 1: 65_000, 2: 3_000 });
-  await expect(page.locator('#mock-timer')).toBeHidden();
+  await expect(page.getByRole('timer', { name: 'Time on this question', exact: true })).toBeHidden();
   const text = await page.locator('#quiz').innerText();
   for (const t of ['0:07', '1:05', '0:03']) expect(text, t).toContain(t);
   expect((text.match(/\b\d+:\d\d\b/g) ?? []).length, 'one time per question').toBeGreaterThanOrEqual(10);
@@ -252,7 +252,7 @@ test('summary: when anything was typed there is #mock-copy "Copy my answers" tha
   expect(norm(copied).indexOf(questions[0])).toBeLessThan(norm(copied).indexOf('alpha'));
   expect(norm(copied).indexOf('alpha')).toBeLessThan(norm(copied).indexOf(questions[2]));
   expect(norm(copied).indexOf(questions[2])).toBeLessThan(norm(copied).indexOf('gamma'));
-  await expect(page.locator('#mock-copy-text')).toBeHidden();
+  await expect(page.getByRole('textbox', { name: 'Copy this text', exact: true })).toBeHidden();
 });
 
 for (const [how, stub] of [
@@ -266,7 +266,7 @@ for (const [how, stub] of [
     await page.evaluate(() => { document.execCommand = () => false; });
     const questions = await finishMock(page, { 1: 'beta words here' });
     await page.locator('#mock-copy').click();
-    const box = page.locator('#mock-copy-text');
+    const box = page.getByRole('textbox', { name: 'Copy this text', exact: true });
     await expect(box).toBeVisible();
     const text = await box.evaluate(el => ((el as HTMLTextAreaElement).value ?? '') || el.textContent || '');
     expect(text).toContain('beta words here');
@@ -299,8 +299,8 @@ async function mockWith(open: (o?: import('./fixtures').OpenOpts) => Promise<Pag
   return page;
 }
 const showWith = async (page: Page, typed?: string) => {
-  if (typed !== undefined) await page.locator('#mock-text').fill(typed);
-  await page.locator('#mock-show').click();
+  if (typed !== undefined) await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill(typed);
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await expect(ratingButton(page, 'known')).toBeVisible();
 };
 

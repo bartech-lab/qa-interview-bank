@@ -84,7 +84,7 @@ const real = (frame: FrameLocator, text: string): Locator => {
 const indexes = (l: Locator) => l.evaluateAll(els => els.map(e => [...document.querySelectorAll('*')].indexOf(e)));
 
 async function typeAndWait(page: Page, text: string) {
-  const input = page.locator('#loc-input');
+  const input = page.getByRole('textbox', { name: 'Locator', exact: true });
   await input.fill('');
   await expect(page.locator('#loc-state')).toHaveAttribute('data-input', '');
   await input.fill(text);
@@ -97,7 +97,7 @@ for (const p of info.pages) {
     test.setTimeout(90_000);
     await goTo(bank, 'locators');
     await expect(bank.locator('#locators')).toBeVisible();
-    await bank.locator('#loc-page').selectOption(p.id);
+    await bank.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption(p.id);
     await expect(bank.locator('#loc-frame')).toHaveAttribute('title', `Frozen page: ${p.title}`);
     const frame = bank.frameLocator('#loc-frame');
     await expect(frame.locator('body *').first()).toBeAttached();
@@ -147,7 +147,7 @@ const TITLE_ROWS: [text: string, zero: boolean][] = [
 ];
 test('FM15 parity for getByTitle on planted title attributes', async ({ bank }) => {
   await goTo(bank, 'locators');
-  await bank.locator('#loc-page').selectOption('notes');
+  await bank.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption('notes');
   const frame = bank.frameLocator('#loc-frame');
   await expect(frame.locator('li').first()).toBeAttached();
   await frame.locator('body').evaluate(() => {

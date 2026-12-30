@@ -253,7 +253,7 @@ test('FM4: sure for a question that is not in missed is dropped on load, and an 
   await goTo(page, 'home');
   await page.locator('#import-input').setInputFiles(file(exportOf({ known: marks([a[2]]), missed: marks([a[3]]), sure: { [a[3]]: 1, [a[2]]: 1 } })));
   await expect(page.locator('#import-ask')).toBeVisible();
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   expect((await store(page)).sure).toEqual({ [a[3]]: 1 });
 });
@@ -267,16 +267,16 @@ test('FM5: export, then import into an empty page: sure, fails and plan come bac
     });
     return seed;
   });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   const exported = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
   expect(exported.progress.sure).toEqual(seed.sure);
   expect(exported.progress.fails).toEqual(seed.fails);
   expect(exported.progress.plan).toEqual(seed.plan);
-  await page.locator('#reset-btn').click();
-  await page.locator('#reset-yes').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   expect((await store(page)).fails ?? {}).toEqual({});
   await page.locator('#import-input').setInputFiles(importFile(exported));
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   const s = await store(page);
   expect(s.sure).toEqual(seed.sure);
@@ -289,8 +289,8 @@ test('FM6: Reset clears sure, fails and plan, also after a reload', async ({ ope
     known: marks([a[0]]), missed: marks([a[1]]), sure: { [a[1]]: 1 }, fails: { [a[1]]: 3 }, plan: { len: 7, start: D(-1), base: 0 },
   }));
   await expect(page.locator('#plan-title')).toBeVisible();
-  await page.locator('#reset-btn').click();
-  await page.locator('#reset-yes').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   for (const reloaded of [false, true]) {
     if (reloaded) await reload(page);
     const s = await store(page);
@@ -361,7 +361,7 @@ test('FM9: tab A rates two backlog questions; stale tab B presses Spread them; t
     await expect.poll(async () => (await store(a)).srs[back[k]].due).not.toBe(dueOf(k));
   }
   const afterA = (await store(a)).srs;
-  await b.locator('#spread-btn').click();
+  await b.getByRole('button', { name: 'Spread them', exact: true }).click();
   await expect(b.locator('#backlog')).toHaveText(/Spread 6 reviews over the next 2 days\./);
   await expect.poll(async () => (await store(a)).srs[back[7]].due).toBe(dayReal(2));  // polled: tab A sees tab B's write a moment later
   const s = await store(a);
@@ -499,10 +499,10 @@ test('FM17: a mock interview shows no confidence group, a quiz round does', asyn
   await chip(page, 'Playwright').click();
   await sizeBtn(page, '10').click();
   await startBtn(page).click();
-  await expect(page.locator('#mock-timer')).toBeVisible();
+  await expect(page.getByRole('timer', { name: 'Time on this question', exact: true })).toBeVisible();
   await expect(page.getByText('How sure are you?')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'How sure are you?', exact: true })).toHaveCount(0);
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await expect(ratingButton(page, 'known')).toBeVisible();
   await expect(page.locator('#conf-said')).toHaveCount(0);
 });
@@ -583,15 +583,15 @@ test('FM21: a mock interview shows no banner on a question with fails 3, and sti
   await chip(page, 'Playwright').click();
   await sizeBtn(page, '10').click();
   await startBtn(page).click();
-  await expect(page.locator('#mock-timer')).toBeVisible();
+  await expect(page.getByRole('timer', { name: 'Time on this question', exact: true })).toBeVisible();
   const first = await askedId(page);
   await expect(page.locator('.leech')).toHaveCount(0);
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await expect(page.locator('.leech')).toHaveCount(0);
   await ratingButton(page, 'missed').click();
   await expect.poll(() => askedId(page)).not.toBe(first);
   const second = await askedId(page);
-  await page.locator('#mock-show').click();
+  await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await expect(page.locator('.leech')).toHaveCount(0);
   await ratingButton(page, 'known').click();
   await expect.poll(async () => (await store(page)).fails[first]).toBe(4);
@@ -608,9 +608,9 @@ test('FM22: deleting an own card removes its sure and fails entries and keeps th
     missed: marks(['u001', 'u002']), sure: marks(['u001', 'u002']), fails: { u001: 4, u002: 3 },
   }) } });
   await goTo(page, 'learn', 'my-cards');
-  await expect(page.locator('#card-delete')).toBeVisible();
-  await page.locator('#card-delete').click();
-  await page.locator('#card-delete-yes').click();
+  await expect(page.getByRole('button', { name: 'Delete card', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete card', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, delete', exact: true }).click();
   await expect.poll(async () => Object.keys((await store(page)).cards)).toHaveLength(1);
   const s = await store(page);
   const left = Object.keys(s.cards)[0];
@@ -644,7 +644,7 @@ test('Review (21, 22): filters in the spec order; Was sure and Keeps slipping li
 
 test('FM23: N equal to G shows no offer; N = G + 1 shows it with that N, after the goal controls', async ({ open }) => {
   const { page, a } = await openWith(open, a => backlogProgress(a, BL.slice(0, G)));
-  await expect(page.locator('#mix-size')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Daily goal', exact: true })).toBeVisible();
   await expect(page.locator('#backlog')).toBeHidden();
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, progress(backlogProgress(a, BL.slice(0, G + 1)))]);
   await reload(page);
@@ -661,9 +661,9 @@ test('FM24: Spread them with no date gives weakest first the nearer days, G a da
   const before = await store(page);
   await expect(page.locator('#backlog')).toContainText(backlogText(12, 3));
   await expect(page.locator('#tab-review .badge')).toHaveText('14');
-  await page.locator('#spread-btn').click();
+  await page.getByRole('button', { name: 'Spread them', exact: true }).click();
   await expect(page.locator('#backlog')).toHaveText(/^Spread 12 reviews over the next 3 days\.$/);
-  await expect(page.locator('#spread-btn')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Spread them', exact: true })).toBeHidden();
   await expect(page.locator('#tab-review .badge')).toHaveText('2');
   const s = await store(page);
   weakestFirst(BL).forEach((e, i) => {
@@ -679,7 +679,7 @@ test('FM24: Spread them with no date gives weakest first the nearer days, G a da
 test('FM25: interview in 3 days: 2 free days, D = 2, P = ceil(N / 2), nothing due after the day before', async ({ open }) => {
   const { page, a } = await openWith(open, a => backlogProgress(a, BL, { exam: D(3) }));
   await expect(page.locator('#backlog')).toContainText(backlogText(12, 2));
-  await page.locator('#spread-btn').click();
+  await page.getByRole('button', { name: 'Spread them', exact: true }).click();
   await expect(page.locator('#backlog')).toHaveText(/^Spread 12 reviews over the next 2 days\.$/);
   const s = await store(page);
   weakestFirst(BL).forEach((e, i) => expect(s.srs[a[e.p]].due, `question at ${e.p}`).toBe(D(1 + Math.floor(i / 6))));
@@ -689,7 +689,7 @@ test('FM25: interview in 3 days: 2 free days, D = 2, P = ceil(N / 2), nothing du
 test('FM25: interview in 2 days leaves one free day, written "1 day", and all of N land on tomorrow', async ({ open }) => {
   const { page, a } = await openWith(open, a => backlogProgress(a, BL, { exam: D(2) }));
   await expect(page.locator('#backlog')).toContainText(backlogText(12, 1));
-  await page.locator('#spread-btn').click();
+  await page.getByRole('button', { name: 'Spread them', exact: true }).click();
   await expect(page.locator('#backlog')).toHaveText(/^Spread 12 reviews over the next 1 days?\.$/);
   const s = await store(page);
   for (const e of BL) expect(s.srs[a[e.p]].due).toBe(D(1));
@@ -700,14 +700,14 @@ for (const [name, off] of [['tomorrow', 1], ['today', 0]] as const) {
     const { page } = await openWith(open, a => backlogProgress(a, BL, { exam: D(off) }));
     await expect(page.locator('#mix-start')).toBeVisible();
     await expect(page.locator('#backlog')).toBeHidden();
-    await expect(page.locator('#spread-btn')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Spread them', exact: true })).toHaveCount(0);
   });
 }
 
 test('FM26: an interview 5 days ago counts as no date: the offer spreads over D = ceil(N / G) days', async ({ open }) => {
   const { page, a } = await openWith(open, a => backlogProgress(a, BL, { exam: D(-5) }));
   await expect(page.locator('#backlog')).toContainText(backlogText(12, 3));
-  await page.locator('#spread-btn').click();
+  await page.getByRole('button', { name: 'Spread them', exact: true }).click();
   const s = await store(page);
   weakestFirst(BL).forEach((e, i) => expect(s.srs[a[e.p]].due).toBe(D(1 + Math.floor(i / G))));
 });
@@ -721,12 +721,12 @@ test('FM27: a pulled entry (with was) is spread, and clearing the interview date
     return p;
   });
   await expect(page.locator('#backlog')).toContainText(backlogText(7, 2));
-  await page.locator('#spread-btn').click();
+  await page.getByRole('button', { name: 'Spread them', exact: true }).click();
   await expect(page.locator('#backlog')).toHaveText(/^Spread 7 reviews over the next 2 days\.$/);
   let s = await store(page);
   expect(s.srs[a[pulled.p]]).toEqual({ box: 0, last: D(-12), due: D(1), was: D(30) });
   const others = list.map(e => s.srs[a[e.p]].due);
-  await page.locator('#exam-clear').click();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.locator('#exam-line')).toHaveText('No interview date set');
   await expect.poll(async () => (await store(page)).srs[a[pulled.p]]).toEqual({ box: 0, last: D(-12), due: D(30) });
   s = await store(page);
@@ -775,7 +775,7 @@ for (const len of LENS) {
 test('FM28: Stop the plan sets plan to null and changes nothing else; there is no confirm', async ({ open }) => {
   const { page } = await openWith(open, a => ({ known: marks([a[0], a[1]]), notes: { [a[2]]: 'n' }, plan: { len: 30, start: D(-2), base: 1 } }));
   const before = await store(page);
-  await page.locator('#plan-stop').click();
+  await page.getByRole('button', { name: 'Stop the plan', exact: true }).click();
   await expect(page.locator('#plan-title')).toBeHidden();
   await expect(page.locator('#plan-30')).toBeVisible();
   const s = await store(page);

@@ -10,7 +10,7 @@ const heading = (p: Page) => p.locator('#reader .article h2');
 test('opened at #q1030, the logo goes home and the address loses #q1030', async ({ page }) => {
   await load(page, PAGE_URL + '#q1030');
   await expect(heading(page)).toContainText('never placed an order');
-  await page.locator('header .logo').click();
+  await page.getByRole('button', { name: 'QA Interview Bank', exact: true }).click();
   await expect(page.locator('#home')).toBeVisible();
   expect(await hash(page)).toBe('');
   expect(page.url()).not.toContain('#');
@@ -24,7 +24,7 @@ test('in Learn the address names the question shown, after a list pick and after
   await link.click();
   const id = await currentId(page);
   expect(await hash(page)).toBe('#' + id);
-  await page.locator('.navrow .btn.primary').click();
+  await page.getByRole('button', { name: 'Next →', exact: true }).click();
   const next = await currentId(page);
   expect(next).not.toBe(id);
   expect(await hash(page)).toBe('#' + next);
@@ -44,7 +44,7 @@ test('reloading Learn opens the same question again', async ({ page }) => {
 test('the locator drill shows #locators; Quiz, Review and Home show no #', async ({ page }) => {
   await load(page);
   await goTo(page, 'learn', '01-playwright');
-  await page.locator('#drill-open').click();
+  await page.getByRole('button', { name: 'Locator drill', exact: true }).click();
   expect(await hash(page)).toBe('#locators');
   for (const tab of ['#tab-quiz', '#tab-review', '#tab-learn']) {
     await page.locator(tab).click();

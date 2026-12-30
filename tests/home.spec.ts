@@ -127,9 +127,9 @@ for (const size of [5, 10]) {
 }
 test('#mix-intro with no progress follows the size chosen in #mix-size', async ({ open }) => {
   const page = await open({ time: NOW });
-  await page.locator('#mix-size').selectOption('5');
+  await page.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption('5');
   await expect(intro(page)).toHaveText("Today's 5 questions are Core questions, taken from the topics in turn.");
-  await page.locator('#mix-size').selectOption('20');
+  await page.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption('20');
   await expect(intro(page)).toHaveText("Today's 20 questions are Core questions, taken from the topics in turn.");
 });
 test('#mix-intro when every mix question is done and questions remain', async ({ open }) => {
@@ -294,6 +294,6 @@ test('the header title is a button that opens home', async ({ open }) => {
   const title = page.getByRole('button', { name: 'QA Interview Bank', exact: true });
   await title.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#today')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.locator('#review')).toBeHidden();
 });

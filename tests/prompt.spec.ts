@@ -62,8 +62,8 @@ const Q_PREDICT = bankQ.find(q => q.title.includes('What does this print?'))!;
 const Q_LONG = bankQ.map(q => [q, Math.max(...q.body.split('\n').map(l => l.length))] as const).sort((a, b) => b[1] - a[1])[0][0];   // the widest lines
 
 // ---- parts of the page ----
-const btn = (p: Page) => p.locator('.prompt-btn');
-const box = (p: Page) => p.locator('.prompt-text');
+const btn = (p: Page) => p.getByRole('button', { name: 'Copy prompt for a chat', exact: true });
+const box = (p: Page) => p.getByRole('textbox', { name: 'Prompt for a chat', exact: true });
 const status = (p: Page) => p.locator('.prompt-status');
 const editor = (p: Page) => p.locator('.editor').getByRole('textbox', { name: 'Code editor', exact: true });
 const gsearch = (p: Page) => p.locator('#gsearch');
@@ -196,10 +196,10 @@ test.describe('Prompt text', () => {
     await tierBtn(page, 'all').click();
     await sizeBtn(page, '10').click();
     await startBtn(page).click();
-    await expect(page.locator('#mock-text')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toBeVisible();
     const q = byId.get(await askedId(page))!;
-    await page.locator('#mock-text').fill('  I would explain it in two steps.\nFirst the idea, then an example.  ');
-    await page.locator('#mock-show').click();
+    await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill('  I would explain it in two steps.\nFirst the idea, then an example.  ');
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     expect(await press(page)).toBe(promptOf(q, 'I would explain it in two steps.\nFirst the idea, then an example.'));
   });
 
@@ -211,8 +211,8 @@ test.describe('Prompt text', () => {
     await sizeBtn(page, 'All').click();
     await startBtn(page).click();
     for (const mine of ['My first answer', 'My second answer']) {
-      await page.locator('#mock-text').fill(mine);
-      await page.locator('#mock-show').click();
+      await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill(mine);
+      await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
       expect(await press(page)).toContain(`My answer:\n${mine}`);
       await page.getByRole('button', { name: /^Shaky/ }).click();
     }
@@ -226,10 +226,10 @@ test.describe('Prompt text', () => {
     await tierBtn(page, 'all').click();
     await sizeBtn(page, '10').click();
     await startBtn(page).click();
-    await expect(page.locator('#mock-text')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true })).toBeVisible();
     const q = byId.get(await askedId(page))!;
-    await page.locator('#mock-text').fill('  \n  ');
-    await page.locator('#mock-show').click();
+    await page.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill('  \n  ');
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     expect(await press(page)).toBe(promptOf(q));
   });
 
@@ -299,9 +299,9 @@ test.describe('Where the button shows', () => {
     await tierBtn(page, 'all').click();
     await sizeBtn(page, '10').click();
     await startBtn(page).click();
-    await expect(page.locator('#mock-show')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Show answer Space', exact: true })).toBeVisible();
     await expect(btn(page)).toHaveCount(0);
-    await page.locator('#mock-show').click();
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await expect(btn(page)).toHaveCount(1);
   });
 
@@ -317,7 +317,7 @@ test.describe('Where the button shows', () => {
   test('FM70: the cheat sheet has no prompt button and no text Copy prompt', async ({ bank: page }) => {
     await learnAt(page, Q_FULL.id);
     await expect(btn(page), 'Learn has the button, so its absence in the sheet means something').toHaveCount(1);
-    await page.locator('#sheet-open').click();
+    await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
     await expect(page.locator('#sheet')).toBeVisible();
     await page.locator('#sheet').getByRole('group', { name: 'Questions', exact: true }).getByRole('button', { name: 'Everything', exact: true }).click();
     await expect(page.locator('#sheet .sheet-item').first()).toBeVisible();
@@ -330,9 +330,9 @@ test.describe('Where the button shows', () => {
   test('FM70: no row of the Anki file holds Copy prompt', async ({ bank: page }) => {
     await learnAt(page, Q_FULL.id);
     await expect(btn(page), 'Learn has the button, so its absence in the file means something').toHaveCount(1);
-    await page.locator('.logo').click();
+    await page.getByRole('button', { name: 'QA Interview Bank', exact: true }).click();
     await expect(page.locator('#anki-btn')).toHaveAccessibleName('Download for Anki');
-    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#anki-btn').click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download for Anki', exact: true }).click()]);
     const text = fs.readFileSync((await download.path())!, 'utf8');
     expect(text.startsWith('#separator:tab'), 'the Anki file').toBe(true);
     expect(text.length).toBeGreaterThan(100_000);

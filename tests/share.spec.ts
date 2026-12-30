@@ -32,7 +32,7 @@ function linkForm(ids: string[]): string {
 // ---- parts of the page ----
 const gsearch = (p: Page) => p.locator('#gsearch');
 const shareBtn = (p: Page) => p.locator('#gsearch-share');
-const shareLink = (p: Page) => p.locator('#share-link');
+const shareLink = (p: Page) => p.getByRole('textbox', { name: 'Link to these questions', exact: true });
 const shareStatus = (p: Page) => p.locator('#share-status');
 const hashOf = (p: Page) => decodeURIComponent(new URL(p.url()).hash);
 const sharedRows = (p: Page) => p.locator('#shared .rq-row[data-id]');
@@ -227,7 +227,7 @@ test.describe('Opening a link', () => {
       expect(text, id + ' title').toContain(plain(byId.get(id)!.title));
       expect(text.toLowerCase(), id + ' tier').toContain(byId.get(id)!.tier.toLowerCase());
     }
-    await expect(page.locator('#tab-learn')).toHaveClass(/\bon\b/);
+    await expect(page.getByRole('button', { name: 'Learn', exact: true })).toHaveClass(/\bon\b/);
     await expect(page.locator('#shared-quiz')).toHaveText(`Quiz these ${SET.length}`);
     await expect(page.locator('#shared-home')).toHaveText('All topics');
     await expect(page.locator('#shared-empty')).toHaveCount(0);
@@ -335,7 +335,7 @@ test.describe('Opening a link', () => {
 
   test('FM62: #shared-home goes home and clears the address', async ({ bank: page }) => {
     await openLink(page, '#set=q0001-q0003');
-    await page.locator('#shared-home').click();
+    await page.getByRole('button', { name: 'All topics', exact: true }).click();
     await expect(page.locator('#shared')).toBeHidden();
     await expect(gsearch(page)).toBeVisible();
     expect(new URL(page.url()).hash).toBe('');
@@ -344,7 +344,7 @@ test.describe('Opening a link', () => {
   test('FM62: the logo goes home and clears the address', async ({ bank: page }) => {
     await openLink(page, '#set=q0001-q0003');
     await expect(page.locator('#shared')).toBeVisible();
-    await page.locator('.logo').click();
+    await page.getByRole('button', { name: 'QA Interview Bank', exact: true }).click();
     await expect(page.locator('#shared')).toBeHidden();
     await expect(gsearch(page)).toBeVisible();
     expect(new URL(page.url()).hash).toBe('');
@@ -365,7 +365,7 @@ test.describe('Opening a link', () => {
     await page.evaluate(() => { location.hash = '#set=q0002,q0003,q0009'; });
     await expect(page.locator('#shared')).toBeVisible();
     expect(await sharedIds(page)).toEqual(['q0002', 'q0003', 'q0009']);
-    await expect(page.locator('#tab-learn')).toHaveClass(/\bon\b/);
+    await expect(page.getByRole('button', { name: 'Learn', exact: true })).toHaveClass(/\bon\b/);
     await expect.poll(() => hashOf(page)).toBe('#set=q0002-q0003,q0009');
     await page.evaluate(() => { location.hash = '#set=q0005'; });
     await expect(page.locator('#shared-count')).toHaveText('1 question');

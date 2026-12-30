@@ -58,7 +58,7 @@ const sheetIds = (p: Page) => p.locator('#sheet .sheet-item').evaluateAll(els =>
 const sheetGroup = (p: Page) => sheet(p).getByRole('group', { name: 'Questions', exact: true });
 async function openSheet(page: Page, file: string) {
   await goTo(page, 'learn', file);
-  await page.locator('#sheet-open').click();
+  await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
   await expect(sheet(page)).toBeVisible();
 }
 const idsOf = (qs: PQ[]) => qs.map(q => q.id);
@@ -165,7 +165,7 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
     const page = await openWith(open, { known: marks([ALL[7]]), days: { [D(-3)]: 2, [D(-4)]: 6 } });
     await page.locator('#import-input').setInputFiles(file(exportOf({ known: marks([ALL[9]]), days: { [D(-2)]: 3 } })));
     await expect(page.locator('#import-ask')).toBeVisible();
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     expect((await store(page)).days).toEqual({ [D(-2)]: 3 });
     await expect(page.locator('#activity-line')).toHaveText('3 questions rated on 1 day in the last 26 weeks.');
@@ -174,13 +174,13 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
   test('FM4: export, then import into an empty page: days come back equal and the heatmap shows them', async ({ open }) => {
     const days = { [D(-3)]: 2, [D(-40)]: 5, [D(0)]: 1, [D(1)]: 4 };
     const page = await openWith(open, { known: marks([ALL[0]]), days });
-    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
     const exported = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
     expect(exported.progress.days).toEqual(days);
-    await page.locator('#reset-btn').click();
-    await page.locator('#reset-yes').click();
+    await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+    await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
     await page.locator('#import-input').setInputFiles(importFile(exported));
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     expect((await store(page)).days).toEqual(days);
     await expect(page.locator('#activity-line')).toHaveText('8 questions rated on 3 days in the last 26 weeks.');   // tomorrow is not drawn
@@ -189,8 +189,8 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
   test('FM5: Reset clears days, also after a reload', async ({ open }) => {
     const page = await openWith(open, { known: marks([ALL[0]]), days: { [D(-3)]: 2, [D(0)]: 1 } });
     await expect(page.locator('#activity-line')).toHaveText('3 questions rated on 2 days in the last 26 weeks.');
-    await page.locator('#reset-btn').click();
-    await page.locator('#reset-yes').click();
+    await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+    await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
     for (const reloaded of [false, true]) {
       if (reloaded) await reload(page);
       expect((await store(page)).days ?? {}).toEqual({});
@@ -228,7 +228,7 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
     await chip(page, 'Playwright').click();
     await sizeBtn(page, '10').click();
     await startBtn(page).click();
-    await page.locator('#mock-show').click();
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await rate(page, 'known').click();
     await expect.poll(days).toBe(2);
     const sql = bankQ.filter(q => q.file === '04-sql-databases').map(q => q.id);   // Learn ids outside Playwright: the mock round cannot touch them
@@ -285,7 +285,7 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
     }
     expect(pos.length - (weeks - 1) * 7).toBe(3);
     await expect(page.locator('#activity')).toHaveAttribute('aria-label', 'Activity');
-    await expect(page.locator('#activity').getByRole('heading', { name: 'Activity', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Activity', exact: true }).getByRole('heading', { name: 'Activity', exact: true })).toBeVisible();
     await expect(page.locator('#heatmap')).toHaveAttribute('role', 'img');
     const line = (await page.locator('#activity-line').innerText()).trim();
     expect(line).toBe('15 questions rated on 2 days in the last 26 weeks.');
@@ -351,7 +351,7 @@ test.describe('Saved progress and activity heatmap (idea 28)', () => {
     test(`FM13: with ${name} #activity has no streak, "in a row" or "missed" in its text, titles or labels`, async ({ open }) => {
       const page = await openWith(open, { known: marks([ALL[0]]), days });
       await expect(page.locator('#activity-line')).toBeVisible();
-      const all = await page.locator('#activity').evaluate(el => {
+      const all = await page.getByRole('region', { name: 'Activity', exact: true }).evaluate(el => {
         const attrs = [...el.querySelectorAll('[title],[aria-label]')].flatMap(e => [e.getAttribute('title'), e.getAttribute('aria-label')]);
         return [(el as HTMLElement).innerText, el.getAttribute('aria-label'), ...attrs].join('\n');
       });
@@ -385,10 +385,10 @@ test.describe('Follow-up chains (idea 25)', () => {
     await chip(page, 'Playwright').click();
     await sizeBtn(page, '10').click();
     await startBtn(page).click();
-    await expect(page.locator('#mock-timer')).toBeVisible();
+    await expect(page.getByRole('timer', { name: 'Time on this question', exact: true })).toBeVisible();
     const id = await askedId(page);
     expect(C3).toContain(id);
-    await page.locator('#mock-show').click();
+    await page.getByRole('button', { name: 'Show answer Space', exact: true }).click();
     await walkChain(page, byId.get(id)!.followUps);
     await rate(page, 'known').click();                                               // the rating works at the last step too
     await expect.poll(async () => (await store(page)).known?.[id]).toBe(1);
@@ -402,7 +402,7 @@ test.describe('Follow-up chains (idea 25)', () => {
     await expect(fold).toHaveCount(1);
     await fold.locator('summary').click();
     for (const f of q.followUps) expect(norm(await fold.innerText()), 'Learn').toContain(plain(f.q));
-    await expect(page.locator('.fu-chain')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Follow-up questions', exact: true })).toHaveCount(0);
     await goTo(page, 'home');
     await startExam(page);
     await showBtn(page).click();
@@ -410,7 +410,7 @@ test.describe('Follow-up chains (idea 25)', () => {
     await expect(examFold).toHaveCount(1);
     await examFold.locator('summary').click();
     for (const f of q.followUps) expect(norm(await examFold.innerText()), 'exam').toContain(plain(f.q));
-    await expect(page.locator('.fu-chain')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Follow-up questions', exact: true })).toHaveCount(0);
     await expect(page.locator('#fu-count')).toHaveCount(0);
   });
 
@@ -505,10 +505,10 @@ test.describe('Timed exam (idea 26)', () => {
     await openSetup(page);
     const modes = setupRoot(page).getByRole('group', { name: 'Mode', exact: true }).getByRole('button');
     await expect(modes).toHaveText(['Quiz', 'Mock interview', 'Timed exam', 'Live-coding rehearsal']);
-    await expect(page.locator('#mode-timed')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('#tx-min-30')).toHaveCount(0);                        // the time limit belongs to Timed exam only
-    await page.locator('#mode-timed').click();
-    await expect(page.locator('#mode-timed')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Timed exam', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: '30 min', exact: true })).toHaveCount(0);                        // the time limit belongs to Timed exam only
+    await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Timed exam', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(modeBtn(page, 'quiz')).toHaveAttribute('aria-pressed', 'false');
     await expect(setupRoot(page)).toContainText('Time limit');
     await expect(page.locator('#tx-min-15, #tx-min-30, #tx-min-60')).toHaveText(['15 min', '30 min', '60 min']);
@@ -520,9 +520,9 @@ test.describe('Timed exam (idea 26)', () => {
     await sizeBtn(page, 'All').click();
     await expect(startBtn(page)).toHaveText(`Start timed exam (${core} questions, 30 min)`);
     await expect(setupRoot(page)).toContainText(`${core} match these settings`);
-    await page.locator('#tx-min-15').click();
-    await expect(page.locator('#tx-min-15')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#tx-min-30')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('button', { name: '15 min', exact: true }).click();
+    await expect(page.getByRole('button', { name: '15 min', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '30 min', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await expect(startBtn(page)).toHaveText(`Start timed exam (${core} questions, 15 min)`);
     await chip(page, 'Playwright').click();
     await expect(startBtn(page)).toHaveText(`Start timed exam (${CORE_PW.length} questions, 15 min)`);
@@ -535,22 +535,22 @@ test.describe('Timed exam (idea 26)', () => {
   test('FM20: the time limit lives in memory only: nothing is saved and a reload brings back 30 min', async ({ open }) => {
     const page = await open({ time: NOW });
     await openSetup(page);
-    await page.locator('#mode-timed').click();
+    await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
     const before = await rawStore(page);
-    await page.locator('#tx-min-60').click();
-    await expect(page.locator('#tx-min-60')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '60 min', exact: true }).click();
+    await expect(page.getByRole('button', { name: '60 min', exact: true })).toHaveAttribute('aria-pressed', 'true');
     expect(await rawStore(page)).toBe(before);
     await reload(page);
     await openSetup(page);
-    await page.locator('#mode-timed').click();
-    await expect(page.locator('#tx-min-30')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#tx-min-60')).toHaveAttribute('aria-pressed', 'false');
+    await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
+    await expect(page.getByRole('button', { name: '30 min', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '60 min', exact: true })).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('FM20: the start button is disabled when no question matches', async ({ open }) => {
     const page = await openWith(open, { known: knownExcept([]) });
     await openSetup(page);
-    await page.locator('#mode-timed').click();
+    await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
     await expect(page.locator('#start-btn')).toBeDisabled();
     await expect(setupRoot(page)).toContainText('0 match these settings');
     await skipKnown(page).uncheck();
@@ -617,13 +617,13 @@ test.describe('Timed exam (idea 26)', () => {
     await expect(page.getByRole('navigation', { name: 'Question map', exact: true })).toHaveAttribute('id', 'tx-map');
     await expect(page.locator('#tx-map button')).toHaveText(['1', '2', '3', '4', '5']);
     await expectMap(page, names, 1);
-    await expect(page.locator('#tx-prev')).toBeDisabled();
-    await expect(page.locator('#tx-next')).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
     await expect(rate(page, 'known')).toHaveCount(0);                               // no rating before the answer shows
-    await page.locator('#tx-next').click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expectMap(page, names, 2);
-    await expect(page.locator('#tx-prev')).toBeEnabled();
-    await page.locator('#tx-prev').click();
+    await expect(page.getByRole('button', { name: 'Previous', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
     await expectMap(page, names, 1);
     await press(page, 'Space');                                                      // Space shows the answer
     await expect(showBtn(page)).toBeHidden();
@@ -637,7 +637,7 @@ test.describe('Timed exam (idea 26)', () => {
     await rate(page, 'shaky').click();
     names[3] = 'Shaky';
     await expectMap(page, names, 5);                                                 // counting on from 4, not the first unrated (2)
-    await expect(page.locator('#tx-next')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
     await showBtn(page).click();
     await rate(page, 'missed').click();
     names[4] = "Didn't know";
@@ -674,7 +674,7 @@ test.describe('Timed exam (idea 26)', () => {
     await expectMap(page, ['Knew it', "Didn't know", 'not rated'], 1);
     await txFinish(page).click();
     await expect(page.locator('#tx-ask')).toContainText('1 question has no rating. Finish anyway?');
-    await page.locator('#tx-yes').click();
+    await page.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     await expect(page.locator('#tx-summary')).toBeVisible();
     const s = await store(page);
     expect(within(s.known, EXAM3)).toEqual([order[0]]);
@@ -715,7 +715,7 @@ test.describe('Timed exam (idea 26)', () => {
     await page.clock.runFor(125_000);
     await txFinish(page).click();
     await expect(page.locator('#tx-ask')).toContainText('2 questions have no rating. Finish anyway?');
-    await page.locator('#tx-yes').click();
+    await page.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     await expect(page.locator('#tx-summary')).toBeVisible();
     const K = PLAN.filter(p => p[1] === 'known').length, N = PLAN.length;
     expect([K, N, Math.round(100 * K / N)]).toEqual([4, 9, 44]);
@@ -753,7 +753,7 @@ test.describe('Timed exam (idea 26)', () => {
     await expect(page.locator('#tx-ask')).toContainText('2 questions have no rating. Finish anyway?');
     await expect(page.locator('#tx-yes')).toHaveText('Yes, finish');
     await expect(page.locator('#tx-no')).toHaveText('Cancel');
-    await page.locator('#tx-no').click();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     // Spec gap: "Cancel hides the question" is read as hiding the #tx-ask prompt.
     await expect(page.locator('#tx-ask')).toBeHidden();
     await expect(page.locator('#tx-summary')).toHaveCount(0);
@@ -763,7 +763,7 @@ test.describe('Timed exam (idea 26)', () => {
     await rateAt(page, 3, 'missed');
     await txFinish(page).click();
     await expect(page.locator('#tx-ask')).toContainText('1 question has no rating. Finish anyway?');
-    await page.locator('#tx-yes').click();
+    await page.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     await expect(page.locator('#tx-summary')).toBeVisible();
     await expect(page.locator('#tx-ask')).toBeHidden();
     const s = await store(page);
@@ -771,7 +771,7 @@ test.describe('Timed exam (idea 26)', () => {
     expect(s.days).toEqual({ [D(0)]: 3 });
   });
 
-  for (const [how, leave] of [['the logo', (p: Page) => p.locator('.logo').click()], ['the Review tab', (p: Page) => p.locator('#tab-review').click()], ['go()', (p: Page) => goTo(p, 'home')]] as const) {
+  for (const [how, leave] of [['the logo', (p: Page) => p.getByRole('button', { name: 'QA Interview Bank', exact: true }).click()], ['the Review tab', (p: Page) => p.locator('#tab-review').click()], ['go()', (p: Page) => goTo(p, 'home')]] as const) {
     test(`FM26: leaving the exam by ${how} saves the ratings so far and shows no summary, now or on the Quiz tab`, async ({ open }) => {
       const page = await pausedPage(open, examOf(EXAM3));
       await startExam(page);
@@ -808,7 +808,7 @@ test.describe('Timed exam (idea 26)', () => {
     await expect(clockText(page)).toHaveCount(0);
     await expect(page.locator('#tx-summary')).toHaveCount(0);
     await openSetup(page);
-    await expect(page.locator('#mode-timed')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Timed exam', exact: true })).toBeVisible();
   });
 
   test('FM28: the exam has no confidence group and no leech banner, even on a question missed three times', async ({ open }) => {
@@ -845,7 +845,7 @@ test.describe('Timed exam (idea 26)', () => {
     const y = two.find(i => i !== x)!;
     await rateAt(b, order.indexOf(y) + 1, 'known');
     await txFinish(b).click();
-    await b.locator('#tx-yes').click();
+    await b.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     await expect(b.locator('#tx-summary')).toBeVisible();
     const s = await store(a);
     expect(within(s.known, two)).toEqual([...two].sort());
@@ -856,7 +856,7 @@ test.describe('Timed exam (idea 26)', () => {
     const page = await pausedPage(open, exam9());
     await playExam9(page, PLAN);
     await txFinish(page).click();
-    await page.locator('#tx-yes').click();
+    await page.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     const work = PLAN.filter(p => p[1] !== 'known').map(p => p[0]);
     expect(work).toHaveLength(5);
     await expect(page.locator('#tx-again')).toHaveText('Practise the 5 to work on');
@@ -876,9 +876,9 @@ test.describe('Timed exam (idea 26)', () => {
     await expect(page.locator('#tx-summary')).toBeVisible();
     await expect(page.locator('#tx-score')).toHaveText('Score: 3 of 3 (100%)');
     await expect(page.locator('#tx-again')).toHaveCount(0);
-    await page.locator('#tx-new').click();
-    await expect(page.locator('#mode-timed')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#tx-min-30')).toBeVisible();
+    await page.getByRole('button', { name: 'New exam', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Timed exam', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '30 min', exact: true })).toBeVisible();
   });
 });
 
@@ -905,7 +905,7 @@ test.describe('Readiness per topic (idea 27)', () => {
     expect(want.some(r => r.P !== Math.round(100 * r.R / r.S)), 'the seed tells floor from round').toBe(true);
     const names = await topicNames(page);
     await expect(page.locator('#ready')).toHaveAttribute('aria-label', 'Readiness');
-    await expect(page.locator('#ready').getByRole('heading', { name: 'Readiness', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Readiness', exact: true }).getByRole('heading', { name: 'Readiness', exact: true })).toBeVisible();
     await expect(page.locator('#ready-intro')).toHaveText("Ready means known and not yet due again, counted over each topic's Core and Standard questions.");
     const rows = page.locator('.ready-row');
     await expect(rows).toHaveCount(12);
@@ -1235,11 +1235,11 @@ test.describe('Cheat sheet (idea 30)', () => {
     const learnTitle: Record<string, string> = {};
     for (const id of samples) { await openById(page, id); learnTitle[id] = (await page.locator('#reader h2').innerText()).trim(); }
     await expect(page.locator('#sheet-open')).toHaveText('Cheat sheet');
-    await page.locator('#sheet-open').click();
+    await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
     await expect(sheet(page)).toBeVisible();
     expect(new URL(page.url()).hash).toBe('');
     // Spec gap: "under the Learn tab" is read as the Learn tab staying selected.
-    await expect(page.locator('#tab-learn')).toHaveClass(/\bon\b/);
+    await expect(page.getByRole('button', { name: 'Learn', exact: true })).toHaveClass(/\bon\b/);
     await expect(sheet(page).locator('h1')).toHaveText('Cheat sheet: Playwright');
     await expect(sheetGroup(page).getByRole('button')).toHaveText(['Core', 'Core + Standard', 'Everything']);
     for (const [n, on] of [['Core', 'false'], ['Core + Standard', 'true'], ['Everything', 'false']] as const) await expect(sheetGroup(page).getByRole('button', { name: n, exact: true })).toHaveAttribute('aria-pressed', on);
@@ -1326,8 +1326,8 @@ test.describe('Cheat sheet (idea 30)', () => {
   test('FM46: the My cards sheet lists every card, has no Questions group, and shows the card answer and note', async ({ open }) => {
     const page = await openWith(open, { cards: CARDS3, notes: { u001: 'card note' } });
     await goTo(page, 'learn', 'my-cards');
-    await expect(page.locator('#sheet-open')).toBeVisible();
-    await page.locator('#sheet-open').click();
+    await expect(page.getByRole('button', { name: 'Cheat sheet', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
     await expect(sheet(page)).toBeVisible();
     await expect(sheet(page).locator('h1')).toHaveText('Cheat sheet: My cards');
     await expect(sheetGroup(page)).toHaveCount(0);
@@ -1343,7 +1343,7 @@ test.describe('Cheat sheet (idea 30)', () => {
   test('FM46: one card reads "1 question"', async ({ open }) => {
     const page = await openWith(open, { cards: { u001: CARDS3.u001 } });
     await goTo(page, 'learn', 'my-cards');
-    await page.locator('#sheet-open').click();
+    await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
     await expect(page.locator('#sheet-count')).toHaveText('1 question');
     expect(await sheetIds(page)).toEqual(['u001']);
   });
@@ -1352,7 +1352,7 @@ test.describe('Cheat sheet (idea 30)', () => {
     await stubPrint(page);
     await load(page);
     await goTo(page, 'learn', '03-api');
-    await page.locator('#sheet-open').click();
+    await page.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
     await expect(sheet(page)).toBeVisible();
     await expect(page.locator('#sheet-print')).toHaveText('Print or save as PDF');
     expect(await prints(page)).toBe(0);
@@ -1409,7 +1409,7 @@ test.describe('Screen and contrast', () => {
   test('FM49: on a 390 px screen #ready, #activity and the search results cause no sideways scroll @narrow', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
     const page = await openWith(open, { ...readyProgress(), days: busyDays });
     await expect(page.locator('.ready-row')).toHaveCount(12);
-    await expect(page.locator('#ready')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Readiness', exact: true })).toBeVisible();
     await expect(page.locator('#heatmap .hm-cell').first()).toBeVisible();
     await expect(page.locator('#activity-line')).toBeVisible();
     await fitsScreen();
@@ -1425,8 +1425,8 @@ test.describe('Screen and contrast', () => {
   test('FM49: on a 390 px screen the exam setup, the question map with 50 questions, the ask and the summary cause no sideways scroll @narrow', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
     const page = await open({ time: NOW });
     await openSetup(page);
-    await page.locator('#mode-timed').click();
-    await expect(page.locator('#tx-min-60')).toBeVisible();
+    await page.getByRole('button', { name: 'Timed exam', exact: true }).click();
+    await expect(page.getByRole('button', { name: '60 min', exact: true })).toBeVisible();
     await fitsScreen();
     await sizeBtn(page, '50').click();
     await tierBtn(page, 'core').click();
@@ -1440,7 +1440,7 @@ test.describe('Screen and contrast', () => {
     await txFinish(page).click();
     await expect(page.locator('#tx-ask')).toBeVisible();
     await fitsScreen();
-    await page.locator('#tx-yes').click();
+    await page.getByRole('button', { name: 'Yes, finish', exact: true }).click();
     await expect(page.locator('#tx-topics')).toBeVisible();
     await fitsScreen();
   });
@@ -1501,10 +1501,10 @@ test.describe('Follow-ups: a table after the last answer', () => {
   test('a quiz round draws the table when the last follow-up answer of q0005 is shown', async ({ bank }) => {
     await bank.evaluate(() => (window as any).eval("startQuiz([Q.find(q => q.id === 'q0005')])"));
     await showBtn(bank).click();
-    await expect(bank.locator('.fu-chain')).toBeVisible();
-    for (let i = 0; i < 12 && await bank.locator('.fu-next').count(); i++) await bank.locator('.fu-next').click();
+    await expect(bank.getByRole('region', { name: 'Follow-up questions', exact: true })).toBeVisible();
+    for (let i = 0; i < 12 && await bank.getByRole('button', { name: 'Show follow-up answer', exact: true }).count(); i++) await bank.getByRole('button', { name: 'Show follow-up answer', exact: true }).click();
     await expect(bank.locator('#fu-done')).toBeVisible();
     await expect(bank.locator('.fu-chain .fa table')).toHaveCount(1);
-    await expect(bank.locator('.fu-chain')).not.toContainText('|---');
+    await expect(bank.getByRole('region', { name: 'Follow-up questions', exact: true })).not.toContainText('|---');
   });
 });

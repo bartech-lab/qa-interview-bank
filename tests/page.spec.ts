@@ -7,7 +7,7 @@ const saved = (page: import('@playwright/test').Page) =>
 
 test('home lists the 12 topics and no reset button before any progress', async ({ bank, fitsScreen }) => {
   await expect(bank.locator('.topic')).toHaveCount(12);
-  await expect(bank.locator('#reset-btn')).toHaveCount(0);
+  await expect(bank.getByRole('button', { name: 'Reset my progress', exact: true })).toHaveCount(0);
   await fitsScreen();
 });
 
@@ -58,13 +58,13 @@ test('a one-question quiz can be revealed and rated', async ({ bank, fitsScreen 
 test('reset asks in the page, Cancel keeps progress, Yes clears it for good', async ({ bank }) => {
   await bank.locator('.topic').first().click();
   await bank.locator('.known-btn').click();
-  await bank.locator('#tab-learn').click();
-  await bank.locator('#reset-btn').click();
+  await bank.getByRole('button', { name: 'Learn', exact: true }).click();
+  await bank.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(bank.locator('#reset-ask')).toHaveText(/1 known mark\?/);
-  await bank.locator('#reset-no').click();
+  await bank.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(bank.locator('#ov-text')).toHaveText(/^1 \//);
-  await bank.locator('#reset-btn').click();
-  await bank.locator('#reset-yes').click();
+  await bank.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await bank.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   await expect(bank.locator('#ov-text')).toHaveText(/^0 \//);
   await reload(bank);
   await expect(bank.locator('#ov-text')).toHaveText(/^0 \//);

@@ -29,36 +29,36 @@ const real = (p: Page, text: string): Locator => {
   return new Function('page', 'return ' + (s.startsWith('page.') ? s : 'page.' + s))(frameOf(p));
 };
 async function openLoc(p: Page) {
-  await goTo(p, 'learn', '01-playwright'); await p.locator('#drill-open').click();
+  await goTo(p, 'learn', '01-playwright'); await p.getByRole('button', { name: 'Locator drill', exact: true }).click();
   await expect(p.locator('#locators')).toBeVisible();
   await expect(frameOf(p).locator('body *').first()).toBeAttached();
 }
 async function choosePage(p: Page, id: string) {
-  await p.locator('#loc-page').selectOption(id);
+  await p.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption(id);
   await expect(p.locator('#loc-frame')).toHaveAttribute('title', `Frozen page: ${titleOf(id)}`);
   await expect(frameOf(p).locator('body *').first()).toBeAttached();
 }
 // Types the text (from an emptied box, so the same text twice still waits for a new result) and waits for the answer to that text.
 async function typeLoc(p: Page, text: string) {
-  await p.locator('#loc-input').fill('');
+  await p.getByRole('textbox', { name: 'Locator', exact: true }).fill('');
   await expect(state(p)).toHaveAttribute('data-input', '');
-  await p.locator('#loc-input').fill(text);
+  await p.getByRole('textbox', { name: 'Locator', exact: true }).fill(text);
   await expect(state(p)).toHaveAttribute('data-input', text);
 }
 const marks = (p: Page) => frameOf(p).locator('[data-qa-match]');
 async function openOn(p: Page, id: string) { await openLoc(p); await choosePage(p, id); }
 // A passed task's button name ends with ", passed" (spec, tasks 3).
-const taskBtn = (p: Page, id: string) => p.locator('#loc-tasks').getByRole('button', { name: new RegExp(`^${taskById(id).task.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(, passed)?$`) });
+const taskBtn = (p: Page, id: string) => p.getByRole('list', { name: 'Tasks on this page', exact: true }).getByRole('button', { name: new RegExp(`^${taskById(id).task.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(, passed)?$`) });
 const verdict = (p: Page) => p.locator('#loc-verdict');
 const sameSetOf = async (p: Page, text: string) => real(p, text).count();
 
 // ---------------------------------------------------------------- parts, ids and names
 test('parts: header button, view, picker, frame, box, result line, task list, verdict', async ({ bank }) => {
-  const tab = bank.locator('#tab-learn');
+  const tab = bank.getByRole('button', { name: 'Learn', exact: true });
   await expect(bank.locator('#tab-locators')).toHaveCount(0);
   await expect(bank.locator('#locators')).toBeHidden();
   await expect(bank.locator('#tab-review')).not.toHaveClass(/\bon\b/);
-  await goTo(bank, 'learn', '01-playwright'); await bank.locator('#drill-open').click();
+  await goTo(bank, 'learn', '01-playwright'); await bank.getByRole('button', { name: 'Locator drill', exact: true }).click();
   await expect(bank.locator('#locators')).toBeVisible();
   await expect(tab).toHaveClass(/\bon\b/);
   await goTo(bank, 'home');
@@ -100,17 +100,17 @@ test('parts: task list shows one item per task of the page, each with a button n
 // ---------------------------------------------------------------- behaviour 1 and 6 of tasks: page choice
 test('1: the first page shows first; choosing a page keeps the text, evaluates it again and leaves no old highlight', async ({ bank }) => {
   await openLoc(bank);
-  await expect(bank.locator('#loc-page')).toHaveValue(info.pages[0].id);
+  await expect(bank.getByRole('combobox', { name: 'Frozen page', exact: true })).toHaveValue(info.pages[0].id);
   await choosePage(bank, 'shop');
   await typeLoc(bank, "getByRole('button', { name: 'Add Pen' })");
   await expect(state(bank)).toHaveAttribute('data-state', 'one');
   await expect(marks(bank)).toHaveCount(1);
-  await bank.locator('#loc-page').selectOption('signup');
+  await bank.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption('signup');
   await expect(bank.locator('#loc-frame')).toHaveAttribute('title', 'Frozen page: ' + titleOf('signup'));
-  await expect(bank.locator('#loc-input')).toHaveValue("getByRole('button', { name: 'Add Pen' })");
+  await expect(bank.getByRole('textbox', { name: 'Locator', exact: true })).toHaveValue("getByRole('button', { name: 'Add Pen' })");
   await expect(state(bank)).toHaveAttribute('data-state', 'none');
   await expect(marks(bank)).toHaveCount(0);
-  await bank.locator('#loc-page').selectOption('shop');
+  await bank.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption('shop');
   await expect(state(bank)).toHaveAttribute('data-state', 'one');
   await expect(marks(bank)).toHaveCount(1);
 });
@@ -130,18 +130,18 @@ test('FM7 switching page while the text matches on both pages shows the new page
 test('6: the chosen page is saved, an unknown saved page falls back to the first', async ({ open }) => {
   const page = await open({ seed: { 'qa-bank': progress({ locPage: 'orders' }) } });
   await openLoc(page);
-  await expect(page.locator('#loc-page')).toHaveValue('orders');
+  await expect(page.getByRole('combobox', { name: 'Frozen page', exact: true })).toHaveValue('orders');
   await expect(page.locator('#loc-frame')).toHaveAttribute('title', 'Frozen page: ' + titleOf('orders'));
   await choosePage(page, 'gallery');
   await reload(page);
   await openLoc(page);
-  await expect(page.locator('#loc-page')).toHaveValue('gallery');
+  await expect(page.getByRole('combobox', { name: 'Frozen page', exact: true })).toHaveValue('gallery');
 });
 
 test('6: an unknown saved page id falls back to the first page', async ({ open }) => {
   const page = await open({ seed: { 'qa-bank': progress({ locPage: 'no-such-page' }) } });
   await openLoc(page);
-  await expect(page.locator('#loc-page')).toHaveValue(info.pages[0].id);
+  await expect(page.getByRole('combobox', { name: 'Frozen page', exact: true })).toHaveValue(info.pages[0].id);
   await expect(page.locator('#loc-frame')).toHaveAttribute('title', 'Frozen page: ' + info.pages[0].title);
 });
 
@@ -276,9 +276,9 @@ test('FM6 fast typing evaluates only the final text; no result for an older text
   });
   const slow = "locator('*:has(*:has(*:has(*:has(*:has(*:has(*:has(*)))))))')";
   const fast = "getByText('Page 1 of 3', { exact: true })";
-  await bank.locator('#loc-input').fill(slow);
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill(slow);
   await bank.waitForFunction(() => !!(window as unknown as { __late?: () => number }).__late, null, { timeout: 10_000 });   // the slow text was evaluated
-  await bank.locator('#loc-input').fill(fast);
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill(fast);
   await expect(state(bank)).toHaveAttribute('data-input', fast);
   await expect(state(bank)).toHaveAttribute('data-count', '1');
   await expect(marks(bank)).toHaveCount(1);
@@ -300,7 +300,7 @@ test('FM6 typing key by key evaluates once, 150 ms after the last key, not at ev
       .observe(document.getElementById('loc-state')!, { attributes: true, attributeFilter: ['data-input'] });
   });
   const text = "getByText('Page 1 of 3', { exact: true })";
-  await bank.locator('#loc-input').pressSequentially(text);
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).pressSequentially(text);
   await expect(state(bank)).toHaveAttribute('data-input', text);
   await expect(state(bank)).toHaveAttribute('data-count', '1');
   const log = await bank.evaluate(() => (window as unknown as { __log: string[] }).__log);
@@ -364,7 +364,7 @@ test('FM8 clicks on links, buttons and submit buttons and a form submit change n
   await frame.getByRole('button', { name: 'Show password', exact: true }).click();
   await frame.getByLabel('Email').fill('a@b.c');
   await frame.getByLabel('Email').press('Enter');
-  await bank.locator('#loc-input').fill("getByRole('button')");
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).fill("getByRole('button')");
   await expect(state(bank)).toHaveAttribute('data-input', "getByRole('button')");
   await expect(frame.locator('body')).toHaveAttribute('data-mark', 'kept');
   expect(bank.url()).toBe(pageUrl);
@@ -419,13 +419,13 @@ test('tasks 1: choosing a task sets aria-pressed, keeps the typed text and check
   await taskBtn(bank, 'signup-1').click();
   await expect(taskBtn(bank, 'signup-1')).toHaveAttribute('aria-pressed', 'true');
   for (const o of tasksOf('signup').filter(x => x.id !== 'signup-1')) await expect(taskBtn(bank, o.id)).toHaveAttribute('aria-pressed', 'false');
-  await expect(bank.locator('#loc-input')).toHaveValue(t.answer);
+  await expect(bank.getByRole('textbox', { name: 'Locator', exact: true })).toHaveValue(t.answer);
   await expect(verdict(bank)).toHaveAttribute('data-verdict', 'pass');
   await expect(bank.getByRole('button', { name: 'Show an answer', exact: true })).toBeVisible();
   await taskBtn(bank, 'signup-2').click();
   await expect(taskBtn(bank, 'signup-1')).toHaveAttribute('aria-pressed', 'false');
   await expect(taskBtn(bank, 'signup-2')).toHaveAttribute('aria-pressed', 'true');
-  await expect(bank.locator('#loc-input')).toHaveValue(t.answer);
+  await expect(bank.getByRole('textbox', { name: 'Locator', exact: true })).toHaveValue(t.answer);
   await expect(verdict(bank)).toHaveAttribute('data-verdict', 'other');
 });
 
@@ -498,7 +498,7 @@ test('tasks 3: a passed task shows class passed and ", passed" in its name, is s
   await openLoc(bank);
   await expect(bank.locator('#loc-tasks .passed')).toHaveCount(1);
   await expect(bank.getByRole('button', { name: `${t.task}, passed`, exact: true })).toBeVisible();
-  await expect(bank.locator('#loc-tasks').getByRole('button', { name: taskById('signup-2').task, exact: true })).toBeVisible();
+  await expect(bank.getByRole('list', { name: 'Tasks on this page', exact: true }).getByRole('button', { name: taskById('signup-2').task, exact: true })).toBeVisible();
 });
 
 test('tasks 3: a wrong answer is not saved', async ({ bank }) => {
@@ -542,7 +542,7 @@ test('tasks 5 FM11: Show an answer reveals the answer only; the box and the save
   await expect(bank.locator('#loc-answer')).not.toContainText(t.answer);
   await bank.getByRole('button', { name: 'Show an answer', exact: true }).click();
   await expect(bank.locator('#loc-answer')).toContainText(t.answer);
-  await expect(bank.locator('#loc-input')).toHaveValue("getByText('nothing')");
+  await expect(bank.getByRole('textbox', { name: 'Locator', exact: true })).toHaveValue("getByText('nothing')");
   await expect(verdict(bank)).not.toHaveAttribute('data-verdict', 'pass');
   await expect(bank.locator('#loc-tasks .passed')).toHaveCount(0);
   expect((await saved(bank)).locators ?? {}).toEqual({});
@@ -558,14 +558,14 @@ test('tasks 3: export carries the passed tasks; import takes them back', async (
   await expect(verdict(bank)).toHaveAttribute('data-verdict', 'pass');
   await expect.poll(async () => (await saved(bank)).locators).toEqual({ 'signup-1': 1 });
   await goTo(bank, 'home');
-  const [download] = await Promise.all([bank.waitForEvent('download'), bank.locator('#export-btn').click()]);
+  const [download] = await Promise.all([bank.waitForEvent('download'), bank.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
   expect(file.progress.locators).toEqual({ 'signup-1': 1 });
   // import a file with two passed tasks into a page that has none
   await bank.evaluate(() => localStorage.removeItem('qa-bank'));
   await reload(bank);
   await bank.locator('#import-input').setInputFiles(importFile(exportFile(JSON.parse(JSON.stringify({ ...file.progress, locators: { 'signup-1': 1, 'shop-3': 1 } })))));
-  await bank.locator('#import-yes').click();
+  await bank.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(bank.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   expect((await saved(bank)).locators).toEqual({ 'signup-1': 1, 'shop-3': 1 });
   await openOn(bank, 'shop');
@@ -577,7 +577,7 @@ for (const [name, bad] of [['an array', []], ['a string', 'x'], ['a value that i
     const msg = bank.locator('#import-msg');
     await bank.locator('#import-input').setInputFiles(importFile(exportFile({ v: 2, known: { q0002: 1 }, locators: bad })));
     await expect(bank.locator('#import-ask, #import-msg:not(:empty)').first()).toBeVisible();
-    if (await bank.locator('#import-ask').isVisible()) await bank.locator('#import-yes').click();
+    if (await bank.locator('#import-ask').isVisible()) await bank.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(msg).toHaveText(/locators/i);
     const l = (await saved(bank)).locators;
     expect(l === undefined || (typeof l === 'object' && l !== null && !Array.isArray(l) && Object.values(l).every(v => v === 1))).toBe(true);
@@ -614,7 +614,7 @@ for (const part of ['pwi', 'frozen']) {
   test(`FM13 part ${part} cannot be unpacked: the alert shows, no page error`, async ({ watched: page }) => {
     await corruptParts(page, [part]);
     await load(page);
-    await goTo(page, 'learn', '01-playwright'); await page.locator('#drill-open').click();
+    await goTo(page, 'learn', '01-playwright'); await page.getByRole('button', { name: 'Locator drill', exact: true }).click();
     await expect(page.locator('#locators').getByRole('alert')).toHaveText(MSG.unpack);
     await goTo(page, 'home');
     await expect(page.locator('#locators')).toBeHidden();
@@ -636,6 +636,6 @@ test('FM13 no DecompressionStream: the alert shows, no page error', async ({ wat
 test('drill: a typical 37-character locator fits the Locator box without scrolling', { tag: '@narrow' }, async ({ bank }) => {
   await openOn(bank, 'billing-details');
   await typeLoc(bank, "getByRole('radio', { checked: true })");
-  await bank.locator('#loc-input').evaluate(e => { (e as HTMLInputElement).setSelectionRange(0, 0); });
-  expect(await bank.locator('#loc-input').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+  await bank.getByRole('textbox', { name: 'Locator', exact: true }).evaluate(e => { (e as HTMLInputElement).setSelectionRange(0, 0); });
+  expect(await bank.getByRole('textbox', { name: 'Locator', exact: true }).evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
 });

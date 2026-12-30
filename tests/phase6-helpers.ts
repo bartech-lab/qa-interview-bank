@@ -35,11 +35,11 @@ export const rawStore = (page: Page) => page.evaluate(k => localStorage.getItem(
 
 export async function addCardViaForm(page: Page, f: { q: string; a?: string; company?: string }) {
   await goTo(page, 'home');
-  await page.locator('#card-add').click();
-  await page.locator('#card-q').fill(f.q);
-  if (f.a !== undefined) await page.locator('#card-a').fill(f.a);
-  if (f.company !== undefined) await page.locator('#card-company').fill(f.company);
-  await page.locator('#card-save').click();
+  await page.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Question', exact: true }).fill(f.q);
+  if (f.a !== undefined) await page.getByRole('textbox', { name: 'Answer', exact: true }).fill(f.a);
+  if (f.company !== undefined) await page.getByRole('combobox', { name: 'Company (optional)', exact: true }).fill(f.company);
+  await page.getByRole('button', { name: 'Save card', exact: true }).click();
 }
 
 // ---- quiz setup ----

@@ -183,7 +183,7 @@ for (const [name, , file, msg] of badFiles) {
     if (msg) await expect(bank.locator('#import-msg')).toHaveText(msg);
     await expect(bank.locator('#import-msg')).not.toBeEmpty();
     await expect(bank.locator('#import-ask')).toBeHidden();
-    await expect(bank.locator('#import-yes')).toBeHidden();
+    await expect(bank.getByRole('button', { name: 'Yes, replace', exact: true })).toBeHidden();
     expect(await raw(bank)).toBe(before);
     await reload(bank);
     expect(await raw(bank)).toBe(before);
@@ -194,7 +194,7 @@ test('mode 14: choosing a valid file and pressing No changes nothing', async ({ 
   const before = await importSetup(bank);
   await bank.locator('#import-input').setInputFiles(importFile(exportFile({ v: 2, known: { q0002: 1, q0003: 1, q0004: 1 } })));
   await expect(bank.locator('#import-ask')).toHaveText(/Replace 1 known marks? here with 3 from the file\?/);
-  await bank.locator('#import-no').click();
+  await bank.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(bank.locator('#import-ask')).toBeHidden();
   expect(await raw(bank)).toBe(before);
   await reload(bank);
@@ -213,9 +213,9 @@ test('import: confirm names both counts, Yes replaces progress, sets backup from
   await page.locator('#import-input').setInputFiles(importFile(exportFile(
     { v: 2, known: marks(['q0003', 'q0004', 'q0005']), shaky: {}, missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: '2025-06-06', mixSize: 5 })));
   await expect(page.locator('#import-ask')).toHaveText(/Replace 2 known marks here with 3 from the file\?/);
-  await expect(page.locator('#import-yes')).toBeVisible();
-  await expect(page.locator('#import-no')).toBeVisible();
-  await page.locator('#import-yes').click();
+  await expect(page.getByRole('button', { name: 'Yes, replace', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   await expect(page.locator('#import-msg')).not.toHaveText(/not in this version/);
   const s = await saved(page);
@@ -231,7 +231,7 @@ test('import: confirm names both counts, Yes replaces progress, sets backup from
 test('import: ids that are not in this bank are kept and counted in the message', async ({ bank }) => {
   await bank.locator('#import-input').setInputFiles(importFile(exportFile(
     { v: 2, known: { q0003: 1, q9999: 1 }, shaky: { q9998: 1 }, notes: {}, code: {}, srs: {}, exam: null, backup: null })));
-  await bank.locator('#import-yes').click();
+  await bank.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   const msg = bank.locator('#import-msg');
   await expect(msg).toHaveAttribute('data-kind', 'ok');
   await expect(msg).toHaveText(/(\d+) questions? in the file (is|are) not in this version/);
@@ -246,7 +246,7 @@ test('export: file name and JSON shape, backup set to today, theme not exported'
     time: NOW,
     seed: { [BOX_KEY]: progress({ known: marks(['q0001']), notes: { q0002: 'a "quoted" note\nline 2' } }), 'qa-bank-theme': 'dark' },
   });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   expect(download.suggestedFilename()).toBe('qa-interview-bank-progress-2026-01-15.json');
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
   expect(Object.keys(file).sort()).toEqual(['app', 'exported', 'format', 'progress']);
@@ -266,12 +266,12 @@ test('export: file name and JSON shape, backup set to today, theme not exported'
 test('export then import in the same browser round-trips the progress', async ({ open }) => {
   const seedP = { known: marks(['q0001']), shaky: marks(['q0002']), missed: marks(['q0003']), notes: { q0004: 'n' }, srs: { q0001: { box: 1, last: D(0), due: D(3) } }, exam: D(20) };
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress(seedP) } });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
   await page.evaluate(() => localStorage.removeItem('qa-bank'));
   await reload(page);
   await page.locator('#import-input').setInputFiles(importFile(file));
-  await page.locator('#import-yes').click();
+  await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   const s = await saved(page);
   for (const k of ['known', 'shaky', 'missed', 'notes', 'srs'] as const) expect(s[k]).toEqual((seedP as Record<string, unknown>)[k]);
   expect(s.exam).toBe(D(20));
@@ -283,7 +283,7 @@ test('export works from memory when storage is blocked', async ({ open }) => {
   await firstTopicFirstQuestion(page);
   await page.locator('.known-btn').click();
   await goTo(page, 'home');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   const file = JSON.parse(fs.readFileSync((await download.path())!, 'utf8'));
   expect(file.progress.known).toEqual({ q0001: 1 });
   expect(file.progress.backup).toBe(ymd(new Date()));
@@ -399,7 +399,7 @@ test('mode 17a: the save notice does not cover the rating buttons or the export 
   await expect(page.locator('#save-error')).toBeVisible();
   await goTo(page, 'home');
   await expect(page.locator('#save-error')).toBeVisible();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export progress', exact: true }).click()]);
   expect(download.suggestedFilename()).toMatch(/^qa-interview-bank-progress-\d{4}-\d\d-\d\d\.json$/);
 });
 
@@ -465,7 +465,7 @@ test('mode 20: midnight with the page open: the next render uses the new day and
 
 test('mode 20: questions rated yesterday are not done today', async ({ open }) => {
   const page = await open({ time: new Date(2026, 0, 15, 23, 50) });
-  await page.locator('#mix-size').selectOption('5');
+  await page.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption('5');
   await page.locator('#mix-start').click();
   await rateOne(page, 'known');
   await goTo(page, 'home');
@@ -494,12 +494,12 @@ test('mode 22: after tab A resets, stale tab B marking one question leaves only 
   const all = await ids(a);
   await openQuestion(a, all[0]);
   await a.locator('.known-btn').click();
-  await a.locator('#tab-learn').click();
+  await a.getByRole('button', { name: 'Learn', exact: true }).click();
   await reload(b);
   await expect(b.locator('#ov-text')).toHaveText(/^1 \//);
   await openQuestion(b, all[2]);
-  await a.locator('#reset-btn').click();
-  await a.locator('#reset-yes').click();
+  await a.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await a.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   await expect(a.locator('#ov-text')).toHaveText(/^0 \//);
   await b.locator('.known-btn').click();
   const s = await saved(a);
@@ -513,7 +513,7 @@ test('mode 23: after tab A imports a file, stale tab B marking one question keep
   await openQuestion(b, all[3]);
   await a.locator('#import-input').setInputFiles(importFile(exportFile(
     { v: 2, known: marks([all[9], all[10]]), shaky: marks([all[11]]), missed: {}, notes: {}, code: {}, srs: {}, exam: null, backup: null })));
-  await a.locator('#import-yes').click();
+  await a.getByRole('button', { name: 'Yes, replace', exact: true }).click();
   await expect(a.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
   await b.locator('.known-btn').click();
   const s = await saved(a);
@@ -560,14 +560,14 @@ const longNote = 'This is a deliberately long note about a flaky locator that ke
 
 test('mode 25: Home with the Today card, exam line and pace, backup warning and import confirm fits', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ known: marks(['q0001', 'q0002']), shaky: marks(['q0003']), exam: D(10), backup: D(-20) }) } });
-  await expect(page.locator('#today')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.locator('#exam-line')).toHaveText(examLine(D(10), 10));
   await expect(page.locator('#backup-line')).toHaveClass(/warn/);
   await fitsScreen();
   await page.locator('#import-input').setInputFiles(importFile(exportFile({ v: 2, known: marks(['q0003', 'q0004']) })));
   await expect(page.locator('#import-ask')).toBeVisible();
   await fitsScreen();
-  await page.locator('#import-no').click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.locator('#import-input').setInputFiles(importFile('not json'));
   await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'error');
   await fitsScreen();
@@ -578,7 +578,7 @@ test('mode 25: Review with filters, topic select and many rows fits', { tag: '@n
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ notes, shaky: marks(['q0001', 'q0002']), srs: { q0003: { box: 0, last: D(-3), due: D(-1) } }, known: marks(['q0003']) }) } });
   await goTo(page, 'review');
   await expect(page.locator('.rq-row').first()).toBeVisible();
-  await expect(page.locator('#rq-topic')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Topic', exact: true })).toBeVisible();
   await fitsScreen();
 });
 
@@ -649,7 +649,7 @@ test('mode 26: retyping the first part of a filled date with the keyboard ends w
 test('mode 26: clearing the interview date resets the line, the pace and the saved value', async ({ open }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ exam: D(10) }) } });
   await expect(page.locator('#exam-line')).toHaveText(examLine(D(10), 10));
-  await page.locator('#exam-clear').click();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.locator('#exam-line')).toHaveText('No interview date set');
   await expect(page.locator('#exam-pace')).toBeHidden();
   await expect(page.locator('#exam-date')).toHaveValue('');
@@ -756,7 +756,7 @@ test.describe('FM128: every state of the interview line', () => {
       const page = await open({ time: NOW20, seed: n === null ? undefined : { [BOX_KEY]: progress({ exam: ymd(addDays(NOW20, n)) }) } });
       await expect(page.locator('#exam-line')).toHaveText(text);
       if (n !== null) {
-        await page.locator('#exam-clear').click();
+        await page.getByRole('button', { name: 'Clear', exact: true }).click();
         await expect(page.locator('#exam-line')).toHaveText('No interview date set');
       }
     });
@@ -1020,18 +1020,18 @@ test("words: the empty Review queue does not say missed", async ({ open }) => {
 
 test("words: the reset confirm counts questions you didn't know", async ({ open }) => {
   const page = await open({ seed: { [BOX_KEY]: progress({ known: marks(['q0001', 'q0002']), missed: marks(['q0003']), notes: { q0004: 'n' } }) } });
-  await page.locator('#reset-btn').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(page.locator('#reset-ask')).toHaveText("Delete 2 known marks, 1 question you didn't know and 1 note? This cannot be undone.");
-  await page.locator('#reset-no').click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [BOX_KEY, progress({ missed: marks(['q0003', 'q0005']) })]);
   await reload(page);
-  await page.locator('#reset-btn').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
   await expect(page.locator('#reset-ask')).toHaveText("Delete 2 questions you didn't know? This cannot be undone.");
 });
 
 test('review: topic filter lists one option per topic and narrows the rows (also with a filter button)', async ({ open }) => {
   const { page, files, f0, f0b, f1, f2, f3 } = await seedQueue(open);
-  const select = page.locator('select#rq-topic');
+  const select = page.getByRole('combobox', { name: 'Topic', exact: true });
   const options = await select.locator('option').evaluateAll(os => os.map(o => [(o as HTMLOptionElement).value, o.textContent]));
   expect(options[0]).toEqual(['', 'All topics']);
   expect(options.slice(1).map(o => o[0])).toEqual(files);
@@ -1050,7 +1050,7 @@ test('review: topic filter lists one option per topic and narrows the rows (also
 
 test('review: "Quiz these N" quizzes exactly the shown questions', async ({ open }) => {
   const { page, files, f0, f0b, f1, f4 } = await seedQueue(open);
-  await page.locator('select#rq-topic').selectOption(files[0]);
+  await page.getByRole('combobox', { name: 'Topic', exact: true }).selectOption(files[0]);
   await quizThese(page).click();
   expect(await rateAll(page, 'known')).toBe(2);
   const s = await saved(page);
@@ -1097,7 +1097,7 @@ test('review: tab badge shows the due count only when above 0', async ({ open })
 
 test('daily mix: default 10 distinct questions, one topic at a time, stable across reload and after progress', async ({ open }) => {
   const page = await open({ time: NOW });
-  await expect(page.locator('#mix-size')).toHaveValue('10');
+  await expect(page.getByRole('combobox', { name: 'Daily goal', exact: true })).toHaveValue('10');
   await expect(page.locator('#mix-progress')).toHaveText('0 / 10 done today');
   const data = await bankData(page);
   const mix = (await saved(page)).mix;
@@ -1121,14 +1121,14 @@ test('daily mix: default 10 distinct questions, one topic at a time, stable acro
 for (const size of [5, 20]) {
   test(`daily mix: size ${size} rebuilds today's mix and is remembered`, async ({ open }) => {
     const page = await open({ time: NOW });
-    await page.locator('#mix-size').selectOption(String(size));
+    await page.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption(String(size));
     await expect(page.locator('#mix-progress')).toHaveText(`0 / ${size} done today`);
     const s = await saved(page);
     expect(s.mixSize).toBe(size);
     expect(s.mix.ids).toHaveLength(size);
     expect(new Set(s.mix.ids).size).toBe(size);
     await reload(page);
-    await expect(page.locator('#mix-size')).toHaveValue(String(size));
+    await expect(page.getByRole('combobox', { name: 'Daily goal', exact: true })).toHaveValue(String(size));
     expect((await saved(page)).mix).toEqual(s.mix);
   });
 }
@@ -1175,7 +1175,7 @@ test('daily mix: unseen Core before unseen Standard, and unseen Niche is never p
   const mixIds = (await saved(probe)).mix.ids as string[];
   expect(sorted(mixIds)).toEqual(sorted([...core, ...std]));
   expect(sorted(mixIds.slice(0, 3))).toEqual(sorted(core));
-  await probe.locator('#mix-size').selectOption('5');
+  await probe.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption('5');
   const five = (await saved(probe)).mix.ids as string[];
   expect(sorted(five.slice(0, 3))).toEqual(sorted(core));
   expect(five.slice(3).every(i => std.includes(i))).toBe(true);
@@ -1183,7 +1183,7 @@ test('daily mix: unseen Core before unseen Standard, and unseen Niche is never p
 
 test('daily mix: start quizzes only what is not done; done count; all done turns the button into Keep going', async ({ open }) => {
   const page = await open({ time: NOW });
-  await page.locator('#mix-size').selectOption('5');
+  await page.getByRole('combobox', { name: 'Daily goal', exact: true }).selectOption('5');
   const mixIds = (await saved(page)).mix.ids as string[];
   await page.locator('#mix-start').click();
   await rateOne(page, 'known');
@@ -1209,7 +1209,7 @@ test('daily mix: start quizzes only what is not done; done count; all done turns
 test('daily mix: the Today card fits the screen with the exam line and pace', { tag: '@narrow' }, async ({ open, fitsScreen }) => {
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({ exam: D(3) }) } });
   await expect(page.locator('#exam-pace')).toBeVisible();
-  await expect(page.locator('#today')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Today', exact: true })).toBeVisible();
   await fitsScreen();
 });
 
@@ -1311,8 +1311,8 @@ test('theme: Reset my progress does not touch the theme; the theme is not part o
   await firstTopicFirstQuestion(bank);
   await bank.locator('.known-btn').click();
   await goTo(bank, 'home');
-  await bank.locator('#reset-btn').click();
-  await bank.locator('#reset-yes').click();
+  await bank.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await bank.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   await expect(bank.locator('#ov-text')).toHaveText(/^0 \//);
   expect(await store(bank, 'qa-bank-theme')).toBe('dark');
   await expect(bank.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -1325,8 +1325,8 @@ test('reset clears every kind of progress, notes, marks, exam and backup', async
   const page = await open({ time: NOW, seed: { [BOX_KEY]: progress({
     known: marks(['q0001']), shaky: marks(['q0002']), missed: marks(['q0003']), notes: { q0004: 'n' }, code: { q0005: 'c' },
     srs: { q0001: { box: 1, last: D(0), due: D(3) } }, exam: D(9), backup: D(-2) }) } });
-  await page.locator('#reset-btn').click();
-  await page.locator('#reset-yes').click();
+  await page.getByRole('button', { name: 'Reset my progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, reset', exact: true }).click();
   await expect(page.locator('#ov-text')).toHaveText(/^0 \//);
   await expect(page.locator('#exam-line')).toHaveText('No interview date set');
   const s = await saved(page);
@@ -1393,7 +1393,7 @@ async function expectMeanings(page: Page, p: Record<string, unknown>, theme: str
     await expect(page.locator('#mix-card'), label('mix: the next question is the first id of the mix')).toContainText(shown(titleOfId[m.ids[0]]));
     await expect(page.locator('#mix-extra'), 'mix: q0005 was rated today, outside the mix').toHaveText('plus 1 more');
   });
-  await ok('mixSize', () => expect(page.locator('select#mix-size'), label('mixSize')).toHaveValue(String(p.mixSize)));
+  await ok('mixSize', () => expect(page.getByRole('combobox', { name: 'Daily goal', exact: true }), label('mixSize')).toHaveValue(String(p.mixSize)));
   await ok('cards', () => expect(page.locator('#my-cards .card-company'), label('cards')).toHaveText(['Acme · 1 card']));
   await ok('plan', () => expect(page.locator('#plan-title'), label('plan')).toHaveText('1-month plan: Core + Standard, day 6 of 30'));
   await ok('days', () => expect(page.locator('#activity-line'), label('days')).toHaveText('6 questions rated on 2 days in the last 26 weeks.'));
@@ -1418,10 +1418,10 @@ async function expectMeanings(page: Page, p: Record<string, unknown>, theme: str
   });
   await ok('companies', async () => { await goTo(page, 'learn', 'my-cards'); await expect(page.locator('.company-note'), label('companies')).toHaveValue('Acme note'); });
   // The drill: the page it opens on, then the task it shows as passed.
-  await ok('locPage', async () => { await goTo(page, 'locators'); await expect(page.locator('#loc-page'), label('locPage')).toHaveValue('billing-details'); });
+  await ok('locPage', async () => { await goTo(page, 'locators'); await expect(page.getByRole('combobox', { name: 'Frozen page', exact: true }), label('locPage')).toHaveValue('billing-details'); });
   await ok('locators', async () => {
     await goTo(page, 'locators');
-    await page.locator('#loc-page').selectOption('signup');
+    await page.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption('signup');
     await expect(page.locator('#loc-tasks .passed'), label('locators')).toHaveCount(1);
     await expect(page.locator('#loc-tasks li').first(), 'locators: signup-1 is the first task of its page').toHaveClass(/\bpassed\b/);
   });
@@ -1438,7 +1438,7 @@ for (const v of RELEASES) {
     const file = fixtureJson(`export-${v}.json`);
     expect(file.format, 'control: the released file is format 1').toBe(1);
     await page.locator('#import-input').setInputFiles(importFile(file));
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveText('Progress imported: 2 known marks.');
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     const done = await expectMeanings(page, progressOf(v), null);
@@ -1451,7 +1451,7 @@ for (const v of RELEASES) {
     file.note = 'x';
     file.progress.later = { a: 1 };
     await page.locator('#import-input').setInputFiles(importFile(file));
-    await page.locator('#import-yes').click();
+    await page.getByRole('button', { name: 'Yes, replace', exact: true }).click();
     await expect(page.locator('#import-msg')).toHaveAttribute('data-kind', 'ok');
     await expect(page.locator('#import-msg')).toHaveText('Progress imported: 2 known marks.');
     expect((await saved(page)).later, `${v}: the unknown key later is kept`).toEqual({ a: 1 });

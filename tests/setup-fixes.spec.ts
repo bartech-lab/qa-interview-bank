@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { openSetup, setupRoot, startBtn, sizeBtn } from './phase6-helpers';
 
-const allChip = (p: Page) => p.locator('#topic-all');
+const allChip = (p: Page) => p.getByRole('button', { name: 'All topics', exact: true });
 const topicChips = (p: Page) => p.locator('#topic-all ~ .chip');  // the chips beside All topics, in its group
 const count = async (p: Page) => { await sizeBtn(p, 'All').click(); return Number(/(\d+)/.exec((await startBtn(p).textContent())!)![1]); };
 const lum = (rgb: number[]) => { const l = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * l(rgb[0]) + 0.7152 * l(rgb[1]) + 0.0722 * l(rgb[2]); };
@@ -50,8 +50,8 @@ test('FM52: no id or class an ad blocker hides, in any Topics source or view', a
   await note();
   await openSetup(bank);
   for (const src of ['#src-list', '#src-role', '#src-job']) { await bank.locator(src).click(); await note(); }
-  await bank.locator('#job-text').fill('Playwright and TypeScript, SQL, Docker, REST API testing, CI/CD with GitHub Actions.');
-  await bank.locator('#job-match').click();
+  await bank.getByRole('textbox', { name: 'Paste a job ad', exact: true }).fill('Playwright and TypeScript, SQL, Docker, REST API testing, CI/CD with GitHub Actions.');
+  await bank.getByRole('button', { name: 'Find topics', exact: true }).click();
   await expect(bank.locator('#job-result .job-topic').first()).toBeVisible();
   await note();
   for (const tab of ['#tab-review', '#tab-learn']) { await bank.locator(tab).click(); await note(); }
@@ -63,8 +63,8 @@ for (const theme of ['light', 'dark'] as const) {
   test(`FM53: the paste box is visible, at least 100 px tall, and its border reaches 3:1 in ${theme}`, async ({ open }) => {
     const page = await open({ seed: { 'qa-bank-theme': theme } });
     await openSetup(page);
-    await page.locator('#src-job').click();
-    const box = page.locator('#job-text');
+    await page.getByRole('button', { name: 'Job ad', exact: true }).click();
+    const box = page.getByRole('textbox', { name: 'Paste a job ad', exact: true });
     await expect(box).toBeVisible();
     await expect(box).toHaveAttribute('placeholder', 'Paste the job ad text here');
     expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(100);
@@ -79,14 +79,14 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('FM54: Find topics with an empty box asks for an ad and matches nothing; with an ad it matches', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-job').click();
-  await bank.locator('#job-text').fill('   ');
-  await bank.locator('#job-match').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
+  await bank.getByRole('textbox', { name: 'Paste a job ad', exact: true }).fill('   ');
+  await bank.getByRole('button', { name: 'Find topics', exact: true }).click();
   await expect(bank.locator('#job-result [role="alert"]')).toHaveText('Paste a job ad into the box first.');
   await expect(bank.locator('#job-result .job-topic')).toHaveCount(0);
   await expect(bank.locator('#job-result')).not.toContainText('No topic matched');
-  await bank.locator('#job-text').fill('We test with Playwright and write SQL queries.');
-  await bank.locator('#job-match').click();
+  await bank.getByRole('textbox', { name: 'Paste a job ad', exact: true }).fill('We test with Playwright and write SQL queries.');
+  await bank.getByRole('button', { name: 'Find topics', exact: true }).click();
   await expect(bank.locator('#job-result .job-topic').first()).toBeVisible();
   await expect(bank.locator('#job-result [role="alert"]')).toHaveCount(0);
 });

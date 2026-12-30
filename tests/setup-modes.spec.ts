@@ -4,16 +4,16 @@ import { gapMonitor } from './code-helpers';
 import { NOW, topicRows, ROLES, inRole, openSetup, modeBtn, startBtn, setupRoot, chip, tierBtn, sizeBtn, skipKnown, poolOf, matchAd, keywords, adTopics, seedWith } from './phase6-helpers';
 import type { Page } from '@playwright/test';
 
-const adBox = (p: Page) => p.locator('#job-text');
+const adBox = (p: Page) => p.getByRole('textbox', { name: 'Paste a job ad', exact: true });
 // Press Find topics and wait until the match is drawn: the button is disabled while it runs (docs/phase6-spec.md, section 3).
 // Without the wait, the first match could redraw the ad box while the next fill types into it (CI run 46145293624, FM17).
 async function findTopics(p: Page) {
-  await p.locator('#job-match').click();
-  await expect(p.locator('#job-match')).toBeEnabled();
+  await p.getByRole('button', { name: 'Find topics', exact: true }).click();
+  await expect(p.getByRole('button', { name: 'Find topics', exact: true })).toBeEnabled();
 }
 async function useAd(p: Page, text: string) {
   await openSetup(p);
-  await p.locator('#src-job').click();
+  await p.getByRole('button', { name: 'Job ad', exact: true }).click();
   await adBox(p).fill(text);
   await findTopics(p);
 }
@@ -61,13 +61,13 @@ test('mode: choosing Mock or Live-coding moves the pressed state; Mock keeps the
 test('Quiz mode and Topic list stay as before: the topic chips, and Start N questions asks N cards', async ({ bank }) => {
   await openSetup(bank);
   await expect(bank.locator('#src-list')).toHaveAccessibleName('Topic list');
-  await expect(bank.locator('#src-list')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bank.getByRole('button', { name: 'Topic list', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(setupRoot(bank).locator('.chip').filter({ hasText: /^Playwright$/ })).toHaveCount(1);
   await sizeBtn(bank, '10').click();
   await chip(bank, 'Playwright').click();  // Mobile testing has no Core question, so Start would stay disabled
   await startBtn(bank).click();
   await expect(bank.getByRole('button', { name: /Show answer/ })).toBeVisible();
-  await expect(bank.locator('#mock-timer')).toBeHidden();
+  await expect(bank.getByRole('timer', { name: 'Time on this question', exact: true })).toBeHidden();
 });
 
 // ---------------------------------------------------------------- topic source
@@ -76,26 +76,26 @@ test('topic source: Topic list (default), Role and Job ad buttons with ids; each
   await expect(bank.getByRole('button', { name: 'Topic list', exact: true })).toHaveAttribute('id', 'src-list');
   await expect(bank.getByRole('button', { name: 'Role', exact: true })).toHaveAttribute('id', 'src-role');
   await expect(bank.getByRole('button', { name: 'Job ad', exact: true })).toHaveAttribute('id', 'src-job');
-  await expect(bank.locator('#src-list')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bank.getByRole('button', { name: 'Topic list', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(bank.locator('.role-btn')).toBeHidden();
-  await expect(bank.locator('#job-text')).toBeHidden();
-  await bank.locator('#src-role').click();
-  await expect(bank.locator('#src-role')).toHaveAttribute('aria-pressed', 'true');
-  await expect(bank.locator('#src-list')).toHaveAttribute('aria-pressed', 'false');
+  await expect(bank.getByRole('textbox', { name: 'Paste a job ad', exact: true })).toBeHidden();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
+  await expect(bank.getByRole('button', { name: 'Role', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(bank.getByRole('button', { name: 'Topic list', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(bank.locator('.role-btn')).toHaveCount(4);
   await expect(chip(bank, 'Playwright')).toBeHidden();
-  await bank.locator('#src-job').click();
-  await expect(bank.locator('#job-text')).toBeVisible();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
+  await expect(bank.getByRole('textbox', { name: 'Paste a job ad', exact: true })).toBeVisible();
   await expect(bank.locator('.role-btn')).toBeHidden();
-  await bank.locator('#src-list').click();
+  await bank.getByRole('button', { name: 'Topic list', exact: true }).click();
   await expect(chip(bank, 'Playwright')).toHaveCount(1);
-  await expect(bank.locator('#job-text')).toBeHidden();
+  await expect(bank.getByRole('textbox', { name: 'Paste a job ad', exact: true })).toBeHidden();
 });
 
 test('topic source works in Mock mode too', async ({ bank }) => {
   await openSetup(bank);
   await modeBtn(bank, 'mock').click();
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await bank.locator('.role-btn', { hasText: 'Lead' }).click();
   await expect(bank.locator('#role-count')).toContainText('Lead:');
   await expect(startBtn(bank)).toHaveText(/^Start mock interview \(\d+ questions\)$/);
@@ -104,7 +104,7 @@ test('topic source works in Mock mode too', async ({ bank }) => {
 // ---------------------------------------------------------------- roles
 test('roles: four buttons named Manual QA, Automation, SDET and Lead; a pressed role has aria-pressed', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await expect(bank.locator('.role-btn')).toHaveText(['Manual QA', 'Automation', 'SDET', 'Lead']);
   for (const name of Object.keys(ROLES)) {
     await bank.getByRole('button', { name, exact: true }).click();
@@ -116,7 +116,7 @@ test('roles: four buttons named Manual QA, Automation, SDET and Lead; a pressed 
 
 test('roles: with tier Everything and no skipping, #role-count is the number of questions in the role files and slugs', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await tierBtn(bank, 'all').click();
   await skipKnown(bank).uncheck();
   for (const name of Object.keys(ROLES)) {
@@ -135,7 +135,7 @@ test('roles: a question counts when its slug is in the role even from a file out
   const apiRest = topicRows.filter(t => t.slug === 'api-rest' && t.file !== '05-testing-fundamentals');
   expect(apiRest.length).toBeGreaterThan(0);
   await openSetup(bank);
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await tierBtn(bank, 'all').click();
   await skipKnown(bank).uncheck();
   await bank.getByRole('button', { name: 'Manual QA', exact: true }).click();
@@ -152,7 +152,7 @@ for (const tier of ['core', 'std', 'all'] as const) {
       const known = pool.filter((_, i) => i % 3 === 0).map(t => t.id);
       const page = await open({ time: NOW, seed: seedWith({ known: marks(known) }) });
       await openSetup(page);
-      await page.locator('#src-role').click();
+      await page.getByRole('button', { name: 'Role', exact: true }).click();
       await page.getByRole('button', { name: role, exact: true }).click();
       await tierBtn(page, tier).click();
       await expect(skipKnown(page)).toBeChecked();
@@ -168,7 +168,7 @@ for (const tier of ['core', 'std', 'all'] as const) {
 
 test('FM19 the size cut comes after the count: #role-count stays the pool, the button shows the smaller size', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await bank.getByRole('button', { name: 'Automation', exact: true }).click();
   await tierBtn(bank, 'all').click();
   await sizeBtn(bank, '10').click();
@@ -179,7 +179,7 @@ test('FM19 the size cut comes after the count: #role-count stays the pool, the b
 
 test('roles: starting a role quiz asks only questions of that role', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-role').click();
+  await bank.getByRole('button', { name: 'Role', exact: true }).click();
   await bank.getByRole('button', { name: 'Lead', exact: true }).click();
   await tierBtn(bank, 'all').click();
   await sizeBtn(bank, '10').click();
@@ -200,7 +200,7 @@ test('roles: starting a role quiz asks only questions of that role', async ({ ba
 // ---------------------------------------------------------------- job ad
 test('job ad: #job-text "Paste a job ad", the privacy line, #job-match "Find topics"', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   await expect(bank.getByRole('textbox', { name: 'Paste a job ad', exact: true })).toHaveAttribute('id', 'job-text');
   await expect(setupRoot(bank)).toContainText('The ad stays in this browser.');
   await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toHaveAttribute('id', 'job-match');
@@ -239,7 +239,7 @@ test('job ad: #job-count says "N topics matched, M questions"; unticking a topic
   await openSetup(bank);
   await tierBtn(bank, 'all').click();
   await skipKnown(bank).uncheck();
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   await adBox(bank).fill(ad);
   await findTopics(bank);
   const qs = (slugs: string[]) => topicRows.filter(t => slugs.includes(t.slug)).length;
@@ -259,7 +259,7 @@ test('job ad: the quiz started from an ad asks only questions of the ticked topi
   await openSetup(bank);
   await modeBtn(bank, 'mock').click();
   await tierBtn(bank, 'all').click();
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   await adBox(bank).fill('We test with Scrum and Agile.');
   await findTopics(bank);
   const slugs = Object.keys(matchAd('We test with Scrum and Agile.'));
@@ -291,12 +291,12 @@ test('Find topics is disabled while a match runs, so a second ad typed meanwhile
   // A slow first unpack (as on a busy CI machine) is made certain by delaying the page's keyword loader.
   await openSetup(bank);
   await bank.evaluate(() => { const load = (window as any).keywordsLoad; (window as any).keywordsLoad = async () => { await new Promise(r => setTimeout(r, 1500)); return load(); }; });
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   await adBox(bank).fill('we run the ci in the morning');
-  await bank.locator('#job-match').click();
-  await expect(bank.locator('#job-match')).toBeDisabled();
-  await expect(bank.locator('#job-match')).toHaveAttribute('aria-busy', 'true');
-  await expect(bank.locator('#job-match')).toBeEnabled();
+  await bank.getByRole('button', { name: 'Find topics', exact: true }).click();
+  await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toBeDisabled();
+  await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toHaveAttribute('aria-busy', 'true');
+  await expect(bank.getByRole('button', { name: 'Find topics', exact: true })).toBeEnabled();
   await expect(bank.locator('#job-result')).toHaveText(NO_MATCH);
 });
 
@@ -310,7 +310,7 @@ test('FM15 60,000 characters pasted: cut at 50,000 (a word after the cut is not 
   expect(slugs.length, 'the word Playwright matches a topic in src/topic-keywords.json').toBeGreaterThan(0);
   expect(matchAd(after.slice(0, 50_000)), 'the filler matches nothing').toEqual({});
   await openSetup(bank);
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   const gap = await gapMonitor(bank);
   await adBox(bank).fill(after);
   const t0 = Date.now();
@@ -326,7 +326,7 @@ test('FM15 60,000 characters pasted: cut at 50,000 (a word after the cut is not 
 
 test('FM15 a long run of one letter and a long repeated word is answered within 2 s', async ({ bank }) => {
   await openSetup(bank);
-  await bank.locator('#src-job').click();
+  await bank.getByRole('button', { name: 'Job ad', exact: true }).click();
   await adBox(bank).fill('a'.repeat(30_000) + ' ' + 'prompt'.repeat(3_000));
   const t0 = Date.now();
   await findTopics(bank);

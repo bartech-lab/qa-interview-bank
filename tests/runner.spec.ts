@@ -278,7 +278,7 @@ for (const how of ['Next', 'Previous', 'another tab', 'a mark that redraws the q
     await runsOver(page);   // leaving must stop the run, or its late line could still come
     const anywhere = await page.evaluate(() => /(^|\n)late(\n|$)/.test(document.body.innerText) || [...document.querySelectorAll('.out-line')].some(e => e.textContent === 'late'));
     expect(anywhere, "'late' on the page").toBe(false);
-    await page.locator('#tab-learn').click();
+    await page.getByRole('button', { name: 'Learn', exact: true }).click();
     await openById(page, how === 'Previous' ? 'q1020' : 'q1019');
     expect(await lines(out(page)), 'fresh question has no output of the old run').not.toContain('late');
   });

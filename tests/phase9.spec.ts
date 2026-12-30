@@ -99,7 +99,7 @@ async function homeSearch(p: Page, visit: Visit) {
   await p.locator('#gsearch').fill('topic:sql tier:core');
   await expect(p.locator('#gsearch-share')).toBeVisible();
   await p.locator('#gsearch-share').click();
-  await expect(p.locator('#share-link')).toBeVisible();
+  await expect(p.getByRole('textbox', { name: 'Link to these questions', exact: true })).toBeVisible();
   await visit('Home search');
   await p.locator('#gsearch').fill('');
 }
@@ -109,8 +109,8 @@ async function learn(p: Page, visit: Visit) {
   await p.locator('details.block').evaluateAll(els => els.forEach(e => { (e as HTMLDetailsElement).open = true; }));
   await expect(p.locator('#reader .leech')).toBeVisible();
   await visit('Learn');
-  await p.locator('.prompt-btn:visible').first().click();
-  await expect(p.locator('.prompt-text')).toBeVisible();
+  await p.getByRole('button', { name: 'Copy prompt for a chat', exact: true }).first().click();
+  await expect(p.getByRole('textbox', { name: 'Prompt for a chat', exact: true })).toBeVisible();
   await visit('Learn prompt');
   await openById(p, TABLE_Q.id);
   await p.locator('details.block').evaluateAll(els => els.forEach(e => { (e as HTMLDetailsElement).open = true; }));
@@ -122,9 +122,9 @@ async function setup(p: Page, visit: Visit) {
   await visit('Setup quiz');
   for (const m of ['timed', 'mock', 'code']) { await modeBtn(p, m).click(); await visit(`Setup ${m}`); }
   await modeBtn(p, 'quiz').click();
-  await p.locator('#src-job').click();
-  await p.locator('#job-text').fill('Playwright, SQL, REST API testing, Docker and CI/CD experience required.');
-  await p.locator('#job-match').click();
+  await p.getByRole('button', { name: 'Job ad', exact: true }).click();
+  await p.getByRole('textbox', { name: 'Paste a job ad', exact: true }).fill('Playwright, SQL, REST API testing, Docker and CI/CD experience required.');
+  await p.getByRole('button', { name: 'Find topics', exact: true }).click();
   await expect(p.locator('.job-topic-row').first()).toBeVisible();
   await visit('Setup job ad');
 }
@@ -138,7 +138,7 @@ async function quiz(p: Page, visit: Visit) {
   await visit('Quiz answer');
   for (let i = 0; i < 4 && await showFu(p).count(); i++) { await showFu(p).click(); }
   await visit('Quiz follow-ups');
-  await p.locator('.prompt-btn:visible').first().click();
+  await p.getByRole('button', { name: 'Copy prompt for a chat', exact: true }).first().click();
   await expect(p.locator('.prompt-status')).not.toHaveText('');
   await visit('Quiz prompt');
   await rate(p, 'known').click();
@@ -149,10 +149,10 @@ async function timed(p: Page, visit: Visit) {
   await goTo(p, 'home');
   await startExam(p, { size: '10' });
   await visit('Timed exam');
-  await p.locator('#tx-finish').click();
+  await p.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(p.locator('#tx-ask')).toBeVisible();
   await visit('Timed ask');
-  await p.locator('#tx-yes').click();
+  await p.getByRole('button', { name: 'Yes, finish', exact: true }).click();
   await expect(p.locator('#tx-topics')).toBeVisible();
   await visit('Timed result');
 }
@@ -162,9 +162,9 @@ async function mock(p: Page, visit: Visit) {
   await modeBtn(p, 'mock').click();
   await sizeBtn(p, '10').click();
   await startBtn(p).click();
-  await p.locator('#mock-text').fill('my spoken answer');
+  await p.getByRole('textbox', { name: 'Your answer (optional, not saved)', exact: true }).fill('my spoken answer');
   await visit('Mock question');
-  await p.locator('#mock-show').click();
+  await p.getByRole('button', { name: 'Show answer Space', exact: true }).click();
   await rate(p, 'known').waitFor();
   await visit('Mock answer');
   for (let i = 0; i < 12 && !(await p.locator('.mock-times').count()); i++) {
@@ -181,18 +181,18 @@ async function rehearsal(p: Page, visit: Visit) {
   await p.locator('.rh-task').nth(0).check();
   await p.locator('.rh-task').nth(1).check();
   await visit('Rehearsal setup');
-  await p.locator('#rh-start').click();
+  await p.getByRole('button', { name: 'Start rehearsal', exact: true }).click();
   await expect(p.locator('.rh-prompt-row')).toBeVisible();
   await visit('Rehearsal');
 }
 async function review(p: Page, visit: Visit) {
   await goTo(p, 'review');
-  await expect(p.locator('#rq-topic')).toBeVisible();
+  await expect(p.getByRole('combobox', { name: 'Topic', exact: true })).toBeVisible();
   await visit('Review');
 }
 async function sheet(p: Page, visit: Visit) {
   await goTo(p, 'learn', '02-typescript-javascript');  // this topic's sheet holds a table (q0189)
-  await p.locator('#sheet-open').click();
+  await p.getByRole('button', { name: 'Cheat sheet', exact: true }).click();
   await expect(p.locator('#sheet')).toBeVisible();
   await visit('Cheat sheet');
 }
@@ -205,15 +205,15 @@ async function shared(p: Page, visit: Visit) {
 async function drill(p: Page, visit: Visit) {
   await goTo(p, 'locators');
   await expect(p.locator('#locators')).toBeVisible();
-  await p.locator('#loc-page').selectOption({ index: 0 });
-  await p.locator('#loc-input').fill("getByRole('button')");
+  await p.getByRole('combobox', { name: 'Frozen page', exact: true }).selectOption({ index: 0 });
+  await p.getByRole('textbox', { name: 'Locator', exact: true }).fill("getByRole('button')");
   await expect(p.frameLocator('#loc-frame').locator('body *').first()).toBeAttached();
   await visit('Drill');
 }
 async function cardForm(p: Page, visit: Visit) {
   await goTo(p, 'home');
-  await p.locator('#card-add').click();
-  await expect(p.locator('#card-q')).toBeVisible();
+  await p.getByRole('button', { name: 'Add a card', exact: true }).click();
+  await expect(p.getByRole('textbox', { name: 'Question', exact: true })).toBeVisible();
   await visit('Own card form');
 }
 async function sqlTask(p: Page, visit: Visit) {

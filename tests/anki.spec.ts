@@ -45,7 +45,7 @@ const titleOf = (front: string) => plain(front.split('<p><b>')[0]);
 type Anki = { name: string; text: string; head: string[]; rows: string[][] };
 async function exportAnki(page: Page): Promise<Anki> {
   await expect(page.locator('#anki-btn')).toHaveAccessibleName('Download for Anki');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#anki-btn').click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download for Anki', exact: true }).click()]);
   const text = fs.readFileSync((await download.path())!, 'utf8');
   const lines = text.split('\n');
   const head = lines.slice(0, HEADER.length);
